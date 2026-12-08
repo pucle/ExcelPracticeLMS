@@ -1,0 +1,319 @@
+{
+ "id": "buoi1-thi-dua-tong-hop-moi",
+ "title": "Session 1 - Data entry challenge",
+ "durationMinutes": 30,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 1 - Thi đua tổng hợp nhập liệu"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Class roster",
+   "overview": "Clean and complete the roster. Work on the Roster, Plan and Scratch worksheets.",
+   "i18n": {
+    "vi": {
+     "title": "Danh sách lớp",
+     "overview": "Làm sạch và hoàn thiện danh sách lớp. Làm việc trên các worksheet Roster, Plan và Scratch."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Roster",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Class roster", null, null, null, null],
+         [null, null, null, null, null],
+         ["Student", "Class", "Fee", "Paid", "Joined"],
+         ["Khanh", "IT3", "150", "100%", 46198],
+         ["Phuc", "IT1", "150", "75%", 46097],
+         ["Tuan", "IT2", "200", "90%", 46033],
+         ["Yen", "IT1", "220", "60%", 46198],
+         ["Son", "IT2", "150", "75%", 46181],
+         ["Uyen", "IT2", "150", "50%", 46157],
+         ["Nga", "IT1", "200", "100%", 46115],
+         ["Vinh", "IT2", "200", "90%", 46137]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Plan",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Plan"]
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Scratch",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["scratch"],
+         ["temp1"],
+         ["temp2"],
+         ["temp3"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "The values in column **Fee** (**C4:C11**) on **Roster** were imported as **text**, so they cannot be calculated. Convert them to real numbers.",
+     "solution": "1. Select the cells.\n2. Select the yellow warning icon > **Convert to Number**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Các giá trị ở cột **Fee** (**C4:C11**) trên **Roster** bị nhập thành **văn bản** nên không tính toán được. Hãy chuyển chúng thành số thật.",
+       "solution": "1. Chọn các ô.\n2. Bấm biểu tượng cảnh báo màu vàng > **Convert to Number**."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Roster",
+       "range": "C4:C11",
+       "property": "countNumbers",
+       "value": "8",
+       "points": 2,
+       "hint": "Select the cells, use the warning icon > Convert to Number"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Roster",
+       "cell": "C4",
+       "expected": "150",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "The percentages in **D4:D11** on **Roster** were typed as **text** (for example \"100%\"). Convert them to real percentages (numbers formatted as %).",
+     "solution": "1. Select the cells > warning icon > **Convert to Number**.\n2. Home > **Percent Style** (%).",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Các tỷ lệ trong **D4:D11** trên **Roster** bị nhập thành **văn bản** (ví dụ \"100%\"). Chuyển thành phần trăm thật (số có định dạng %).",
+       "solution": "1. Chọn các ô > biểu tượng cảnh báo > **Convert to Number**.\n2. Home > **Percent Style** (%)."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Roster",
+       "range": "D4:D11",
+       "property": "countNumbers",
+       "value": "8",
+       "points": 1.5,
+       "hint": "Convert to Number, then apply the Percent style"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "numberFormat",
+       "accept": ["@percent"],
+       "cell": "D4",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.001,
+       "sheet": "Roster",
+       "cell": "D4",
+       "expected": "1",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "Format the values in **E4:E11** on **Roster** as a **date** (Short Date).",
+     "solution": "1. Select E4:E11.\n2. Home > Number format list (or the buttons in the Number group) > choose the format.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Định dạng các giá trị trong **E4:E11** trên **Roster** theo kiểu **ngày** (Short Date).",
+       "solution": "1. Chọn E4:E11.\n2. Home > danh sách Number format (hoặc các nút trong nhóm Number) > chọn định dạng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "numberFormat",
+       "accept": ["@date"],
+       "cell": "E4",
+       "points": 1,
+       "hint": "Home > Number group"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "numberFormat",
+       "accept": ["@date"],
+       "cell": "E11",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "On the **Roster** worksheet, format **A3:E3** with: bold, Yellow fill color (Standard Colors).",
+     "solution": "1. Select A3:E3.\n2. Use the Home tab (Font, Alignment, Number groups) to apply the formatting.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Roster**, định dạng **A3:E3** với: in đậm, màu nền Vàng (Standard Colors).",
+       "solution": "1. Chọn A3:E3.\n2. Dùng tab Home (nhóm Font, Alignment, Number) để áp dụng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "bold",
+       "value": "true",
+       "range": "A3:E3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "fillColor",
+       "value": "FFFF00",
+       "range": "A3:E3",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "Merge **A1:E1** on **Roster** and center the title.",
+     "solution": "1. Select A1:E1.\n2. Home > **Merge & Center**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Gộp **A1:E1** trên **Roster** và căn giữa tiêu đề.",
+       "solution": "1. Chọn A1:E1.\n2. Home > **Merge & Center**."
+      }
+     },
+     "checks": [
+      {
+       "type": "mergedRange",
+       "sheet": "Roster",
+       "range": "A1:E1",
+       "points": 2,
+       "hint": "Home > Merge & Center"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Roster",
+       "property": "horizontalAlignment",
+       "value": "Center",
+       "cell": "A1",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "On the **Plan** worksheet, use **AutoFill** to complete **A2:A13** with Q1, Q2, Q3, Q4 repeating for 12 rows.",
+     "solution": "1. Type the first value in A2.\n2. Drag the fill handle down to A13.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Plan**, dùng **AutoFill** điền đầy **A2:A13** với Q1, Q2, Q3, Q4 lặp lại cho 12 hàng.",
+       "solution": "1. Gõ giá trị đầu vào A2.\n2. Kéo nút fill handle xuống A13."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Plan",
+       "cell": "A2",
+       "expected": "Q1",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Plan",
+       "cell": "A8",
+       "expected": "Q3",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Plan",
+       "cell": "A13",
+       "expected": "Q4",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t7",
+     "text": "In cell **D2** of **Plan**, enter the code **00343** so that the leading zeros are kept (the cell must contain text).",
+     "solution": "1. Select the cell > Home > Number format > **Text**.\n2. Type the code.\n(or type an apostrophe ' first)",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **D2** của **Plan**, nhập mã **00343** sao cho giữ nguyên các số 0 đứng đầu (ô phải chứa văn bản).",
+       "solution": "1. Chọn ô > Home > Number format > **Text**.\n2. Gõ mã.\n(hoặc gõ dấu nháy ' trước mã)"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Plan",
+       "cell": "D2",
+       "expected": "00343",
+       "points": 2,
+       "hint": "Format the cell as Text first, or type an apostrophe before the code"
+      }
+     ]
+    },
+    {
+     "id": "p1t8",
+     "text": "Delete all the data in **A1:A4** on **Scratch** (keep the rest of the worksheet).",
+     "solution": "1. Select the range.\n2. Press **Delete**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Xóa toàn bộ dữ liệu trong **A1:A4** trên **Scratch** (giữ nguyên phần còn lại).",
+       "solution": "1. Chọn vùng.\n2. Nhấn **Delete**."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Scratch",
+       "range": "A1:A4",
+       "property": "count",
+       "value": "0",
+       "points": 2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

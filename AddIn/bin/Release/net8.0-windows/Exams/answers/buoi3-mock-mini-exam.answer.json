@@ -1,0 +1,86 @@
+{
+ "examId": "buoi3-mock-mini-exam",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Sales",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Quarterly sales", null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        ["Region", "Q1", "Q2", "Q3", "Total", null, "Commission rate", "Commission"],
+        ["Hue", 52, 35, 51, "=SUM(B4:D4)", null, 0.05, "=B4*$G$4"],
+        ["Danang", 36, 32, 77, "=SUM(B5:D5)", null, null, "=B5*$G$4"],
+        ["Saigon", 59, 24, 42, "=SUM(B6:D6)", null, null, "=B6*$G$4"],
+        ["Cantho", 91, 60, 80, "=SUM(B7:D7)", null, null, "=B7*$G$4"],
+        ["Hanoi", 78, 22, 22, "=SUM(B8:D8)", null, null, "=B8*$G$4"],
+        ["East", 77, 56, 44, "=SUM(B9:D9)", null, null, "=B9*$G$4"],
+        [null, null, null, null, null, null, null, null],
+        [null, "=AVERAGE(B4:B9)", "=MAX(C4:C9)", null, null, null, null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      }
+     ]
+    }
+   ]
+  },
+  "p2": {
+   "sheets": [
+    {
+     "name": "Grades",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Class grades", null, null, null, null],
+        [null, null, null, null, null],
+        ["Student", "Math", "Physics", "English", "Average"],
+        ["Vinh", 64, 65, 52, "=AVERAGE(B4:D4)"],
+        ["Yen", 72, 89, 65, "=AVERAGE(B5:D5)"],
+        ["Xuan", 61, 89, 81, "=AVERAGE(B6:D6)"],
+        ["Thao", 47, 82, 82, "=AVERAGE(B7:D7)"],
+        ["Tuan", 74, 41, 80, "=AVERAGE(B8:D8)"],
+        ["Dung", 54, 77, 48, "=AVERAGE(B9:D9)"],
+        ["Uyen", 72, 43, 83, "=AVERAGE(B10:D10)"],
+        ["An", 99, 75, 44, "=AVERAGE(B11:D11)"]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      },
+      {
+       "range": "A3:E3",
+       "bold": true,
+       "fill": "00B0F0"
+      }
+     ]
+    },
+    {
+     "name": "Summary",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Class summary", null],
+        ["Highest math", "=MAX(Grades!B4:B11)"],
+        ["Lowest physics", "=MIN(Grades!C4:C11)"],
+        ["Number of students", "=COUNT(Grades!B4:B11)"]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,11 @@
+D:\Downloads\ExcelPractice\Core\bin\Release\net8.0\ExamEngine.Core.deps.json
+D:\Downloads\ExcelPractice\Core\bin\Release\net8.0\ExamEngine.Core.dll
+D:\Downloads\ExcelPractice\Core\bin\Release\net8.0\ExamEngine.Core.pdb
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.AssemblyInfoInputs.cache
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.AssemblyInfo.cs
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.csproj.CoreCompileInputs.cache
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.dll
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\refint\ExamEngine.Core.dll
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ExamEngine.Core.pdb
+D:\Downloads\ExcelPractice\Core\obj\Release\net8.0\ref\ExamEngine.Core.dll

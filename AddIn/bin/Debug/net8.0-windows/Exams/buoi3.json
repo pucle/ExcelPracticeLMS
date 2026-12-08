@@ -1,0 +1,4840 @@
+{
+ "id": "buoi3-de-thuc-hanh-tong-hop-cong-thuc-ham",
+ "title": "Session 3 - Practice exam: formulas and basic functions",
+ "durationMinutes": 120,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 3 - Đề thực hành tổng hợp: công thức và hàm cơ bản"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Operators, text and automatic conversion",
+   "overview": "Practise formulas, arithmetic/comparison/concatenation operators, empty text and automatic data type conversion.",
+   "i18n": {
+    "vi": {
+     "title": "Toán tử, văn bản và tự động chuyển kiểu",
+     "overview": "Luyện công thức, toán tử số học/so sánh/nối văn bản, văn bản rỗng và tự động chuyển kiểu dữ liệu."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Operators",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Operators",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Expression",
+          "Result"
+         ],
+         [
+          "15+3*2",
+          null
+         ],
+         [
+          "(15+3)*2",
+          null
+         ],
+         [
+          "2 to the power of 10",
+          null
+         ],
+         [
+          "100 divided by 8",
+          null
+         ],
+         [
+          "7 > 5",
+          null
+         ],
+         [
+          "3 <> 3",
+          null
+         ],
+         [
+          "4 >= 5",
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Text",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Text",
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "First name",
+          "Last name",
+          "Full name",
+          "Greeting",
+          "Note",
+          "Is minh?"
+         ],
+         [
+          "Duy",
+          "Phong",
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Minh",
+          "Anh",
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Quang",
+          "Huy",
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:F3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Convert",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Convert",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Input",
+          "Result"
+         ],
+         [
+          "5",
+          null
+         ],
+         [
+          "=TRUE",
+          null
+         ],
+         [
+          7,
+          null
+         ],
+         [
+          "days",
+          null
+         ],
+         [
+          3,
+          null
+         ],
+         [
+          0,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "On **Operators**, fill **B4:B7** with formulas that calculate the expressions written in column A (use the correct operators and respect the order of operations).",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=15+3*2`\n- B5: `=(15+3)*2`\n- B6: `=2^10`\n- B7: `=100/8`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Operators**, điền vào **B4:B7** các công thức tính biểu thức ghi ở cột A (dùng đúng toán tử và thứ tự thực hiện phép tính).",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=15+3*2`\n- B5: `=(15+3)*2`\n- B6: `=2^10`\n- B7: `=100/8`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Operators",
+       "cell": "B4",
+       "property": "hasFormula",
+       "value": "true",
+       "points": 0.5,
+       "hint": "Every formula starts with ="
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B4",
+       "expected": "21",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B5",
+       "expected": "36",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B6",
+       "expected": "1024",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Operators",
+       "cell": "B6",
+       "accept": [
+        "^"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B7",
+       "expected": "12.5",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On **Operators**, fill **B8:B10** with comparison formulas for the expressions in column A. Each cell must return TRUE or FALSE.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B8: `=7>5`\n- B9: `=3<>3`\n- B10: `=4>=5`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Operators**, điền vào **B8:B10** các công thức so sánh cho biểu thức ở cột A. Mỗi ô phải trả về TRUE hoặc FALSE.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B8: `=7>5`\n- B9: `=3<>3`\n- B10: `=4>=5`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B8",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Operators",
+       "cell": "B8",
+       "accept": [
+        ">"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B9",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Operators",
+       "cell": "B9",
+       "accept": [
+        "<>"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Operators",
+       "cell": "B10",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Operators",
+       "cell": "B10",
+       "accept": [
+        ">="
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "On **Text**, in **C4:C6** join the first name and the last name with one space between them (for example Duy Phong).",
+     "solution": "1. Select C4.\n2. Type `=A4&\" \"&B4` and press Enter.\n3. Fill the formula down to C6 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Text**, ở **C4:C6** hãy nối tên và họ, cách nhau một dấu cách (ví dụ Duy Phong).",
+       "solution": "1. Chọn ô C4.\n2. Gõ `=A4&\" \"&B4` rồi nhấn Enter.\n3. Điền công thức xuống đến C6 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "C4",
+       "expected": "Duy Phong",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "C5",
+       "expected": "Minh Anh",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "C6",
+       "expected": "Quang Huy",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Text",
+       "cell": "C4",
+       "accept": [
+        "&"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "On **Text**, in **D4:D6** build a greeting: the text Hello (followed by a space) joined with the full name in column C, for example Hello Duy Phong.",
+     "solution": "1. Select D4.\n2. Type `=\"Hello \"&C4` and press Enter.\n3. Fill the formula down to D6 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Text**, ở **D4:D6** tạo lời chào: chữ Hello (kèm một dấu cách) nối với họ tên đầy đủ ở cột C, ví dụ Hello Duy Phong.",
+       "solution": "1. Chọn ô D4.\n2. Gõ `=\"Hello \"&C4` rồi nhấn Enter.\n3. Điền công thức xuống đến D6 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "D4",
+       "expected": "Hello Duy Phong",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "D6",
+       "expected": "Hello Quang Huy",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Text",
+       "cell": "D4",
+       "accept": [
+        "&"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "On **Text**, in **E4:E6** show the text Found when the first name is Duy; otherwise the cell must contain empty text (\"\").",
+     "solution": "1. Select E4.\n2. Type `=IF(A4=\"Duy\",\"Found\",\"\")` and press Enter.\n3. Fill the formula down to E6 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Text**, ở **E4:E6** hiển thị chữ Found khi tên là Duy; ngược lại ô phải chứa văn bản rỗng (\"\").",
+       "solution": "1. Chọn ô E4.\n2. Gõ `=IF(A4=\"Duy\",\"Found\",\"\")` rồi nhấn Enter.\n3. Điền công thức xuống đến E6 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "E4",
+       "expected": "Found",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Text",
+       "cell": "E5",
+       "property": "hasFormula",
+       "value": "true",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Text",
+       "cell": "E4",
+       "accept": [
+        "IF("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Text",
+       "cell": "E5",
+       "accept": [
+        "\"\""
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "On **Text**, in **F4:F6** compare the first name in column A with the lowercase text minh. Excel is not case sensitive, so Minh = minh.",
+     "solution": "1. Select F4.\n2. Type `=A4=\"minh\"` and press Enter.\n3. Fill the formula down to F6 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Text**, ở **F4:F6** so sánh tên ở cột A với chữ thường minh. Excel mặc định không phân biệt hoa thường nên Minh = minh.",
+       "solution": "1. Chọn ô F4.\n2. Gõ `=A4=\"minh\"` rồi nhấn Enter.\n3. Điền công thức xuống đến F6 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "F4",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "F5",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Text",
+       "cell": "F6",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t7",
+     "text": "On **Convert**, A4 contains the text 5 and A5 contains TRUE. In **B4** add 3 to A4 and in **B5** add 1 to A5 (Excel converts the data types automatically).",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=A4+3`\n- B5: `=A5+1`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Convert**, A4 chứa văn bản 5 và A5 chứa TRUE. Ở **B4** cộng 3 vào A4, ở **B5** cộng 1 vào A5 (Excel tự động chuyển kiểu dữ liệu).",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=A4+3`\n- B5: `=A5+1`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Convert",
+       "cell": "B4",
+       "expected": "8",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Convert",
+       "cell": "B5",
+       "expected": "2",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t8",
+     "text": "On **Convert**, in **B6** join A6 (a number) and A7 (a text) with one space between them.",
+     "solution": "1. Select B6.\n2. Type `=A6&\" \"&A7` and press Enter.",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Convert**, ở **B6** nối A6 (số) và A7 (văn bản), cách nhau một dấu cách.",
+       "solution": "1. Chọn ô B6.\n2. Gõ `=A6&\" \"&A7` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Convert",
+       "cell": "B6",
+       "expected": "7 days",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Convert",
+       "cell": "B6",
+       "accept": [
+        "&"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t9",
+     "text": "On **Convert**, in **B8:B9** use IF directly on the numbers in A8:A9 (without a comparison): show Yes when the number is not zero, otherwise No.",
+     "solution": "1. Select B8.\n2. Type `=IF(A8,\"Yes\",\"No\")` and press Enter.\n3. Fill the formula down to B9 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Convert**, ở **B8:B9** dùng IF trực tiếp trên số ở A8:A9 (không dùng phép so sánh): hiện Yes khi số khác 0, ngược lại hiện No.",
+       "solution": "1. Chọn ô B8.\n2. Gõ `=IF(A8,\"Yes\",\"No\")` rồi nhấn Enter.\n3. Điền công thức xuống đến B9 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Convert",
+       "cell": "B8",
+       "expected": "Yes",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Convert",
+       "cell": "B9",
+       "expected": "No",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Convert",
+       "cell": "B8",
+       "accept": [
+        "IF("
+       ],
+       "points": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "Functions, nested functions and errors",
+   "overview": "Use functions with and without arguments, nested functions, produce and fix the common Excel errors.",
+   "i18n": {
+    "vi": {
+     "title": "Hàm, hàm lồng nhau và các loại lỗi",
+     "overview": "Dùng hàm có/không có tham số, hàm lồng nhau, tạo và sửa các loại lỗi thường gặp trong Excel."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Functions",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Functions",
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null
+         ],
+         [
+          "Input",
+          "Result",
+          "Description"
+         ],
+         [
+          "HUST",
+          null,
+          "First letter of A4"
+         ],
+         [
+          44,
+          null,
+          "A5 plus 56"
+         ],
+         [
+          4,
+          null,
+          "Warning if A6 is 5 or more, otherwise Normal"
+         ],
+         [
+          8,
+          null,
+          "Same rule as above for A7"
+         ],
+         [
+          null,
+          null,
+          "Today's date"
+         ],
+         [
+          null,
+          null,
+          "The Not Available error"
+         ],
+         [
+          null,
+          null,
+          "Sum of the largest and the smallest value in A5:A7"
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Errors",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Errors",
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null
+         ],
+         [
+          "Error",
+          "Your formula",
+          "Description"
+         ],
+         [
+          "#DIV/0!",
+          null,
+          "Divide a number by zero"
+         ],
+         [
+          "#NAME?",
+          null,
+          "Misspell a function name"
+         ],
+         [
+          "#VALUE!",
+          null,
+          "Add a number to a text that is not a number"
+         ],
+         [
+          "#REF!",
+          null,
+          "Point to a cell address outside the worksheet using INDIRECT"
+         ],
+         [
+          "#NUM!",
+          null,
+          "A result that is too large to calculate"
+         ],
+         [
+          "#N/A",
+          null,
+          "Return Not Available with a function"
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Fix",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Fix",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Data",
+          "Formula"
+         ],
+         [
+          10,
+          "=SUMM(A4:A6)"
+         ],
+         [
+          20,
+          "=A4/(A5-20)"
+         ],
+         [
+          30,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p2t1",
+     "text": "On **Functions**, in **B4** return the first letter of the text in A4 and in **B5** add 56 to the value in A5 with the SUM function.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=LEFT(A4,1)`\n- B5: `=SUM(A5,56)`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Functions**, ở **B4** lấy ký tự đầu tiên của văn bản ở A4 và ở **B5** cộng 56 vào giá trị ở A5 bằng hàm SUM.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=LEFT(A4,1)`\n- B5: `=SUM(A5,56)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B4",
+       "expected": "H",
+       "points": 1,
+       "hint": "Formulas > Function Library"
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B4",
+       "accept": [
+        "LEFT("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B5",
+       "expected": "100",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B5",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p2t2",
+     "text": "On **Functions**, in **B6:B7** return Warning when the value in column A is 5 or more, otherwise Normal.",
+     "solution": "1. Select B6.\n2. Type `=IF(A6>=5,\"Warning\",\"Normal\")` and press Enter.\n3. Fill the formula down to B7 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Functions**, ở **B6:B7** trả về Warning khi giá trị ở cột A từ 5 trở lên, ngược lại trả về Normal.",
+       "solution": "1. Chọn ô B6.\n2. Gõ `=IF(A6>=5,\"Warning\",\"Normal\")` rồi nhấn Enter.\n3. Điền công thức xuống đến B7 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B6",
+       "expected": "Normal",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B7",
+       "expected": "Warning",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B6",
+       "accept": [
+        "IF("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p2t3",
+     "text": "On **Functions**, in **B8** show today's date with a function that has no arguments, and in **B9** return the Not Available error with a function.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B8: `=TODAY()`\n- B9: `=NA()`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Functions**, ở **B8** hiển thị ngày hôm nay bằng hàm không có tham số, và ở **B9** trả về lỗi Not Available bằng một hàm.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B8: `=TODAY()`\n- B9: `=NA()`"
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B8",
+       "accept": [
+        "TODAY()"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B9",
+       "accept": [
+        "NA()"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B9",
+       "expected": "#N/A",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p2t4",
+     "text": "On **Functions**, in **B10** use nested functions: the largest value of A5:A7 plus the smallest value of A5:A7.",
+     "solution": "1. Select B10.\n2. Type `=SUM(MAX(A5:A7),MIN(A5:A7))` and press Enter.",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Functions**, ở **B10** dùng hàm lồng nhau: giá trị lớn nhất của A5:A7 cộng giá trị nhỏ nhất của A5:A7.",
+       "solution": "1. Chọn ô B10.\n2. Gõ `=SUM(MAX(A5:A7),MIN(A5:A7))` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Functions",
+       "cell": "B10",
+       "expected": "48",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B10",
+       "accept": [
+        "MAX("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Functions",
+       "cell": "B10",
+       "accept": [
+        "MIN("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p2t5",
+     "text": "On **Errors**, in **B4:B9** write one formula per row that produces the error shown in column A (see the description in column C).",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=1/0`\n- B5: `=SUMMER(1,2)`\n- B6: `=365+\"try this\"`\n- B7: `=INDIRECT(\"A1048577\")`\n- B8: `=POWER(12,100000)`\n- B9: `=NA()`",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Errors**, ở **B4:B9** viết mỗi hàng một công thức tạo ra đúng lỗi ghi ở cột A (xem mô tả ở cột C).",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=1/0`\n- B5: `=SUMMER(1,2)`\n- B6: `=365+\"try this\"`\n- B7: `=INDIRECT(\"A1048577\")`\n- B8: `=POWER(12,100000)`\n- B9: `=NA()`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B4",
+       "expected": "#DIV/0!",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B5",
+       "expected": "#NAME?",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B6",
+       "expected": "#VALUE!",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B7",
+       "expected": "#REF!",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B8",
+       "expected": "#NUM!",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Errors",
+       "cell": "B9",
+       "expected": "#N/A",
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p2t6",
+     "text": "On **Fix**, cell **B4** shows #NAME?. Correct the formula so that it returns the sum of A4:A6.",
+     "solution": "1. Select B4 and press F2.\n2. Change the misspelled name SUMM to SUM: `=SUM(A4:A6)`.",
+     "objective": "MO-200 | Perform operations by using formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fix**, ô **B4** hiện #NAME?. Sửa công thức để trả về tổng của A4:A6.",
+       "solution": "1. Chọn B4 rồi nhấn F2.\n2. Sửa tên hàm sai SUMM thành SUM: `=SUM(A4:A6)`."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fix",
+       "cell": "B4",
+       "expected": "60",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fix",
+       "cell": "B4",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p2t7",
+     "text": "On **Fix**, cell **B5** shows #DIV/0!. Keep the division but make the cell show 0 instead of the error.",
+     "solution": "1. Select B5 and press F2.\n2. Wrap the formula: `=IFERROR(A4/(A5-20),0)`.",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fix**, ô **B5** hiện #DIV/0!. Giữ nguyên phép chia nhưng làm ô hiển thị 0 thay vì lỗi.",
+       "solution": "1. Chọn B5 rồi nhấn F2.\n2. Bọc công thức: `=IFERROR(A4/(A5-20),0)`."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fix",
+       "cell": "B5",
+       "expected": "0",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fix",
+       "cell": "B5",
+       "accept": [
+        "IFERROR("
+       ],
+       "points": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": "Aggregate functions",
+   "overview": "Use SUM, AVERAGE, MIN, MAX, COUNT, COUNTA and COUNTBLANK, and see how they behave with blanks, text and errors.",
+   "i18n": {
+    "vi": {
+     "title": "Các hàm tổng hợp",
+     "overview": "Dùng SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, COUNTBLANK và quan sát cách chúng xử lý ô trống, văn bản, lỗi."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Scores",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Scores",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Student",
+          "Math",
+          "Physics",
+          "Chemistry",
+          "Total",
+          "Average",
+          null,
+          "Summary",
+          "Value"
+         ],
+         [
+          "An",
+          8,
+          7,
+          9,
+          null,
+          null,
+          null,
+          "Highest Math mark",
+          null
+         ],
+         [
+          "Binh",
+          6,
+          null,
+          7,
+          null,
+          null,
+          null,
+          "Lowest Math mark",
+          null
+         ],
+         [
+          "Cuong",
+          9,
+          9,
+          10,
+          null,
+          null,
+          null,
+          "Physics marks entered",
+          null
+         ],
+         [
+          "Dung",
+          5,
+          6,
+          4,
+          null,
+          null,
+          null,
+          "Blank cells in B4:D11",
+          null
+         ],
+         [
+          "Em",
+          7,
+          8,
+          8,
+          null,
+          null,
+          null,
+          "Students listed",
+          null
+         ],
+         [
+          "Phuc",
+          10,
+          9,
+          9,
+          null,
+          null,
+          null,
+          "Average Physics mark",
+          null
+         ],
+         [
+          "Giang",
+          4,
+          5,
+          null,
+          null,
+          null,
+          null,
+          "Grand total of column E",
+          null
+         ],
+         [
+          "Hoa",
+          8,
+          8,
+          7,
+          null,
+          null,
+          null,
+          "Total of An (E4) plus 5 bonus points",
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:I3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Mixed data",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Mixed data",
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Data",
+          null,
+          "Function",
+          "Result"
+         ],
+         [
+          7,
+          null,
+          "Count the numbers in A4:A9",
+          null
+         ],
+         [
+          8,
+          null,
+          "Count the non-empty cells in A4:A9",
+          null
+         ],
+         [
+          "AB",
+          null,
+          "Count the empty cells in A4:A9",
+          null
+         ],
+         [
+          "=5/0",
+          null,
+          "Sum A4:A9, or show Check data if the result is an error",
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "=TRUE",
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p3t1",
+     "text": "On **Scores**, in **E4:E11** calculate the total of the three marks of each student.",
+     "solution": "1. Select E4.\n2. Type `=SUM(B4:D4)` and press Enter.\n3. Fill the formula down to E11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **E4:E11** tính tổng ba môn của từng học sinh.",
+       "solution": "1. Chọn ô E4.\n2. Gõ `=SUM(B4:D4)` rồi nhấn Enter.\n3. Điền công thức xuống đến E11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E4",
+       "expected": "24",
+       "points": 1,
+       "hint": "Formulas > AutoSum"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E5",
+       "expected": "13",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E10",
+       "expected": "9",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "E4",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t2",
+     "text": "On **Scores**, in **F4:F11** calculate the average mark of each student (blank cells must not be counted as zero).",
+     "solution": "1. Select F4.\n2. Type `=AVERAGE(B4:D4)` and press Enter.\n3. Fill the formula down to F11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **F4:F11** tính điểm trung bình của từng học sinh (ô trống không được tính là 0).",
+       "solution": "1. Chọn ô F4.\n2. Gõ `=AVERAGE(B4:D4)` rồi nhấn Enter.\n3. Điền công thức xuống đến F11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "F4",
+       "expected": "8",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "F5",
+       "expected": "6.5",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "F6",
+       "expected": "9.333333",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "F10",
+       "expected": "4.5",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "F4",
+       "accept": [
+        "AVERAGE("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t3",
+     "text": "On **Scores**, in **I4** find the highest Math mark and in **I5** the lowest Math mark.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- I4: `=MAX(B4:B11)`\n- I5: `=MIN(B4:B11)`",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **I4** tìm điểm Toán cao nhất và ở **I5** tìm điểm Toán thấp nhất.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- I4: `=MAX(B4:B11)`\n- I5: `=MIN(B4:B11)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I4",
+       "expected": "10",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I5",
+       "expected": "4",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I4",
+       "accept": [
+        "MAX("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I5",
+       "accept": [
+        "MIN("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t4",
+     "text": "On **Scores**, in **I6** count how many Physics marks were entered, in **I7** count the blank cells in B4:D11 and in **I8** count the non-empty cells in A4:A11.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- I6: `=COUNT(C4:C11)`\n- I7: `=COUNTBLANK(B4:D11)`\n- I8: `=COUNTA(A4:A11)`",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **I6** đếm số điểm Vật lý đã nhập, ở **I7** đếm số ô trống trong B4:D11 và ở **I8** đếm số ô không trống trong A4:A11.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- I6: `=COUNT(C4:C11)`\n- I7: `=COUNTBLANK(B4:D11)`\n- I8: `=COUNTA(A4:A11)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I6",
+       "expected": "7",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I6",
+       "accept": [
+        "COUNT("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I7",
+       "expected": "2",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I7",
+       "accept": [
+        "COUNTBLANK("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I8",
+       "expected": "8",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I8",
+       "accept": [
+        "COUNTA("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t5",
+     "text": "On **Scores**, in **I9** calculate the average Physics mark of the class.",
+     "solution": "1. Select I9.\n2. Type `=AVERAGE(C4:C11)` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **I9** tính điểm Vật lý trung bình của cả lớp.",
+       "solution": "1. Chọn ô I9.\n2. Gõ `=AVERAGE(C4:C11)` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I9",
+       "expected": "7.428571",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I9",
+       "accept": [
+        "AVERAGE("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t6",
+     "text": "On **Scores**, in **I10** calculate the grand total of column E and in **I11** use SUM with a cell reference and a constant: the total of An (E4) plus 5 bonus points.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- I10: `=SUM(E4:E11)`\n- I11: `=SUM(E4,5)`",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Scores**, ở **I10** tính tổng của cột E và ở **I11** dùng SUM với một tham chiếu ô và một hằng số: tổng của An (E4) cộng 5 điểm thưởng.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- I10: `=SUM(E4:E11)`\n- I11: `=SUM(E4,5)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I10",
+       "expected": "163",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I10",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "I11",
+       "expected": "29",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "I11",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t7",
+     "text": "On **Mixed data**, in **D4** count the numbers in A4:A9, in **D5** the non-empty cells and in **D6** the empty cells. Notice that these functions do not return an error although A7 contains one.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- D4: `=COUNT(A4:A9)`\n- D5: `=COUNTA(A4:A9)`\n- D6: `=COUNTBLANK(A4:A9)`",
+     "objective": "MO-200 | Calculate and transform data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Mixed data**, ở **D4** đếm số ô chứa số trong A4:A9, ở **D5** đếm ô không trống và ở **D6** đếm ô trống. Lưu ý các hàm này không trả về lỗi dù A7 đang chứa lỗi.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- D4: `=COUNT(A4:A9)`\n- D5: `=COUNTA(A4:A9)`\n- D6: `=COUNTBLANK(A4:A9)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Mixed data",
+       "cell": "D4",
+       "expected": "2",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Mixed data",
+       "cell": "D5",
+       "expected": "5",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Mixed data",
+       "cell": "D6",
+       "expected": "1",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Mixed data",
+       "cell": "D5",
+       "accept": [
+        "COUNTA("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p3t8",
+     "text": "On **Mixed data**, in **D7** sum A4:A9 but display the text Check data if the result is an error.",
+     "solution": "1. Select D7.\n2. Type `=IFERROR(SUM(A4:A9),\"Check data\")` and press Enter.",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Mixed data**, ở **D7** tính tổng A4:A9 nhưng hiển thị chữ Check data nếu kết quả bị lỗi.",
+       "solution": "1. Chọn ô D7.\n2. Gõ `=IFERROR(SUM(A4:A9),\"Check data\")` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Mixed data",
+       "cell": "D7",
+       "expected": "Check data",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Mixed data",
+       "cell": "D7",
+       "accept": [
+        "SUM("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Mixed data",
+       "cell": "D7",
+       "accept": [
+        "IFERROR("
+       ],
+       "points": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "title": "Cell references",
+   "overview": "Practise relative, absolute and mixed references (F4), and references to another worksheet.",
+   "i18n": {
+    "vi": {
+     "title": "Tham chiếu ô",
+     "overview": "Luyện tham chiếu tương đối, tuyệt đối, trộn (F4) và tham chiếu sang trang tính khác."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Tax",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Tax rate",
+          0.1,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Name",
+          "Value",
+          "Tax",
+          "Running total"
+         ],
+         [
+          "A",
+          700,
+          null,
+          null
+         ],
+         [
+          "B",
+          800,
+          null,
+          null
+         ],
+         [
+          "B",
+          1500,
+          null,
+          null
+         ],
+         [
+          "A",
+          1200,
+          null,
+          null
+         ],
+         [
+          "C",
+          500,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Multiply",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Multiplication table",
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "x",
+          12,
+          5,
+          30,
+          6
+         ],
+         [
+          4,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          7,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          9,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          11,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Relative",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          null,
+          3,
+          null,
+          null
+         ],
+         [
+          4,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          5
+         ],
+         [
+          null,
+          null,
+          6,
+          null
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Q1 Data",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Q1 Data",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Region",
+          "Sales"
+         ],
+         [
+          "North",
+          120
+         ],
+         [
+          "South",
+          80
+         ],
+         [
+          "East",
+          95
+         ],
+         [
+          "West",
+          60
+         ],
+         [
+          "Central",
+          145
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Summary",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Summary",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Total sales",
+          null
+         ],
+         [
+          "Highest sales",
+          null
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p4t1",
+     "text": "On **Tax**, in **C4:C8** calculate the tax = Value x the tax rate in B1. Use a reference that stays fixed when the formula is filled down.",
+     "solution": "1. Select C4.\n2. Type `=B4*` then click B1 and press F4 to make it absolute: `=B4*$B$1`, then press Enter.\n3. Fill the formula down to C8.",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Tax**, ở **C4:C8** tính thuế = Giá trị x thuế suất ở B1. Dùng tham chiếu cố định để không bị dịch chuyển khi điền công thức xuống.",
+       "solution": "1. Chọn C4.\n2. Gõ `=B4*` rồi bấm vào B1 và nhấn F4 để cố định: `=B4*$B$1`, sau đó nhấn Enter.\n3. Điền công thức xuống đến C8."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "C4",
+       "expected": "70",
+       "tolerance": 0.001,
+       "points": 1,
+       "hint": "F4 cycles through the reference types"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "C5",
+       "expected": "80",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "C6",
+       "expected": "150",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "C8",
+       "expected": "50",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Tax",
+       "cell": "C4",
+       "accept": [
+        "$B$1"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p4t2",
+     "text": "On **Tax**, in **D4:D8** calculate the running total of Value: each row sums from B4 down to the current row (fix only the start of the range).",
+     "solution": "1. Select D4.\n2. Type `=SUM($B$4:B4)` and press Enter.\n3. Fill the formula down to D8 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Tax**, ở **D4:D8** tính lũy kế của Giá trị: mỗi hàng cộng từ B4 đến hàng hiện tại (chỉ cố định đầu vùng).",
+       "solution": "1. Chọn ô D4.\n2. Gõ `=SUM($B$4:B4)` rồi nhấn Enter.\n3. Điền công thức xuống đến D8 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "D4",
+       "expected": "700",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "D6",
+       "expected": "3000",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tax",
+       "cell": "D8",
+       "expected": "4700",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Tax",
+       "cell": "D4",
+       "accept": [
+        "$B$4"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p4t3",
+     "text": "On **Multiply**, fill **B4:E7** with ONE formula (filled right and down) that multiplies the number in column A by the number in row 3. Use mixed references.",
+     "solution": "1. Select B4.\n2. Type `=$A4*B$3` and press Enter.\n3. Fill the formula right and down to E7 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Multiply**, điền **B4:E7** chỉ bằng MỘT công thức (điền sang phải và xuống dưới) nhân số ở cột A với số ở hàng 3. Dùng tham chiếu trộn.",
+       "solution": "1. Chọn ô B4.\n2. Gõ `=$A4*B$3` rồi nhấn Enter.\n3. Điền công thức sang phải và xuống đến E7 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Multiply",
+       "cell": "B4",
+       "expected": "48",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Multiply",
+       "cell": "D5",
+       "expected": "210",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Multiply",
+       "cell": "C6",
+       "expected": "45",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Multiply",
+       "cell": "E7",
+       "expected": "66",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Multiply",
+       "cell": "B4",
+       "accept": [
+        "$A4"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Multiply",
+       "cell": "B4",
+       "accept": [
+        "B$3"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p4t4",
+     "text": "On **Relative**, in **A1** add B1 and A2 (relative references), then copy A1 to **C3**. The copied formula must keep the same relative positions.",
+     "solution": "1. Select A1 and type `=B1+A2`, then press Enter.\n2. Copy A1 (Ctrl+C) and paste into C3 (Ctrl+V). The formula becomes `=D3+C4`.",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Relative**, ở **A1** cộng B1 và A2 (tham chiếu tương đối), sau đó sao chép A1 sang **C3**. Công thức sao chép phải giữ nguyên vị trí tương đối.",
+       "solution": "1. Chọn A1 và gõ `=B1+A2`, rồi nhấn Enter.\n2. Sao chép A1 (Ctrl+C) rồi dán vào C3 (Ctrl+V). Công thức trở thành `=D3+C4`."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Relative",
+       "cell": "A1",
+       "expected": "7",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Relative",
+       "cell": "C3",
+       "expected": "11",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Relative",
+       "cell": "C3",
+       "accept": [
+        "D3+C4"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p4t5",
+     "text": "On **Summary**, in **B3** total the Sales in **Q1 Data** (B4:B8) and in **B4** find the highest value of the same range, using references to the other worksheet.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B3: `=SUM('Q1 Data'!B4:B8)`\n- B4: `=MAX('Q1 Data'!B4:B8)`\n2. A sheet name that contains a space must be written between single quotes.",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Summary**, ở **B3** tính tổng Sales ở sheet **Q1 Data** (B4:B8) và ở **B4** tìm giá trị lớn nhất của cùng vùng đó, dùng tham chiếu sang trang tính khác.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B3: `=SUM('Q1 Data'!B4:B8)`\n- B4: `=MAX('Q1 Data'!B4:B8)`\n2. Tên trang tính có dấu cách phải đặt trong cặp dấu nháy đơn."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B3",
+       "expected": "500",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B4",
+       "expected": "145",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Summary",
+       "cell": "B3",
+       "accept": [
+        "'Q1 Data'!"
+       ],
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "title": "Named ranges",
+   "overview": "Create names with the Name Box and Name Manager and use them in formulas.",
+   "i18n": {
+    "vi": {
+     "title": "Tên vùng ô (Named Range)",
+     "overview": "Tạo tên bằng Name Box và Name Manager rồi dùng tên trong công thức."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Orders",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Orders",
+          null,
+          null,
+          null,
+          "Tax rate",
+          0.08,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Product",
+          "Sales",
+          "Tax",
+          null,
+          null,
+          null,
+          null,
+          "Summary",
+          "Value"
+         ],
+         [
+          "Laptop",
+          250,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Total sales",
+          null
+         ],
+         [
+          "Phone",
+          320,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Highest sale",
+          null
+         ],
+         [
+          "Tablet",
+          180,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Average sale",
+          null
+         ],
+         [
+          "Camera",
+          410,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Watch",
+          275,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Speaker",
+          390,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Mouse",
+          150,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:I3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p5t1",
+     "text": "On **Orders**, give the name **Sales** to the range **B4:B10** by using the Name Box.",
+     "solution": "1. Select B4:B10.\n2. Click the Name Box (left of the formula bar), type `Sales` and press Enter.",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Orders**, đặt tên **Sales** cho vùng **B4:B10** bằng Name Box.",
+       "solution": "1. Chọn B4:B10.\n2. Bấm vào Name Box (bên trái thanh công thức), gõ `Sales` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "definedName",
+       "expected": "Sales",
+       "range": "Orders!$B$4:$B$10",
+       "points": 2,
+       "hint": "Name Box"
+      }
+     ]
+    },
+    {
+     "id": "p5t2",
+     "text": "Give the name **TaxRate** to the cell **F1** with Name Manager (scope: Workbook).",
+     "solution": "1. Formulas > **Name Manager** > New.\n2. Name: `TaxRate`; Scope: Workbook; Refers to: `=Orders!$F$1`.\n3. Click OK.",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Đặt tên **TaxRate** cho ô **F1** bằng Name Manager (phạm vi: Workbook).",
+       "solution": "1. Formulas > **Name Manager** > New.\n2. Name: `TaxRate`; Scope: Workbook; Refers to: `=Orders!$F$1`.\n3. Bấm OK."
+      }
+     },
+     "checks": [
+      {
+       "type": "definedName",
+       "expected": "TaxRate",
+       "range": "Orders!$F$1",
+       "points": 2,
+       "hint": "Formulas > Name Manager"
+      }
+     ]
+    },
+    {
+     "id": "p5t3",
+     "text": "On **Orders**, in **C4:C10** calculate the tax of each product as Sales x TaxRate, using the defined name TaxRate in the formula.",
+     "solution": "1. Select C4.\n2. Type `=B4*TaxRate` and press Enter.\n3. Fill the formula down to C10 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Orders**, ở **C4:C10** tính thuế của từng sản phẩm = Sales x TaxRate, dùng tên đã đặt TaxRate trong công thức.",
+       "solution": "1. Chọn ô C4.\n2. Gõ `=B4*TaxRate` rồi nhấn Enter.\n3. Điền công thức xuống đến C10 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "C4",
+       "expected": "20",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "C7",
+       "expected": "32.8",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "C10",
+       "expected": "12",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Orders",
+       "cell": "C4",
+       "accept": [
+        "TaxRate"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p5t4",
+     "text": "On **Orders**, in **I4:I6** calculate the total, the highest value and the average of the named range Sales.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- I4: `=SUM(Sales)`\n- I5: `=MAX(Sales)`\n- I6: `=AVERAGE(Sales)`",
+     "objective": "MO-200 | Insert references in formulas",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Orders**, ở **I4:I6** tính tổng, giá trị lớn nhất và trung bình của vùng đã đặt tên Sales.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- I4: `=SUM(Sales)`\n- I5: `=MAX(Sales)`\n- I6: `=AVERAGE(Sales)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "I4",
+       "expected": "1975",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "I5",
+       "expected": "410",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Orders",
+       "cell": "I6",
+       "expected": "282.142857",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Orders",
+       "cell": "I4",
+       "accept": [
+        "Sales"
+       ],
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "title": "Excel tables and structured references",
+   "overview": "Create tables, use [@Column], table and column references, and see tables expand automatically.",
+   "i18n": {
+    "vi": {
+     "title": "Bảng Excel và tham chiếu có cấu trúc",
+     "overview": "Tạo bảng, dùng [@Cột], tham chiếu bảng/cột và quan sát bảng tự mở rộng."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Report",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Report",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Name",
+          "Month",
+          "Value",
+          "Tax",
+          null,
+          "Total value",
+          null
+         ],
+         [
+          "A",
+          "Jun",
+          700,
+          null,
+          null,
+          "Number of rows",
+          null
+         ],
+         [
+          "B",
+          "Jul",
+          800,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "B",
+          "Nov",
+          1500,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "A",
+          "Jan",
+          1200,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "C",
+          "Jul",
+          500,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Data",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Data",
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Amount",
+          "VAT",
+          "Share",
+          null,
+          "Average amount",
+          null
+         ],
+         [
+          80000,
+          null,
+          null,
+          null,
+          "Total of the Amount and VAT columns",
+          null
+         ],
+         [
+          55000,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          12000,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          100000,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          50000,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p6t1",
+     "text": "On **Report**, convert **A3:D8** into an Excel table that has headers and name the table **tblReport**.",
+     "solution": "1. Select any cell in A3:D8 and press Ctrl+T (tick My table has headers).\n2. Table Design > Table Name: `tblReport`.",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**, chuyển **A3:D8** thành bảng Excel có dòng tiêu đề và đặt tên bảng là **tblReport**.",
+       "solution": "1. Chọn một ô bất kỳ trong A3:D8 và nhấn Ctrl+T (tick My table has headers).\n2. Table Design > Table Name: `tblReport`."
+      }
+     },
+     "checks": [
+      {
+       "type": "tableProperty",
+       "sheet": "Report",
+       "property": "headerRow",
+       "value": "TRUE",
+       "points": 1,
+       "hint": "Insert > Table"
+      },
+      {
+       "type": "tableProperty",
+       "sheet": "Report",
+       "property": "name",
+       "value": "tblReport",
+       "points": 1.5
+      }
+     ]
+    },
+    {
+     "id": "p6t2",
+     "text": "On **Report**, in the **Tax** column calculate 10% of the Value of each row using a structured reference to the current row.",
+     "solution": "1. Select D4 (first data row of the Tax column).\n2. Type `=[@Value]*10%` and press Enter. Excel fills the whole column automatically.",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**, ở cột **Tax** tính 10% của Value ở từng hàng bằng tham chiếu có cấu trúc tới hàng hiện tại.",
+       "solution": "1. Chọn D4 (hàng dữ liệu đầu tiên của cột Tax).\n2. Gõ `=[@Value]*10%` rồi nhấn Enter. Excel tự điền cho cả cột."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "D4",
+       "expected": "70",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "D6",
+       "expected": "150",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "D8",
+       "expected": "50",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Report",
+       "cell": "D4",
+       "accept": [
+        "[@Value]"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p6t3",
+     "text": "On **Report**, add a new row directly below the table: Name D, Month Aug, Value 300. The table must expand and the Tax column must be filled automatically.",
+     "solution": "1. Click cell A9 (right below the table) and type D, Aug, 300 in A9:C9.\n2. The table expands to A3:D9 and D9 is calculated automatically.",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**, thêm một hàng mới ngay dưới bảng: Name D, Month Aug, Value 300. Bảng phải tự mở rộng và cột Tax phải tự điền.",
+       "solution": "1. Bấm vào ô A9 (ngay dưới bảng) và nhập D, Aug, 300 vào A9:C9.\n2. Bảng tự mở rộng thành A3:D9 và D9 tự được tính."
+      }
+     },
+     "checks": [
+      {
+       "type": "tableProperty",
+       "sheet": "Report",
+       "property": "ref",
+       "value": "A3:D9",
+       "points": 1.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "A9",
+       "expected": "D",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "C9",
+       "expected": "300",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "D9",
+       "expected": "30",
+       "tolerance": 0.001,
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p6t4",
+     "text": "On **Report**, in **G3** total the Value column of the table and in **G4** count the rows (use the Name column), both with structured references to the table.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- G3: `=SUM(tblReport[Value])`\n- G4: `=COUNTA(tblReport[Name])`",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**, ở **G3** tính tổng cột Value của bảng và ở **G4** đếm số hàng (dùng cột Name), cả hai đều dùng tham chiếu có cấu trúc.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- G3: `=SUM(tblReport[Value])`\n- G4: `=COUNTA(tblReport[Name])`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "G3",
+       "expected": "5000",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Report",
+       "cell": "G3",
+       "accept": [
+        "tblReport[Value]"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Report",
+       "cell": "G4",
+       "expected": "6",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Report",
+       "cell": "G4",
+       "accept": [
+        "tblReport[Name]"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p6t5",
+     "text": "On **Data**, convert **A3:C8** into an Excel table that has headers and name it **tblData**.",
+     "solution": "1. Select a cell in A3:C8 and press Ctrl+T (tick My table has headers).\n2. Table Design > Table Name: `tblData`.",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Data**, chuyển **A3:C8** thành bảng Excel có dòng tiêu đề và đặt tên là **tblData**.",
+       "solution": "1. Chọn một ô trong A3:C8 và nhấn Ctrl+T (tick My table has headers).\n2. Table Design > Table Name: `tblData`."
+      }
+     },
+     "checks": [
+      {
+       "type": "tableProperty",
+       "sheet": "Data",
+       "property": "headerRow",
+       "value": "TRUE",
+       "points": 1
+      },
+      {
+       "type": "tableProperty",
+       "sheet": "Data",
+       "property": "name",
+       "value": "tblData",
+       "points": 1.5
+      }
+     ]
+    },
+    {
+     "id": "p6t6",
+     "text": "On **Data**, in the **VAT** column calculate 10% of Amount, and in the **Share** column calculate the Amount of the row divided by the total of the whole Amount column.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=[@Amount]*10%`\n- C4: `=[@Amount]/SUM(tblData[Amount])`\n2. Excel fills each column automatically.",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Data**, ở cột **VAT** tính 10% của Amount, và ở cột **Share** tính Amount của hàng chia cho tổng của cả cột Amount.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=[@Amount]*10%`\n- C4: `=[@Amount]/SUM(tblData[Amount])`\n2. Excel tự điền xuống cho cả cột."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "B4",
+       "expected": "8000",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "B6",
+       "expected": "1200",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "B7",
+       "expected": "10000",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Data",
+       "cell": "B4",
+       "accept": [
+        "[@Amount]"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "C4",
+       "expected": "0.26936",
+       "tolerance": 0.0001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "C6",
+       "expected": "0.040404",
+       "tolerance": 0.0001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "C7",
+       "expected": "0.3367",
+       "tolerance": 0.0001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Data",
+       "cell": "C4",
+       "accept": [
+        "tblData[Amount]"
+       ],
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p6t7",
+     "text": "On **Data**, in **F3** calculate the average of the Amount column and in **F4** the total of the two adjacent columns Amount and VAT, using structured references.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- F3: `=AVERAGE(tblData[Amount])`\n- F4: `=SUM(tblData[[Amount]:[VAT]])`",
+     "objective": "MO-200 | Create and manage tables",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Data**, ở **F3** tính trung bình cột Amount và ở **F4** tính tổng của hai cột liền kề Amount và VAT, dùng tham chiếu có cấu trúc.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- F3: `=AVERAGE(tblData[Amount])`\n- F4: `=SUM(tblData[[Amount]:[VAT]])`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "F3",
+       "expected": "59400",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Data",
+       "cell": "F3",
+       "accept": [
+        "tblData[Amount]"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Data",
+       "cell": "F4",
+       "expected": "326700",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Data",
+       "cell": "F4",
+       "accept": [
+        "tblData[[Amount]:[VAT]]"
+       ],
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "title": "IF, IFS and logical functions",
+   "overview": "Use IF, nested IF, IFS with a TRUE fallback, AND, OR, NOT and XOR.",
+   "i18n": {
+    "vi": {
+     "title": "Hàm IF, IFS và các hàm logic",
+     "overview": "Dùng IF, IF lồng nhau, IFS có nhánh TRUE cuối, AND, OR, NOT và XOR."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Grades",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Grades",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Student",
+          "Score",
+          "Attendance",
+          "Result",
+          "Grade",
+          "Level",
+          "Scholarship",
+          "Warning",
+          "Retake",
+          "One condition"
+         ],
+         [
+          "An",
+          9,
+          95,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Binh",
+          4.5,
+          80,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Cuong",
+          7,
+          100,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Dung",
+          5,
+          70,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Em",
+          8.5,
+          90,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Phuc",
+          3,
+          60,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Giang",
+          6.5,
+          92,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Hoa",
+          10,
+          98,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:J3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Levels",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Levels",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Value",
+          "Level"
+         ],
+         [
+          10,
+          null
+         ],
+         [
+          3,
+          null
+         ],
+         [
+          6,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Discount",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Discount",
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null
+         ],
+         [
+          "Order total",
+          "Label",
+          "Final"
+         ],
+         [
+          30,
+          null,
+          null
+         ],
+         [
+          80,
+          null,
+          null
+         ],
+         [
+          50,
+          null,
+          null
+         ],
+         [
+          120,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p7t1",
+     "text": "On **Grades**, in **D4:D11** show Pass when Score is 5 or more, otherwise Fail.",
+     "solution": "1. Select D4.\n2. Type `=IF(B4>=5,\"Pass\",\"Fail\")` and press Enter.\n3. Fill the formula down to D11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **D4:D11** hiển thị Pass khi Score từ 5 trở lên, ngược lại hiển thị Fail.",
+       "solution": "1. Chọn ô D4.\n2. Gõ `=IF(B4>=5,\"Pass\",\"Fail\")` rồi nhấn Enter.\n3. Điền công thức xuống đến D11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "D4",
+       "expected": "Pass",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "D5",
+       "expected": "Fail",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "D7",
+       "expected": "Pass",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "D9",
+       "expected": "Fail",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "D4",
+       "accept": [
+        "IF("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t2",
+     "text": "On **Grades**, in **E4:E11** use nested IF to give a grade: A when Score is 8 or more, B when 6.5 or more, C when 5 or more, otherwise D.",
+     "solution": "1. Select E4.\n2. Type `=IF(B4>=8,\"A\",IF(B4>=6.5,\"B\",IF(B4>=5,\"C\",\"D\")))` and press Enter.\n3. Fill the formula down to E11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **E4:E11** dùng IF lồng nhau để xếp loại: A khi Score từ 8, B khi từ 6.5, C khi từ 5, còn lại là D.",
+       "solution": "1. Chọn ô E4.\n2. Gõ `=IF(B4>=8,\"A\",IF(B4>=6.5,\"B\",IF(B4>=5,\"C\",\"D\")))` rồi nhấn Enter.\n3. Điền công thức xuống đến E11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "E4",
+       "expected": "A",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "E5",
+       "expected": "D",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "E7",
+       "expected": "C",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "E10",
+       "expected": "B",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "E4",
+       "accept": [
+        "IF("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t3",
+     "text": "On **Grades**, in **F4:F11** use IFS to give a level: Excellent when Score is 9 or more, Good when 7 or more, Average when 5 or more, otherwise Weak. The formula must never return #N/A.",
+     "solution": "1. Select F4.\n2. Type `=IFS(B4>=9,\"Excellent\",B4>=7,\"Good\",B4>=5,\"Average\",TRUE,\"Weak\")` and press Enter.\n3. Fill the formula down to F11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **F4:F11** dùng IFS để xếp mức: Excellent khi Score từ 9, Good khi từ 7, Average khi từ 5, còn lại là Weak. Công thức không bao giờ được trả về #N/A.",
+       "solution": "1. Chọn ô F4.\n2. Gõ `=IFS(B4>=9,\"Excellent\",B4>=7,\"Good\",B4>=5,\"Average\",TRUE,\"Weak\")` rồi nhấn Enter.\n3. Điền công thức xuống đến F11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "F4",
+       "expected": "Excellent",
+       "points": 0.5,
+       "hint": "Use TRUE as the last condition"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "F5",
+       "expected": "Weak",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "F6",
+       "expected": "Good",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "F7",
+       "expected": "Average",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "F10",
+       "expected": "Average",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "F4",
+       "accept": [
+        "IFS("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "F4",
+       "accept": [
+        "TRUE"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t4",
+     "text": "On **Grades**, in **G4:G11** show Yes for a scholarship only when Score is 8 or more AND Attendance is 90 or more, otherwise No.",
+     "solution": "1. Select G4.\n2. Type `=IF(AND(B4>=8,C4>=90),\"Yes\",\"No\")` and press Enter.\n3. Fill the formula down to G11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **G4:G11** hiển thị Yes cho học bổng chỉ khi Score từ 8 trở lên VÀ Attendance từ 90 trở lên, ngược lại hiển thị No.",
+       "solution": "1. Chọn ô G4.\n2. Gõ `=IF(AND(B4>=8,C4>=90),\"Yes\",\"No\")` rồi nhấn Enter.\n3. Điền công thức xuống đến G11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "G4",
+       "expected": "Yes",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "G5",
+       "expected": "No",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "G8",
+       "expected": "Yes",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "G10",
+       "expected": "No",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "G11",
+       "expected": "Yes",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "G4",
+       "accept": [
+        "AND("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t5",
+     "text": "On **Grades**, in **H4:H11** show Warning when Score is lower than 5 OR Attendance is lower than 75, otherwise OK.",
+     "solution": "1. Select H4.\n2. Type `=IF(OR(B4<5,C4<75),\"Warning\",\"OK\")` and press Enter.\n3. Fill the formula down to H11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **H4:H11** hiển thị Warning khi Score thấp hơn 5 HOẶC Attendance thấp hơn 75, ngược lại hiển thị OK.",
+       "solution": "1. Chọn ô H4.\n2. Gõ `=IF(OR(B4<5,C4<75),\"Warning\",\"OK\")` rồi nhấn Enter.\n3. Điền công thức xuống đến H11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "H4",
+       "expected": "OK",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "H5",
+       "expected": "Warning",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "H7",
+       "expected": "Warning",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "H10",
+       "expected": "OK",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "H4",
+       "accept": [
+        "OR("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t6",
+     "text": "On **Grades**, in **I4:I11** return TRUE when the student must retake the exam, that is when Result is NOT Pass (use NOT).",
+     "solution": "1. Select I4.\n2. Type `=NOT(D4=\"Pass\")` and press Enter.\n3. Fill the formula down to I11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **I4:I11** trả về TRUE khi học sinh phải thi lại, tức là khi Result KHÔNG phải Pass (dùng NOT).",
+       "solution": "1. Chọn ô I4.\n2. Gõ `=NOT(D4=\"Pass\")` rồi nhấn Enter.\n3. Điền công thức xuống đến I11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "I4",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "I5",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "I9",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "I11",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "I4",
+       "accept": [
+        "NOT("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t7",
+     "text": "On **Grades**, in **J4:J11** return TRUE only when exactly one of these is true: Score is 8 or more, Attendance is 90 or more (use XOR).",
+     "solution": "1. Select J4.\n2. Type `=XOR(B4>=8,C4>=90)` and press Enter.\n3. Fill the formula down to J11 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Grades**, ở **J4:J11** chỉ trả về TRUE khi đúng một trong hai điều kiện thỏa mãn: Score từ 8 trở lên, Attendance từ 90 trở lên (dùng XOR).",
+       "solution": "1. Chọn ô J4.\n2. Gõ `=XOR(B4>=8,C4>=90)` rồi nhấn Enter.\n3. Điền công thức xuống đến J11 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "J4",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "J5",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "J6",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "J10",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "J11",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "J4",
+       "accept": [
+        "XOR("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t8",
+     "text": "On **Levels**, in **B4:B6** use IFS: Level1 when Value/3 equals 1, Level2 when Value/3 equals 2, and Other in every remaining case.",
+     "solution": "1. Select B4.\n2. Type `=IFS(A4/3=1,\"Level1\",A4/3=2,\"Level2\",TRUE,\"Other\")` and press Enter.\n3. Fill the formula down to B6 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Levels**, ở **B4:B6** dùng IFS: Level1 khi Value/3 bằng 1, Level2 khi Value/3 bằng 2, và Other cho mọi trường hợp còn lại.",
+       "solution": "1. Chọn ô B4.\n2. Gõ `=IFS(A4/3=1,\"Level1\",A4/3=2,\"Level2\",TRUE,\"Other\")` rồi nhấn Enter.\n3. Điền công thức xuống đến B6 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Levels",
+       "cell": "B4",
+       "expected": "Other",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Levels",
+       "cell": "B5",
+       "expected": "Level1",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Levels",
+       "cell": "B6",
+       "expected": "Level2",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Levels",
+       "cell": "B4",
+       "accept": [
+        "IFS("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Levels",
+       "cell": "B4",
+       "accept": [
+        "TRUE"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p7t9",
+     "text": "On **Discount**, in **B4:B7** show the text Discount when the order total is greater than 50, otherwise empty text.",
+     "solution": "1. Select B4.\n2. Type `=IF(A4>50,\"Discount\",\"\")` and press Enter.\n3. Fill the formula down to B7 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Discount**, ở **B4:B7** hiển thị chữ Discount khi tổng đơn hàng lớn hơn 50, ngược lại hiển thị văn bản rỗng.",
+       "solution": "1. Chọn ô B4.\n2. Gõ `=IF(A4>50,\"Discount\",\"\")` rồi nhấn Enter.\n3. Điền công thức xuống đến B7 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Discount",
+       "cell": "B4",
+       "property": "hasFormula",
+       "value": "true",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "B5",
+       "expected": "Discount",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Discount",
+       "cell": "B6",
+       "property": "hasFormula",
+       "value": "true",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "B7",
+       "expected": "Discount",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p7t10",
+     "text": "On **Discount**, in **C4:C7** calculate the final amount: 90% of the order total when it is greater than 50, otherwise the order total itself (use a formula as the value returned by IF).",
+     "solution": "1. Select C4.\n2. Type `=IF(A4>50,A4*0.9,A4)` and press Enter.\n3. Fill the formula down to C7 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Discount**, ở **C4:C7** tính số tiền cuối cùng: 90% tổng đơn hàng khi lớn hơn 50, ngược lại giữ nguyên tổng đơn (dùng công thức làm giá trị trả về của IF).",
+       "solution": "1. Chọn ô C4.\n2. Gõ `=IF(A4>50,A4*0.9,A4)` rồi nhấn Enter.\n3. Điền công thức xuống đến C7 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "C4",
+       "expected": "30",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "C5",
+       "expected": "72",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "C6",
+       "expected": "50",
+       "tolerance": 0.001,
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Discount",
+       "cell": "C7",
+       "expected": "108",
+       "tolerance": 0.001,
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "title": "IS functions and IFERROR",
+   "overview": "Test values with the IS functions and handle errors with IFERROR.",
+   "i18n": {
+    "vi": {
+     "title": "Các hàm kiểm tra IS và IFERROR",
+     "overview": "Kiểm tra giá trị bằng các hàm IS và xử lý lỗi bằng IFERROR."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Check",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Check",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Value",
+          "ISNUMBER",
+          "ISTEXT",
+          "ISBLANK",
+          "ISERROR",
+          "ISNA",
+          "ISERR",
+          "Kind",
+          "Even?"
+         ],
+         [
+          7,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "AB",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "=5/0",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          2,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "=NA()",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:I3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Safe",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Safe division",
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null
+         ],
+         [
+          "Numerator",
+          "Denominator",
+          "Ratio"
+         ],
+         [
+          10,
+          2,
+          null
+         ],
+         [
+          7,
+          0,
+          null
+         ],
+         [
+          9,
+          3,
+          null
+         ],
+         [
+          5,
+          "x",
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Logic",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Logic",
+          null
+         ],
+         [
+          null,
+          null
+         ],
+         [
+          "Input",
+          "Result"
+         ],
+         [
+          "abc",
+          null
+         ],
+         [
+          5,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p8t1",
+     "text": "On **Check**, fill **B4:E9** with the functions named in the headers (ISNUMBER, ISTEXT, ISBLANK, ISERROR), each testing the value in column A of the same row.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- B4: `=ISNUMBER(A4)`\n- C4: `=ISTEXT(A4)`\n- D4: `=ISBLANK(A4)`\n- E4: `=ISERROR(A4)`\n2. Select B4:E4 and fill down to row 9.",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Check**, điền **B4:E9** bằng các hàm ghi ở tiêu đề (ISNUMBER, ISTEXT, ISBLANK, ISERROR), mỗi hàm kiểm tra giá trị ở cột A cùng hàng.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- B4: `=ISNUMBER(A4)`\n- C4: `=ISTEXT(A4)`\n- D4: `=ISBLANK(A4)`\n- E4: `=ISERROR(A4)`\n2. Chọn B4:E4 và điền xuống hàng 9."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "B4",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5,
+       "hint": "Formulas > Logical / Information"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "B6",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "C5",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "D7",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "E6",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "E9",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "B4",
+       "accept": [
+        "ISNUMBER("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "D4",
+       "accept": [
+        "ISBLANK("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p8t2",
+     "text": "On **Check**, fill **F4:G9** with ISNA and ISERR. Notice that #N/A counts as an error for ISNA but not for ISERR.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- F4: `=ISNA(A4)`\n- G4: `=ISERR(A4)`\n2. Select F4:G4 and fill down to row 9.",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Check**, điền **F4:G9** bằng ISNA và ISERR. Lưu ý #N/A là lỗi đối với ISNA nhưng không phải lỗi đối với ISERR.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- F4: `=ISNA(A4)`\n- G4: `=ISERR(A4)`\n2. Chọn F4:G4 và điền xuống hàng 9."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "F9",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "F6",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "G6",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "G9",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "F4",
+       "accept": [
+        "ISNA("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "G4",
+       "accept": [
+        "ISERR("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p8t3",
+     "text": "On **Check**, in **I4** and **I8** test whether the number in A4 and A8 is even.",
+     "solution": "1. Type each formula in its cell and press Enter:\n- I4: `=ISEVEN(A4)`\n- I8: `=ISEVEN(A8)`",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Check**, ở **I4** và **I8** kiểm tra xem số ở A4 và A8 có chẵn hay không.",
+       "solution": "1. Gõ từng công thức vào ô tương ứng rồi nhấn Enter:\n- I4: `=ISEVEN(A4)`\n- I8: `=ISEVEN(A8)`"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "I4",
+       "accept": [
+        "FALSE",
+        "False"
+       ],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "I8",
+       "accept": [
+        "TRUE",
+        "True"
+       ],
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "I4",
+       "accept": [
+        "ISEVEN("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p8t4",
+     "text": "On **Check**, in **H4:H9** show Number when the value is a number, Text when it is a text, and Other in every other case (nested IF with ISNUMBER and ISTEXT).",
+     "solution": "1. Select H4.\n2. Type `=IF(ISNUMBER(A4),\"Number\",IF(ISTEXT(A4),\"Text\",\"Other\"))` and press Enter.\n3. Fill the formula down to H9 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Check**, ở **H4:H9** hiển thị Number khi giá trị là số, Text khi là văn bản, và Other cho các trường hợp còn lại (IF lồng ISNUMBER và ISTEXT).",
+       "solution": "1. Chọn ô H4.\n2. Gõ `=IF(ISNUMBER(A4),\"Number\",IF(ISTEXT(A4),\"Text\",\"Other\"))` rồi nhấn Enter.\n3. Điền công thức xuống đến H9 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "H4",
+       "expected": "Number",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "H5",
+       "expected": "Text",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "H6",
+       "expected": "Other",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "H7",
+       "expected": "Other",
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Check",
+       "cell": "H9",
+       "expected": "Other",
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "H4",
+       "accept": [
+        "ISNUMBER("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Check",
+       "cell": "H4",
+       "accept": [
+        "ISTEXT("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p8t5",
+     "text": "On **Safe**, in **C4:C7** divide Numerator by Denominator and show the text Check data instead of any error.",
+     "solution": "1. Select C4.\n2. Type `=IFERROR(A4/B4,\"Check data\")` and press Enter.\n3. Fill the formula down to C7 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Safe**, ở **C4:C7** chia Numerator cho Denominator và hiển thị chữ Check data thay cho mọi lỗi.",
+       "solution": "1. Chọn ô C4.\n2. Gõ `=IFERROR(A4/B4,\"Check data\")` rồi nhấn Enter.\n3. Điền công thức xuống đến C7 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Safe",
+       "cell": "C4",
+       "expected": "5",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Safe",
+       "cell": "C5",
+       "expected": "Check data",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Safe",
+       "cell": "C6",
+       "expected": "3",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Safe",
+       "cell": "C7",
+       "expected": "Check data",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Safe",
+       "cell": "C4",
+       "accept": [
+        "IFERROR("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p8t6",
+     "text": "On **Logic**, in **B4:B5** use IF directly on the value in column A (return 1 if true, 0 if false). A text such as abc cannot be converted to TRUE/FALSE, so show Not logical when IF produces an error.",
+     "solution": "1. Select B4.\n2. Type `=IFERROR(IF(A4,1,0),\"Not logical\")` and press Enter.\n3. Fill the formula down to B5 (drag or double-click the fill handle).",
+     "objective": "MO-200 | Perform logical operations by using functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Logic**, ở **B4:B5** dùng IF trực tiếp trên giá trị ở cột A (đúng trả về 1, sai trả về 0). Văn bản như abc không thể chuyển thành TRUE/FALSE nên hãy hiển thị Not logical khi IF bị lỗi.",
+       "solution": "1. Chọn ô B4.\n2. Gõ `=IFERROR(IF(A4,1,0),\"Not logical\")` rồi nhấn Enter.\n3. Điền công thức xuống đến B5 (kéo hoặc nháy đúp vào fill handle)."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Logic",
+       "cell": "B4",
+       "expected": "Not logical",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Logic",
+       "cell": "B5",
+       "expected": "1",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Logic",
+       "cell": "B4",
+       "accept": [
+        "IFERROR("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Logic",
+       "cell": "B4",
+       "accept": [
+        "IF(A4"
+       ],
+       "points": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "title": "SORT and UNIQUE (dynamic arrays)",
+   "overview": "Use the dynamic array functions SORT and UNIQUE, nest them and fix a #SPILL! error.",
+   "i18n": {
+    "vi": {
+     "title": "Hàm SORT và UNIQUE (mảng động)",
+     "overview": "Dùng hàm mảng động SORT và UNIQUE, lồng chúng với nhau và xử lý lỗi #SPILL!."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Fruits",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Fruits",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Fruit",
+          null,
+          "SORT",
+          null,
+          "UNIQUE",
+          null,
+          "SORT desc",
+          null,
+          "SORT + UNIQUE",
+          null,
+          "Spill test"
+         ],
+         [
+          "Orange",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Apple",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Orange",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "blocker"
+         ],
+         [
+          "Banana",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Apple",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Grape",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:K3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Ranking",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         [
+          "Ranking",
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         [
+          "Name",
+          "Score",
+          null,
+          "Top scores",
+          null
+         ],
+         [
+          "Ann",
+          70,
+          null,
+          null,
+          null
+         ],
+         [
+          "Bob",
+          95,
+          null,
+          null,
+          null
+         ],
+         [
+          "Cid",
+          82,
+          null,
+          null,
+          null
+         ],
+         [
+          "Dan",
+          60,
+          null,
+          null,
+          null
+         ],
+         [
+          "Eli",
+          88,
+          null,
+          null,
+          null
+         ]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p9t1",
+     "text": "On **Fruits**, in **C4** sort the list in A4:A9 in ascending order with ONE formula that spills into the cells below.",
+     "solution": "1. Select C4.\n2. Type `=SORT(A4:A9)` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fruits**, ở **C4** sắp xếp danh sách A4:A9 tăng dần bằng MỘT công thức tự tràn xuống các ô bên dưới.",
+       "solution": "1. Chọn ô C4.\n2. Gõ `=SORT(A4:A9)` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "C4",
+       "expected": "Apple",
+       "points": 1,
+       "hint": "Leave the cells below empty so the result can spill"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "C6",
+       "expected": "Banana",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "C9",
+       "expected": "Orange",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "C4",
+       "accept": [
+        "SORT("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p9t2",
+     "text": "On **Fruits**, in **E4** return the unique values of A4:A9 (each value once, in order of appearance).",
+     "solution": "1. Select E4.\n2. Type `=UNIQUE(A4:A9)` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fruits**, ở **E4** trả về các giá trị không trùng lặp của A4:A9 (mỗi giá trị một lần, theo thứ tự xuất hiện).",
+       "solution": "1. Chọn ô E4.\n2. Gõ `=UNIQUE(A4:A9)` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "E4",
+       "expected": "Orange",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "E5",
+       "expected": "Apple",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "E7",
+       "expected": "Grape",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "E4",
+       "accept": [
+        "UNIQUE("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p9t3",
+     "text": "On **Fruits**, in **G4** sort A4:A9 in descending order (use the optional arguments of SORT).",
+     "solution": "1. Select G4.\n2. Type `=SORT(A4:A9,1,-1)` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fruits**, ở **G4** sắp xếp A4:A9 giảm dần (dùng các tham số tùy chọn của SORT).",
+       "solution": "1. Chọn ô G4.\n2. Gõ `=SORT(A4:A9,1,-1)` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "G4",
+       "expected": "Orange",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "G6",
+       "expected": "Grape",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "G9",
+       "expected": "Apple",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "G4",
+       "accept": [
+        "-1"
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p9t4",
+     "text": "On **Fruits**, in **I4** return the unique values of A4:A9 already sorted in ascending order (nest UNIQUE inside SORT).",
+     "solution": "1. Select I4.\n2. Type `=SORT(UNIQUE(A4:A9))` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fruits**, ở **I4** trả về các giá trị không trùng của A4:A9 đã sắp xếp tăng dần (lồng UNIQUE vào trong SORT).",
+       "solution": "1. Chọn ô I4.\n2. Gõ `=SORT(UNIQUE(A4:A9))` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "I4",
+       "expected": "Apple",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "I5",
+       "expected": "Banana",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "I7",
+       "expected": "Orange",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "I4",
+       "accept": [
+        "SORT("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "I4",
+       "accept": [
+        "UNIQUE("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p9t5",
+     "text": "On **Fruits**, in **K4** enter =SORT(UNIQUE(A4:A9)). It shows #SPILL! because another cell blocks the spill range; remove the blocking content so the four sorted unique values appear in K4:K7.",
+     "solution": "1. Select K4, type `=SORT(UNIQUE(A4:A9))` and press Enter (it shows #SPILL!).\n2. Clear the blocking cell K6.\n3. The result spills into K4:K7.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Fruits**, ở **K4** nhập =SORT(UNIQUE(A4:A9)). Công thức báo #SPILL! vì có ô khác chặn vùng tràn; hãy xóa nội dung đang chặn để bốn giá trị không trùng đã sắp xếp hiện ở K4:K7.",
+       "solution": "1. Chọn K4, gõ `=SORT(UNIQUE(A4:A9))` rồi nhấn Enter (hiện #SPILL!).\n2. Xóa ô đang chặn K6.\n3. Kết quả tràn ra K4:K7."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "K4",
+       "expected": "Apple",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "K6",
+       "expected": "Grape",
+       "points": 1.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Fruits",
+       "cell": "K7",
+       "expected": "Orange",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Fruits",
+       "cell": "K4",
+       "accept": [
+        "SORT(UNIQUE("
+       ],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p9t6",
+     "text": "On **Ranking**, in **D4** sort the table A4:B8 by the Score column in descending order with one formula (the result spills into D4:E8).",
+     "solution": "1. Select D4.\n2. Type `=SORT(A4:B8,2,-1)` and press Enter.",
+     "objective": "MO-200 | Calculate and transform data by using dynamic array functions",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Ranking**, ở **D4** sắp xếp bảng A4:B8 theo cột Score giảm dần bằng một công thức (kết quả tràn vào D4:E8).",
+       "solution": "1. Chọn ô D4.\n2. Gõ `=SORT(A4:B8,2,-1)` rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Ranking",
+       "cell": "D4",
+       "expected": "Bob",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Ranking",
+       "cell": "E4",
+       "expected": "95",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Ranking",
+       "cell": "D6",
+       "expected": "Cid",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Ranking",
+       "cell": "E8",
+       "expected": "60",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Ranking",
+       "cell": "D4",
+       "accept": [
+        "SORT("
+       ],
+       "points": 0.5
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Ranking",
+       "cell": "D4",
+       "accept": [
+        "-1"
+       ],
+       "points": 0.5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "id": "buoi1-nhap-lieu-mini",
+ "title": "Session 1 - Data entry (mini)",
+ "durationMinutes": 15,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 1 - Nhập liệu (mini)"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Contact list",
+   "overview": "Practice basic data entry on the Contacts worksheet.",
+   "i18n": {
+    "vi": {
+     "title": "Danh sách liên lạc",
+     "overview": "Luyện nhập liệu cơ bản trên worksheet Contacts."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Contacts",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Class contacts", null, null, null, null, null, null, null, null, null, null],
+         [null, null, null, null, null, null, null, null, null, null, null],
+         ["Name", "City", "Age", null, null, null, null, null, null, null, "old"],
+         ["Xuan", "Hanoi", 22, null, null, null, null, null, null, null, "temp"],
+         ["Khanh", "Cantho", 25, null, null, null, null, null, null, null, "x1"],
+         ["Vinh", "Hue", 29, null, null, null, null, null, null, null, "x2"],
+         ["Quang", "Danang", 30, null, null, null, null, null, null, null, null],
+         ["Trang", "Haiphong", 21, null, null, null, null, null, null, null, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "On the **Contacts** worksheet, enter the following values: **A9**: Phuc; **B9**: Saigon; **C9**: 20.",
+     "solution": "1. Select each cell.\n2. Type the value and press Enter.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Contacts**, nhập các giá trị sau: **A9**: Phuc; **B9**: Saigon; **C9**: 20.",
+       "solution": "1. Chọn từng ô.\n2. Gõ giá trị rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "A9",
+       "expected": "Phuc",
+       "points": 1,
+       "hint": "Type the value exactly as shown"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "B9",
+       "expected": "Saigon",
+       "points": 1,
+       "hint": "Type the value exactly as shown"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "C9",
+       "expected": "20",
+       "points": 1,
+       "hint": "Type the value exactly as shown"
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On the **Contacts** worksheet, use **AutoFill** to complete **E3:E14** with the month names January to December.",
+     "solution": "1. Type the first value in E3.\n2. Drag the fill handle down to E14.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Contacts**, dùng **AutoFill** điền đầy **E3:E14** với tên các tháng từ January đến December.",
+       "solution": "1. Gõ giá trị đầu vào E3.\n2. Kéo nút fill handle xuống E14."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "E3",
+       "expected": "January",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "E9",
+       "expected": "July",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "E14",
+       "expected": "December",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "In cell **G3** of **Contacts**, enter the code **00361** so that the leading zeros are kept (the cell must contain text).",
+     "solution": "1. Select the cell > Home > Number format > **Text**.\n2. Type the code.\n(or type an apostrophe ' first)",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **G3** của **Contacts**, nhập mã **00361** sao cho giữ nguyên các số 0 đứng đầu (ô phải chứa văn bản).",
+       "solution": "1. Chọn ô > Home > Number format > **Text**.\n2. Gõ mã.\n(hoặc gõ dấu nháy ' trước mã)"
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "G3",
+       "expected": "00361",
+       "points": 2,
+       "hint": "Format the cell as Text first, or type an apostrophe before the code"
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "Delete all the data in **K3:K6** on **Contacts** (keep the rest of the worksheet).",
+     "solution": "1. Select the range.\n2. Press **Delete**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Xóa toàn bộ dữ liệu trong **K3:K6** trên **Contacts** (giữ nguyên phần còn lại).",
+       "solution": "1. Chọn vùng.\n2. Nhấn **Delete**."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Contacts",
+       "range": "K3:K6",
+       "property": "count",
+       "value": "0",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "On the **Contacts** worksheet, enter the following values: **A11**: Total people; **C11**: 5.",
+     "solution": "1. Select each cell.\n2. Type the value and press Enter.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Contacts**, nhập các giá trị sau: **A11**: Total people; **C11**: 5.",
+       "solution": "1. Chọn từng ô.\n2. Gõ giá trị rồi nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "A11",
+       "expected": "Total people",
+       "points": 1,
+       "hint": "Type the value exactly as shown"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Contacts",
+       "cell": "C11",
+       "expected": "5",
+       "points": 1,
+       "hint": "Type the value exactly as shown"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

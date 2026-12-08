@@ -1,0 +1,423 @@
+{
+ "id": "buoi4-thi-dua-quan-ly-du-lieu",
+ "title": "Session 4 - Data management challenge",
+ "durationMinutes": 35,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 4 - Thi đua quản lý dữ liệu"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Data management challenge",
+   "overview": "Manage data on the Sort, Clean, Dups, View and Rules worksheets.",
+   "i18n": {
+    "vi": {
+     "title": "Thi đua quản lý dữ liệu",
+     "overview": "Quản lý dữ liệu trên các worksheet Sort, Clean, Dups, View và Rules."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Sort",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Sales", null, null],
+         [null, null, null],
+         ["Name", "Region", "Sales"],
+         ["Giang", "West", 80],
+         ["Nga", "West", 80],
+         ["An", "East", 50],
+         ["Phuc", "East", 80],
+         ["Chi", "East", 300],
+         ["Yen", "East", 50],
+         ["Uyen", "North", 80],
+         ["Quang", "North", 150],
+         ["Lan", "North", 300]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Clean",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Clean-up", null],
+         [null, null],
+         ["Product", "Colour"],
+         ["Mouse", "Grey"],
+         ["Monitor", "Gray"],
+         ["Tablet", "Gray"],
+         ["Printer", "Black"],
+         ["Laptop", "Black"],
+         ["Keyboard", "Gray"]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Dups",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Registrations", null],
+         [null, null],
+         ["Name", "Class"],
+         ["Thao", "IT2"],
+         ["Giang", "IT2"],
+         ["Dung", "IT2"],
+         ["Nga", "IT2"],
+         ["Quang", "IT1"],
+         ["Giang", "IT2"],
+         ["Nga", "IT2"],
+         ["Thao", "IT2"]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "View",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Large list", null, null, null],
+         [null, null, null, null],
+         ["ID", "Score", "Note", "Internal"],
+         [1, 55, "ok", "x"],
+         [2, 45, "ok", "x"],
+         [3, 74, "ok", "x"],
+         [4, 75, "ok", "x"],
+         [5, 56, "ok", "x"],
+         [6, 60, "ok", "x"],
+         [7, 65, "ok", "x"],
+         [8, 42, "ok", "x"],
+         [9, 45, "ok", "x"],
+         [10, 42, "ok", "x"],
+         [11, 91, "ok", "x"],
+         [12, 63, "ok", "x"],
+         [13, 93, "ok", "x"],
+         [14, 81, "ok", "x"],
+         [15, 54, "ok", "x"]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ],
+      "hiddenColumns": []
+     },
+     {
+      "name": "Rules",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Rules", null, null],
+         [null, null, null],
+         ["Student", "Score", "Grade"],
+         ["Nga", 33, null],
+         ["Uyen", 85, null],
+         ["Minh", 38, null],
+         ["Hoa", 99, null],
+         ["Dung", 90, null],
+         ["Chi", 38, null],
+         ["Thao", 31, null],
+         ["Binh", 76, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "Sort the table **A3:C12** on **Sort** by Region (A to Z / smallest to largest), then Sales (Z to A / largest to smallest). Keep every row together.",
+     "solution": "1. Select a cell in the data.\n2. Data > **Sort** > choose the column(s) and order > OK.",
+     "objective": "MO-210 | Manage tables and table data",
+     "i18n": {
+      "vi": {
+       "text": "Sắp xếp bảng **A3:C12** trên **Sort** theo Region (A đến Z / nhỏ đến lớn), sau đó Sales (Z đến A / lớn đến nhỏ). Giữ nguyên từng hàng.",
+       "solution": "1. Chọn một ô trong dữ liệu.\n2. Data > **Sort** > chọn cột và thứ tự > OK."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Sort",
+       "range": "A4:C12",
+       "property": "sortedMulti",
+       "value": "B:asc,C:desc",
+       "points": 3,
+       "hint": "Data > Sort; tick 'My data has headers'"
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On **Clean**, use **Find and Replace** to replace every \"Grey\" in **B4:B9** with \"Gray\".",
+     "solution": "1. Select the range.\n2. Ctrl+H > Find what / Replace with > **Replace All**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Clean**, dùng **Find and Replace** thay mọi \"Grey\" trong **B4:B9** bằng \"Gray\".",
+       "solution": "1. Chọn vùng.\n2. Ctrl+H > Find what / Replace with > **Replace All**."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Clean",
+       "range": "B4:B9",
+       "property": "notContains",
+       "value": "Grey",
+       "points": 1.5,
+       "hint": "Ctrl+H"
+      },
+      {
+       "type": "rangeStat",
+       "sheet": "Clean",
+       "range": "B4:B9",
+       "property": "contains",
+       "value": "Gray",
+       "points": 1.5
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "The table **A3:B11** on **Dups** contains duplicate rows. Remove the duplicates so that each row appears only once.",
+     "solution": "1. Select a cell in the data.\n2. Data > **Remove Duplicates** > select all columns > OK.",
+     "objective": "MO-210 | Manage tables and table data",
+     "i18n": {
+      "vi": {
+       "text": "Bảng **A3:B11** trên **Dups** có các hàng trùng lặp. Hãy xóa trùng để mỗi hàng chỉ xuất hiện một lần.",
+       "solution": "1. Chọn một ô trong dữ liệu.\n2. Data > **Remove Duplicates** > chọn mọi cột > OK."
+      }
+     },
+     "checks": [
+      {
+       "type": "rangeStat",
+       "sheet": "Dups",
+       "range": "A4:B11",
+       "property": "duplicateRows",
+       "value": "0",
+       "points": 2,
+       "hint": "Data > Remove Duplicates"
+      },
+      {
+       "type": "rangeStat",
+       "sheet": "Dups",
+       "range": "A4:B11",
+       "property": "rows",
+       "value": "5",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "Hide column **D** on **View**.",
+     "solution": "1. Right-click the column D header > **Hide**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Ẩn cột **D** trên **View**.",
+       "solution": "1. Chuột phải tiêu đề cột D > **Hide**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "View",
+       "property": "columnHidden",
+       "value": "true",
+       "cell": "D1",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "On the **View** worksheet, freeze the top 3 row(s) so they stay visible while scrolling.",
+     "solution": "1. Select the cell just below the area to freeze.\n2. View > Freeze Panes > **Freeze Panes**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **View**, cố định (freeze) 3 hàng đầu để luôn hiển thị khi cuộn.",
+       "solution": "1. Chọn ô ngay dưới (và bên phải) vùng cần cố định.\n2. View > Freeze Panes > **Freeze Panes**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "View",
+       "property": "freezeRows",
+       "value": "3",
+       "points": 1.5
+      },
+      {
+       "type": "sheetProperty",
+       "sheet": "View",
+       "property": "freezeColumns",
+       "value": "0",
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "On **Rules**, apply conditional formatting to **B4:B11**: highlight scores **below 50** with a light red fill and dark red text.",
+     "solution": "1. Select B4:B11.\n2. Home > **Conditional Formatting** > choose the rule type and set it.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Rules**, áp dụng conditional formatting cho **B4:B11**: tô sáng điểm **dưới 50** bằng nền đỏ nhạt và chữ đỏ đậm.",
+       "solution": "1. Chọn B4:B11.\n2. Home > **Conditional Formatting** > chọn kiểu quy tắc và thiết lập."
+      }
+     },
+     "checks": [
+      {
+       "type": "conditionalFormat",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "type",
+       "value": "cellIs",
+       "points": 1,
+       "hint": "Home > Conditional Formatting"
+      },
+      {
+       "type": "conditionalFormat",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "operator",
+       "value": "lessThan",
+       "points": 1
+      },
+      {
+       "type": "conditionalFormat",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "formula",
+       "value": "50",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t7",
+     "text": "On **Rules**, restrict the entries in **B4:B11** with data validation: allow only **whole numbers between 0 and 100** with the error title \"Invalid score\".",
+     "solution": "1. Select B4:B11.\n2. Data > **Data Validation** > Settings.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Rules**, hạn chế dữ liệu nhập ở **B4:B11** bằng data validation: chỉ cho phép **số nguyên từ 0 đến 100**, tiêu đề lỗi \"Invalid score\".",
+       "solution": "1. Chọn B4:B11.\n2. Data > **Data Validation** > Settings."
+      }
+     },
+     "checks": [
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "type",
+       "value": "whole",
+       "points": 1.5,
+       "hint": "Data > Data Validation"
+      },
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "operator",
+       "value": "between",
+       "points": 0.5
+      },
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "formula2",
+       "value": "100",
+       "points": 0.5
+      },
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "B4:B11",
+       "property": "errorTitle",
+       "value": "Invalid score",
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t8",
+     "text": "On **Rules**, restrict the entries in **C4:C11** with data validation: restrict **C4:C11** to a drop-down list with the items **Pass** and **Fail**.",
+     "solution": "1. Select C4:C11.\n2. Data > **Data Validation** > Settings.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Rules**, hạn chế dữ liệu nhập ở **C4:C11** bằng data validation: giới hạn **C4:C11** là danh sách thả xuống gồm **Pass** và **Fail**.",
+       "solution": "1. Chọn C4:C11.\n2. Data > **Data Validation** > Settings."
+      }
+     },
+     "checks": [
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "C4:C11",
+       "property": "type",
+       "value": "list",
+       "points": 1.5,
+       "hint": "Data > Data Validation"
+      },
+      {
+       "type": "dataValidation",
+       "sheet": "Rules",
+       "range": "C4:C11",
+       "property": "formula1",
+       "value": "Pass,Fail",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,467 @@
+{
+ "id": "buoi7-mock-mini-exam",
+ "title": "Session 7 - Mock mini exam (finishing a report)",
+ "durationMinutes": 45,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 7 - Mock mini exam (hoàn thiện báo cáo)"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Print setup",
+   "overview": "Prepare the Report worksheet for printing.",
+   "i18n": {
+    "vi": {
+     "title": "Thiết lập in",
+     "overview": "Chuẩn bị worksheet Report để in."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Report",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Regional sales report", null, null, null, null],
+         [null, null, null, null, null],
+         ["Region", "Product", "Units", "Revenue", "Share"],
+         ["Central", "Tablet", 23, 1500, 0.1],
+         ["Saigon", "Mouse", 78, 2300, 0.1],
+         ["Danang", "Laptop", 46, 2300, 0.1],
+         ["Cantho", "Monitor", 29, 7200, 0.1],
+         ["Hue", "Laptop", 51, 5600, 0.1],
+         ["Hanoi", "Webcam", 43, 4100, 0.1],
+         ["East", "Printer", 30, 7200, 0.1],
+         ["Saigon", "Monitor", 81, 5600, 0.1],
+         ["Danang", "Mouse", 60, 7200, 0.1],
+         ["South", "Headset", 34, 1500, 0.1],
+         ["West", "Laptop", 50, 2300, 0.1],
+         ["Haiphong", "Headset", 66, 1500, 0.1]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Notes",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Notes"],
+         ["Back to report"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "On **Report**: set the orientation to **Landscape** and the paper size to **A4**.",
+     "solution": "Use the Page Layout tab (Orientation, Size, Margins, Print Titles, Scale to Fit) or File > Print > Page Setup.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**: đặt hướng giấy **Landscape** và khổ giấy **A4**.",
+       "solution": "Dùng tab Page Layout (Orientation, Size, Margins, Print Titles, Scale to Fit) hoặc File > Print > Page Setup."
+      }
+     },
+     "checks": [
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "orientation",
+       "value": "landscape",
+       "points": 1
+      },
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "paperSize",
+       "value": "a4",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On **Report**: scale the sheet so that **all columns fit on one page** (width 1 page, height automatic).",
+     "solution": "Use the Page Layout tab (Orientation, Size, Margins, Print Titles, Scale to Fit) or File > Print > Page Setup.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**: co giãn để **tất cả cột vừa một trang** (rộng 1 trang, cao tự động).",
+       "solution": "Dùng tab Page Layout (Orientation, Size, Margins, Print Titles, Scale to Fit) hoặc File > Print > Page Setup."
+      }
+     },
+     "checks": [
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "fitToWidth",
+       "value": "1",
+       "points": 1
+      },
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "fitToHeight",
+       "value": "0",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "On **Report**: repeat **row 3** (the column headings) at the top of every printed page.",
+     "solution": "Use the Page Layout tab (Orientation, Size, Margins, Print Titles, Scale to Fit) or File > Print > Page Setup.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**: lặp lại **hàng 3** (tiêu đề cột) ở đầu mỗi trang in.",
+       "solution": "Dùng tab Page Layout (Orientation, Size, Margins, Print Titles, Scale to Fit) hoặc File > Print > Page Setup."
+      }
+     },
+     "checks": [
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "printTitleRows",
+       "value": "3:3",
+       "points": 2,
+       "hint": "Page Layout > Print Titles"
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "On **Report**: add a footer with the page number (for example \"Page 1 of 3\").",
+     "solution": "Use the Page Layout tab (Orientation, Size, Margins, Print Titles, Scale to Fit) or File > Print > Page Setup.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Report**: thêm footer có số trang (ví dụ \"Page 1 of 3\").",
+       "solution": "Dùng tab Page Layout (Orientation, Size, Margins, Print Titles, Scale to Fit) hoặc File > Print > Page Setup."
+      }
+     },
+     "checks": [
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "footer",
+       "value": "~Page",
+       "points": 1
+      },
+      {
+       "type": "pageSetup",
+       "sheet": "Report",
+       "property": "pageNumber",
+       "value": "true",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "Navigation",
+   "overview": "Make the Directory worksheet easier to use.",
+   "i18n": {
+    "vi": {
+     "title": "Điều hướng",
+     "overview": "Làm worksheet Directory dễ dùng hơn."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Directory",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Contact directory", null, null, null],
+         [null, null, null, null],
+         ["Name", "Email", "Dept", "Phone"],
+         ["Dung", "dung@example.com", "Marketing", "0924002950"],
+         ["Giang", "giang@example.com", "Finance", "0919638272"],
+         ["An", "an@example.com", "Sales", "0957840707"],
+         ["Minh", "minh@example.com", "Finance", "0956638764"],
+         ["Khanh", "khanh@example.com", "Sales", "0996244184"],
+         ["Quang", "quang@example.com", "Sales", "0975832152"],
+         ["Son", "son@example.com", "Marketing", "0986113006"],
+         ["Xuan", "xuan@example.com", "HR", "0928915513"],
+         ["Lan", "lan@example.com", "Sales", "0948722551"],
+         ["Nga", "nga@example.com", "Marketing", "0959904543"],
+         ["Tuan", "tuan@example.com", "Sales", "0960244708"],
+         ["Binh", "binh@example.com", "HR", "0972636314"],
+         ["Thao", "thao@example.com", "IT", "0982503774"],
+         ["Uyen", "uyen@example.com", "Sales", "0982235715"]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Help",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Help page"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p2t1",
+     "text": "On the **Directory** worksheet, freeze the top 3 row(s) and the first 1 column(s) so they stay visible while scrolling.",
+     "solution": "1. Select the cell just below and to the right of the area to freeze.\n2. View > Freeze Panes > **Freeze Panes**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Directory**, cố định (freeze) 3 hàng đầu và 1 cột đầu để luôn hiển thị khi cuộn.",
+       "solution": "1. Chọn ô ngay dưới (và bên phải) vùng cần cố định.\n2. View > Freeze Panes > **Freeze Panes**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Directory",
+       "property": "freezeRows",
+       "value": "3",
+       "points": 1.5
+      },
+      {
+       "type": "sheetProperty",
+       "sheet": "Directory",
+       "property": "freezeColumns",
+       "value": "1",
+       "points": 1.5
+      }
+     ]
+    },
+    {
+     "id": "p2t2",
+     "text": "On **Directory**, make cell **F1** a **hyperlink** to **Help!A1**.",
+     "solution": "1. Select F1.\n2. Insert > **Link** (Ctrl+K) and enter the target.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Directory**, tạo **hyperlink** ở ô **F1** liên kết tới **Help!A1**.",
+       "solution": "1. Chọn F1.\n2. Insert > **Link** (Ctrl+K) và nhập đích liên kết."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Directory",
+       "property": "hyperlink",
+       "value": "Help",
+       "cell": "F1",
+       "points": 2,
+       "hint": "Insert > Link (Ctrl+K)"
+      }
+     ]
+    },
+    {
+     "id": "p2t3",
+     "text": "On **Directory**, add a note to cell **A3** with the text: **Sorted by joining date**.",
+     "solution": "1. Right-click A3 > **New Note**.\n2. Type the text.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Directory**, thêm ghi chú (Note) vào ô **A3** với nội dung: **Sorted by joining date**.",
+       "solution": "1. Chuột phải A3 > **New Note**.\n2. Gõ nội dung."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Directory",
+       "property": "comment",
+       "value": "~Sorted by joining da",
+       "cell": "A3",
+       "points": 2,
+       "hint": "Review > New Note"
+      }
+     ]
+    },
+    {
+     "id": "p2t4",
+     "text": "Hide the **Help** worksheet.",
+     "solution": "1. Right-click the Help tab > **Hide**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Ẩn worksheet **Help**.",
+       "solution": "1. Chuột phải tab Help > **Hide**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Help",
+       "property": "state",
+       "value": "hidden",
+       "points": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "title": "Workbook settings",
+   "overview": "Finish the workbook.",
+   "i18n": {
+    "vi": {
+     "title": "Thiết lập workbook",
+     "overview": "Hoàn thiện workbook."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Summary",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Final workbook settings", null],
+         [null, null],
+         ["Region", "Revenue"],
+         ["West", 1200],
+         ["East", 2400],
+         ["North", 1200],
+         ["South", 2400],
+         ["Central", 3600]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p3t1",
+     "text": "Set the workbook properties: title = \"Regional summary\", author = \"Finance team\".",
+     "solution": "1. File > **Info**.\n2. Edit Title, Tags (keywords), Author... in the Properties panel.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Đặt thuộc tính tài liệu (workbook properties): title = \"Regional summary\", author = \"Finance team\".",
+       "solution": "1. File > **Info**.\n2. Sửa Title, Tags (keywords), Author... trong khung Properties."
+      }
+     },
+     "checks": [
+      {
+       "type": "workbookProperty",
+       "property": "title",
+       "value": "Regional summary",
+       "points": 1,
+       "hint": "File > Info > Properties"
+      },
+      {
+       "type": "workbookProperty",
+       "property": "author",
+       "value": "Finance team",
+       "points": 1,
+       "hint": "File > Info > Properties"
+      }
+     ]
+    },
+    {
+     "id": "p3t2",
+     "text": "Create a named range called **RevenueData** for the revenue values (**Summary!B4:B8**).",
+     "solution": "1. Select the range.\n2. Type RevenueData in the Name Box and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Tạo named range tên **RevenueData** cho các giá trị doanh thu (**Summary!B4:B8**).",
+       "solution": "1. Chọn vùng.\n2. Gõ RevenueData vào Name Box rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "definedName",
+       "expected": "RevenueData",
+       "range": "Summary!$B$4:$B$8",
+       "points": 2,
+       "hint": "Formulas > Define Name, or type in the Name Box"
+      }
+     ]
+    },
+    {
+     "id": "p3t3",
+     "text": "On **Summary**, set the zoom to **110%** and hide the gridlines.",
+     "solution": "1. View > **Zoom** > Custom.\n2. View > untick **Gridlines**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Summary**, đặt zoom **110%** và ẩn đường lưới (gridlines).",
+       "solution": "1. View > **Zoom** > Custom.\n2. View > bỏ chọn **Gridlines**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Summary",
+       "property": "zoom",
+       "value": "110",
+       "points": 1
+      },
+      {
+       "type": "sheetProperty",
+       "sheet": "Summary",
+       "property": "showGridlines",
+       "value": "false",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p3t4",
+     "text": "Protect the **Summary** worksheet (no password).",
+     "solution": "1. Review > **Protect Sheet** > OK.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Bảo vệ (Protect) worksheet **Summary** (không đặt mật khẩu).",
+       "solution": "1. Review > **Protect Sheet** > OK."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Summary",
+       "property": "protected",
+       "value": "true",
+       "points": 2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

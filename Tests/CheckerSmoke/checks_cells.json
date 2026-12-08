@@ -1,0 +1,108 @@
+[
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "A1",
+  "property": "styleName",
+  "value": "Title"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "A20",
+  "property": "hyperlink",
+  "value": "example.com"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "B2",
+  "property": "comment",
+  "value": "~Check this"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "B4",
+  "property": "numberFormat",
+  "value": "General"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "B4",
+  "property": "valueType",
+  "value": "number"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "B4",
+  "property": "hasFormula",
+  "value": "false"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "range": "B4:D13",
+  "property": "locked",
+  "value": "true"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "A1",
+  "property": "merged",
+  "value": "false"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "B4:B13",
+  "property": "count",
+  "value": "10"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "B4:B13",
+  "property": "sum",
+  "value": "505"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "A4:A13",
+  "property": "distinct",
+  "value": "4"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "A4:A13",
+  "property": "contains",
+  "value": "West"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "A4:A13",
+  "property": "notContains",
+  "value": "Mars"
+ },
+ {
+  "type": "rangeStat",
+  "sheet": "Data",
+  "range": "B4:B13",
+  "property": "sorted",
+  "value": "asc",
+  "hint": "FAIL"
+ },
+ {
+  "type": "cellProperty",
+  "sheet": "Data",
+  "cell": "B4",
+  "property": "bold",
+  "hint": "FAIL"
+ }
+]

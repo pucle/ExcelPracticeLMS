@@ -1,0 +1,411 @@
+{
+ "id": "buoi3-thi-dua-ham-co-ban",
+ "title": "Session 3 - Basic functions challenge",
+ "durationMinutes": 35,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 3 - Thi đua hàm cơ bản"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Exam scores",
+   "overview": "Use the basic functions to analyse the scores.",
+   "i18n": {
+    "vi": {
+     "title": "Điểm thi",
+     "overview": "Dùng các hàm cơ bản để phân tích điểm thi."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Scores",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Exam scores", null, null, null, null, null, null],
+         [null, null, null, null, null, null, null],
+         ["Student", "Math", "Physics", "English", "Total", "Average", "Best"],
+         ["Trang", 85, 90, 88, null, null, null],
+         ["Uyen", 62, 79, 79, null, null, null],
+         ["Chi", 55, 75, 88, null, null, null],
+         ["Yen", 70, 97, 50, null, null, null],
+         ["Phuc", 71, 70, 55, null, null, null],
+         ["Binh", 71, 53, 41, null, null, null],
+         ["Khanh", 70, 94, 87, null, null, null],
+         ["Giang", 87, 51, 80, null, null, null],
+         ["Xuan", 52, 56, 75, null, null, null],
+         ["Minh", 80, 92, 94, null, null, null],
+         [null, null, null, null, null, null, null],
+         ["Class average (Math)", null, null, null, null, null, null],
+         ["Highest Total", null, null, null, null, null, null],
+         ["Lowest Total", null, null, null, null, null, null],
+         ["Students", null, null, null, null, null, null],
+         ["Rounded average", null, null, null, null, null, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:G3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "In column **Total** (**E4:E13**) of **Scores**, use the **SUM** function to calculate the total of Math–English for every row.",
+     "solution": "1. In E4 type =SUM(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Total** (**E4:E13**) của **Scores**, dùng hàm **SUM** tính tổng của Math–English cho từng hàng.",
+       "solution": "1. Ở E4 gõ =SUM(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "E4",
+       "accept": ["SUM("],
+       "points": 1,
+       "hint": "Use the SUM function"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E4",
+       "expected": "263",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E9",
+       "expected": "165",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "E13",
+       "expected": "266",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "In column **Average** (**F4:F13**) of **Scores**, use the **AVERAGE** function to calculate the average of Math–English for every row.",
+     "solution": "1. In F4 type =AVERAGE(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Average** (**F4:F13**) của **Scores**, dùng hàm **AVERAGE** tính trung bình của Math–English cho từng hàng.",
+       "solution": "1. Ở F4 gõ =AVERAGE(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "F4",
+       "accept": ["AVERAGE("],
+       "points": 1,
+       "hint": "Use the AVERAGE function"
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Scores",
+       "cell": "F4",
+       "expected": "87.666667",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "F9",
+       "expected": "55",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Scores",
+       "cell": "F13",
+       "expected": "88.666667",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "In column **Best** (**G4:G13**) of **Scores**, use the **MAX** function to calculate the highest value of Math–English for every row.",
+     "solution": "1. In G4 type =MAX(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Best** (**G4:G13**) của **Scores**, dùng hàm **MAX** tính giá trị lớn nhất của Math–English cho từng hàng.",
+       "solution": "1. Ở G4 gõ =MAX(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "G4",
+       "accept": ["MAX("],
+       "points": 1,
+       "hint": "Use the MAX function"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "G4",
+       "expected": "90",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "G9",
+       "expected": "71",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "G13",
+       "expected": "94",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "In cell **B15** of **Scores**, calculate the class average for Math using **AVERAGE**.",
+     "solution": "1. Select B15.\n2. Type =AVERAGE(B4:B13) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B15** của **Scores**, tính điểm Math trung bình của lớp bằng hàm **AVERAGE**.",
+       "solution": "1. Chọn B15.\n2. Gõ =AVERAGE(B4:B13) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "B15",
+       "accept": ["AVERAGE("],
+       "points": 1,
+       "hint": "Use AVERAGE"
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Scores",
+       "cell": "B15",
+       "expected": "70.3",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "In cell **B16** of **Scores**, calculate the highest Total using **MAX**.",
+     "solution": "1. Select B16.\n2. Type =MAX(E4:E13) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B16** của **Scores**, tính Total cao nhất bằng hàm **MAX**.",
+       "solution": "1. Chọn B16.\n2. Gõ =MAX(E4:E13) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "B16",
+       "accept": ["MAX("],
+       "points": 1,
+       "hint": "Use MAX"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "B16",
+       "expected": "266",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "In cell **B17** of **Scores**, calculate the lowest Total using **MIN**.",
+     "solution": "1. Select B17.\n2. Type =MIN(E4:E13) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B17** của **Scores**, tính Total thấp nhất bằng hàm **MIN**.",
+       "solution": "1. Chọn B17.\n2. Gõ =MIN(E4:E13) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "B17",
+       "accept": ["MIN("],
+       "points": 1,
+       "hint": "Use MIN"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "B17",
+       "expected": "165",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t7",
+     "text": "In cell **B18** of **Scores**, calculate the number of students (count the Math scores) using **COUNT**.",
+     "solution": "1. Select B18.\n2. Type =COUNT(B4:B13) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B18** của **Scores**, tính số học sinh (đếm điểm Math) bằng hàm **COUNT**.",
+       "solution": "1. Chọn B18.\n2. Gõ =COUNT(B4:B13) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "B18",
+       "accept": ["COUNT("],
+       "points": 1,
+       "hint": "Use COUNT"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Scores",
+       "cell": "B18",
+       "expected": "10",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t8",
+     "text": "In cell **B19** of **Scores**, calculate the average of the Average column rounded to 1 decimal using **ROUND**.",
+     "solution": "1. Select B19.\n2. Type =ROUND(AVERAGE(F4:F13),1) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B19** của **Scores**, tính trung bình cột Average làm tròn 1 chữ số thập phân bằng hàm **ROUND**.",
+       "solution": "1. Chọn B19.\n2. Gõ =ROUND(AVERAGE(F4:F13),1) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Scores",
+       "cell": "B19",
+       "accept": ["ROUND("],
+       "points": 1,
+       "hint": "Use ROUND"
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Scores",
+       "cell": "B19",
+       "expected": "73.2",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t9",
+     "text": "On the **Scores** worksheet, format **A3:G3** with: bold, Light Green fill color (Standard Colors), center alignment.",
+     "solution": "1. Select A3:G3.\n2. Use the Home tab (Font, Alignment, Number groups) to apply the formatting.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Scores**, định dạng **A3:G3** với: in đậm, màu nền Xanh lá nhạt (Standard Colors), căn center.",
+       "solution": "1. Chọn A3:G3.\n2. Dùng tab Home (nhóm Font, Alignment, Number) để áp dụng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Scores",
+       "property": "bold",
+       "value": "true",
+       "range": "A3:G3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Scores",
+       "property": "fillColor",
+       "value": "92D050",
+       "range": "A3:G3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Scores",
+       "property": "horizontalAlignment",
+       "value": "Center",
+       "range": "A3:G3",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t10",
+     "text": "Format the values in **F4:F13** on **Scores** as a **number with 1 decimal place**.",
+     "solution": "1. Select F4:F13.\n2. Home > Number format list (or the buttons in the Number group) > choose the format.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Định dạng các giá trị trong **F4:F13** trên **Scores** theo kiểu **số với 1 chữ số thập phân**.",
+       "solution": "1. Chọn F4:F13.\n2. Home > danh sách Number format (hoặc các nút trong nhóm Number) > chọn định dạng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Scores",
+       "property": "numberFormat",
+       "accept": ["@number:1"],
+       "cell": "F4",
+       "points": 1,
+       "hint": "Home > Number group"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Scores",
+       "property": "numberFormat",
+       "accept": ["@number:1"],
+       "cell": "F13",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

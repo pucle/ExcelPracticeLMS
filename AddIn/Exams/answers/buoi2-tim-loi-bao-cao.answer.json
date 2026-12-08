@@ -1,0 +1,57 @@
+{
+ "examId": "buoi2-tim-loi-bao-cao",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Report",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Monthly revenue report", null, null, null, null, null],
+        [null, null, null, null, null, null],
+        ["Month", "Revenue", "Growth", "Report date", "Notes", "Internal"],
+        ["January", 15500, 0.266, 46023, "Details to review", "x"],
+        ["February", 21000, 0.133, 46054, "Details to review", "x"],
+        ["March", 21000, 0.174, 46082, "Details to review", "x"],
+        ["April", 15500, 0.263, 46113, "Details to review", "x"],
+        ["May", 15500, 0.195, 46143, "Details to review", "x"],
+        ["June", 15500, 0.168, 46174, "Details to review", "x"]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A1:E1",
+       "merge": true,
+       "align": "Center"
+      },
+      {
+       "range": "A3:E3",
+       "bold": true,
+       "align": "Center",
+       "fill": "FFC000"
+      },
+      {
+       "range": "B4:B9",
+       "numberFormat": "\"$\"#,##0"
+      },
+      {
+       "range": "C4:C9",
+       "numberFormat": "0.0%"
+      },
+      {
+       "range": "D4:D9",
+       "numberFormat": "m/d/yyyy"
+      }
+     ],
+     "hiddenColumns": [],
+     "columnWidths": {
+      "E": 22
+     }
+    }
+   ]
+  }
+ }
+}

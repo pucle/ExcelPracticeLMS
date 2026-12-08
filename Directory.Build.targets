@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- C# Dev Kit (>= 11.x) injects Microsoft.NET.ProjectData.targets with EnableProjectDataOnBuild=true
+         via terminal env vars, and its task assembly targets .NET 10. Disable the build-time hook when
+         MSBuild is running on an older .NET runtime (e.g. .NET 8 SDK) to avoid MSB4062. -->
+    <EnableProjectDataOnBuild Condition="'$(MSBuildRuntimeType)' == 'Core' and $([System.Environment]::Version.Major) &lt; 10">false</EnableProjectDataOnBuild>
+  </PropertyGroup>
+</Project>

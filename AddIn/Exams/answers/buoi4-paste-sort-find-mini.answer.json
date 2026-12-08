@@ -1,0 +1,107 @@
+{
+ "examId": "buoi4-paste-sort-find-mini",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Sort",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Sort practice", null, null],
+        [null, null, null],
+        ["Name", "Region", "Sales"],
+        ["Minh", "North", 300],
+        ["Lan", "East", 300],
+        ["Hoa", "West", 200],
+        ["Dung", "North", 150],
+        ["Tuan", "West", 120],
+        ["Thao", "West", 50],
+        ["Son", "North", 50]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ]
+    },
+    {
+     "name": "Replace",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Find and replace", null],
+        [null, null],
+        ["Item", "Status"],
+        ["Item 1", "Pending"],
+        ["Item 2", "Open"],
+        ["Item 3", "Pending"],
+        ["Item 4", "Pending"],
+        ["Item 5", "Pending"],
+        ["Item 6", "Pending"],
+        ["Item 7", "Done"]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ]
+    },
+    {
+     "name": "Values",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Formulas to values", null, null],
+        [null, null, null],
+        ["Qty", "Price", "Amount"],
+        [2, 5, 10],
+        [3, 8, 24],
+        [4, 6, 24],
+        [5, 7, 35]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ]
+    },
+    {
+     "name": "Dups",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Duplicates", null],
+        [null, null],
+        ["Name", "Class"],
+        ["Lan", "IT1"],
+        ["Minh", "IT2"],
+        ["An", "IT1"],
+        ["Chi", "IT3"]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

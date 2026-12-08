@@ -1,0 +1,140 @@
+/* ArenaDS — Original Educational Game UI Design Tokens (Self-hosted fonts, WCAG AA) */
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-400-vi.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-400-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-600-vi.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-700-vi.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-700-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-800-vi.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-700.woff2') format('woff2');
+}
+
+:root {
+  --ads-font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --ads-font-display: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --ads-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand & Surfaces (Light) */
+  --ads-bg: #f3f6fc;
+  --ads-surface: #ffffff;
+  --ads-surface-2: #eef2ff;
+  --ads-ink: #0f172a;
+  --ads-muted: #475569;
+  --ads-border: #cbd5e1;
+
+  /* Vibrant Game Palette (WCAG AA compliant with #ffffff text) */
+  --ads-brand: #4338ca;
+  --ads-brand-shade: #312e81;
+  --ads-accent: #0f766e;
+  --ads-accent-shade: #115e59;
+
+  --ads-ans-0: #d92b4b;
+  --ads-ans-0-shade: #9e1932;
+  --ads-ans-1: #1764d1;
+  --ads-ans-1-shade: #0e4494;
+  --ads-ans-2: #b86e00;
+  --ads-ans-2-shade: #824c00;
+  --ads-ans-3: #15803d;
+  --ads-ans-3-shade: #0d5729;
+  --ads-ans-4: #6d28d9;
+  --ads-ans-4-shade: #4c1d95;
+  --ads-ans-5: #0f766e;
+  --ads-ans-5-shade: #0b524c;
+
+  /* Semantic */
+  --ads-ok: #15803d;
+  --ads-warn: #b45309;
+  --ads-bad: #dc2626;
+
+  /* Radii & Shadows */
+  --ads-radius-sm: 10px;
+  --ads-radius-md: 16px;
+  --ads-radius-lg: 22px;
+  --ads-radius-pill: 999px;
+  --ads-shadow-card: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --ads-shadow-float: 0 20px 50px rgba(15, 23, 42, 0.16);
+  --ads-btn-depth: 5px;
+}
+
+[data-theme='dark'] {
+  --ads-bg: #0b1120;
+  --ads-surface: #131c31;
+  --ads-surface-2: #1e293b;
+  --ads-ink: #f8fafc;
+  --ads-muted: #94a3b8;
+  --ads-border: #26334d;
+  --ads-brand: #6366f1;
+  --ads-brand-shade: #4338ca;
+  --ads-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.38);
+  --ads-shadow-float: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Latin subsets were missing for 600/800 — Latin glyphs fell back to a system font. Reuse the 700 file. */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-700-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/be-vietnam-pro-700-lat.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}

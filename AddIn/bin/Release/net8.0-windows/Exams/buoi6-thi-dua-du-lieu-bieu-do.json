@@ -1,0 +1,382 @@
+{
+ "id": "buoi6-thi-dua-du-lieu-bieu-do",
+ "title": "Session 6 - Data and charts challenge",
+ "durationMinutes": 35,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 6 - Thi đua dữ liệu và biểu đồ"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Charts challenge",
+   "overview": "Prepare the data and build the charts on the Sales, Share, Trend and Combo worksheets.",
+   "i18n": {
+    "vi": {
+     "title": "Thi đua biểu đồ",
+     "overview": "Chuẩn bị dữ liệu và dựng biểu đồ trên các worksheet Sales, Share, Trend và Combo."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Sales",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Quarterly sales", null, null, null, null],
+         [null, null, null, null, null],
+         ["Region", "Q1", "Q2", "Q3", "Total"],
+         ["West", 76, 72, 59, null],
+         ["East", 66, 60, 44, null],
+         ["North", 26, 39, 20, null],
+         ["South", 55, 85, 94, null],
+         ["Central", 37, 56, 27, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Share",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Share of total", null],
+         [null, null],
+         ["Region", "Total"],
+         ["West", 198],
+         ["East", 204],
+         ["North", 181],
+         ["South", 185],
+         ["Central", 127]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Trend",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Orders trend", null],
+         [null, null],
+         ["Month", "Orders"],
+         ["January", 94],
+         ["February", 120],
+         ["March", 130],
+         ["April", 139],
+         ["May", 164],
+         ["June", 178],
+         ["July", 187],
+         ["August", 198]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:B3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Combo",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Revenue and margin", null, null],
+         [null, null, null],
+         ["Month", "Revenue", "Margin"],
+         ["January", 360, 0.15],
+         ["February", 200, 0.12],
+         ["March", 240, 0.15],
+         ["April", 240, 0.15],
+         ["May", 360, 0.25],
+         ["June", 200, 0.2]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:C3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "In column **Total** (**E4:E8**) of **Sales**, use the **SUM** function to calculate the total of Q1–Q3 for every row.",
+     "solution": "1. In E4 type =SUM(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Total** (**E4:E8**) của **Sales**, dùng hàm **SUM** tính tổng của Q1–Q3 cho từng hàng.",
+       "solution": "1. Ở E4 gõ =SUM(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "E4",
+       "accept": ["SUM("],
+       "points": 1,
+       "hint": "Use the SUM function"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E4",
+       "expected": "207",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E6",
+       "expected": "85",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E8",
+       "expected": "120",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On **Sales**, create a **clustered column** chart from **A3:D8** with the title \"Sales by region and quarter\". Add the axis titles \"Region\" (horizontal) and \"Units\" (vertical). Place the legend bottom.",
+     "solution": "1. Select A3:D8.\n2. Insert > Charts > choose the chart type.\n3. Chart Design > Add Chart Element for the title, labels, axis titles and legend.",
+     "objective": "MO-210 | Manage charts",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Sales**, tạo biểu đồ **clustered column** từ **A3:D8** với tiêu đề \"Sales by region and quarter\". Thêm tiêu đề trục \"Region\" (ngang) và \"Units\" (dọc). Đặt chú giải ở phía bottom.",
+       "solution": "1. Chọn A3:D8.\n2. Insert > Charts > chọn loại biểu đồ.\n3. Chart Design > Add Chart Element để thêm tiêu đề, nhãn, tiêu đề trục, chú giải."
+      }
+     },
+     "checks": [
+      {
+       "type": "chartProperty",
+       "sheet": "Sales",
+       "target": "1",
+       "property": "type",
+       "value": "column",
+       "points": 1.5,
+       "hint": "Insert > Charts"
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Sales",
+       "target": "1",
+       "property": "title",
+       "value": "Sales by region and quarter",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Sales",
+       "target": "1",
+       "property": "axisTitleCategory",
+       "value": "Region",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Sales",
+       "target": "1",
+       "property": "axisTitleValue",
+       "value": "Units",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Sales",
+       "target": "1",
+       "property": "legend",
+       "value": "bottom",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "On **Share**, create a **pie** chart from **A3:B8** with the title \"Share of total sales\". Add data labels. Place the legend right.",
+     "solution": "1. Select A3:B8.\n2. Insert > Charts > choose the chart type.\n3. Chart Design > Add Chart Element for the title, labels, axis titles and legend.",
+     "objective": "MO-210 | Manage charts",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Share**, tạo biểu đồ **pie** từ **A3:B8** với tiêu đề \"Share of total sales\". Thêm nhãn dữ liệu. Đặt chú giải ở phía right.",
+       "solution": "1. Chọn A3:B8.\n2. Insert > Charts > chọn loại biểu đồ.\n3. Chart Design > Add Chart Element để thêm tiêu đề, nhãn, tiêu đề trục, chú giải."
+      }
+     },
+     "checks": [
+      {
+       "type": "chartProperty",
+       "sheet": "Share",
+       "target": "1",
+       "property": "type",
+       "value": "pie",
+       "points": 1.5,
+       "hint": "Insert > Charts"
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Share",
+       "target": "1",
+       "property": "title",
+       "value": "Share of total sales",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Share",
+       "target": "1",
+       "property": "dataLabels",
+       "value": "true",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Share",
+       "target": "1",
+       "property": "legend",
+       "value": "right",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "On **Trend**, create a **line** chart from **A3:B11** with the title \"Orders trend\". Remove the legend.",
+     "solution": "1. Select A3:B11.\n2. Insert > Charts > choose the chart type.\n3. Chart Design > Add Chart Element for the title, labels, axis titles and legend.",
+     "objective": "MO-210 | Manage charts",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Trend**, tạo biểu đồ **line** từ **A3:B11** với tiêu đề \"Orders trend\". Xóa chú giải.",
+       "solution": "1. Chọn A3:B11.\n2. Insert > Charts > chọn loại biểu đồ.\n3. Chart Design > Add Chart Element để thêm tiêu đề, nhãn, tiêu đề trục, chú giải."
+      }
+     },
+     "checks": [
+      {
+       "type": "chartProperty",
+       "sheet": "Trend",
+       "target": "1",
+       "property": "type",
+       "value": "line",
+       "points": 1.5,
+       "hint": "Insert > Charts"
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Trend",
+       "target": "1",
+       "property": "title",
+       "value": "Orders trend",
+       "points": 1
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Trend",
+       "target": "1",
+       "property": "legend",
+       "value": "none",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "On **Combo**, create a **combo chart**: Revenue as columns and Margin as a **line on the secondary axis**. Title it \"Revenue and margin\".",
+     "solution": "1. Select A3:C9.\n2. Insert > Charts > **Combo** > tick **Secondary Axis** for Margin and set its type to Line.",
+     "objective": "MO-210 | Manage charts",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Combo**, tạo **biểu đồ kết hợp**: Revenue dạng cột và Margin dạng **đường trên trục phụ**. Đặt tiêu đề \"Revenue and margin\".",
+       "solution": "1. Chọn A3:C9.\n2. Insert > Charts > **Combo** > tích **Secondary Axis** cho Margin và đặt kiểu Line."
+      }
+     },
+     "checks": [
+      {
+       "type": "chartProperty",
+       "sheet": "Combo",
+       "target": "1",
+       "property": "type",
+       "value": "combo",
+       "points": 1.5,
+       "hint": "Chart Design > Change Chart Type > Combo"
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Combo",
+       "target": "1",
+       "property": "secondaryAxis",
+       "value": "true",
+       "points": 1.5
+      },
+      {
+       "type": "chartProperty",
+       "sheet": "Combo",
+       "target": "1",
+       "property": "title",
+       "value": "Revenue and margin",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "On the **Sales** worksheet, format **A3:E3** with: bold, Light Blue fill color (Standard Colors).",
+     "solution": "1. Select A3:E3.\n2. Use the Home tab (Font, Alignment, Number groups) to apply the formatting.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Sales**, định dạng **A3:E3** với: in đậm, màu nền Xanh dương nhạt (Standard Colors).",
+       "solution": "1. Chọn A3:E3.\n2. Dùng tab Home (nhóm Font, Alignment, Number) để áp dụng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Sales",
+       "property": "bold",
+       "value": "true",
+       "range": "A3:E3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Sales",
+       "property": "fillColor",
+       "value": "00B0F0",
+       "range": "A3:E3",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "id": "buoi3-tham-chieu-ham-tong-hop-mini",
+ "title": "Session 3 - References and summary functions (mini)",
+ "durationMinutes": 20,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 3 - Tham chiếu và hàm tổng hợp (mini)"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "References",
+   "overview": "Practice relative, absolute and mixed references and named ranges.",
+   "i18n": {
+    "vi": {
+     "title": "Tham chiếu",
+     "overview": "Luyện tham chiếu tương đối, tuyệt đối, hỗn hợp và named range."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Tables",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Multiplication grid", null, null, null, null, null],
+         [null, null, null, null, null, null],
+         [null, 1, 2, 3, 4, 5],
+         [1, null, null, null, null, null],
+         [2, null, null, null, null, null],
+         [3, null, null, null, null, null],
+         [4, null, null, null, null, null],
+         [5, null, null, null, null, null]
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Price",
+      "blocks": [
+       {
+        "at": "A3",
+        "rows": [
+         ["Item", "Price", "Qty", "Cost", "With tax", null, "Tax rate"],
+         ["Banana", 12, 7, null, null, null, 0.1],
+         ["Pear", 12, 9, null, null, null, null],
+         ["Orange", 20, 5, null, null, null, null],
+         ["Cherry", 8, 6, null, null, null, null],
+         ["Peach", 8, 7, null, null, null, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Summary",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Total cost"],
+         ["Items"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "Fill the multiplication grid **B4:F8** on **Tables** with **one formula** that uses **mixed references** and copy it across and down.",
+     "solution": "1. In B4 type =$A4*B$3.\n2. Copy to the whole grid.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Điền bảng nhân **B4:F8** trên **Tables** bằng **một công thức** dùng **tham chiếu hỗn hợp**, rồi sao chép sang phải và xuống dưới.",
+       "solution": "1. Ở B4 gõ =$A4*B$3.\n2. Sao chép ra cả bảng."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Tables",
+       "cell": "B4",
+       "accept": ["$A", "$3"],
+       "points": 1.5,
+       "hint": "Lock the column of the left headings and the row of the top headings (F4)"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tables",
+       "cell": "B4",
+       "expected": "1",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Tables",
+       "cell": "F8",
+       "expected": "25",
+       "points": 1
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Tables",
+       "cell": "F8",
+       "accept": ["$A", "$3"],
+       "points": 0.5
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "In column **Cost** (**D4:D8**) of **Price**, calculate the cost (Price × Qty) for every row using a formula.",
+     "solution": "1. In D4 type the formula =B4*C4 and press Enter.\n2. Double-click the fill handle to copy it down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Cost** (**D4:D8**) của **Price**, dùng công thức tính chi phí (Price × Qty) cho từng hàng.",
+       "solution": "1. Ở D4 gõ công thức =B4*C4 rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Price",
+       "property": "hasFormula",
+       "value": "true",
+       "cell": "D4",
+       "points": 1,
+       "hint": "Use a formula, do not type the result"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Price",
+       "cell": "D4",
+       "expected": "84",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Price",
+       "cell": "D6",
+       "expected": "100",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Price",
+       "cell": "D8",
+       "expected": "56",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "In column **With tax** (**E4:E8**) of **Price**, calculate the cost including tax (Cost × (1 + tax rate)) using the value in **G4**. Use an **absolute reference** so the formula can be copied down correctly.",
+     "solution": "1. In E4 type =D4*(1+$G$4).\n2. Press F4 on the rate cell reference to add the $ signs.\n3. Copy the formula down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **With tax** (**E4:E8**) của **Price**, tính chi phí đã gồm thuế (Cost × (1 + thuế suất)) dựa trên giá trị ở **G4**. Dùng **tham chiếu tuyệt đối** để sao chép công thức xuống đúng.",
+       "solution": "1. Ở E4 gõ =D4*(1+$G$4).\n2. Nhấn F4 trên tham chiếu ô tham số để thêm dấu $.\n3. Sao chép công thức xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Price",
+       "cell": "E4",
+       "accept": ["$G$4"],
+       "points": 1.5,
+       "hint": "Lock the rate cell with $ (F4)"
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Price",
+       "cell": "E8",
+       "accept": ["$G$4"],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Price",
+       "cell": "E6",
+       "expected": "110",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Price",
+       "cell": "E8",
+       "expected": "61.6",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "Create a named range **TaxRate** for **Price!G4**. Then, in **B11** of **Price**, calculate the total tax (total cost × tax rate) using the name in the formula.",
+     "solution": "1. Select the range and type TaxRate in the Name Box.\n2. In B11 type =SUM(D4:D8)*TaxRate.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Tạo named range **TaxRate** cho **Price!G4**. Sau đó ở ô **B11** của **Price**, tính tổng thuế (tổng chi phí × thuế suất) và dùng tên đó trong công thức.",
+       "solution": "1. Chọn vùng, gõ TaxRate vào Name Box.\n2. Ở B11 gõ =SUM(D4:D8)*TaxRate."
+      }
+     },
+     "checks": [
+      {
+       "type": "definedName",
+       "expected": "TaxRate",
+       "range": "Price!$G$4",
+       "points": 1,
+       "hint": "Name Box or Formulas > Define Name"
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Price",
+       "cell": "B11",
+       "accept": ["TaxRate", "TaxRate"],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Price",
+       "cell": "B11",
+       "expected": "39.6",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "In cell **B1** of **Summary**, show the total cost by referencing **SUM(Price!D4:D8)** on the **Price** worksheet (use a formula).",
+     "solution": "1. In B1 type = then select SUM(Price!D4:D8) on Price.\n2. Press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B1** của **Summary**, hiển thị tổng chi phí bằng cách tham chiếu **SUM(Price!D4:D8)** trên worksheet **Price** (dùng công thức).",
+       "solution": "1. Ở B1 gõ = rồi chọn SUM(Price!D4:D8) trên Price.\n2. Nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Summary",
+       "cell": "B1",
+       "accept": ["Price"],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B1",
+       "expected": "396",
+       "points": 2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

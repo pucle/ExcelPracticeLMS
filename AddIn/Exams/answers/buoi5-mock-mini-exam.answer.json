@@ -1,0 +1,100 @@
+{
+ "examId": "buoi5-mock-mini-exam",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Employees",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Employees", null, null, null, null, null],
+        [null, null, null, null, null, null],
+        ["Name", "Dept", "Score", "Salary", "Grade", "Bonus"],
+        ["Vinh", "IT", 53, 1500, "=IF(C4>=85,\"A\",IF(C4>=70,\"B\",IF(C4>=50,\"C\",\"F\")))", "=IF(B4=\"Sales\",D4*0.1, 0)"],
+        ["Nga", "HR", 65, 2500, "=IF(C5>=85,\"A\",IF(C5>=70,\"B\",IF(C5>=50,\"C\",\"F\")))", "=IF(B5=\"Sales\",D5*0.1, 0)"],
+        ["Thao", "IT", 60, 2000, "=IF(C6>=85,\"A\",IF(C6>=70,\"B\",IF(C6>=50,\"C\",\"F\")))", "=IF(B6=\"Sales\",D6*0.1, 0)"],
+        ["Yen", "HR", 95, 2500, "=IF(C7>=85,\"A\",IF(C7>=70,\"B\",IF(C7>=50,\"C\",\"F\")))", "=IF(B7=\"Sales\",D7*0.1, 0)"],
+        ["Dung", "HR", 31, 2000, "=IF(C8>=85,\"A\",IF(C8>=70,\"B\",IF(C8>=50,\"C\",\"F\")))", "=IF(B8=\"Sales\",D8*0.1, 0)"],
+        ["Son", "Sales", 40, 1000, "=IF(C9>=85,\"A\",IF(C9>=70,\"B\",IF(C9>=50,\"C\",\"F\")))", "=IF(B9=\"Sales\",D9*0.1, 0)"],
+        ["Binh", "HR", 99, 1500, "=IF(C10>=85,\"A\",IF(C10>=70,\"B\",IF(C10>=50,\"C\",\"F\")))", "=IF(B10=\"Sales\",D10*0.1, 0)"],
+        ["Chi", "IT", 57, 2500, "=IF(C11>=85,\"A\",IF(C11>=70,\"B\",IF(C11>=50,\"C\",\"F\")))", "=IF(B11=\"Sales\",D11*0.1, 0)"],
+        ["Phuc", "IT", 50, 2500, "=IF(C12>=85,\"A\",IF(C12>=70,\"B\",IF(C12>=50,\"C\",\"F\")))", "=IF(B12=\"Sales\",D12*0.1, 0)"],
+        ["Hoa", "IT", 70, 2000, "=IF(C13>=85,\"A\",IF(C13>=70,\"B\",IF(C13>=50,\"C\",\"F\")))", "=IF(B13=\"Sales\",D13*0.1, 0)"],
+        [null, null, null, null, null, null],
+        ["Staff with Score >= 50 in Sales", "=COUNTIFS(B4:B13,\"Sales\",C4:C13,\">=50\")", null, null, null, null],
+        ["Total salary of Sales with Score >= 50", "=SUMIFS(D4:D13,B4:B13,\"Sales\",C4:C13,\">=50\")", null, null, null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:F3",
+       "bold": true
+      }
+     ]
+    }
+   ]
+  },
+  "p2": {
+   "sheets": [
+    {
+     "name": "Products",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Price list", null, null],
+        [null, null, null],
+        ["Code", "Product", "Price"],
+        ["P100", "Monitor", 120],
+        ["P105", "Mouse", 40],
+        ["P110", "Laptop", 80],
+        ["P115", "Tablet", 299],
+        ["P120", "Printer", 25],
+        ["P125", "Headset", 25],
+        ["P130", "Webcam", 80]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ]
+    },
+    {
+     "name": "Orders",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Orders", null, null, null, null],
+        [null, null, null, null, null],
+        ["Code", "Product", "Price", "Qty", "Amount"],
+        ["P120", "=IFERROR(VLOOKUP(A4,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A4,Products!$A$4:$A$10, 0)), 0)", 2, "=C4*D4"],
+        ["P130", "=IFERROR(VLOOKUP(A5,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A5,Products!$A$4:$A$10, 0)), 0)", 7, "=C5*D5"],
+        ["P100", "=IFERROR(VLOOKUP(A6,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A6,Products!$A$4:$A$10, 0)), 0)", 9, "=C6*D6"],
+        ["P110", "=IFERROR(VLOOKUP(A7,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A7,Products!$A$4:$A$10, 0)), 0)", 2, "=C7*D7"],
+        ["P130", "=IFERROR(VLOOKUP(A8,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A8,Products!$A$4:$A$10, 0)), 0)", 6, "=C8*D8"],
+        ["P100", "=IFERROR(VLOOKUP(A9,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A9,Products!$A$4:$A$10, 0)), 0)", 1, "=C9*D9"],
+        ["P100", "=IFERROR(VLOOKUP(A10,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A10,Products!$A$4:$A$10, 0)), 0)", 3, "=C10*D10"],
+        ["P999", "=IFERROR(VLOOKUP(A11,Products!$A$4:$C$10, 2,FALSE),\"Unknown\")", "=IFERROR(INDEX(Products!$C$4:$C$10,MATCH(A11,Products!$A$4:$A$10, 0)), 0)", 4, "=C11*D11"],
+        [null, null, null, null, null],
+        [null, "=COUNTIF(B4:B11,\"Unknown\")", null, null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

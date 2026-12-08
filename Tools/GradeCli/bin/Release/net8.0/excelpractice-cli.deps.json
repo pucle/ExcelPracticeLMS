@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "excelpractice-cli/1.0.0": {
+        "dependencies": {
+          "ExamEngine.Core": "1.0.0"
+        },
+        "runtime": {
+          "excelpractice-cli.dll": {}
+        }
+      },
+      "ExamEngine.Core/1.0.0": {
+        "runtime": {
+          "ExamEngine.Core.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "excelpractice-cli/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ExamEngine.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

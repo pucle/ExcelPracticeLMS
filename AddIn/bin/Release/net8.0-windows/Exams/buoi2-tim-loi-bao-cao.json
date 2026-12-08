@@ -1,0 +1,254 @@
+{
+ "id": "buoi2-tim-loi-bao-cao",
+ "title": "Session 2 - Find the report errors",
+ "durationMinutes": 25,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 2 - Tìm lỗi báo cáo"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Revenue report",
+   "overview": "This report has formatting errors. Fix them.",
+   "i18n": {
+    "vi": {
+     "title": "Báo cáo doanh thu",
+     "overview": "Báo cáo này có lỗi định dạng. Hãy sửa."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Report",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Monthly revenue report", null, null, null, null, null],
+         [null, null, null, null, null, null],
+         ["Month", "Revenue", "Growth", "Report date", "Notes", "Internal"],
+         ["January", 15500, 0.266, 46023, "Details to review", "x"],
+         ["February", 21000, 0.133, 46054, "Details to review", "x"],
+         ["March", 21000, 0.174, 46082, "Details to review", "x"],
+         ["April", 15500, 0.263, 46113, "Details to review", "x"],
+         ["May", 15500, 0.195, 46143, "Details to review", "x"],
+         ["June", 15500, 0.168, 46174, "Details to review", "x"]
+        ]
+       }
+      ],
+      "hiddenColumns": ["F"]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "Merge **A1:E1** on **Report** and center the title.",
+     "solution": "1. Select A1:E1.\n2. Home > **Merge & Center**.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Gộp **A1:E1** trên **Report** và căn giữa tiêu đề.",
+       "solution": "1. Chọn A1:E1.\n2. Home > **Merge & Center**."
+      }
+     },
+     "checks": [
+      {
+       "type": "mergedRange",
+       "sheet": "Report",
+       "range": "A1:E1",
+       "points": 2,
+       "hint": "Home > Merge & Center"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "horizontalAlignment",
+       "value": "Center",
+       "cell": "A1",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On the **Report** worksheet, format **A3:E3** with: bold, center alignment, Orange fill color (Standard Colors).",
+     "solution": "1. Select A3:E3.\n2. Use the Home tab (Font, Alignment, Number groups) to apply the formatting.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Report**, định dạng **A3:E3** với: in đậm, căn center, màu nền Cam (Standard Colors).",
+       "solution": "1. Chọn A3:E3.\n2. Dùng tab Home (nhóm Font, Alignment, Number) để áp dụng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "bold",
+       "value": "true",
+       "range": "A3:E3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "horizontalAlignment",
+       "value": "Center",
+       "range": "A3:E3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "fillColor",
+       "value": "FFC000",
+       "range": "A3:E3",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "Format the values in **B4:B9** on **Report** as **Currency** with no decimals.",
+     "solution": "1. Select B4:B9.\n2. Home > Number format list (or the buttons in the Number group) > choose the format.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Định dạng các giá trị trong **B4:B9** trên **Report** theo kiểu **Currency** không có số lẻ.",
+       "solution": "1. Chọn B4:B9.\n2. Home > danh sách Number format (hoặc các nút trong nhóm Number) > chọn định dạng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@currency:0"],
+       "cell": "B4",
+       "points": 1,
+       "hint": "Home > Number group"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@currency:0"],
+       "cell": "B9",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "Format the values in **C4:C9** on **Report** as **Percentage** with 1 decimal place.",
+     "solution": "1. Select C4:C9.\n2. Home > Number format list (or the buttons in the Number group) > choose the format.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Định dạng các giá trị trong **C4:C9** trên **Report** theo kiểu **Phần trăm** với 1 chữ số thập phân.",
+       "solution": "1. Chọn C4:C9.\n2. Home > danh sách Number format (hoặc các nút trong nhóm Number) > chọn định dạng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@percent:1"],
+       "cell": "C4",
+       "points": 1,
+       "hint": "Home > Number group"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@percent:1"],
+       "cell": "C9",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t5",
+     "text": "Format the values in **D4:D9** on **Report** as a **date** (Short Date).",
+     "solution": "1. Select D4:D9.\n2. Home > Number format list (or the buttons in the Number group) > choose the format.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Định dạng các giá trị trong **D4:D9** trên **Report** theo kiểu **ngày** (Short Date).",
+       "solution": "1. Chọn D4:D9.\n2. Home > danh sách Number format (hoặc các nút trong nhóm Number) > chọn định dạng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@date"],
+       "cell": "D4",
+       "points": 1,
+       "hint": "Home > Number group"
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Report",
+       "property": "numberFormat",
+       "accept": ["@date"],
+       "cell": "D9",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t6",
+     "text": "Column **F** on **Report** is hidden. **Unhide** it.",
+     "solution": "1. Select the columns on both sides of F.\n2. Right-click > **Unhide**.",
+     "objective": "MO-210 | Manage worksheets and workbooks",
+     "i18n": {
+      "vi": {
+       "text": "Cột **F** trên **Report** đang bị ẩn. Hãy **hiện** lại.",
+       "solution": "1. Chọn hai cột kề F.\n2. Chuột phải > **Unhide**."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Report",
+       "property": "columnHidden",
+       "value": "false",
+       "cell": "F1",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t7",
+     "text": "Set the width of column **E** on **Report** to **22** characters.",
+     "solution": "1. Right-click the column E header > **Column Width**.\n2. Type 22.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Đặt độ rộng cột **E** trên **Report** là **22** ký tự.",
+       "solution": "1. Chuột phải tiêu đề cột E > **Column Width**.\n2. Gõ 22."
+      }
+     },
+     "checks": [
+      {
+       "type": "sheetProperty",
+       "sheet": "Report",
+       "property": "columnWidth",
+       "value": "22",
+       "cell": "E1",
+       "tolerance": 1.0,
+       "points": 2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

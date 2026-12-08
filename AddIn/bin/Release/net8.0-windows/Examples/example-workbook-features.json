@@ -1,0 +1,285 @@
+{
+  "id": "example-workbook-features",
+  "title": "Showcase: workbook built entirely from JSON (charts, formats, validation, notes...)",
+  "durationMinutes": 15,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Sales dashboard",
+      "overview": "The workbook below is generated entirely from the JSON in this file: data, formulas, three charts, conditional formatting, data validation, a note, a hyperlink, print settings, a defined name, a hidden column and document properties.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Data",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Sales report"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Region", "Q1", "Q2", "Q3", "Total", "Comment"],
+                  ["West", 45, 120, 80, "=SUM(B4:D4)", "Strong Q2"],
+                  ["East", 60, 95, 70, "=SUM(B5:D5)", ""],
+                  ["North", 30, 110, 90, "=SUM(B6:D6)", ""],
+                  ["South", 75, 60, 40, "=SUM(B7:D7)", "Needs attention"]
+                ]
+              }
+            ],
+            "zoom": 120,
+            "showGridlines": false,
+            "rowHeights": {
+              "1": 28
+            },
+            "hiddenColumns": ["F"],
+            "hiddenRows": [],
+            "outlineRows": [
+              {
+                "range": "4:5",
+                "level": 1
+              }
+            ],
+            "outlineColumns": [
+              {
+                "range": "C:D"
+              }
+            ],
+            "protect": false,
+            "conditionalFormats": [
+              {
+                "range": "B4:D7",
+                "type": "cellIs",
+                "operator": "greaterThan",
+                "formula": "100",
+                "fill": "FFC7CE",
+                "fontColor": "9C0006"
+              },
+              {
+                "range": "A4:A7",
+                "type": "containsText",
+                "text": "West",
+                "fill": "FFEB9C",
+                "bold": true
+              },
+              {
+                "range": "B4:B7",
+                "type": "dataBar",
+                "colors": ["638EC6"]
+              },
+              {
+                "range": "C4:C7",
+                "type": "colorScale"
+              },
+              {
+                "range": "D4:D7",
+                "type": "iconSet",
+                "iconSet": "3Arrows"
+              },
+              {
+                "range": "B4:D7",
+                "type": "top10",
+                "rank": 3,
+                "fill": "C6EFCE"
+              }
+            ],
+            "validations": [
+              {
+                "range": "B4:B7",
+                "type": "whole",
+                "operator": "between",
+                "formula1": "0",
+                "formula2": "200",
+                "promptTitle": "Qty",
+                "prompt": "0-200",
+                "errorTitle": "Bad",
+                "error": "Enter 0-200"
+              },
+              {
+                "range": "G4:G7",
+                "type": "list",
+                "formula1": "Yes,No"
+              }
+            ],
+            "hyperlinks": [
+              {
+                "cell": "A1",
+                "url": "https://example.com/report",
+                "tooltip": "Open"
+              },
+              {
+                "cell": "A2",
+                "location": "Notes!A1",
+                "display": "Go to notes"
+              }
+            ],
+            "comments": [
+              {
+                "cell": "B3",
+                "text": "Half-day rates apply",
+                "author": "Teacher"
+              }
+            ],
+            "page": {
+              "orientation": "landscape",
+              "paperSize": "a4",
+              "fitToWidth": 1,
+              "fitToHeight": 0,
+              "margins": "narrow",
+              "printArea": "A1:D7",
+              "titleRows": "1:3",
+              "header": "Sales",
+              "footer": "Page &P of &N",
+              "centerHorizontally": true,
+              "gridlines": true
+            },
+            "charts": [
+              {
+                "type": "column",
+                "title": "Sales by Region",
+                "range": "A3:D7",
+                "position": "H2",
+                "legend": "bottom",
+                "dataLabels": true,
+                "xTitle": "Region",
+                "yTitle": "Amount",
+                "altText": "Column chart of sales"
+              },
+              {
+                "type": "pie",
+                "title": "Q1 share",
+                "range": "A3:B7",
+                "position": "H20",
+                "legend": "right",
+                "dataLabels": true
+              },
+              {
+                "type": "line",
+                "title": "Trend",
+                "range": "A3:D7",
+                "position": "R2",
+                "trendline": true,
+                "legend": "none"
+              }
+            ],
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              },
+              {
+                "range": "A3:F3",
+                "bold": true,
+                "fill": "D9EAD3",
+                "border": true
+              }
+            ],
+            "columnWidths": {
+              "A": 14,
+              "F": 18
+            }
+          },
+          {
+            "name": "Notes",
+            "blocks": []
+          }
+        ],
+        "names": [
+          {
+            "name": "SalesData",
+            "ref": "Data!$A$3:$E$7"
+          }
+        ],
+        "properties": {
+          "title": "Sales workbook",
+          "author": "Teacher",
+          "subject": "Practice",
+          "keywords": "excel;mo-210",
+          "category": "Exam",
+          "comments": "generated"
+        }
+      },
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "On the **Data** worksheet, change the column chart titled **Sales by Region** into a **line** chart.",
+          "solution": "1. Select the chart.\n2. Chart Design > **Change Chart Type**.\n3. Choose **Line** and select OK.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "sheet": "Data",
+              "target": "1",
+              "property": "type",
+              "value": "line",
+              "points": 2,
+              "hint": "Chart Design > Change Chart Type"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "text": "Change the title of the **pie chart** to **Quarterly share**.",
+          "solution": "1. Select the pie chart title.\n2. Type the new title.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "sheet": "Data",
+              "target": "2",
+              "property": "title",
+              "value": "Quarterly share",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "text": "Unhide **column F** on the **Data** worksheet.",
+          "solution": "1. Select columns E and G.\n2. Right-click > **Unhide**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "sheetProperty",
+              "sheet": "Data",
+              "property": "columnHidden",
+              "cell": "F1",
+              "value": "false",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "text": "Remove the **data validation** from **B4:B7** (allow any value again).",
+          "solution": "1. Select B4:B7.\n2. Data > Data Validation > **Clear All**.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "dataValidation",
+              "sheet": "Data",
+              "range": "B4:B7",
+              "property": "count",
+              "value": "0",
+              "points": 1
+            }
+          ]
+        }
+      ],
+      "i18n": {
+        "vi": {
+          "title": "Bảng điều khiển doanh số",
+          "overview": "Workbook bên dưới được dựng hoàn toàn từ JSON trong file này: dữ liệu, công thức, 3 chart, conditional formatting, data validation, ghi chú, hyperlink, thiết lập in, defined name, cột ẩn và thuộc tính tài liệu."
+        }
+      }
+    }
+  ],
+  "i18n": {
+    "vi": {
+      "title": "Ví dụ: workbook dựng hoàn toàn từ JSON (chart, định dạng, validation, ghi chú...)"
+    }
+  }
+}

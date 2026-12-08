@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "+D4DqBGY7mg=",
+  "success": true,
+  "projectFilePath": "D:\\Downloads\\ExcelPractice\\AddIn\\ExcelPractice.AddIn.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Dell\\.nuget\\packages\\exceldna.addin\\1.8.0\\exceldna.addin.1.8.0.nupkg.sha512",
+    "C:\\Users\\Dell\\.nuget\\packages\\exceldna.integration\\1.8.0\\exceldna.integration.1.8.0.nupkg.sha512"
+  ],
+  "logs": []
+}

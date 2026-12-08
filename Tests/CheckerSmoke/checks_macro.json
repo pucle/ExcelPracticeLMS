@@ -1,0 +1,15 @@
+[
+ {"type": "macroProperty", "property": "hasMacros"},
+ {"type": "macroProperty", "property": "moduleExists", "value": "Module1"},
+ {"type": "macroProperty", "property": "subExists", "value": "say_hello"},
+ {"type": "macroProperty", "property": "subExists", "value": "nothing", "hint": "FAIL"},
+ {"type": "macroProperty", "property": "procedureCount", "value": "1"},
+ {"type": "macroProperty", "property": "codeContains", "accept": ["MsgBox", "Hello from Python"]},
+ {"type": "macroProperty", "property": "macroAssigned", "value": "say_hello"},
+ {"type": "macroProperty", "property": "macroAssigned", "value": "other_macro", "hint": "FAIL"},
+ {"type": "drawingProperty", "sheet": "S1", "property": "formControlCount", "value": "1"},
+ {"type": "drawingProperty", "sheet": "S1", "property": "formControl", "value": "Button"},
+ {"type": "drawingProperty", "sheet": "S1", "property": "macroAssigned", "value": "say_hello"},
+ {"type": "drawingProperty", "sheet": "S1", "property": "textBoxCount", "value": "1"},
+ {"type": "drawingProperty", "sheet": "S1", "property": "textContains", "value": "Notes here"}
+]

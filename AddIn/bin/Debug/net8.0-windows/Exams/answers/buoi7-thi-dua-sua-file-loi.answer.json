@@ -1,0 +1,51 @@
+{
+ "examId": "buoi7-thi-dua-sua-file-loi",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Sales",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Sales file with errors", null, null, null, null, null, null],
+        [null, null, null, null, null, null, null],
+        ["Region", "Units", "Price", "Revenue", null, null, "Internal code"],
+        ["West", 20, 12, "=B4*C4", null, null, "x"],
+        ["East", 20, 18, "=B5*C5", null, null, "x"],
+        ["North", 40, 12, "=B6*C6", null, null, "x"],
+        ["South", 40, 12, "=B7*C7", null, null, "x"],
+        ["Central", 40, 25, "=B8*C8", null, null, "x"],
+        [null, null, null, null, null, null, null],
+        ["Total units", "=SUM(B4:B8)", null, null, null, null, null],
+        ["Average price", "=AVERAGE(C4:C8)", null, null, null, null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:D3",
+       "bold": true
+      },
+      {
+       "range": "D4:D8",
+       "numberFormat": "\"$\"#,##0"
+      },
+      {
+       "range": "A3:D3",
+       "bold": true,
+       "fill": "FFFF00",
+       "align": "Center"
+      }
+     ],
+     "hiddenColumns": [],
+     "freezeRows": 3,
+     "page": {
+      "orientation": "landscape"
+     }
+    }
+   ]
+  }
+ }
+}

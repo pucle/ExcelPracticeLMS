@@ -1,0 +1,42 @@
+{
+ "examId": "buoi1-tim-loi-kieu-du-lieu",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Orders",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Orders with data-type errors", null, null, null, null],
+        [null, null, null, null, null],
+        ["OrderID", "Qty", "Price", "Discount", "Date"],
+        ["0005", 10, 18, 0.05, 46201],
+        ["0008", 8, 12, 0.1, 46070],
+        ["0011", 5, 25, 0.1, 46188],
+        ["0014", 2, 25, 0.1, 46072],
+        ["0017", 5, 25, 0.05, 46079],
+        ["0020", 10, 12, 0.1, 46069]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      },
+      {
+       "range": "D4:D9",
+       "numberFormat": "0%"
+      },
+      {
+       "range": "E4:E9",
+       "numberFormat": "yyyy-mm-dd"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

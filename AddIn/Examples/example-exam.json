@@ -1,0 +1,173 @@
+{
+  "id": "example-exam",
+  "title": "Example exam (for Exam Builder)",
+  "durationMinutes": 15,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Monthly Budget",
+      "overview": "This is an example project. The workbook below is generated automatically from the \"workbook\" section of this JSON file - no .xlsx file is needed.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Budget",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Monthly Budget"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Category", "January", "February"],
+                  ["Rent", 800, 800],
+                  ["Food", 300, 320],
+                  ["Transport", 90, 85]
+                ]
+              },
+              {
+                "at": "A8",
+                "rows": [
+                  ["Total"]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 18,
+              "B": 12,
+              "C": 12
+            },
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              },
+              {
+                "range": "A3:C3",
+                "bold": true,
+                "fill": "D9E1F2"
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "On the **Budget** worksheet, merge and center the title in cell **A1** across the range **A1:C1**.",
+          "solution": "1. Select **A1:C1**.\n2. On the **Home** tab, select **Merge & Center**.",
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Budget",
+              "range": "A1:C1",
+              "points": 1,
+              "hint": "Home tab > Merge & Center"
+            },
+            {
+              "type": "horizontalAlignment",
+              "sheet": "Budget",
+              "cell": "A1",
+              "expected": "Center",
+              "points": 1
+            }
+          ],
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "hints": ["Look for the command on the Home tab, in the Alignment group.", "Select A1:C1 and select Merge & Center."],
+          "i18n": {
+            "vi": {
+              "text": "Trên worksheet **Budget**, hãy gộp và căn giữa tiêu đề ở ô **A1** trên vùng **A1:C1**.",
+              "solution": "1. Chọn **A1:C1**.\n2. Tab **Home**, chọn **Merge & Center**.",
+              "hints": ["Lệnh nằm ở tab Home, nhóm Alignment.", "Chọn A1:C1 rồi bấm Merge & Center."]
+            }
+          }
+        },
+        {
+          "id": "t2",
+          "text": "On the **Budget** worksheet, in cell **B8**, use the **SUM** function to add the January amounts (**B4:B6**). Then copy the formula across to cell **C8**.",
+          "solution": "1. Select **B8**, type **=SUM(B4:B6)** and press Enter.\n2. Drag the fill handle right to **C8**.",
+          "checks": [
+            {
+              "type": "anyOf",
+              "points": 1,
+              "checks": [
+                {
+                  "type": "formulaUses",
+                  "sheet": "Budget",
+                  "cell": "B8",
+                  "accept": ["SUM("],
+                  "points": 2,
+                  "hint": "Use the SUM function"
+                },
+                {
+                  "type": "cellFormula",
+                  "sheet": "Budget",
+                  "cell": "B8",
+                  "accept": ["=B4+B5+B6"],
+                  "points": 1
+                }
+              ]
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Budget",
+              "cell": "B8",
+              "expected": "1190",
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Budget",
+              "cell": "C8",
+              "expected": "1205",
+              "points": 1
+            }
+          ],
+          "objective": "MO-210 | Formulas and functions",
+          "i18n": {
+            "vi": {
+              "text": "Trên worksheet **Budget**, ở ô **B8** dùng hàm **SUM** cộng các khoản tháng 1 (**B4:B6**). Sau đó sao chép công thức sang ô **C8**."
+            }
+          }
+        },
+        {
+          "id": "t3",
+          "text": "On the **Budget** worksheet, format the amounts in **B4:C8** as **Number** with 0 decimal places and the **thousands separator**.",
+          "solution": "1. Select **B4:C8**.\n2. Open the Number group dialog launcher, choose **Number**, set Decimal places to 0, check **Use 1000 Separator** and select OK.",
+          "checks": [
+            {
+              "type": "numberFormat",
+              "sheet": "Budget",
+              "cell": "B4",
+              "format": "#,##0",
+              "points": 1,
+              "hint": "Format Cells > Number"
+            },
+            {
+              "type": "numberFormat",
+              "sheet": "Budget",
+              "cell": "C8",
+              "format": "#,##0",
+              "points": 1
+            }
+          ],
+          "objective": "MO-210 | Manage data in cells and ranges"
+        }
+      ],
+      "i18n": {
+        "vi": {
+          "title": "Ngân sách hàng tháng",
+          "overview": "Đây là project ví dụ. Workbook bên dưới được dựng tự động từ phần \"workbook\" của file JSON - không cần file .xlsx."
+        }
+      }
+    }
+  ],
+  "i18n": {
+    "vi": {
+      "title": "Đề ví dụ (cho Exam Builder)"
+    }
+  }
+}

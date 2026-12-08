@@ -1,0 +1,1111 @@
+{
+  "id": "mock-excel-02-mo210",
+  "title": "Excel Mock Exam 02 - MO-210 style (5 projects, 34 tasks)",
+  "durationMinutes": 50,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Snow Rentals: Import, Navigate and Properties",
+      "overview": "A ski resort keeps its rental rates on the Rental Rates worksheet. Import the accessories price list, add navigation aids and set the workbook properties.",
+      "files": [
+        {
+          "name": "Accessories.csv",
+          "text": "Item #,Description,Full Day,Half Day\n101,Performance Ski Only,30,20\n102,Snowboard,30,20\n103,Boots,8,5\n104,Poles,7,5\n105,Helmet,7,5\n106,Snowshoes,10,8\n107,Tobaggan,40,30\n108,Sled,20,15\n109,Tube,8,5\n"
+        }
+      ],
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Rental Rates",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Snow Rentals - Rate Card"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Item #", "Package", "Full Day", "Half Day"],
+                  [1, "Adult Ski", 27, 21],
+                  [2, "Junior Ski", 20, 16],
+                  [3, "Performance Ski", 39, 29],
+                  [4, "Demo Ski", 59, 46],
+                  [5, "Nordic Ski", 27, 21],
+                  [6, "Snowblade", 25, 20],
+                  [7, "Ski Bob", 50, 40],
+                  [8, "Snow Bike", 275, 200],
+                  [9, "Snowmobile", 325, 275]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 9,
+              "B": 20,
+              "C": 12,
+              "D": 12
+            },
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              },
+              {
+                "range": "A3:D3",
+                "bold": true
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "m2p1t1",
+          "text": "Import the comma-delimited file **Accessories.csv** located in the **ExcelPracticeFiles** folder (inside your Documents folder) into a **new worksheet**. Use **From Text/CSV**, select **Load**, and accept all other defaults.",
+          "solution": "1. On the **Data** tab, select **From Text/CSV**.\n2. Browse to **Documents > ExcelPracticeFiles**, select **Accessories.csv** and select **Import**.\n3. In the preview window select **Load** (the data is loaded to a new worksheet named Accessories).",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "externalData",
+              "property": "query",
+              "value": "Accessories",
+              "points": 1,
+              "hint": "Data > Get Data > From Text/CSV"
+            },
+            {
+              "type": "sheetExists",
+              "sheet": "Accessories",
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Accessories",
+              "cell": "B2",
+              "expected": "Performance Ski Only",
+              "points": 1
+            },
+            {
+              "type": "rangeStat",
+              "sheet": "Accessories",
+              "range": "A1:D10",
+              "property": "count",
+              "value": "40",
+              "points": 1
+            },
+            {
+              "type": "tableProperty",
+              "sheet": "Accessories",
+              "property": "count",
+              "value": "1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p1t2",
+          "text": "On the **Rental Rates** worksheet, name the range **C4:C12** as **FullDay**.",
+          "solution": "1. Select **C4:C12**.\n2. Click the **Name Box**, type **FullDay** and press Enter.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "definedName",
+              "expected": "FullDay",
+              "points": 1,
+              "hint": "Use the Name Box"
+            },
+            {
+              "type": "definedName",
+              "range": "'Rental Rates'!$C$4:$C$12",
+              "expected": "FullDay",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p1t3",
+          "text": "On the **Rental Rates** worksheet, in cell **F1**, insert a hyperlink to cell **A1** of the **Accessories** worksheet. Use **Accessories** as the display text.",
+          "solution": "1. Select **F1** and press Ctrl+K.\n2. Select **Place in This Document**, choose the **Accessories** sheet, keep the cell reference **A1**.\n3. Set Text to display to **Accessories** and select OK.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Rental Rates",
+              "cell": "F1",
+              "property": "hyperlink",
+              "value": "Accessories",
+              "points": 1,
+              "hint": "Insert > Link"
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Rental Rates",
+              "cell": "F1",
+              "expected": "Accessories",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p1t4",
+          "text": "Use **Find and Replace** to replace every **Ski Bob** on the **Rental Rates** worksheet with **Ski Boot**.",
+          "solution": "1. Press Ctrl+H.\n2. Find what: **Ski Bob**; Replace with: **Ski Boot**.\n3. Select **Replace All**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "cellValue",
+              "sheet": "Rental Rates",
+              "cell": "B10",
+              "expected": "Ski Boot",
+              "points": 1,
+              "hint": "Home > Find & Select > Replace"
+            },
+            {
+              "type": "rangeStat",
+              "sheet": "Rental Rates",
+              "range": "B4:B12",
+              "property": "notContains",
+              "value": "Ski Bob",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p1t5",
+          "text": "On the **Rental Rates** worksheet, add a **note** to cell **D3** with the text **Half-day rates are per person**.",
+          "solution": "1. Right-click **D3** and select **New Note**.\n2. Type **Half-day rates are per person** and click outside the note.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Rental Rates",
+              "cell": "D3",
+              "property": "comment",
+              "value": "~Half-day rates",
+              "points": 1,
+              "hint": "Right-click > New Note"
+            }
+          ]
+        },
+        {
+          "id": "m2p1t6",
+          "text": "Set the workbook **Title** property to **Snow Rentals**.",
+          "solution": "1. Select **File > Info**.\n2. Under **Properties**, click the **Title** box, type **Snow Rentals** and press Enter.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "workbookProperty",
+              "property": "title",
+              "value": "Snow Rentals",
+              "points": 1,
+              "hint": "File > Info > Properties"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Annual Sales: Page Layout and Printing",
+      "overview": "The Sales worksheet will be printed and distributed. Prepare the page layout, headers and footers.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Sales",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Annual Sales Report"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Month", "Region", "Revenue", "Cost"],
+                  ["Jan", "North", 1000, 600],
+                  ["Feb", "South", 1137, 691],
+                  ["Mar", "East", 1274, 782],
+                  ["Apr", "West", 1411, 873],
+                  ["May", "North", 1548, 964],
+                  ["Jun", "South", 1685, 1055],
+                  ["Jul", "East", 1822, 646],
+                  ["Aug", "West", 1059, 737],
+                  ["Sep", "North", 1196, 828],
+                  ["Oct", "South", 1333, 919],
+                  ["Nov", "East", 1470, 1010],
+                  ["Dec", "West", 1607, 601],
+                  ["Jan", "North", 1744, 692],
+                  ["Feb", "South", 1881, 783],
+                  ["Mar", "East", 1118, 874],
+                  ["Apr", "West", 1255, 965],
+                  ["May", "North", 1392, 1056],
+                  ["Jun", "South", 1529, 647],
+                  ["Jul", "East", 1666, 738],
+                  ["Aug", "West", 1803, 829]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 12,
+              "B": 12,
+              "C": 12,
+              "D": 12
+            },
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              },
+              {
+                "range": "A3:D3",
+                "bold": true
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "m2p2t1",
+          "text": "On the **Sales** worksheet, change the page orientation to **Landscape** and the paper size to **A4**.",
+          "solution": "1. On the **Page Layout** tab, select **Orientation > Landscape**.\n2. Select **Size > A4**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1,
+              "hint": "Page Layout > Orientation"
+            },
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "paperSize",
+              "value": "a4",
+              "points": 1,
+              "hint": "Page Layout > Size"
+            }
+          ]
+        },
+        {
+          "id": "m2p2t2",
+          "text": "On the **Sales** worksheet, scale the printout so that **all columns fit on one page** (width 1 page, height automatic).",
+          "solution": "1. On the **Page Layout** tab, in Scale to Fit, set **Width** to **1 page** and **Height** to **Automatic**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "fitToPage",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "fitToWidth",
+              "value": "1",
+              "points": 1,
+              "hint": "Scale to Fit > Width: 1 page"
+            }
+          ]
+        },
+        {
+          "id": "m2p2t3",
+          "text": "On the **Sales** worksheet, set rows **1 to 3** to **repeat at the top** of every printed page.",
+          "solution": "1. On the **Page Layout** tab, select **Print Titles**.\n2. In **Rows to repeat at top** type **$1:$3** and select OK.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "printTitleRows",
+              "value": "1:3",
+              "points": 1,
+              "hint": "Page Layout > Print Titles"
+            }
+          ]
+        },
+        {
+          "id": "m2p2t4",
+          "text": "On the **Sales** worksheet, insert the **page number** in the footer and the text **Confidential** in the center of the header.",
+          "solution": "1. On the **Insert** tab, select **Header & Footer**.\n2. Click the center header box and type **Confidential**.\n3. Go to the footer, click a section and select **Page Number**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "header",
+              "value": "Confidential",
+              "points": 1,
+              "hint": "Insert > Header & Footer"
+            },
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "pageNumber",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p2t5",
+          "text": "On the **Sales** worksheet, set the **print area** to **A1:D23** and turn on **printing of gridlines**.",
+          "solution": "1. Select **A1:D23**, then on the **Page Layout** tab select **Print Area > Set Print Area**.\n2. In Sheet Options, under Gridlines, check **Print**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "printArea",
+              "value": "A1:D23",
+              "points": 1,
+              "hint": "Page Layout > Print Area"
+            },
+            {
+              "type": "pageSetup",
+              "sheet": "Sales",
+              "property": "printGridlines",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p2t6",
+          "text": "On the **Sales** worksheet, set the width of column **A** to **18** and the height of row **3** to **24**.",
+          "solution": "1. Right-click the header of column **A**, select **Column Width**, type **18**.\n2. Right-click row header **3**, select **Row Height**, type **24**.",
+          "objective": "MO-210 | Manage worksheets and workbooks",
+          "checks": [
+            {
+              "type": "sheetProperty",
+              "sheet": "Sales",
+              "cell": "A1",
+              "property": "columnWidth",
+              "value": "18",
+              "points": 1,
+              "hint": "Right-click the column header > Column Width"
+            },
+            {
+              "type": "sheetProperty",
+              "sheet": "Sales",
+              "cell": "A3",
+              "property": "rowHeight",
+              "value": "24",
+              "tolerance": 0.6,
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Staff Directory: Cells and Ranges",
+      "overview": "The Staff worksheet lists employees, salaries and bonus rates. Apply styles, formats and rules.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Staff",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Staff Directory"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Name", "Department", "Salary", "Bonus Rate", "Payout"],
+                  ["Nguyen", "Sales", 52000, 0.1, "=C4*D4"],
+                  ["Tran", "Support", 41000, 0.05, "=C5*D5"],
+                  ["Le", "Sales", 48000, 0.08, "=C6*D6"],
+                  ["Pham", "IT", 72000, 0.12, "=C7*D7"],
+                  ["Hoang", "Marketing", 56000, 0.07, "=C8*D8"]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 14,
+              "B": 14,
+              "C": 12,
+              "D": 12,
+              "E": 12
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "m2p3t1",
+          "text": "On the **Staff** worksheet, apply the **Heading 1** cell style to cell **A1**.",
+          "solution": "1. Select **A1**.\n2. On the **Home** tab, open **Cell Styles** and select **Heading 1** under Titles and Headings.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "cell": "A1",
+              "property": "styleName",
+              "value": "Heading 1",
+              "points": 1,
+              "hint": "Home > Cell Styles"
+            }
+          ]
+        },
+        {
+          "id": "m2p3t2",
+          "text": "On the **Staff** worksheet, apply **Wrap Text** to the headers in **A3:E3** and align them **vertically to the middle**.",
+          "solution": "1. Select **A3:E3**.\n2. On the **Home** tab, select **Wrap Text** and then **Middle Align**.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "range": "A3:E3",
+              "property": "wrapText",
+              "value": "true",
+              "points": 1,
+              "hint": "Home > Wrap Text"
+            },
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "range": "A3:E3",
+              "property": "verticalAlignment",
+              "value": "Center",
+              "points": 1,
+              "hint": "Home > Middle Align"
+            }
+          ]
+        },
+        {
+          "id": "m2p3t3",
+          "text": "On the **Staff** worksheet, rotate the text in cell **D3** **45 degrees counterclockwise**.",
+          "solution": "1. Select **D3**.\n2. On the **Home** tab, select **Orientation > Angle Counterclockwise**.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "cell": "D3",
+              "property": "rotation",
+              "value": "45",
+              "points": 1,
+              "hint": "Home > Orientation"
+            }
+          ]
+        },
+        {
+          "id": "m2p3t4",
+          "text": "On the **Staff** worksheet, format the bonus rates in **D4:D8** as **Percentage** with **0** decimal places and add a **thin bottom border** to **A3:E3**.",
+          "solution": "1. Select **D4:D8** and on the **Home** tab select **Percent Style** (%).\n2. Select **A3:E3**, open the **Borders** list and select **Bottom Border**.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "range": "D4:D8",
+              "property": "numberFormat",
+              "value": "0%",
+              "points": 1,
+              "hint": "Home > Percent Style"
+            },
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "range": "A3:E3",
+              "property": "borderBottom",
+              "value": "Thin",
+              "points": 1,
+              "hint": "Home > Borders > Bottom Border"
+            }
+          ]
+        },
+        {
+          "id": "m2p3t5",
+          "text": "On the **Staff** worksheet, convert the formulas in **E4:E8** to **values** (paste as values).",
+          "solution": "1. Select **E4:E8** and copy (Ctrl+C).\n2. On the **Home** tab, open **Paste** and select **Values**.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "cellProperty",
+              "sheet": "Staff",
+              "range": "E4:E8",
+              "property": "hasFormula",
+              "value": "false",
+              "points": 1,
+              "hint": "Paste > Values"
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Staff",
+              "cell": "E4",
+              "expected": "5200",
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Staff",
+              "cell": "E7",
+              "expected": "8640",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p3t6",
+          "text": "On the **Staff** worksheet, highlight the salaries in **C4:C8** that are **greater than 50000** using **Light Red Fill with Dark Red Text**.",
+          "solution": "1. Select **C4:C8**.\n2. On the **Home** tab, select **Conditional Formatting > Highlight Cells Rules > Greater Than...**.\n3. Type **50000**, choose **Light Red Fill with Dark Red Text** and select OK.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "conditionalFormat",
+              "sheet": "Staff",
+              "range": "C4:C8",
+              "property": "operator",
+              "value": "greaterThan",
+              "points": 1,
+              "hint": "Highlight Cells Rules > Greater Than"
+            },
+            {
+              "type": "conditionalFormat",
+              "sheet": "Staff",
+              "range": "C4:C8",
+              "property": "formula",
+              "value": "50000",
+              "points": 1
+            },
+            {
+              "type": "conditionalFormat",
+              "sheet": "Staff",
+              "range": "C4:C8",
+              "property": "dxfFill",
+              "value": "FFC7CE",
+              "points": 1,
+              "hint": "Light Red Fill with Dark Red Text"
+            },
+            {
+              "type": "conditionalFormat",
+              "sheet": "Staff",
+              "range": "C4:C8",
+              "property": "dxfFontColor",
+              "value": "9C0006",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Orders: Tables and Formulas",
+      "overview": "Order data is stored on the Orders worksheet; product prices are on the Prices worksheet and the Summary worksheet collects results.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Orders",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Order Log"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Order #", "Region", "Product", "Units", "Notes"],
+                  [1, "West", "Widget", 10, "rush"],
+                  [2, "East", "Gadget", 15, null],
+                  [3, "North", "Gizmo", 8, null],
+                  [4, "South", "Widget", 12, "gift"],
+                  [5, "West", "Gadget", 20, null],
+                  [6, "East", "Widget", 7, null],
+                  [7, "North", "Gadget", 14, "backorder"],
+                  [8, "South", "Gizmo", 9, null],
+                  [9, "West", "Widget", 11, null],
+                  [10, "East", "Gizmo", 6, null],
+                  [11, "North", "Widget", 18, null],
+                  [12, "South", "Gadget", 13, "gift"]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 10,
+              "B": 10,
+              "C": 10,
+              "D": 8,
+              "E": 12
+            },
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              }
+            ]
+          },
+          {
+            "name": "Prices",
+            "blocks": [
+              {
+                "at": "A3",
+                "rows": [
+                  ["Product", "Price"],
+                  ["Widget", 4.5],
+                  ["Gadget", 9.25],
+                  ["Gizmo", 12.5]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Summary",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Order Summary"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["West Widget units"],
+                  ["Price of Gizmo"],
+                  ["Orders without notes"]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 24,
+              "B": 12
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "m2p4t1",
+          "text": "On the **Orders** worksheet, format the cells **A3:E15** as a table using **Table Style Medium 9** and name the table **Orders**.",
+          "solution": "1. Select **A3:E15**, then on the **Home** tab select **Format as Table** and pick **Table Style Medium 9**.\n2. Make sure **My table has headers** is checked.\n3. On the **Table Design** tab, type **Orders** in **Table Name**.",
+          "objective": "MO-210 | Manage tables and table data",
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Orders",
+              "range": "A3:E15",
+              "expected": "TableStyleMedium9",
+              "points": 1,
+              "hint": "Home > Format as Table"
+            },
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "name",
+              "value": "Orders",
+              "points": 1,
+              "hint": "Table Design > Table Name"
+            }
+          ]
+        },
+        {
+          "id": "m2p4t2",
+          "text": "In the **Orders** table, display the **Total Row** and make the total for the **Units** column a **Sum**.",
+          "solution": "1. Click inside the table, on the **Table Design** tab check **Total Row**.\n2. In the Units column of the total row, choose **Sum** from the list.",
+          "objective": "MO-210 | Manage tables and table data",
+          "checks": [
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "totalsRow",
+              "value": "true",
+              "points": 1,
+              "hint": "Table Design > Total Row"
+            },
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "totalsFunction",
+              "value": "Units=sum",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t3",
+          "text": "In the **Orders** table, turn **Banded Columns** on and **Banded Rows** off.",
+          "solution": "1. Click inside the table, on the **Table Design** tab check **Banded Columns** and uncheck **Banded Rows**.",
+          "objective": "MO-210 | Manage tables and table data",
+          "checks": [
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "bandedColumns",
+              "value": "true",
+              "points": 1,
+              "hint": "Table Design > Banded Columns"
+            },
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "bandedRows",
+              "value": "false",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t4",
+          "text": "Sort the **Orders** table by **Region** from A to Z and then by **Units** from largest to smallest.",
+          "solution": "1. Click inside the table, on the **Data** tab select **Sort**.\n2. Sort by **Region** (A to Z), select **Add Level**, then **Units** (Largest to Smallest) and select OK.",
+          "objective": "MO-210 | Manage tables and table data",
+          "checks": [
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "sort",
+              "value": "Region:asc,Units:desc",
+              "points": 1,
+              "hint": "Data > Sort > Add Level"
+            },
+            {
+              "type": "rangeStat",
+              "sheet": "Orders",
+              "range": "A4:E15",
+              "property": "sortedMulti",
+              "value": "B:asc,D:desc",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t5",
+          "text": "Filter the **Orders** table to show only the **West** region.",
+          "solution": "1. Click the filter arrow on **Region**.\n2. Clear **Select All**, check **West** and select OK.",
+          "objective": "MO-210 | Manage tables and table data",
+          "checks": [
+            {
+              "type": "tableProperty",
+              "sheet": "Orders",
+              "property": "filter",
+              "value": "Region=West",
+              "points": 1,
+              "hint": "Click the Region filter arrow"
+            },
+            {
+              "type": "rangeStat",
+              "sheet": "Orders",
+              "range": "A4:E15",
+              "property": "visibleRows",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t6",
+          "text": "On the **Summary** worksheet, in cell **B3**, use the **SUMIFS** function to add the **Units** (Orders!D4:D15) where **Region** is **West** and **Product** is **Widget**.",
+          "solution": "1. Select **Summary!B3** and type **=SUMIFS(Orders!D4:D15,Orders!B4:B15,\"West\",Orders!C4:C15,\"Widget\")**, then press Enter.",
+          "objective": "MO-210 | Formulas and functions",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Summary",
+              "cell": "B3",
+              "accept": ["SUMIFS("],
+              "points": 1,
+              "hint": "SUMIFS(sum_range, criteria_range1, criteria1, ...)"
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Summary",
+              "cell": "B3",
+              "expected": "21",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t7",
+          "text": "On the **Summary** worksheet, in cell **B4**, use the **XLOOKUP** function to find the price of **Gizmo** from the **Prices** worksheet (A4:B6).",
+          "solution": "1. Select **Summary!B4** and type **=XLOOKUP(\"Gizmo\",Prices!A4:A6,Prices!B4:B6)**, then press Enter.",
+          "objective": "MO-210 | Formulas and functions",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Summary",
+              "cell": "B4",
+              "accept": ["XLOOKUP("],
+              "points": 1,
+              "hint": "XLOOKUP(lookup_value, lookup_array, return_array)"
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Summary",
+              "cell": "B4",
+              "expected": "12.5",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p4t8",
+          "text": "On the **Summary** worksheet, in cell **B5**, use the **COUNTBLANK** function to count the orders without notes (**Orders!E4:E15**).",
+          "solution": "1. Select **Summary!B5** and type **=COUNTBLANK(Orders!E4:E15)**, then press Enter.",
+          "objective": "MO-210 | Formulas and functions",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Summary",
+              "cell": "B5",
+              "accept": ["COUNTBLANK("],
+              "points": 1,
+              "hint": "Use the COUNTBLANK function"
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Summary",
+              "cell": "B5",
+              "expected": "8",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Quarterly Sales: Charts and Sparklines",
+      "overview": "Create and format a chart for the quarterly unit sales shown on the Quarterly worksheet.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Quarterly",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  ["Quarterly Unit Sales"]
+                ]
+              },
+              {
+                "at": "A3",
+                "rows": [
+                  ["Quarter", "Laptops", "Phones", "Tablets", "Trend"],
+                  ["Q1", 120, 200, 90],
+                  ["Q2", 135, 210, 95],
+                  ["Q3", 150, 190, 110],
+                  ["Q4", 170, 230, 120]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 12,
+              "B": 10,
+              "C": 10,
+              "D": 10,
+              "E": 12
+            },
+            "styles": [
+              {
+                "range": "A1",
+                "bold": true,
+                "fontSize": 14
+              },
+              {
+                "range": "A3:E3",
+                "bold": true
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "m2p5t1",
+          "text": "On the **Quarterly** worksheet, insert a **Clustered Column** chart that uses the data in **A3:D7**.",
+          "solution": "1. Select **A3:D7**.\n2. On the **Insert** tab, select **Insert Column or Bar Chart > Clustered Column**.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "count",
+              "points": 1,
+              "hint": "Insert > Insert Column or Bar Chart"
+            },
+            {
+              "type": "chartProperty",
+              "property": "type",
+              "value": "column",
+              "points": 1,
+              "hint": "Clustered Column"
+            }
+          ]
+        },
+        {
+          "id": "m2p5t2",
+          "text": "Give the chart the title **Quarterly Sales** and place the **legend at the bottom**.",
+          "solution": "1. Click the chart title, type **Quarterly Sales**.\n2. Select the chart, then **Chart Elements (+) > Legend > Bottom**.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "title",
+              "value": "Quarterly Sales",
+              "points": 1,
+              "hint": "Click the chart title"
+            },
+            {
+              "type": "chartProperty",
+              "property": "legend",
+              "value": "bottom",
+              "points": 1,
+              "hint": "Chart Elements > Legend > Bottom"
+            }
+          ]
+        },
+        {
+          "id": "m2p5t3",
+          "text": "Add the axis titles **Quarter** (horizontal axis) and **Units** (vertical axis) to the chart.",
+          "solution": "1. Select the chart, then **Chart Elements (+) > Axis Titles**.\n2. Type **Quarter** for the horizontal title and **Units** for the vertical title.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "axisTitleCategory",
+              "value": "Quarter",
+              "points": 1,
+              "hint": "Chart Elements > Axis Titles"
+            },
+            {
+              "type": "chartProperty",
+              "property": "axisTitleValue",
+              "value": "Units",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p5t4",
+          "text": "Add **data labels** to the chart.",
+          "solution": "1. Select the chart, then **Chart Elements (+) > Data Labels**.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "dataLabels",
+              "value": "true",
+              "points": 1,
+              "hint": "Chart Elements > Data Labels"
+            }
+          ]
+        },
+        {
+          "id": "m2p5t5",
+          "text": "**Switch the rows and columns** of the chart so that the quarters become the data series.",
+          "solution": "1. Select the chart, then on the **Chart Design** tab select **Switch Row/Column**.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "seriesOrientation",
+              "value": "rows",
+              "points": 1,
+              "hint": "Chart Design > Switch Row/Column"
+            },
+            {
+              "type": "chartProperty",
+              "property": "seriesCount",
+              "value": "4",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p5t6",
+          "text": "**Move** the chart to a **new chart sheet** named **Quarterly Chart**.",
+          "solution": "1. Select the chart, then on the **Chart Design** tab select **Move Chart**.\n2. Choose **New sheet**, type **Quarterly Chart** and select OK.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "sheet": "Quarterly Chart",
+              "property": "onChartSheet",
+              "value": "true",
+              "points": 1,
+              "hint": "Chart Design > Move Chart"
+            },
+            {
+              "type": "chartProperty",
+              "sheet": "Quarterly Chart",
+              "property": "count",
+              "value": "1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "m2p5t7",
+          "text": "Add the **alternative text** **Quarterly sales chart** to the chart.",
+          "solution": "1. Right-click the chart and select **View Alt Text**.\n2. Type **Quarterly sales chart** in the Alt Text pane.",
+          "objective": "MO-210 | Manage charts",
+          "checks": [
+            {
+              "type": "chartProperty",
+              "property": "altText",
+              "value": "Quarterly sales chart",
+              "points": 1,
+              "hint": "Right-click the chart > View Alt Text"
+            }
+          ]
+        },
+        {
+          "id": "m2p5t8",
+          "text": "On the **Quarterly** worksheet, insert **Line sparklines** in **E4:E7** that use the data in **B4:D7**.",
+          "solution": "1. Select **E4:E7**, then on the **Insert** tab select **Line** in the Sparklines group.\n2. For Data Range type **B4:D7** and select OK.",
+          "objective": "MO-210 | Manage data in cells and ranges",
+          "checks": [
+            {
+              "type": "sparkline",
+              "sheet": "Quarterly",
+              "property": "count",
+              "value": "4",
+              "points": 1,
+              "hint": "Insert > Sparklines > Line"
+            },
+            {
+              "type": "sparkline",
+              "sheet": "Quarterly",
+              "property": "type",
+              "value": "line",
+              "points": 1
+            },
+            {
+              "type": "sparkline",
+              "sheet": "Quarterly",
+              "property": "location",
+              "value": "E4",
+              "points": 1
+            },
+            {
+              "type": "sparkline",
+              "sheet": "Quarterly",
+              "property": "dataRange",
+              "value": "B4:D4",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

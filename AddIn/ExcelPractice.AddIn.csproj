@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ExcelPractice</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ExcelDna.AddIn" Version="1.8.0" />
+    <ProjectReference Include="..\Core\ExamEngine.Core.csproj" />
+    <None Include="Exams\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Examples\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

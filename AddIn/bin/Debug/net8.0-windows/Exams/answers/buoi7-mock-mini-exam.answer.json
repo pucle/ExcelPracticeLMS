@@ -1,0 +1,159 @@
+{
+ "examId": "buoi7-mock-mini-exam",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Report",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Regional sales report", null, null, null, null],
+        [null, null, null, null, null],
+        ["Region", "Product", "Units", "Revenue", "Share"],
+        ["Central", "Tablet", 23, 1500, 0.1],
+        ["Saigon", "Mouse", 78, 2300, 0.1],
+        ["Danang", "Laptop", 46, 2300, 0.1],
+        ["Cantho", "Monitor", 29, 7200, 0.1],
+        ["Hue", "Laptop", 51, 5600, 0.1],
+        ["Hanoi", "Webcam", 43, 4100, 0.1],
+        ["East", "Printer", 30, 7200, 0.1],
+        ["Saigon", "Monitor", 81, 5600, 0.1],
+        ["Danang", "Mouse", 60, 7200, 0.1],
+        ["South", "Headset", 34, 1500, 0.1],
+        ["West", "Laptop", 50, 2300, 0.1],
+        ["Haiphong", "Headset", 66, 1500, 0.1]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      }
+     ],
+     "page": {
+      "orientation": "landscape",
+      "paperSize": "a4",
+      "fitToWidth": 1,
+      "fitToHeight": 0,
+      "titleRows": "3:3",
+      "footer": "Page &P of &N"
+     }
+    },
+    {
+     "name": "Notes",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Notes"],
+        ["Back to report"]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "p2": {
+   "sheets": [
+    {
+     "name": "Directory",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Contact directory", null, null, null, null, "Help"],
+        [null, null, null, null, null, null],
+        ["Name", "Email", "Dept", "Phone", null, null],
+        ["Dung", "dung@example.com", "Marketing", "0924002950", null, null],
+        ["Giang", "giang@example.com", "Finance", "0919638272", null, null],
+        ["An", "an@example.com", "Sales", "0957840707", null, null],
+        ["Minh", "minh@example.com", "Finance", "0956638764", null, null],
+        ["Khanh", "khanh@example.com", "Sales", "0996244184", null, null],
+        ["Quang", "quang@example.com", "Sales", "0975832152", null, null],
+        ["Son", "son@example.com", "Marketing", "0986113006", null, null],
+        ["Xuan", "xuan@example.com", "HR", "0928915513", null, null],
+        ["Lan", "lan@example.com", "Sales", "0948722551", null, null],
+        ["Nga", "nga@example.com", "Marketing", "0959904543", null, null],
+        ["Tuan", "tuan@example.com", "Sales", "0960244708", null, null],
+        ["Binh", "binh@example.com", "HR", "0972636314", null, null],
+        ["Thao", "thao@example.com", "IT", "0982503774", null, null],
+        ["Uyen", "uyen@example.com", "Sales", "0982235715", null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:D3",
+       "bold": true
+      }
+     ],
+     "freezeRows": 3,
+     "freezeColumns": 1,
+     "hyperlinks": [
+      {
+       "cell": "F1",
+       "location": "Help!A1"
+      }
+     ],
+     "comments": [
+      {
+       "cell": "A3",
+       "text": "Sorted by joining date",
+       "author": "Author"
+      }
+     ]
+    },
+    {
+     "name": "Help",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Help page"]
+       ]
+      }
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  "p3": {
+   "sheets": [
+    {
+     "name": "Summary",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Final workbook settings", null],
+        [null, null],
+        ["Region", "Revenue"],
+        ["West", 1200],
+        ["East", 2400],
+        ["North", 1200],
+        ["South", 2400],
+        ["Central", 3600]
+       ]
+      }
+     ],
+     "zoom": 110,
+     "showGridlines": false,
+     "protect": true
+    }
+   ],
+   "names": [
+    {
+     "name": "RevenueData",
+     "ref": "Summary!$B$4:$B$8"
+    }
+   ],
+   "properties": {
+    "title": "Regional summary",
+    "author": "Finance team"
+   }
+  }
+ }
+}
