@@ -1,0 +1,7 @@
+D:\Downloads\ExcelPractice\Release\GradeCli\excelpractice-cli.exe
+D:\Downloads\ExcelPractice\Release\GradeCli\excelpractice-cli.dll
+D:\Downloads\ExcelPractice\Release\GradeCli\excelpractice-cli.deps.json
+D:\Downloads\ExcelPractice\Release\GradeCli\excelpractice-cli.runtimeconfig.json
+D:\Downloads\ExcelPractice\Release\GradeCli\excelpractice-cli.pdb
+D:\Downloads\ExcelPractice\Release\GradeCli\ExamEngine.Core.dll
+D:\Downloads\ExcelPractice\Release\GradeCli\ExamEngine.Core.pdb

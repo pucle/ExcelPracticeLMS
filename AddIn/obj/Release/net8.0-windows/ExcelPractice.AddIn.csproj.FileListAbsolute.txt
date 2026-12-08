@@ -85,3 +85,4 @@ D:\Downloads\ExcelPractice\AddIn\obj\Release\net8.0-windows\ExcelPra.4E2B3686.Up
 D:\Downloads\ExcelPractice\AddIn\obj\Release\net8.0-windows\ExcelPractice.AddIn.dll
 D:\Downloads\ExcelPractice\AddIn\obj\Release\net8.0-windows\ExcelPractice.AddIn.pdb
 D:\Downloads\ExcelPractice\AddIn\obj\Release\net8.0-windows\ExcelPractice.AddIn.genruntimeconfig.cache
+D:\Downloads\ExcelPractice\AddIn\obj\Release\net8.0-windows\ExcelPractice.AddIn.sourcelink.json

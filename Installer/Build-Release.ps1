@@ -21,15 +21,34 @@ Write-Host "3/4 Gom gói học viên..."
 $stu = Join-Path $out "ExcelPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
-$packed = Get-ChildItem "$out\_publish" -Filter "*AddIn64-packed.xll" | Select-Object -First 1
-if ($packed) { Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") }
-else {
-    # không có bản "packed": chép cả thư mục publish (xll + dll) và đổi tên xll
-    Copy-Item "$out\_publish\*" $app -Recurse -Force
-    $x = Get-ChildItem $app -Filter "*AddIn64.xll" | Select-Object -First 1
-    if (-not $x) { throw "Không tìm thấy file .xll sau khi publish" }
-    Rename-Item $x.FullName "ExcelPractice.xll"
+
+$packed = Get-ChildItem -Path @(
+    "$out\_publish",
+    "$root\AddIn\bin\Release"
+) -Recurse -File -Filter "*AddIn64-packed.xll" -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+
+if ($packed) {
+    Write-Host "Found packed x64 add-in: $($packed.FullName)"
+    Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") -Force
 }
+else {
+    $xll = Get-ChildItem -Path "$root\AddIn\bin\Release" `
+        -Recurse -File -Filter "*AddIn64.xll" -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+
+    if (-not $xll) {
+        throw "Khong tim thay file Excel Add-in x64 (.xll)"
+    }
+
+    Write-Host "Found unpacked x64 add-in: $($xll.FullName)"
+
+    Copy-Item (Join-Path $xll.DirectoryName "*") $app -Recurse -Force
+
+    $target = Join-Path $app $xll.Name
+    Rename-Item $target "ExcelPractice.xll" -Force
+}
+
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu

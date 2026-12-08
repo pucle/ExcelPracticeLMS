@@ -1,0 +1,213 @@
+{
+ "id": "buoi6-thi-dua-pivot-moi",
+ "title": "Session 6 - PivotTable challenge",
+ "durationMinutes": 25,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 6 - Thi đua PivotTable"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "PivotTables",
+   "overview": "Create PivotTables from the Sales records on the Data worksheet. Place each PivotTable on the worksheet named in the task, starting at cell A3.",
+   "i18n": {
+    "vi": {
+     "title": "PivotTable",
+     "overview": "Tạo PivotTable từ dữ liệu Sales records trên worksheet Data. Đặt mỗi PivotTable vào worksheet nêu trong đề, bắt đầu từ ô A3."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Data",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Sales records", null, null, null],
+         [null, null, null, null],
+         ["Region", "Product", "Quarter", "Sales"],
+         ["East", "Mouse", "Q4", 410],
+         ["West", "Mouse", "Q2", 220],
+         ["West", "Monitor", "Q2", 100],
+         ["West", "Mouse", "Q2", 220],
+         ["West", "Laptop", "Q3", 500],
+         ["West", "Monitor", "Q4", 100],
+         ["West", "Keyboard", "Q4", 100],
+         ["South", "Laptop", "Q2", 340],
+         ["North", "Mouse", "Q1", 100],
+         ["South", "Laptop", "Q3", 100],
+         ["East", "Keyboard", "Q1", 340],
+         ["West", "Keyboard", "Q4", 500],
+         ["East", "Keyboard", "Q2", 150],
+         ["North", "Keyboard", "Q4", 500],
+         ["South", "Keyboard", "Q2", 150],
+         ["South", "Mouse", "Q4", 220],
+         ["East", "Monitor", "Q4", 340],
+         ["West", "Keyboard", "Q2", 150],
+         ["North", "Mouse", "Q2", 150],
+         ["East", "Mouse", "Q2", 410],
+         ["South", "Mouse", "Q2", 150],
+         ["North", "Mouse", "Q2", 100],
+         ["South", "Monitor", "Q2", 150],
+         ["West", "Monitor", "Q2", 150]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:D3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Pivot1",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Pivot1"]
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Pivot2",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Pivot2"]
+        ]
+       }
+      ]
+     },
+     {
+      "name": "Pivot3",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Pivot3"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "Create a PivotTable on **Pivot1** (cell A3) that shows the **sum of Sales** for each **Region** (Region in Rows).",
+     "solution": "1. Insert > **PivotTable**.\n2. Drag the fields to Rows / Values.",
+     "objective": "MO-210 | Manage tables and table data",
+     "i18n": {
+      "vi": {
+       "text": "Tạo PivotTable trên **Pivot1** (ô A3) hiển thị **tổng Sales** theo từng **Region** (Region ở Rows).",
+       "solution": "1. Insert > **PivotTable**.\n2. Kéo các trường vào Rows / Values."
+      }
+     },
+     "checks": [
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot1",
+       "property": "count",
+       "value": "1",
+       "points": 1,
+       "hint": "Insert > PivotTable > Existing Worksheet"
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot1",
+       "property": "rowField",
+       "value": "Region",
+       "points": 1
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot1",
+       "property": "summary",
+       "value": "Sales=sum",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "On **Pivot2** (cell A3), create a PivotTable that shows the **average of Sales** for each **Product** (Rows) and each **Quarter** (Columns).",
+     "solution": "1. Insert > PivotTable (existing worksheet Pivot2!A3).\n2. Product to Rows, Quarter to Columns, Sales to Values.\n3. Value Field Settings > **Average**.",
+     "objective": "MO-210 | Manage tables and table data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Pivot2** (ô A3), tạo PivotTable hiển thị **trung bình Sales** theo **Product** (Rows) và **Quarter** (Columns).",
+       "solution": "1. Insert > **PivotTable**.\n2. Kéo các trường vào Rows / Values."
+      }
+     },
+     "checks": [
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot2",
+       "property": "rowField",
+       "value": "Product",
+       "points": 1
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot2",
+       "property": "columnField",
+       "value": "Quarter",
+       "points": 1
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot2",
+       "property": "summary",
+       "value": "Sales=average",
+       "points": 2,
+       "hint": "Value Field Settings > Average"
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "On **Pivot3** (cell A3), create a PivotTable that **counts** the records by **Region** and has **Quarter** as a **filter**.",
+     "solution": "1. Insert > **PivotTable**.\n2. Drag the fields to Rows / Values.",
+     "objective": "MO-210 | Manage tables and table data",
+     "i18n": {
+      "vi": {
+       "text": "Trên **Pivot3** (ô A3), tạo PivotTable **đếm** số bản ghi theo **Region** và dùng **Quarter** làm **bộ lọc**.",
+       "solution": "1. Insert > **PivotTable**.\n2. Kéo các trường vào Rows / Values."
+      }
+     },
+     "checks": [
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot3",
+       "property": "rowField",
+       "value": "Region",
+       "points": 1
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot3",
+       "property": "filterField",
+       "value": "Quarter",
+       "points": 1.5
+      },
+      {
+       "type": "pivotProperty",
+       "sheet": "Pivot3",
+       "property": "summary",
+       "value": "count",
+       "points": 1.5,
+       "hint": "Value Field Settings > Count"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

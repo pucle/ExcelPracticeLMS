@@ -16,3 +16,4 @@ D:\Downloads\ExcelPractice\Tools\GradeCli\obj\Release\net8.0\refint\excelpractic
 D:\Downloads\ExcelPractice\Tools\GradeCli\obj\Release\net8.0\excelpractice-cli.pdb
 D:\Downloads\ExcelPractice\Tools\GradeCli\obj\Release\net8.0\ExcelPractice.Cli.genruntimeconfig.cache
 D:\Downloads\ExcelPractice\Tools\GradeCli\obj\Release\net8.0\ref\excelpractice-cli.dll
+D:\Downloads\ExcelPractice\Tools\GradeCli\obj\Release\net8.0\ExcelPractice.Cli.sourcelink.json

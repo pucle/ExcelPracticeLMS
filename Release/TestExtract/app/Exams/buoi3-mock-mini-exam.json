@@ -1,0 +1,416 @@
+{
+ "id": "buoi3-mock-mini-exam",
+ "title": "Session 3 - Mock mini exam (functions)",
+ "durationMinutes": 35,
+ "i18n": {
+  "vi": {
+   "title": "Buổi 3 - Mock mini exam (hàm)"
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "title": "Quarterly sales",
+   "overview": "Calculate totals, averages and commission on the Sales worksheet.",
+   "i18n": {
+    "vi": {
+     "title": "Doanh số theo quý",
+     "overview": "Tính tổng, trung bình và hoa hồng trên worksheet Sales."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Sales",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Quarterly sales", null, null, null, null, null, null, null],
+         [null, null, null, null, null, null, null, null],
+         ["Region", "Q1", "Q2", "Q3", "Total", null, "Commission rate", "Commission"],
+         ["Hue", 52, 35, 51, null, null, 0.05, null],
+         ["Danang", 36, 32, 77, null, null, null, null],
+         ["Saigon", 59, 24, 42, null, null, null, null],
+         ["Cantho", 91, 60, 80, null, null, null, null],
+         ["Hanoi", 78, 22, 22, null, null, null, null],
+         ["East", 77, 56, 44, null, null, null, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p1t1",
+     "text": "In column **Total** (**E4:E9**) of **Sales**, use the **SUM** function to calculate the total of Q1–Q3 for every row.",
+     "solution": "1. In E4 type =SUM(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Total** (**E4:E9**) của **Sales**, dùng hàm **SUM** tính tổng của Q1–Q3 cho từng hàng.",
+       "solution": "1. Ở E4 gõ =SUM(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "E4",
+       "accept": ["SUM("],
+       "points": 1,
+       "hint": "Use the SUM function"
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E4",
+       "expected": "138",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E7",
+       "expected": "231",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "E9",
+       "expected": "177",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p1t2",
+     "text": "In cell **B11** of **Sales**, use **AVERAGE** to calculate the average of **Q1** (**B4:B9**).",
+     "solution": "1. Select B11.\n2. Type =AVERAGE(B4:B9) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B11** của **Sales**, dùng **AVERAGE** tính trung bình của **Q1** (**B4:B9**).",
+       "solution": "1. Chọn B11.\n2. Gõ =AVERAGE(B4:B9) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "B11",
+       "accept": ["AVERAGE("],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Sales",
+       "cell": "B11",
+       "expected": "65.5",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t3",
+     "text": "In cell **C11** of **Sales**, use **MAX** to calculate the highest value of **Q2** (**C4:C9**).",
+     "solution": "1. Select C11.\n2. Type =MAX(C4:C9) and press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **C11** của **Sales**, dùng **MAX** tính giá trị lớn nhất của **Q2** (**C4:C9**).",
+       "solution": "1. Chọn C11.\n2. Gõ =MAX(C4:C9) rồi Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "C11",
+       "accept": ["MAX("],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Sales",
+       "cell": "C11",
+       "expected": "60",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p1t4",
+     "text": "In column **H** (**H4:H9**) of **Sales**, calculate the commission for Q1 (column B) using the rate in **G4**. Use an **absolute reference** so the formula can be copied down.",
+     "solution": "1. In H4 type =B4*$G$4.\n2. Copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **H** (**H4:H9**) của **Sales**, tính hoa hồng Q1 (cột B) theo tỷ lệ ở **G4**. Dùng **tham chiếu tuyệt đối** để sao chép công thức xuống đúng.",
+       "solution": "1. Ở H4 gõ =B4*$G$4.\n2. Sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "H4",
+       "accept": ["$G$4"],
+       "points": 1.5,
+       "hint": "Lock G4 with F4"
+      },
+      {
+       "type": "formulaUses",
+       "sheet": "Sales",
+       "cell": "H9",
+       "accept": ["$G$4"],
+       "points": 0.5
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Sales",
+       "cell": "H4",
+       "expected": "2.6",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Sales",
+       "cell": "H9",
+       "expected": "3.85",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "Class grades",
+   "overview": "Calculate averages and summary figures.",
+   "i18n": {
+    "vi": {
+     "title": "Điểm lớp",
+     "overview": "Tính điểm trung bình và các số liệu tổng hợp."
+    }
+   },
+   "workbook": {
+    "sheets": [
+     {
+      "name": "Grades",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Class grades", null, null, null, null],
+         [null, null, null, null, null],
+         ["Student", "Math", "Physics", "English", "Average"],
+         ["Vinh", 64, 65, 52, null],
+         ["Yen", 72, 89, 65, null],
+         ["Xuan", 61, 89, 81, null],
+         ["Thao", 47, 82, 82, null],
+         ["Tuan", 74, 41, 80, null],
+         ["Dung", 54, 77, 48, null],
+         ["Uyen", 72, 43, 83, null],
+         ["An", 99, 75, 44, null]
+        ]
+       }
+      ],
+      "styles": [
+       {
+        "range": "A3:E3",
+        "bold": true
+       }
+      ]
+     },
+     {
+      "name": "Summary",
+      "blocks": [
+       {
+        "at": "A1",
+        "rows": [
+         ["Class summary"],
+         ["Highest math"],
+         ["Lowest physics"],
+         ["Number of students"]
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "tasks": [
+    {
+     "id": "p2t1",
+     "text": "In column **Average** (**E4:E11**) of **Grades**, use the **AVERAGE** function to calculate the average of Math–English for every row.",
+     "solution": "1. In E4 type =AVERAGE(B4:D4) and press Enter.\n2. Double-click the fill handle to copy down.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở cột **Average** (**E4:E11**) của **Grades**, dùng hàm **AVERAGE** tính trung bình của Math–English cho từng hàng.",
+       "solution": "1. Ở E4 gõ =AVERAGE(B4:D4) rồi Enter.\n2. Nhấp đúp fill handle để sao chép xuống."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Grades",
+       "cell": "E4",
+       "accept": ["AVERAGE("],
+       "points": 1,
+       "hint": "Use the AVERAGE function"
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Grades",
+       "cell": "E4",
+       "expected": "60.333333",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Grades",
+       "cell": "E8",
+       "expected": "65",
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "tolerance": 0.01,
+       "sheet": "Grades",
+       "cell": "E11",
+       "expected": "72.666667",
+       "points": 1
+      }
+     ]
+    },
+    {
+     "id": "p2t2",
+     "text": "In cell **B2** of **Summary**, show the highest Math score by referencing **MAX(Grades!B4:B11)** on the **Grades** worksheet (use a formula).",
+     "solution": "1. In B2 type = then select MAX(Grades!B4:B11) on Grades.\n2. Press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B2** của **Summary**, hiển thị điểm Math cao nhất bằng cách tham chiếu **MAX(Grades!B4:B11)** trên worksheet **Grades** (dùng công thức).",
+       "solution": "1. Ở B2 gõ = rồi chọn MAX(Grades!B4:B11) trên Grades.\n2. Nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Summary",
+       "cell": "B2",
+       "accept": ["Grades"],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B2",
+       "expected": "99",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p2t3",
+     "text": "In cell **B3** of **Summary**, show the lowest Physics score by referencing **MIN(Grades!C4:C11)** on the **Grades** worksheet (use a formula).",
+     "solution": "1. In B3 type = then select MIN(Grades!C4:C11) on Grades.\n2. Press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B3** của **Summary**, hiển thị điểm Physics thấp nhất bằng cách tham chiếu **MIN(Grades!C4:C11)** trên worksheet **Grades** (dùng công thức).",
+       "solution": "1. Ở B3 gõ = rồi chọn MIN(Grades!C4:C11) trên Grades.\n2. Nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Summary",
+       "cell": "B3",
+       "accept": ["Grades"],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B3",
+       "expected": "41",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p2t4",
+     "text": "In cell **B4** of **Summary**, show the number of students by referencing **COUNT(Grades!B4:B11)** on the **Grades** worksheet (use a formula).",
+     "solution": "1. In B4 type = then select COUNT(Grades!B4:B11) on Grades.\n2. Press Enter.",
+     "objective": "MO-210 | Formulas and functions",
+     "i18n": {
+      "vi": {
+       "text": "Ở ô **B4** của **Summary**, hiển thị số học sinh bằng cách tham chiếu **COUNT(Grades!B4:B11)** trên worksheet **Grades** (dùng công thức).",
+       "solution": "1. Ở B4 gõ = rồi chọn COUNT(Grades!B4:B11) trên Grades.\n2. Nhấn Enter."
+      }
+     },
+     "checks": [
+      {
+       "type": "formulaUses",
+       "sheet": "Summary",
+       "cell": "B4",
+       "accept": ["Grades"],
+       "points": 1
+      },
+      {
+       "type": "cellValue",
+       "sheet": "Summary",
+       "cell": "B4",
+       "expected": "8",
+       "points": 2
+      }
+     ]
+    },
+    {
+     "id": "p2t5",
+     "text": "On the **Grades** worksheet, format **A3:E3** with: bold, Light Blue fill color (Standard Colors).",
+     "solution": "1. Select A3:E3.\n2. Use the Home tab (Font, Alignment, Number groups) to apply the formatting.",
+     "objective": "MO-210 | Manage data in cells and ranges",
+     "i18n": {
+      "vi": {
+       "text": "Trên worksheet **Grades**, định dạng **A3:E3** với: in đậm, màu nền Xanh dương nhạt (Standard Colors).",
+       "solution": "1. Chọn A3:E3.\n2. Dùng tab Home (nhóm Font, Alignment, Number) để áp dụng."
+      }
+     },
+     "checks": [
+      {
+       "type": "cellProperty",
+       "sheet": "Grades",
+       "property": "bold",
+       "value": "true",
+       "range": "A3:E3",
+       "points": 1
+      },
+      {
+       "type": "cellProperty",
+       "sheet": "Grades",
+       "property": "fillColor",
+       "value": "00B0F0",
+       "range": "A3:E3",
+       "points": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

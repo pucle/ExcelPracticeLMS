@@ -1,0 +1,149 @@
+{
+ "examId": "buoi6-thu-thach-bieu-do-cap",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Sales",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Sales by channel", null, null],
+        [null, null, null],
+        ["Month", "Online", "Store"],
+        ["January", 170, 90],
+        ["February", 80, 120],
+        ["March", 110, 120],
+        ["April", 110, 150],
+        ["May", 170, 60],
+        ["June", 110, 90]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "line",
+       "title": "Sales by channel (trend)",
+       "range": "A3:C9",
+       "position": "F3",
+       "dataLabels": true
+      }
+     ]
+    },
+    {
+     "name": "Traffic",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Visits per week", null],
+        [null, null],
+        ["Week", "Visits"],
+        ["W1", 234],
+        ["W2", 267],
+        ["W3", 302],
+        ["W4", 316],
+        ["W5", 340],
+        ["W6", 385],
+        ["W7", 391],
+        ["W8", 422]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "column",
+       "title": "Visits",
+       "range": "A3:B11",
+       "position": "E3",
+       "legend": "none",
+       "trendline": true,
+       "xTitle": "Week",
+       "yTitle": "Visits"
+      }
+     ]
+    },
+    {
+     "name": "Mix",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Product mix", null],
+        [null, null],
+        ["Product", "Units"],
+        ["Headset", 10],
+        ["Laptop", 20],
+        ["Printer", 20],
+        ["Keyboard", 30],
+        ["Webcam", 40]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "doughnut",
+       "title": "Mix",
+       "range": "A3:B8",
+       "position": "D3",
+       "dataLabels": true,
+       "legend": "bottom"
+      }
+     ]
+    },
+    {
+     "name": "Profit",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Cost vs revenue", null, null],
+        [null, null, null],
+        ["Quarter", "Cost", "Revenue"],
+        ["Q1", 160, 260],
+        ["Q2", 130, 260],
+        ["Q3", 160, 260],
+        ["Q4", 100, 210]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "column",
+       "title": "Cost vs revenue",
+       "range": "A3:C7",
+       "position": "F3",
+       "legend": "none",
+       "grouping": "stacked"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

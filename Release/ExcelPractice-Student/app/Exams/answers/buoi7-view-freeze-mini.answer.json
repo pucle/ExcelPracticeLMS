@@ -1,0 +1,86 @@
+{
+ "examId": "buoi7-view-freeze-mini",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Roster",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Long roster", null, null, null, null, null, null, null],
+        [null, null, null, null, null, null, null, null],
+        ["ID", "Name", "Dept", "Salary", "City", "Phone", null, "Internal"],
+        [1, "An", "Marketing", 900, "Danang", "0123", null, "x"],
+        [2, "Binh", "HR", 900, "Hanoi", "0123", null, "x"],
+        [3, "Chi", "Sales", 900, "Hue", "0123", null, "x"],
+        [4, "Dung", "IT", 900, "Cantho", "0123", null, "x"],
+        [5, "Giang", "IT", 1500, "Hue", "0123", null, "x"],
+        [6, "Hoa", "HR", 1500, "Hue", "0123", null, null],
+        [7, "Khanh", "IT", 1500, "Danang", "0123", null, null],
+        [8, "Lan", "Marketing", 1500, "Cantho", "0123", null, null],
+        [9, "Minh", "Sales", 900, "Hue", "0123", null, null],
+        [10, "Nga", "Sales", 900, "Saigon", "0123", null, null],
+        [11, "Phuc", "Finance", 1500, "Saigon", "0123", null, null],
+        [12, "Quang", "Finance", 1500, "Hanoi", "0123", null, null],
+        [13, "Son", "IT", 900, "Danang", "0123", null, null],
+        [14, "Thao", "IT", 1500, "Hanoi", "0123", null, null],
+        [15, "Trang", "IT", 900, "Danang", "0123", null, null],
+        [16, "Tuan", "Finance", 1200, "Haiphong", "0123", null, null],
+        [17, "Uyen", "Marketing", 1500, "Haiphong", "0123", null, null],
+        [18, "Vinh", "HR", 900, "Haiphong", "0123", null, null],
+        [19, "Xuan", "IT", 1200, "Haiphong", "0123", null, null],
+        [20, "Yen", "Sales", 1200, "Haiphong", "0123", null, null],
+        [21, "An", "Marketing", 900, "Cantho", "0123", null, null],
+        [22, "Binh", "Sales", 1200, "Cantho", "0123", null, null],
+        [23, "Chi", "Sales", 1200, "Hue", "0123", null, null],
+        [24, "Dung", "Finance", 1200, "Danang", "0123", null, null],
+        [25, "Giang", "Sales", 1200, "Hanoi", "0123", null, null],
+        [26, "Hoa", "IT", 1500, "Danang", "0123", null, null],
+        [27, "Khanh", "Sales", 1200, "Haiphong", "0123", null, null],
+        [28, "Lan", "IT", 1200, "Hue", "0123", null, null],
+        [29, "Minh", "IT", 1500, "Saigon", "0123", null, null],
+        [30, "Nga", "Marketing", 1500, "Saigon", "0123", null, null],
+        [31, "Phuc", "HR", 1500, "Hue", "0123", null, null],
+        [32, "Quang", "IT", 900, "Danang", "0123", null, null],
+        [33, "Son", "IT", 1200, "Hue", "0123", null, null],
+        [34, "Thao", "Marketing", 1500, "Saigon", "0123", null, null],
+        [35, "Trang", "IT", 900, "Hanoi", "0123", null, null],
+        [36, "Tuan", "HR", 1500, "Cantho", "0123", null, null],
+        [37, "Uyen", "Marketing", 1200, "Saigon", "0123", null, null],
+        [38, "Vinh", "HR", 1500, "Danang", "0123", null, null],
+        [39, "Xuan", "Finance", 900, "Saigon", "0123", null, null],
+        [40, "Yen", "IT", 1200, "Hue", "0123", null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:F3",
+       "bold": true
+      }
+     ],
+     "freezeRows": 3,
+     "freezeColumns": 2,
+     "zoom": 90,
+     "showGridlines": false,
+     "hiddenColumns": ["H"],
+     "tabColor": "FFC000"
+    },
+    {
+     "name": "Scratch",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["scratch"]
+       ]
+      }
+     ],
+     "hidden": true
+    }
+   ]
+  }
+ }
+}

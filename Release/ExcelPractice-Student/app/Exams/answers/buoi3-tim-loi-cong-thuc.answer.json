@@ -1,0 +1,40 @@
+{
+ "examId": "buoi3-tim-loi-cong-thuc",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Budget",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Budget with formula errors", null, null, null, null],
+        [null, null, null, null, null],
+        ["Item", "Plan", "Actual", "Difference", "Share"],
+        ["Rent", 800, 700, "=C4-B4", "=C4/$C$11"],
+        ["Salaries", 2500, 700, "=C5-B5", "=C5/$C$11"],
+        ["Marketing", 1500, 1600, "=C6-B6", "=C6/$C$11"],
+        ["Travel", 1200, 700, "=C7-B7", "=C7/$C$11"],
+        ["Supplies", 1200, 700, "=C8-B8", "=C8/$C$11"],
+        ["Training", 2500, 1100, "=C9-B9", "=C9/$C$11"],
+        [null, null, null, null, null],
+        ["Totals", "=SUM(B4:B9)", "=SUM(C4:C9)", null, null]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      },
+      {
+       "range": "E4:E9",
+       "numberFormat": "0.0%"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

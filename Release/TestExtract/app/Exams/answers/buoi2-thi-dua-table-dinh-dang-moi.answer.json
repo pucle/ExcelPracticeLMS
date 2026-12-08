@@ -1,0 +1,64 @@
+{
+ "examId": "buoi2-thi-dua-table-dinh-dang-moi",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Staff",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Staff list", null, null, null, null],
+        [null, null, null, null, null],
+        ["Name", "Dept", "Salary", "Bonus", "Hired"],
+        ["Xuan", "Marketing", 1250, 0.05, 45274],
+        ["Quang", "Marketing", 2200, 0.05, 44643],
+        ["Lan", "Marketing", 1800, 0.05, 45826],
+        ["An", "HR", 1400, 0.05, 45388],
+        ["Phuc", "Finance", 1800, 0.02, 45849],
+        ["Trang", "HR", 900, 0.05, 45152],
+        ["Tuan", "Sales", 1800, 0.08, 44206],
+        ["Minh", "Marketing", 1100, 0.08, 44493]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A1:E1",
+       "merge": true,
+       "align": "Center"
+      },
+      {
+       "range": "C4:C11",
+       "numberFormat": "\"$\"#,##0"
+      },
+      {
+       "range": "D4:D11",
+       "numberFormat": "0%"
+      },
+      {
+       "range": "E4:E11",
+       "numberFormat": "m/d/yyyy"
+      }
+     ],
+     "tables": [
+      {
+       "name": "tblData",
+       "range": "A3:E11",
+       "style": "TableStyleMedium9"
+      }
+     ],
+     "columnWidths": {
+      "A": 20
+     },
+     "rowHeights": {
+      "3": 30
+     },
+     "freezeRows": 3,
+     "tabColor": "FFC000"
+    }
+   ]
+  }
+ }
+}

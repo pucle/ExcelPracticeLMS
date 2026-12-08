@@ -1,0 +1,167 @@
+{
+ "examId": "buoi6-thi-dua-du-lieu-bieu-do",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Sales",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Quarterly sales", null, null, null, null],
+        [null, null, null, null, null],
+        ["Region", "Q1", "Q2", "Q3", "Total"],
+        ["West", 76, 72, 59, "=SUM(B4:D4)"],
+        ["East", 66, 60, 44, "=SUM(B5:D5)"],
+        ["North", 26, 39, 20, "=SUM(B6:D6)"],
+        ["South", 55, 85, 94, "=SUM(B7:D7)"],
+        ["Central", 37, 56, 27, "=SUM(B8:D8)"]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      },
+      {
+       "range": "A3:E3",
+       "bold": true,
+       "fill": "00B0F0"
+      }
+     ],
+     "charts": [
+      {
+       "type": "column",
+       "range": "A3:D8",
+       "title": "Sales by region and quarter",
+       "position": "H3",
+       "xTitle": "Region",
+       "yTitle": "Units",
+       "legend": "bottom"
+      }
+     ]
+    },
+    {
+     "name": "Share",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Share of total", null],
+        [null, null],
+        ["Region", "Total"],
+        ["West", 198],
+        ["East", 204],
+        ["North", 181],
+        ["South", 185],
+        ["Central", 127]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "pie",
+       "range": "A3:B8",
+       "title": "Share of total sales",
+       "position": "D3",
+       "dataLabels": true,
+       "legend": "right"
+      }
+     ]
+    },
+    {
+     "name": "Trend",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Orders trend", null],
+        [null, null],
+        ["Month", "Orders"],
+        ["January", 94],
+        ["February", 120],
+        ["March", 130],
+        ["April", 139],
+        ["May", 164],
+        ["June", 178],
+        ["July", 187],
+        ["August", 198]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:B3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "line",
+       "range": "A3:B11",
+       "title": "Orders trend",
+       "position": "D3",
+       "trendline": true,
+       "legend": "none"
+      }
+     ]
+    },
+    {
+     "name": "Combo",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Revenue and margin", null, null],
+        [null, null, null],
+        ["Month", "Revenue", "Margin"],
+        ["January", 360, 0.15],
+        ["February", 200, 0.12],
+        ["March", 240, 0.15],
+        ["April", 240, 0.15],
+        ["May", 360, 0.25],
+        ["June", 200, 0.2]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:C3",
+       "bold": true
+      }
+     ],
+     "charts": [
+      {
+       "type": "column",
+       "title": "Revenue and margin",
+       "position": "E3",
+       "series": [
+        {
+         "name": "B3",
+         "values": "B4:B9",
+         "categories": "A4:A9",
+         "type": "column"
+        },
+        {
+         "name": "C3",
+         "values": "C4:C9",
+         "categories": "A4:A9",
+         "type": "line",
+         "secondary": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

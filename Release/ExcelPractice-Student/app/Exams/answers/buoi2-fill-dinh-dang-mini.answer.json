@@ -1,0 +1,51 @@
+{
+ "examId": "buoi2-fill-dinh-dang-mini",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Prices",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Price list", null, null, null],
+        [null, null, null, null],
+        ["Item", "Price", "Qty", "Discount"],
+        ["Banana", 3.75, 35, 0.15],
+        ["Orange", 4.5, 35, 0.2],
+        ["Cherry", 2.25, 35, 0.05],
+        ["Grape", 6, 19, 0.1],
+        ["Apple", 2.25, 5, 0.15],
+        ["Pear", 1.5, 20, 0.15]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:D3",
+       "bold": true,
+       "fill": "92D050",
+       "align": "Center"
+      },
+      {
+       "range": "B4:B9",
+       "numberFormat": "\"$\"#,##0.00"
+      },
+      {
+       "range": "D4:D9",
+       "numberFormat": "0%"
+      },
+      {
+       "range": "A3:D9",
+       "border": true
+      }
+     ],
+     "columnWidths": {
+      "A": 18
+     }
+    }
+   ]
+  }
+ }
+}

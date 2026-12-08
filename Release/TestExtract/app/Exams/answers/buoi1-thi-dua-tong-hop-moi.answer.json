@@ -1,0 +1,81 @@
+{
+ "examId": "buoi1-thi-dua-tong-hop-moi",
+ "projects": {
+  "p1": {
+   "sheets": [
+    {
+     "name": "Roster",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Class roster", null, null, null, null],
+        [null, null, null, null, null],
+        ["Student", "Class", "Fee", "Paid", "Joined"],
+        ["Khanh", "IT3", 150, 1.0, 46198],
+        ["Phuc", "IT1", 150, 0.75, 46097],
+        ["Tuan", "IT2", 200, 0.9, 46033],
+        ["Yen", "IT1", 220, 0.6, 46198],
+        ["Son", "IT2", 150, 0.75, 46181],
+        ["Uyen", "IT2", 150, 0.5, 46157],
+        ["Nga", "IT1", 200, 1.0, 46115],
+        ["Vinh", "IT2", 200, 0.9, 46137]
+       ]
+      }
+     ],
+     "styles": [
+      {
+       "range": "A3:E3",
+       "bold": true
+      },
+      {
+       "range": "D4:D11",
+       "numberFormat": "0%"
+      },
+      {
+       "range": "E4:E11",
+       "numberFormat": "m/d/yyyy"
+      },
+      {
+       "range": "A3:E3",
+       "bold": true,
+       "fill": "FFFF00"
+      },
+      {
+       "range": "A1:E1",
+       "merge": true,
+       "align": "Center"
+      }
+     ]
+    },
+    {
+     "name": "Plan",
+     "blocks": [
+      {
+       "at": "A1",
+       "rows": [
+        ["Plan", null, null, null],
+        ["Q1", null, null, "00343"],
+        ["Q2", null, null, null],
+        ["Q3", null, null, null],
+        ["Q4", null, null, null],
+        ["Q1", null, null, null],
+        ["Q2", null, null, null],
+        ["Q3", null, null, null],
+        ["Q4", null, null, null],
+        ["Q1", null, null, null],
+        ["Q2", null, null, null],
+        ["Q3", null, null, null],
+        ["Q4", null, null, null]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Scratch",
+     "blocks": []
+    }
+   ]
+  }
+ }
+}
