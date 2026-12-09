@@ -51,15 +51,76 @@ public sealed class LmsClient : IDisposable
 
     static T Wait<T>(Task<T> t) => t.GetAwaiter().GetResult();
 
+    /// <summary>
+    /// Đánh thức máy chủ (Render gói miễn phí ngủ khi lâu không có người dùng, cần 20–40 giây để chạy lại).
+    /// Gọi /healthz tối đa <paramref name="attempts"/> lần; trả về true nếu máy chủ trả lời.
+    /// </summary>
+    public bool Wake(int attempts = 5, Action<int>? onAttempt = null)
+    {
+        for (int i = 1; i <= attempts; i++)
+        {
+            onAttempt?.Invoke(i);
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                var resp = Wait(_http.GetAsync(BaseUrl + "/healthz", cts.Token));
+                if (resp.IsSuccessStatusCode) return true;
+            }
+            catch { }
+            if (i < attempts) Thread.Sleep(3000);
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Học viên chỉ cần MSSV (không cần mã lớp, không cần dán token): máy chủ tìm lớp theo danh sách lớp
+    /// và trả phiên làm việc, client dùng phiên đó cho các lệnh sau. Ném HttpRequestException với lý do rõ ràng.
+    /// </summary>
+    public string? LoginStudent(string studentCode, string fullName = "")
+    {
+        var json = JsonSerializer.Serialize(new { studentCode = studentCode.Trim(), fullName = fullName.Trim() });
+        using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+        var resp = Wait(_http.PostAsync(BaseUrl + "/api/lms/auth/login", content));
+        var body = Wait(resp.Content.ReadAsStringAsync());
+        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null;      // máy chủ cũ chưa có đăng nhập LMS: dùng không cần phiên
+        if (!resp.IsSuccessStatusCode) throw new HttpRequestException(Detail(body, (int)resp.StatusCode));
+        using var doc = JsonDocument.Parse(body);
+        var tok = doc.RootElement.TryGetProperty("token", out var t) ? t.GetString() : null;
+        if (!string.IsNullOrWhiteSpace(tok))
+            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tok);
+        return tok;
+    }
+
+    /// <summary>Phiên đăng nhập theo MSSV khi chưa có token dùng chung (null nếu máy chủ không cần hoặc không cấp được).</summary>
+    public static string? StudentSession(string server, string studentId)
+    {
+        if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(studentId)) return null;
+        try { using var c = new LmsClient(server, null); return c.LoginStudent(studentId); }
+        catch { return null; }
+    }
+
+    /// <summary>Lấy câu giải thích tiếng Việt từ {"detail": "..."} của máy chủ.</summary>
+    static string Detail(string body, int status)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String)
+                return d.GetString() ?? Trim(body);
+        }
+        catch { }
+        return $"LMS trả về {status}: {Trim(body)}";
+    }
+
+    /// <summary>Danh sách bài được giao cho MSSV này. Mã lớp không còn cần: máy chủ lọc theo lớp của học viên.</summary>
     public List<LmsAssignment> ListAssignments(string? classCode = null, string? studentId = null)
     {
         var q = new List<string>();
-        if (!string.IsNullOrWhiteSpace(classCode)) q.Add("code=" + Uri.EscapeDataString(classCode));
         if (!string.IsNullOrWhiteSpace(studentId)) q.Add("studentId=" + Uri.EscapeDataString(studentId));
         var url = BaseUrl + "/api/assignments" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
         var resp = Wait(_http.GetAsync(url));
         var body = Wait(resp.Content.ReadAsStringAsync());
-        if (!resp.IsSuccessStatusCode) throw new HttpRequestException($"LMS trả về {(int)resp.StatusCode}: {Trim(body)}");
+        if (!resp.IsSuccessStatusCode) throw new HttpRequestException(Detail(body, (int)resp.StatusCode));
         return JsonSerializer.Deserialize<List<LmsAssignment>>(body, ExamJson.Read) ?? new();
     }
 

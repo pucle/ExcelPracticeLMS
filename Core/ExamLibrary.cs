@@ -33,24 +33,84 @@ public static class ExamLibrary
     public static string DefaultDir => Path.Combine(DataDir, "Exams");
     static string SettingsPath => Path.Combine(DataDir, "settings.json");
 
-    /// <summary>Tự động lấy Server URL theo thứ tự ưu tiên: settings.json -> biến môi trường -> lms-server.txt -> DefaultServerUrl.</summary>
-    public static string ResolveServerUrl(string? baseDir = null)
+    /// <summary>
+    /// Chuẩn hoá địa chỉ máy chủ: bỏ khoảng trắng, dấu "/" cuối và đuôi "/api" (hay bị dán thừa), thêm https:// nếu thiếu.
+    /// Ví dụ "excel-api.onrender.com/api/" thành "https://excel-api.onrender.com".
+    /// </summary>
+    public static string NormalizeServerUrl(string? url)
     {
-        var saved = GetLms().url;
-        if (!string.IsNullOrWhiteSpace(saved)) return saved.Trim().TrimEnd('/');
-        var env = Environment.GetEnvironmentVariable("EXCELPRACTICE_SERVER_URL");
-        if (!string.IsNullOrWhiteSpace(env)) return env.Trim().TrimEnd('/');
-        foreach (var dir in new[] { baseDir, AppContext.BaseDirectory, DataDir })
+        var u = (url ?? "").Trim().Trim('"');
+        if (u.Length == 0) return "";
+        if (!u.Contains("://")) u = (u.StartsWith("localhost", StringComparison.OrdinalIgnoreCase) || u.StartsWith("127.") ? "http://" : "https://") + u;
+        u = u.TrimEnd('/');
+        if (u.EndsWith("/api", StringComparison.OrdinalIgnoreCase)) u = u[..^4].TrimEnd('/');
+        return u;
+    }
+
+    static bool IsLocalAddress(string url) =>
+        url.Contains("://localhost", StringComparison.OrdinalIgnoreCase) || url.Contains("://127.", StringComparison.OrdinalIgnoreCase);
+
+    static string? ReadServerFile(string? dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) return null;
+        try
         {
-            if (string.IsNullOrWhiteSpace(dir)) continue;
             var txt = Path.Combine(dir, "lms-server.txt");
-            if (File.Exists(txt))
-            {
-                var u = File.ReadAllText(txt).Trim();
-                if (!string.IsNullOrWhiteSpace(u)) return u.TrimEnd('/');
-            }
+            if (!File.Exists(txt)) return null;
+            var u = NormalizeServerUrl(File.ReadAllText(txt));
+            return u.Length > 0 ? u : null;
         }
-        return DefaultServerUrl;
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// Mọi địa chỉ máy chủ có thể dùng, theo thứ tự ưu tiên: đã lưu (settings.json), biến môi trường EXCELPRACTICE_SERVER_URL,
+    /// file lms-server.txt (cạnh add-in, trong gói cài), mặc định biên dịch sẵn. Đã chuẩn hoá và loại trùng.
+    /// </summary>
+    public static List<string> ServerCandidates(string? baseDir = null)
+    {
+        var list = new List<string>();
+        void Add(string? u) { var n = NormalizeServerUrl(u); if (n.Length > 0 && !list.Contains(n, StringComparer.OrdinalIgnoreCase)) list.Add(n); }
+        Add(GetLms().url);
+        Add(Environment.GetEnvironmentVariable("EXCELPRACTICE_SERVER_URL"));
+        foreach (var dir in new[] { baseDir, AppContext.BaseDirectory, DataDir }) Add(ReadServerFile(dir));
+        Add(DefaultServerUrl);
+        return list;
+    }
+
+    /// <summary>Địa chỉ ưu tiên cao nhất (không kiểm tra kết nối). Dùng khi chỉ cần điền sẵn vào ô nhập.</summary>
+    public static string ResolveServerUrl(string? baseDir = null) => ServerCandidates(baseDir).First();
+
+    /// <summary>
+    /// Tìm địa chỉ máy chủ ĐANG HOẠT ĐỘNG: thử địa chỉ người dùng vừa nhập (nếu có), rồi lần lượt các địa chỉ ứng viên.
+    /// Địa chỉ cũ/sai còn lưu trong settings.json (localhost, địa chỉ trang web...) sẽ bị bỏ qua và được thay bằng địa chỉ đúng
+    /// lấy từ gói cài. Địa chỉ chạy được sẽ được lưu lại. Trả về (url, null) nếu thành công, ngược lại (null, lý do).
+    /// </summary>
+    public static async Task<(string? url, string? problem)> FindWorkingServerAsync(string? baseDir, string? preferred = null)
+    {
+        var tryList = new List<string>();
+        var pref = NormalizeServerUrl(preferred);
+        if (pref.Length > 0) tryList.Add(pref);
+        foreach (var c in ServerCandidates(baseDir)) if (!tryList.Contains(c, StringComparer.OrdinalIgnoreCase)) tryList.Add(c);
+
+        string? firstProblem = null;
+        for (int i = 0; i < tryList.Count; i++)
+        {
+            var url = tryList[i];
+            // Địa chỉ đầu tiên được thử kỹ hơn (máy chủ Render có thể đang ngủ), các địa chỉ sau thử nhanh.
+            var problem = await LiveHttpClient.CheckServerAsync(url, i == 0 ? 4 : 1);
+            if (problem == null)
+            {
+                var (_, tok, cls) = GetLms();
+                if (!string.Equals(GetLms().url, url, StringComparison.OrdinalIgnoreCase)) SetLms(url, tok, cls);
+                return (url, null);
+            }
+            firstProblem ??= problem;
+        }
+        var hint = tryList.All(IsLocalAddress)
+            ? " Máy này chưa được cấu hình địa chỉ máy chủ của lớp: hãy cài lại bằng gói cài do giáo viên cung cấp (có file lms-server.txt) hoặc nhập địa chỉ ở mục Nâng cao."
+            : "";
+        return (null, (firstProblem ?? "Không kết nối được máy chủ.") + hint);
     }
 
     public static (string url, string token, string classCode) GetLms() { var s = LoadSettings(); return (s.LmsUrl ?? "", s.LmsToken ?? "", s.LmsClass ?? ""); }
@@ -58,7 +118,7 @@ public static class ExamLibrary
     public static void SetLms(string url, string token, string classCode)
     {
         var s = LoadSettings();
-        s.LmsUrl = url.Trim(); s.LmsToken = token.Trim(); s.LmsClass = classCode.Trim();
+        s.LmsUrl = NormalizeServerUrl(url); s.LmsToken = token.Trim(); s.LmsClass = classCode.Trim();
         SaveSettings(s);
     }
 

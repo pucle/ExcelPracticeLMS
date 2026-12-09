@@ -1,9 +1,36 @@
-<# Giáo viên chạy MỘT LẦN để tạo gói cài đặt cho học viên (không cần học viên dùng terminal).
+﻿<# Giáo viên chạy MỘT LẦN để tạo gói cài đặt cho học viên (không cần học viên dùng terminal).
    Yêu cầu: .NET 8 SDK trên máy giáo viên.   Chạy:  powershell -ExecutionPolicy Bypass -File Installer\Build-Release.ps1 [-ServerUrl https://lms.truong.edu.vn]
    Kết quả: Release\ExcelPractice-Student.zip  (gửi cho học viên: giải nén, bấm đúp Install.cmd)
             Release\GradeCli\                  (công cụ dòng lệnh chấm bài / đóng gói, dùng cho giáo viên và server LMS) #>
-param([string]$ServerUrl = "")
+param([string]$ServerUrl = "", [switch]$SkipCheck)
 $ErrorActionPreference = "Stop"
+
+# --- Dia chi MAY CHU API (Render) bat buoc phai dung, neu khong hoc vien se bi loi 404 / khong ket noi ---
+function Normalize-ServerUrl([string]$u) {
+    $u = "$u".Trim().Trim('"').TrimEnd('/')
+    if ($u -match '/api$') { $u = $u.Substring(0, $u.Length - 4).TrimEnd('/') }
+    if ($u -and $u -notmatch '^https?://') { $u = "https://$u" }
+    return $u
+}
+$ServerUrl = Normalize-ServerUrl $ServerUrl
+if (-not $ServerUrl) {
+    $ServerUrl = Normalize-ServerUrl (Read-Host "Nhap dia chi MAY CHU API (Render), vi du https://ten-dich-vu.onrender.com (KHONG phai dia chi Vercel)")
+}
+if (-not $ServerUrl) { throw "Can dia chi may chu API. Chay lai voi: -ServerUrl https://ten-dich-vu.onrender.com" }
+if (-not $SkipCheck) {
+    if ($ServerUrl -match '://(localhost|127\.)') { throw "Khong dung localhost cho goi gui hoc vien. Dung dia chi Render (hoac them -SkipCheck neu chi thu tren may nay)." }
+    Write-Host "Kiem tra $ServerUrl/healthz (may chu Render co the can ~40 giay de thuc day)..."
+    $ok = $false
+    for ($i = 1; $i -le 6 -and -not $ok; $i++) {
+        try {
+            $r = Invoke-RestMethod -Uri "$ServerUrl/healthz" -TimeoutSec 30
+            if ($r.ok) { $ok = $true }
+        } catch { }
+        if (-not $ok -and $i -lt 6) { Start-Sleep -Seconds 5 }
+    }
+    if (-not $ok) { throw "$ServerUrl/healthz khong tra ve {""ok"":true}. Day khong phai may chu API (co the la dia chi trang web Vercel?) hoac may chu chua chay. Mo $ServerUrl/healthz tren trinh duyet de kiem tra." }
+    Write-Host "May chu hoat dong: $ServerUrl" -ForegroundColor Green
+}
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $out = Join-Path $root "Release"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
@@ -22,37 +49,37 @@ $stu = Join-Path $out "ExcelPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
 
-$packed = Get-ChildItem -Path @(
-    "$out\_publish",
-    "$root\AddIn\bin\Release"
-) -Recurse -File -Filter "*AddIn64-packed.xll" -ErrorAction SilentlyContinue |
+# Tim XLL packed: uu tien ban 64-bit trong output cua ExcelDNA
+$packed = Get-ChildItem "$root\AddIn\bin\Release" -Recurse -File -Filter "*AddIn64-packed.xll" |
+    Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
 
 if ($packed) {
-    Write-Host "Found packed x64 add-in: $($packed.FullName)"
     Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") -Force
 }
 else {
-    $xll = Get-ChildItem -Path "$root\AddIn\bin\Release" `
-        -Recurse -File -Filter "*AddIn64.xll" -ErrorAction SilentlyContinue |
+    # Fallback: tim XLL 64-bit chua packed
+    $x = Get-ChildItem "$root\AddIn\bin\Release" -Recurse -File -Filter "*AddIn64.xll" |
+        Where-Object { $_.FullName -notlike "*\publish\*" } |
         Select-Object -First 1
 
-    if (-not $xll) {
-        throw "Khong tim thay file Excel Add-in x64 (.xll)"
+    if (-not $x) {
+        throw "Khong tim thay ExcelDNA XLL 64-bit trong AddIn\bin\Release"
     }
 
-    Write-Host "Found unpacked x64 add-in: $($xll.FullName)"
+    Copy-Item $x.FullName (Join-Path $app "ExcelPractice.xll") -Force
 
-    Copy-Item (Join-Path $xll.DirectoryName "*") $app -Recurse -Force
-
-    $target = Join-Path $app $xll.Name
-    Rename-Item $target "ExcelPractice.xll" -Force
+    # Copy cac dependency can thiet khi XLL chua packed
+    Copy-Item "$out\_publish\*" $app -Recurse -Force
 }
 
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
-if ($ServerUrl) { Set-Content -Path (Join-Path $stu "lms-server.txt") -Value $ServerUrl -Encoding UTF8 }
+# Ghi dia chi may chu vao CA goi cai dat va thu muc app (add-in doc file nay canh file .xll)
+Set-Content -Path (Join-Path $stu "lms-server.txt") -Value $ServerUrl -Encoding UTF8
+Set-Content -Path (Join-Path $app "lms-server.txt") -Value $ServerUrl -Encoding UTF8
+Write-Host "Da nhung dia chi may chu vao goi: $ServerUrl"
 
 Write-Host "4/4 Nén..."
 Compress-Archive -Path "$stu\*" -DestinationPath "$out\ExcelPractice-Student.zip" -Force

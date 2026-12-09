@@ -12,6 +12,17 @@ static class LmsFlow
     public static string SubmissionsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ExcelPractice", "Submissions");
     public static string PendingExamsDir => Path.Combine(ExamLibrary.DataDir, "PendingExamSubmissions");
 
+    /// <summary>
+    /// Token dùng khi nói chuyện với LMS: token trong gói bài (giáo viên cấp) > token đã lưu > phiên đăng nhập theo MSSV.
+    /// Nhờ vậy học viên không phải dán token.
+    /// </summary>
+    static string? Tok(string server, string? pkgToken, string? savedToken, string studentId)
+    {
+        if (!string.IsNullOrWhiteSpace(pkgToken)) return pkgToken;
+        if (!string.IsNullOrWhiteSpace(savedToken)) return savedToken;
+        return LmsClient.StudentSession(server, studentId);
+    }
+
     /// <summary>Chế độ Thi (Exam): nếu có cấu hình LMS URL thì đăng ký phiên thi theo đồng hồ server. Trả về false nếu server từ chối (vd đã nộp 1 lần).</summary>
     public static bool TryStartExamOnServer(Session s, IWin32Window? owner)
     {
@@ -20,7 +31,7 @@ static class LmsFlow
         if (string.IsNullOrWhiteSpace(server)) return true; // offline fallback
         try
         {
-            using var client = new LmsExamClient(server, string.IsNullOrWhiteSpace(s.Lms?.Token) ? token : s.Lms!.Token);
+            using var client = new LmsExamClient(server, Tok(server, s.Lms?.Token, token, s.Student.Id));
             var resp = client.StartExam(new ExamStartRequest
             {
                 ExamId = s.Exam.Id,
@@ -66,7 +77,7 @@ static class LmsFlow
         if (string.IsNullOrWhiteSpace(server)) return;
         try
         {
-            using var client = new LmsExamClient(server, string.IsNullOrWhiteSpace(s.Lms?.Token) ? token : s.Lms!.Token);
+            using var client = new LmsExamClient(server, Tok(server, s.Lms?.Token, token, s.Student.Id));
             var res = client.SubmitExam(s.ServerSessionId, meta, s.FocusWarnings, zipPath, s.Lms?.AssignmentId);
             if (res.Ok)
             {
@@ -150,7 +161,7 @@ static class LmsFlow
         }
         var (url, token, _) = ExamLibrary.GetLms();
         var server = string.IsNullOrWhiteSpace(lms.ServerUrl) ? url : lms.ServerUrl;
-        var bearer = string.IsNullOrWhiteSpace(lms.Token) ? token : lms.Token;
+        var bearer = Tok(server, lms.Token, token, meta.Student.Id);
         try
         {
             Cursor.Current = Cursors.WaitCursor;

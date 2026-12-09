@@ -50,6 +50,9 @@ public sealed class LivePaneControl : UserControl
     static readonly Color KahootPurpleDark = Color.FromArgb(0x1E, 0x1B, 0x4B);
     static readonly Color KahootGreen = Color.FromArgb(0x15, 0x80, 0x3D);
     static readonly Color SurfaceBg = Color.FromArgb(0xF8, 0xFA, 0xFC);
+    /// <summary>Nền "sân khấu" tím đậm của trận đấu (thẻ trắng nổi lên trên nền này).</summary>
+    static readonly Color StageBg = Color.FromArgb(0x2B, 0x1F, 0x78);
+    static readonly Color StageSoft = Color.FromArgb(0xC4, 0xB5, 0xFD);
     static readonly Color BorderCol = Color.FromArgb(0xE2, 0xE8, 0xF0);
     static readonly Color MutedCol = Color.FromArgb(0x64, 0x74, 0x8B);
     static readonly Color InkCol = Color.FromArgb(0x0F, 0x17, 0x2A);
@@ -160,31 +163,31 @@ public sealed class LivePaneControl : UserControl
     // Top bar
     readonly Panel _topBar = new() { Dock = DockStyle.Top, Height = 46, BackColor = KahootPurple, Padding = new Padding(10, 6, 10, 6) };
     readonly Label _headerLabel = new() { AutoSize = false, Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 10f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
-    readonly Label _timerBadge = new() { Dock = DockStyle.Right, Width = 54, BackColor = Color.FromArgb(0x86, 0x4C, 0xBF), ForeColor = Color.White, Font = new Font("Segoe UI", 11f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter, Text = "--s", Visible = false };
+    readonly KBadge _timerBadge = new() { Dock = DockStyle.Right, Width = 58, BackColor = Color.FromArgb(0x86, 0x4C, 0xBF), ForeColor = Color.White, Font = new Font("Segoe UI", 11f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter, Text = "--s", Visible = false };
     readonly Button _backBtn = new() { Dock = DockStyle.Right, Width = 66, Text = "Thoát", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = KahootPurpleDark, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Cursor = Cursors.Hand };
 
     readonly Label _wsBar = new() { Dock = DockStyle.Top, Height = 26, BackColor = Color.FromArgb(0xF3, 0xE8, 0xFF), ForeColor = KahootPurpleDark, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter, Text = "Nhập mã PIN 6 số để vào phòng thi đấu" };
-    readonly Panel _scroll = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(12), BackColor = SurfaceBg };
+    readonly Panel _scroll = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(12), BackColor = StageBg };
 
     // Join flow (FlowLayoutPanel TopDown -> thứ tự từ trên xuống dưới luôn chính xác!)
-    readonly FlowLayoutPanel _joinStack = new() { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceBg };
+    readonly FlowLayoutPanel _joinStack = new() { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = StageBg };
     readonly AvatarCanvas _previewAvatar = new();
     readonly Label _previewNick = new() { AutoSize = true, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = InkCol };
     readonly Label _previewSub = new() { AutoSize = true, Font = new Font("Segoe UI", 8.5f), ForeColor = MutedCol };
     readonly Panel _customizerPanel = new() { AutoSize = true, BackColor = Color.White, Padding = new Padding(10), Margin = new Padding(0, 0, 0, 10), Visible = false };
     readonly Panel _officialPanel = new() { AutoSize = true, BackColor = Color.White, Margin = new Padding(0, 4, 0, 4), Visible = false };
-    readonly Panel _serverPanel = new() { AutoSize = true, BackColor = SurfaceBg, Margin = new Padding(0, 4, 0, 4), Visible = false };
+    readonly Panel _serverPanel = new() { AutoSize = true, BackColor = StageBg, Margin = new Padding(0, 4, 0, 4), Visible = false };
 
     readonly TextBox _pinBox = new() { MaxLength = 6, Font = new Font("Segoe UI", 16f, FontStyle.Bold), TextAlign = HorizontalAlignment.Center, Height = 38 };
     readonly TextBox _nickBox = new() { Font = new Font("Segoe UI", 10f), MaxLength = 24 };
     readonly TextBox _fullNameBox = new() { Font = new Font("Segoe UI", 9.5f) };
     readonly TextBox _studentCodeBox = new() { Font = new Font("Segoe UI", 9.5f) };
     readonly TextBox _serverUrlBox = new() { Font = new Font("Segoe UI", 9f) };
-    readonly Button _toggleCustomBtn = new() { Text = "Tùy chỉnh nhân vật", FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0xF3, 0xE8, 0xFF), ForeColor = KahootPurpleDark, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), AutoSize = true, Cursor = Cursors.Hand };
-    readonly Button _rndBtn = new() { Text = "Ngẫu nhiên", FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0xF1, 0xF5, 0xF9), ForeColor = InkCol, Font = new Font("Segoe UI", 8.5f), AutoSize = true, Cursor = Cursors.Hand };
+    readonly KButton _toggleCustomBtn = new() { Text = "Tùy chỉnh nhân vật", FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0xF3, 0xE8, 0xFF), ForeColor = KahootPurpleDark, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), AutoSize = true, Cursor = Cursors.Hand };
+    readonly KButton _rndBtn = new() { Text = "Ngẫu nhiên", FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0xF1, 0xF5, 0xF9), ForeColor = InkCol, Font = new Font("Segoe UI", 8.5f), AutoSize = true, Cursor = Cursors.Hand };
     readonly CheckBox _officialCheck = new() { Text = "Thi chính thức (cần Họ tên & MSSV)", AutoSize = true, Font = new Font("Segoe UI", 8.5f), ForeColor = MutedCol, Margin = new Padding(0, 4, 0, 4) };
-    readonly Button _joinBtn = new() { Height = 40, Text = "Vào phòng ngay", BackColor = KahootGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Cursor = Cursors.Hand };
-    readonly Button _resumeLiveBtn = new() { Height = 34, Text = "Tiếp tục trận đang chơi", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand, Visible = false };
+    readonly KButton _joinBtn = new() { Height = 50, EdgeDepth = 5, Text = "Vào phòng ngay", BackColor = KahootGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Cursor = Cursors.Hand };
+    readonly KButton _resumeLiveBtn = new() { Height = 42, Text = "Tiếp tục trận đang chơi", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand, Visible = false };
     readonly Label _joinError = new() { AutoSize = true, ForeColor = Color.FromArgb(0xDC, 0x26, 0x26), Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 6, 0, 0), Visible = false };
 
     sealed class ScoreDecayBarControl : Control
@@ -197,31 +200,31 @@ public sealed class LivePaneControl : UserControl
 
         public ScoreDecayBarControl()
         {
-            Height = 42;
-            Margin = new Padding(0, 0, 0, 8);
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
-            BackColor = Color.FromArgb(0x0F, 0x17, 0x2A);
+            Height = 64;
+            Margin = new Padding(0, 0, 0, 12);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = StageBg;
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
+            g.Clear(KStyle.ParentBack(this));
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using var bg = new SolidBrush(Color.FromArgb(0x0F, 0x17, 0x2A));
-            g.FillRectangle(bg, ClientRectangle);
+            var card = new Rectangle(0, 0, Math.Max(1, Width - 1), Math.Max(1, Height - 1));
+            KStyle.Fill(g, card, 14, Color.FromArgb(0x1E, 0x1B, 0x4B));
 
-            string leftTxt = Paused ? "[Tạm dừng]" : Locked ? "[Đã khóa điểm]" : $"Còn {SecondsLeft}s";
-            string rightTxt = Locked ? $"[Khóa] +{PotentialPoints}" : $"+{PotentialPoints}";
-            using var f = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-            using var wf = new SolidBrush(Color.White);
-            using var pf = new SolidBrush(Locked ? Color.FromArgb(0xBA, 0xE6, 0xFD) : Color.FromArgb(0xFD, 0xE0, 0x47));
-            g.DrawString(leftTxt, f, wf, 8, 5);
-            var sz = g.MeasureString(rightTxt, f);
-            g.DrawString(rightTxt, f, pf, Math.Max(100, Width - sz.Width - 8), 5);
+            string leftTxt = Paused ? "Tạm dừng" : Locked ? "Đã khoá điểm" : $"Còn {SecondsLeft}s";
+            using var lf = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            using var pf = new Font("Segoe UI", 16f, FontStyle.Bold);
+            TextRenderer.DrawText(g, leftTxt, lf, new Rectangle(14, 6, Math.Max(10, Width / 2 - 14), 24), Color.White,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "+" + PotentialPoints, pf, new Rectangle(Width / 2, 2, Math.Max(10, Width / 2 - 14), 30),
+                Locked ? Color.FromArgb(0xBA, 0xE6, 0xFD) : Color.FromArgb(0xFD, 0xE0, 0x47),
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.NoPadding);
 
-            var track = new Rectangle(8, 24, Math.Max(20, Width - 16), 10);
-            using var trackBr = new SolidBrush(Color.FromArgb(55, 255, 255, 255));
-            g.FillRectangle(trackBr, track);
+            var track = new Rectangle(14, Height - 24, Math.Max(20, Width - 30), 12);
+            KStyle.Fill(g, track, 6, Color.FromArgb(60, 255, 255, 255));
 
             double r = Math.Max(0, Math.Min(1.0, Ratio));
             Color barCol = Locked
@@ -233,21 +236,32 @@ public sealed class LivePaneControl : UserControl
                         : r <= 0.62
                             ? Color.FromArgb(0xEA, 0xB3, 0x08)
                             : Color.FromArgb(0x22, 0xC5, 0x5E);
-            int fillW = Math.Max(2, (int)Math.Round(track.Width * r));
-            using var fillBr = new SolidBrush(barCol);
-            g.FillRectangle(fillBr, track.X, track.Y, fillW, track.Height);
+            int fillW = Math.Max(12, (int)Math.Round(track.Width * r));
+            var fr = new Rectangle(track.X, track.Y, Math.Min(fillW, track.Width), track.Height);
+            using (var path = KStyle.Round(fr, 6))
+            using (var br = new LinearGradientBrush(fr, KStyle.Lighten(barCol, 0.3), barCol, LinearGradientMode.Vertical))
+                g.FillPath(br, path);
+
+            // 5 giây cuối: viền đỏ nhấp nháy để học viên thấy gấp.
+            if (!Locked && !Paused && SecondsLeft > 0 && SecondsLeft <= 5)
+            {
+                int alpha = 110 + (int)(110 * Math.Abs(Math.Sin(Environment.TickCount / 160.0)));
+                using var pen = new Pen(Color.FromArgb(alpha, 0xEF, 0x44, 0x44), 2.5f);
+                using var cp = KStyle.Round(card, 14);
+                g.DrawPath(pen, cp);
+            }
         }
     }
 
     // Arena controls (cũng dùng FlowLayoutPanel TopDown chuẩn xác)
-    readonly FlowLayoutPanel _arenaStack = new() { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceBg, Visible = false };
+    readonly FlowLayoutPanel _arenaStack = new() { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = StageBg, Visible = false };
     readonly ScoreDecayBarControl _scoreDecayBar = new() { Visible = false };
-    readonly Label _statsBanner = new() { AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = KahootPurpleDark, Margin = new Padding(0, 0, 0, 8) };
-    readonly Label _qHeader = new() { AutoSize = true, Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = KahootPurple, Margin = new Padding(0, 0, 0, 4) };
-    readonly Label _qPrompt = new() { AutoSize = true, Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = InkCol, Margin = new Padding(0, 0, 0, 10) };
-    readonly FlowLayoutPanel _inputsHost = new() { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceBg };
-    readonly Label _feedbackLabel = new() { AutoSize = true, Font = new Font("Segoe UI", 10f, FontStyle.Bold), Margin = new Padding(0, 10, 0, 8) };
-    readonly Label _boardLabel = new() { AutoSize = true, Font = new Font("Segoe UI", 9f), ForeColor = Color.FromArgb(0x33, 0x41, 0x55), Margin = new Padding(0, 6, 0, 0) };
+    readonly Label _statsBanner = new() { AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(0xE0, 0xE7, 0xFF), Margin = new Padding(0, 0, 0, 8) };
+    readonly Label _qHeader = new() { AutoSize = true, Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = StageSoft, Margin = new Padding(0, 0, 0, 4) };
+    readonly KPlate _qPrompt = new() { Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = InkCol, Margin = new Padding(0, 0, 0, 12) };
+    readonly FlowLayoutPanel _inputsHost = new() { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = StageBg };
+    readonly KPlate _feedbackLabel = new() { AutoTint = true, Visible = false, Font = new Font("Segoe UI", 10f, FontStyle.Bold), Margin = new Padding(0, 6, 0, 12) };
+    readonly KLeaderboard _board = new() { Margin = new Padding(0, 4, 0, 0) };
 
     readonly List<Button> _charBtns = new();
     readonly List<Button> _accBtns = new();
@@ -275,7 +289,7 @@ public sealed class LivePaneControl : UserControl
     {
         _onBack = onBack;
         Dock = DockStyle.Fill;
-        BackColor = SurfaceBg;
+        BackColor = StageBg;
 
         _backBtn.FlatAppearance.BorderSize = 0;
         _backBtn.Click += (s, e) => LeaveAndBack();
@@ -323,8 +337,10 @@ public sealed class LivePaneControl : UserControl
         _joinError.MaximumSize = new Size(w - 24, 0);
         _scoreDecayBar.Width = w;
         _qPrompt.MaximumSize = new Size(w, 0);
+        _qPrompt.MinimumSize = new Size(w, 0);
         _feedbackLabel.MaximumSize = new Size(w, 0);
-        _boardLabel.MaximumSize = new Size(w, 0);
+        _feedbackLabel.MinimumSize = new Size(w, 0);
+        _board.Width = w;
         foreach (Control c in _joinStack.Controls)
         {
             if (c is Panel p && p != _serverPanel) p.MinimumSize = new Size(w, 0);
@@ -418,19 +434,21 @@ public sealed class LivePaneControl : UserControl
         formFlow.Controls.Add(_pinBox);
 
         // Bàn phím số gọn trong Task Pane để nhập PIN nhanh
-        var keypad = new TableLayoutPanel { ColumnCount = 3, RowCount = 4, Width = 240, Height = 128, Margin = new Padding(0, 0, 0, 8), BackColor = Color.White };
+        var keypad = new TableLayoutPanel { ColumnCount = 3, RowCount = 4, Width = 240, Height = 168, Margin = new Padding(0, 0, 0, 8), BackColor = Color.White };
         for (int c = 0; c < 3; c++) keypad.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
         for (int r = 0; r < 4; r++) keypad.RowStyles.Add(new RowStyle(SizeType.Percent, 25f));
         string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "Xoá", "0", "⌫" };
         for (int i = 0; i < keys.Length; i++)
         {
             var k = keys[i];
-            var kb = new Button
+            var kb = new KButton
             {
                 Text = k,
                 Dock = DockStyle.Fill,
+                EdgeDepth = 3,
+                Radius = 9,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 BackColor = Color.FromArgb(0xF1, 0xF5, 0xF9),
                 ForeColor = InkCol,
                 Cursor = Cursors.Hand,
@@ -482,13 +500,15 @@ public sealed class LivePaneControl : UserControl
         {
             Text = "Cài đặt máy chủ (tự động: " + resolvedUrl + ")",
             AutoSize = true,
-            LinkColor = MutedCol,
+            LinkColor = StageSoft,
             Font = new Font("Segoe UI", 8f),
             Margin = new Padding(2, 4, 0, 4)
         };
         srvToggle.LinkClicked += (s, e) => _serverPanel.Visible = !_serverPanel.Visible;
-        var srvFlow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceBg };
-        srvFlow.Controls.Add(FieldLabel("Địa chỉ Server LMS:"));
+        var srvFlow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = StageBg };
+        var srvLabel = FieldLabel("Địa chỉ Server LMS:");
+        srvLabel.ForeColor = StageSoft;
+        srvFlow.Controls.Add(srvLabel);
         srvFlow.Controls.Add(_serverUrlBox);
         _serverPanel.Controls.Add(srvFlow);
 
@@ -500,14 +520,13 @@ public sealed class LivePaneControl : UserControl
 
     void BuildArenaUi()
     {
-        _arenaStack.Controls.AddRange(new Control[] { _scoreDecayBar, _statsBanner, _qHeader, _qPrompt, _inputsHost, _feedbackLabel, _boardLabel });
+        _arenaStack.Controls.AddRange(new Control[] { _scoreDecayBar, _statsBanner, _qHeader, _qPrompt, _inputsHost, _feedbackLabel, _board });
     }
 
     Panel MakeCard()
     {
-        var p = new Panel { AutoSize = true, BackColor = Color.White, Padding = new Padding(12), Margin = new Padding(0, 0, 0, 10) };
-        p.Paint += (s, e) => DrawBorder(e.Graphics, p.ClientRectangle);
-        return p;
+        // Thẻ trắng bo tròn, nổi trên nền tím của sân khấu.
+        return new KCard { AutoSize = true, BackColor = Color.White, Padding = new Padding(14, 14, 14, 18), Margin = new Padding(0, 0, 0, 12) };
     }
 
     static void DrawBorder(Graphics g, Rectangle r)
@@ -598,9 +617,11 @@ public sealed class LivePaneControl : UserControl
                 Expression = _selectedExp,
                 Color = _selectedColorHex,
             };
-            SetJoinError("Đang kiểm tra máy chủ…");
-            var problem = await LiveHttpClient.CheckServerAsync(srv);
-            if (problem != null) { SetJoinError(problem); return; }
+            SetJoinError("Đang kiểm tra máy chủ (có thể cần 20–40 giây nếu máy chủ đang ngủ)…");
+            // Thử địa chỉ trong ô rồi các địa chỉ đã cấu hình; địa chỉ cũ/sai tự bị thay bằng địa chỉ đúng của gói cài.
+            var (found, problem) = await ExamLibrary.FindWorkingServerAsync(ResolveXllDir(), srv);
+            if (found == null) { SetJoinError(problem ?? "Không kết nối được máy chủ."); return; }
+            if (!string.Equals(found, srv, StringComparison.OrdinalIgnoreCase)) { srv = found; _serverUrlBox.Text = found; }
             SetJoinError("");
             using var http = new LiveHttpClient(srv);
             var resp = await http.JoinByPinAsync(pin, nick, avatar, _fullNameBox.Text.Trim(), _studentCodeBox.Text.Trim(), "practice_live");
@@ -836,8 +857,10 @@ public sealed class LivePaneControl : UserControl
             _qHeader.Text = $"{st.Title}  ·  PIN {st.Pin}";
             _qPrompt.Text = $"Bạn đã vào phòng Excel Practice Live! ({st.PlayerCount} người chơi). Chờ giáo viên bấm Bắt đầu...";
             _inputsHost.Controls.Clear();
-            _feedbackLabel.Text = st.HasWorkbook ? "Workbook thực hành đã sẵn sàng tải xuống." : "";
-            _boardLabel.Text = "Người chơi trong phòng:\n" + string.Join(", ", st.Players.Select(p => p.Nickname));
+            _feedbackLabel.ForeColor = KahootPurple;
+            _feedbackLabel.Text = (st.HasWorkbook ? "Workbook thực hành đã sẵn sàng tải xuống.\n" : "")
+                + $"Người chơi trong phòng ({st.PlayerCount}): " + string.Join(", ", st.Players.Select(p => p.Nickname));
+            _board.SetRows(new List<KLeaderboard.Row>());
             _renderedStatus = "lobby";
             return;
         }
@@ -849,7 +872,7 @@ public sealed class LivePaneControl : UserControl
             _qPrompt.Text = "Hãy sẵn sàng trên Excel cá nhân...";
             _inputsHost.Controls.Clear();
             _feedbackLabel.Text = "";
-            _boardLabel.Text = "";
+            _board.SetRows(new List<KLeaderboard.Row>());
             _renderedStatus = "countdown";
             return;
         }
@@ -900,6 +923,7 @@ public sealed class LivePaneControl : UserControl
             _qHeader.Text = $"Câu {st.CurrentIndex + 1}/{st.QuestionCount}  ·  {TypeLabel(q.QType)}{phaseHint}";
             _qPrompt.Text = string.IsNullOrWhiteSpace(q.Payload?.Prompt) ? q.Title : q.Payload.Prompt;
             RebuildInputs(q, locked: st.Status != "question" || myAns != null || _submitting || st.Paused);
+            ApplyAnswerMarks(q);
         }
 
         if (myAns != null)
@@ -966,7 +990,7 @@ public sealed class LivePaneControl : UserControl
         }
 
         if (st.Status == "reveal") RenderLeaderboard(st.Leaderboard);
-        else _boardLabel.Text = "";
+        else _board.SetRows(new List<KLeaderboard.Row>());
     }
 
     /// <summary>The player's answer, but only if it belongs to the question currently on screen.</summary>
@@ -1019,62 +1043,92 @@ public sealed class LivePaneControl : UserControl
 
     void RenderLeaderboard(List<LivePlayer> rows)
     {
-        if (rows.Count == 0) { _boardLabel.Text = ""; return; }
-        var lines = rows.Take(8).Select(r => $"#{r.Rank}   {r.Nickname}  —  {r.Score} điểm  (chuỗi {r.Streak})");
-        _boardLabel.Text = "Bảng xếp hạng:\n" + string.Join("\n", lines);
+        var myId = _live?.PlayerId ?? "";
+        _board.SetRows(rows.Take(6).Select(r => new KLeaderboard.Row(r.Rank, r.Nickname, r.Score, r.Streak, r.Id == myId)).ToList());
+    }
+
+    int _chosenQuestion = -1;
+    int _chosenIndex = -1;
+    List<int> _chosenIndices = new();
+
+    /// <summary>Sau khi câu kết thúc: tô đáp án đúng (✓ viền trắng), câu mình chọn sai (✕), phần còn lại mờ đi.</summary>
+    void ApplyAnswerMarks(LiveQuestion q)
+    {
+        var st = _live?.State;
+        var correct = st?.Reveal?.CorrectIndices;
+        if (st == null || st.Status != "reveal" || correct == null) return;
+        var tiles = _inputsHost.Controls.OfType<KTile>().ToList();
+        bool mine = _chosenQuestion == q.Index;
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            bool isCorrect = correct.Contains(i);
+            bool picked = mine && (q.QType == "mcq_multi" ? _chosenIndices.Contains(i) : _chosenIndex == i);
+            tiles[i].Mark = isCorrect ? 1 : picked ? 2 : 3;
+            tiles[i].Invalidate();
+        }
     }
 
     void RebuildInputs(LiveQuestion q, bool locked)
     {
         _inputsHost.Controls.Clear();
         int w = ContentWidth();
+        if (_chosenQuestion != q.Index) { _chosenIndex = -1; _chosenIndices = new(); }
 
         if (q.QType is "mcq_single" or "true_false")
         {
             for (int i = 0; i < q.Payload.Options.Count; i++)
             {
                 int idx = i;
-                var btn = new Button
+                var tile = new KTile
                 {
                     Width = w,
-                    Height = 48,
-                    Margin = new Padding(0, 0, 0, 8),
+                    Height = 58,
+                    Margin = new Padding(0, 0, 0, 12),
                     BackColor = KahootColors[i % 4],
                     ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-                    TextAlign = ContentAlignment.MiddleLeft,
-                    Text = $"  {Shapes[i % 4]}   {q.Payload.Options[i]}",
+                    Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                    Shape = Shapes[i % 4],
+                    Tag = idx,
+                    Text = q.Payload.Options[i],
                     Enabled = !locked,
-                    Cursor = Cursors.Hand,
                 };
-                btn.FlatAppearance.BorderSize = 0;
-                btn.Click += async (s, e) => await SubmitQuizAsync(q.Index, new { index = idx });
-                _inputsHost.Controls.Add(btn);
+                tile.Click += async (s, e) =>
+                {
+                    _chosenQuestion = q.Index; _chosenIndex = idx;
+                    await SubmitQuizAsync(q.Index, new { index = idx });
+                };
+                if (!locked) tile.StartPop(i * 70);
+                _inputsHost.Controls.Add(tile);
             }
         }
         else if (q.QType == "mcq_multi")
         {
-            var checks = new List<CheckBox>();
+            var checks = new List<KTile>();
             for (int i = 0; i < q.Payload.Options.Count; i++)
             {
-                var cb = new CheckBox
+                var cb = new KTile
                 {
-                    Text = $"{Shapes[i % 4]}  {q.Payload.Options[i]}",
-                    AutoSize = true,
-                    MaximumSize = new Size(w, 0),
-                    Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                    Width = w,
+                    Height = 54,
+                    Margin = new Padding(0, 0, 0, 10),
+                    BackColor = KahootColors[i % 4],
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+                    Shape = Shapes[i % 4],
+                    Text = q.Payload.Options[i],
+                    CheckOnClick = true,
                     Enabled = !locked,
-                    Margin = new Padding(0, 2, 0, 6)
                 };
+                if (!locked) cb.StartPop(i * 70);
                 checks.Add(cb);
                 _inputsHost.Controls.Add(cb);
             }
-            var ok = new Button { Width = w, Height = 38, Text = "Chốt đáp án", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked };
+            var ok = new KButton { Width = w, Height = 46, Text = "Chốt đáp án", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), Enabled = !locked };
             ok.FlatAppearance.BorderSize = 0;
             ok.Click += async (s, e) =>
             {
                 var indices = checks.Select((c, i) => (c.Checked, i)).Where(x => x.Checked).Select(x => x.i).ToList();
+                _chosenQuestion = q.Index; _chosenIndices = indices;
                 await SubmitQuizAsync(q.Index, new { indices });
             };
             _inputsHost.Controls.Add(ok);
@@ -1082,7 +1136,7 @@ public sealed class LivePaneControl : UserControl
         else if (q.QType == "short_text")
         {
             var tb = new TextBox { Width = w, Enabled = !locked, Font = new Font("Segoe UI", 10f) };
-            var ok = new Button { Width = w, Height = 38, Text = "Nộp đáp án", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked, Margin = new Padding(0, 6, 0, 0) };
+            var ok = new KButton { Width = w, Height = 46, Text = "Nộp đáp án", BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked, Margin = new Padding(0, 6, 0, 0) };
             ok.FlatAppearance.BorderSize = 0;
             ok.Click += async (s, e) => await SubmitQuizAsync(q.Index, new { text = tb.Text });
             _inputsHost.Controls.Add(tb);
@@ -1092,10 +1146,10 @@ public sealed class LivePaneControl : UserControl
         {
             var lb = new ListBox { Width = w, Height = 115, Enabled = !locked, Font = new Font("Segoe UI", 9.5f) };
             foreach (var it in q.Payload.Items) lb.Items.Add(it);
-            var row = new FlowLayoutPanel { Width = w, Height = 34, WrapContents = false };
-            var up = new Button { Text = "Lên", Width = 75, Enabled = !locked };
-            var dn = new Button { Text = "Xuống", Width = 75, Enabled = !locked };
-            var ok = new Button { Text = "Chốt thứ tự", Width = Math.Max(120, w - 165), BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Enabled = !locked };
+            var row = new FlowLayoutPanel { Width = w, Height = 48, WrapContents = false, BackColor = StageBg };
+            var up = new KButton { Text = "Lên", Width = 75, Height = 40, EdgeDepth = 3, BackColor = Color.FromArgb(0xE0, 0xE7, 0xFF), ForeColor = KahootPurpleDark, Enabled = !locked };
+            var dn = new KButton { Text = "Xuống", Width = 75, Height = 40, EdgeDepth = 3, BackColor = Color.FromArgb(0xE0, 0xE7, 0xFF), ForeColor = KahootPurpleDark, Enabled = !locked };
+            var ok = new KButton { Text = "Chốt thứ tự", Width = Math.Max(120, w - 165), Height = 40, BackColor = KahootPurple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Enabled = !locked };
             ok.FlatAppearance.BorderSize = 0;
             up.Click += (s, e) => MoveList(lb, -1);
             dn.Click += (s, e) => MoveList(lb, +1);
@@ -1106,8 +1160,8 @@ public sealed class LivePaneControl : UserControl
         }
         else if (q.QType == "excel_task")
         {
-            var sheetInfo = new Label { Text = string.IsNullOrWhiteSpace(q.Payload.Sheet) ? "Làm trực tiếp trên workbook trận đấu" : $"Worksheet mục tiêu: {q.Payload.Sheet}", AutoSize = true, ForeColor = KahootPurple, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 6) };
-            var focusBtn = new Button { Width = w, Height = 34, Text = "Mở workbook / Tới đúng Sheet", BackColor = Color.FromArgb(0x13, 0x68, 0xCE), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 6) };
+            var sheetInfo = new Label { Text = string.IsNullOrWhiteSpace(q.Payload.Sheet) ? "Làm trực tiếp trên workbook trận đấu" : $"Worksheet mục tiêu: {q.Payload.Sheet}", AutoSize = true, ForeColor = StageSoft, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 8) };
+            var focusBtn = new KButton { Width = w, Height = 42, Text = "Mở workbook / Tới đúng Sheet", BackColor = Color.FromArgb(0x13, 0x68, 0xCE), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 6) };
             focusBtn.FlatAppearance.BorderSize = 0;
             focusBtn.Click += async (s, e) =>
             {
@@ -1115,7 +1169,7 @@ public sealed class LivePaneControl : UserControl
                 try { await _live.EnsureWorkbookOpenAsync(q.Payload.Sheet); }
                 catch (Exception ex) { _feedbackLabel.Text = ex.Message; }
             };
-            var submitBtn = new Button { Width = w, Height = 42, Text = _pendingRetrySnapshot != null ? "Gửi lại bài thực hành" : "Nộp bài thực hành (Chấm Server)", BackColor = KahootGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked };
+            var submitBtn = new KButton { Width = w, Height = 54, EdgeDepth = 5, Text = _pendingRetrySnapshot != null ? "Gửi lại bài thực hành" : "Nộp bài thực hành (Chấm Server)", BackColor = KahootGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked };
             submitBtn.FlatAppearance.BorderSize = 0;
             submitBtn.Click += async (s, e) => await SubmitPracticalAsync(q.Index, submitBtn);
             _inputsHost.Controls.AddRange(new Control[] { sheetInfo, focusBtn, submitBtn });
@@ -1214,7 +1268,14 @@ public sealed class LivePaneControl : UserControl
 
     void DisableInputs()
     {
-        foreach (Control c in _inputsHost.Controls) c.Enabled = false;
+        foreach (Control c in _inputsHost.Controls)
+        {
+            // Giữ màu ô mình vừa chốt, làm mờ các ô còn lại.
+            if (c is KTile kt)
+                kt.Mark = (kt.CheckOnClick ? kt.Checked : (kt.Tag is int ti && ti == _chosenIndex)) ? 4 : 3;
+            c.Enabled = false;
+            c.Invalidate();
+        }
     }
 
     void UpdateCountdown()

@@ -1,4 +1,4 @@
-<# Cài Excel Practice cho học viên: KHÔNG cần quyền admin, KHÔNG cần terminal (bấm đúp Install.cmd).
+﻿<# Cài Excel Practice cho học viên: KHÔNG cần quyền admin, KHÔNG cần terminal (bấm đúp Install.cmd).
    - chép add-in vào %LOCALAPPDATA%\ExcelPractice\App
    - đăng ký để Excel tự nạp add-in mỗi lần mở + thêm thư mục vào Trusted Locations (không hỏi cảnh báo)
    - gắn đuôi .expractice và liên kết excelpractice:// : bấm đúp gói bài tập hoặc bấm nút "Làm bài" trên LMS là mở Excel và vào làm bài
@@ -50,15 +50,32 @@ Set-ItemProperty "$cls\excelpractice" "(default)" "URL:Excel Practice"
 New-ItemProperty "$cls\excelpractice" "URL Protocol" -Value "" -PropertyType String -Force | Out-Null
 Set-ItemProperty "$cls\excelpractice\shell\open\command" "(default)" $cmd
 
-# --- địa chỉ LMS mặc định (nếu gói có kèm) ---
+# --- Dia chi may chu (ASCII de khong loi font tren PowerShell 5.1) ---
+function Normalize-ServerUrl([string]$u) {
+    $u = "$u".Trim().Trim('"').TrimEnd('/')
+    if ($u -match '/api$') { $u = $u.Substring(0, $u.Length - 4).TrimEnd('/') }
+    if ($u -and $u -notmatch '^https?://') { $u = "https://$u" }
+    return $u
+}
+$url = ""
 $srvFile = Join-Path $PSScriptRoot "lms-server.txt"
-if (Test-Path $srvFile) {
-    $data = Join-Path $env:LOCALAPPDATA "ExcelPractice"; New-Item -ItemType Directory -Force $data | Out-Null
-    $settings = Join-Path $data "settings.json"
-    $obj = if (Test-Path $settings) { Get-Content $settings -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-    $url = (Get-Content $srvFile -Raw).Trim()
-    if ($obj.PSObject.Properties.Name -contains "lmsUrl") { $obj.lmsUrl = $url } else { $obj | Add-Member -NotePropertyName lmsUrl -NotePropertyValue $url }
-    $obj | ConvertTo-Json -Depth 5 | Set-Content $settings -Encoding UTF8
+if (Test-Path $srvFile) { $url = Normalize-ServerUrl (Get-Content $srvFile -Raw) }
+if (-not $url) {
+    $appFile = Join-Path $dest "lms-server.txt"
+    if (Test-Path $appFile) { $url = Normalize-ServerUrl (Get-Content $appFile -Raw) }
+}
+if (-not $url -or $url -match '://(localhost|127\.)') {
+    $url = Normalize-ServerUrl (Read-Host "Nhap dia chi may chu (giao vien cung cap), vi du https://ten-dich-vu.onrender.com")
+}
+if ($url) {
+    # add-in doc file lms-server.txt canh file .xll; dia chi cu/sai trong settings.json se tu bi bo qua khi mo add-in
+    Set-Content -Path (Join-Path $dest "lms-server.txt") -Value $url -Encoding UTF8
+    $healthy = $false
+    try { $r = Invoke-RestMethod -Uri "$url/healthz" -TimeoutSec 45; $healthy = [bool]$r.ok } catch { }
+    if ($healthy) { Write-Host "Da ket noi may chu: $url" -ForegroundColor Green }
+    else { Write-Host "Chua ket noi duoc $url (may chu co the dang ngu, thu mo lai sau 1 phut) - hoac dia chi khong dung. Kiem tra bang cach mo $url/healthz tren trinh duyet." -ForegroundColor Yellow }
+} else {
+    Write-Host "Chua co dia chi may chu. Hay chay lai Install.cmd va nhap dia chi do giao vien cung cap." -ForegroundColor Yellow
 }
 New-Item -ItemType Directory -Force (Join-Path $env:LOCALAPPDATA "ExcelPractice\Inbox") | Out-Null
 Write-Host ""
