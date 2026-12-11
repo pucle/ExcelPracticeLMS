@@ -9,3 +9,4 @@ D:\Downloads\ExcelPractice\Core\obj\Debug\net8.0\ExamEngine.Core.dll
 D:\Downloads\ExcelPractice\Core\obj\Debug\net8.0\refint\ExamEngine.Core.dll
 D:\Downloads\ExcelPractice\Core\obj\Debug\net8.0\ExamEngine.Core.pdb
 D:\Downloads\ExcelPractice\Core\obj\Debug\net8.0\ref\ExamEngine.Core.dll
+D:\Downloads\ExcelPractice\Core\obj\Debug\net8.0\ExamEngine.Core.sourcelink.json

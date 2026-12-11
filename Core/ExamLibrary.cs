@@ -78,6 +78,9 @@ public static class ExamLibrary
         return list;
     }
 
+    /// <summary>True nếu máy này chưa có địa chỉ máy chủ thật (chỉ có localhost hoặc không có gì) và cần hỏi người dùng.</summary>
+    public static bool NeedsServerSetup(string? baseDir = null) => ServerCandidates(baseDir).All(IsLocalAddress);
+
     /// <summary>Địa chỉ ưu tiên cao nhất (không kiểm tra kết nối). Dùng khi chỉ cần điền sẵn vào ô nhập.</summary>
     public static string ResolveServerUrl(string? baseDir = null) => ServerCandidates(baseDir).First();
 

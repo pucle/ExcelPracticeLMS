@@ -85,3 +85,4 @@ D:\Downloads\ExcelPractice\AddIn\bin\Debug\net8.0-windows\Exams\excel-basics-01_
 D:\Downloads\ExcelPractice\AddIn\bin\Debug\net8.0-windows\Exams\mock-exam-01.json
 D:\Downloads\ExcelPractice\AddIn\bin\Debug\net8.0-windows\Exams\mock-exam-02-mo210.json
 D:\Downloads\ExcelPractice\AddIn\bin\Debug\net8.0-windows\Exams\mock-exam-03-mo211.json
+D:\Downloads\ExcelPractice\AddIn\obj\Debug\net8.0-windows\ExcelPractice.AddIn.sourcelink.json

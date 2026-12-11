@@ -1,4 +1,5 @@
 """Integration & WebSocket multiplayer tests for GĐ2 (3 players, late join, reconnect, duplicate block, rate limit, timeout)."""
+from _wait import wait_status
 import json
 import os
 import shutil
@@ -133,7 +134,7 @@ def test_live_game_multiplayer_and_edge_cases():
             assert a2.status_code == 200 and a2.json()["isCorrect"] is False and a2.json()["pointsAwarded"] == 0
 
         # Verify answerCounts distribution is present in reveal
-        rev_state = c.get(f"/api/live/rooms/{room_id}/state", headers=p1_hdr).json()
+        rev_state = wait_status(c, room_id, p1_hdr, "reveal")
         assert rev_state["status"] == "reveal" and rev_state["reveal"]["answerCounts"] == [1, 0, 1, 0]
 
         # 5. Simulate P1 disconnect & reconnect + Player 3 (Chi) late join on Q2!

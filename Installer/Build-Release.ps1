@@ -2,16 +2,13 @@
    Yêu cầu: .NET 8 SDK trên máy giáo viên.   Chạy:  powershell -ExecutionPolicy Bypass -File Installer\Build-Release.ps1 [-ServerUrl https://lms.truong.edu.vn]
    Kết quả: Release\ExcelPractice-Student.zip  (gửi cho học viên: giải nén, bấm đúp Install.cmd)
             Release\GradeCli\                  (công cụ dòng lệnh chấm bài / đóng gói, dùng cho giáo viên và server LMS) #>
-param([string]$ServerUrl = "", [switch]$SkipCheck)
+param([string]$ServerUrl = "", [switch]$SkipCheck, [switch]$KeepBuildCache)
 $ErrorActionPreference = "Stop"
+if (-not $PSScriptRoot) { $PSScriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path }
+if (-not (Test-Path (Join-Path $PSScriptRoot "BuildHelpers.ps1"))) { throw "Thieu file Installer\BuildHelpers.ps1 (di kem Build-Release.ps1). Chep du thu muc Installer tu goi addin-tron-bo." }
+. (Join-Path $PSScriptRoot "BuildHelpers.ps1")
 
-# --- Dia chi MAY CHU API (Render) bat buoc phai dung, neu khong hoc vien se bi loi 404 / khong ket noi ---
-function Normalize-ServerUrl([string]$u) {
-    $u = "$u".Trim().Trim('"').TrimEnd('/')
-    if ($u -match '/api$') { $u = $u.Substring(0, $u.Length - 4).TrimEnd('/') }
-    if ($u -and $u -notmatch '^https?://') { $u = "https://$u" }
-    return $u
-}
+# --- 0. Dia chi MAY CHU API (Render): bat buoc, kiem tra that, neu khong hoc vien se bi loi 404 / khong ket noi ---
 $ServerUrl = Normalize-ServerUrl $ServerUrl
 if (-not $ServerUrl) {
     $ServerUrl = Normalize-ServerUrl (Read-Host "Nhap dia chi MAY CHU API (Render), vi du https://ten-dich-vu.onrender.com (KHONG phai dia chi Vercel)")
@@ -20,59 +17,55 @@ if (-not $ServerUrl) { throw "Can dia chi may chu API. Chay lai voi: -ServerUrl 
 if (-not $SkipCheck) {
     if ($ServerUrl -match '://(localhost|127\.)') { throw "Khong dung localhost cho goi gui hoc vien. Dung dia chi Render (hoac them -SkipCheck neu chi thu tren may nay)." }
     Write-Host "Kiem tra $ServerUrl/healthz (may chu Render co the can ~40 giay de thuc day)..."
-    $ok = $false
-    for ($i = 1; $i -le 6 -and -not $ok; $i++) {
-        try {
-            $r = Invoke-RestMethod -Uri "$ServerUrl/healthz" -TimeoutSec 30
-            if ($r.ok) { $ok = $true }
-        } catch { }
-        if (-not $ok -and $i -lt 6) { Start-Sleep -Seconds 5 }
-    }
-    if (-not $ok) { throw "$ServerUrl/healthz khong tra ve {""ok"":true}. Day khong phai may chu API (co the la dia chi trang web Vercel?) hoac may chu chua chay. Mo $ServerUrl/healthz tren trinh duyet de kiem tra." }
+    $chk = Test-ApiServer $ServerUrl
+    if (-not $chk.Ok) { throw "May chu $ServerUrl chua dung: $($chk.Reason)`nMo $ServerUrl/healthz tren trinh duyet: phai thay {""ok"":true,...}. Neu chi build thu tren may nay, them -SkipCheck." }
     Write-Host "May chu hoat dong: $ServerUrl" -ForegroundColor Green
 }
-$root = (Resolve-Path "$PSScriptRoot\..").Path
+
+# --- 1. Kiem tra moi truong va du file nguon ---
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$dotnetVer = ""
+try { $dotnetVer = (& dotnet --version 2>$null | Select-Object -First 1) } catch { }
+if (-not $dotnetVer) { throw "Khong tim thay dotnet. Cai .NET 8 SDK (https://dotnet.microsoft.com/download/dotnet/8.0) roi mo lai PowerShell." }
+if ([int]($dotnetVer.Split('.')[0]) -lt 8) { throw "Can .NET SDK 8 tro len (dang co $dotnetVer)." }
+Assert-SourceComplete $root
+foreach ($f in @("Installer\launcher.ps1", "Installer\Install.cmd", "Installer\Install-ExcelPractice.ps1", "Installer\Uninstall-ExcelPractice.ps1", "Installer\README-HocVien.txt", "AddIn\Exams")) {
+    if (-not (Test-Path (Join-Path $root $f))) { throw "Thieu $f trong du an (can de dong goi cho hoc vien)." }
+}
+
 $out = Join-Path $root "Release"
-if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-New-Item -ItemType Directory $out | Out-Null
+try {
+    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+    New-Item -ItemType Directory $out | Out-Null
+} catch {
+    throw "Khong xoa/tao duoc thu muc $out ($($_.Exception.Message)). Dong Excel, Explorer, file zip dang mo trong thu muc Release roi chay lai."
+}
+$logDir = Join-Path $out "logs"
+New-Item -ItemType Directory $logDir | Out-Null
 
-Write-Host "1/4 Build add-in (Release)..."
-dotnet publish "$root\AddIn\ExcelPractice.AddIn.csproj" -c Release -o "$out\_publish"
-if ($LASTEXITCODE -ne 0) { throw "dotnet publish add-in thất bại" }
+if (-not $KeepBuildCache) {
+    # bin/obj cu (tu lan chep file do dang) hay gay loi la: xoa de build sach
+    foreach ($p in @("AddIn", "Core", "Tools\GradeCli")) {
+        foreach ($d in @("bin", "obj")) { $x = Join-Path $root "$p\$d"; if (Test-Path $x) { Remove-Item $x -Recurse -Force -ErrorAction SilentlyContinue } }
+    }
+}
 
-Write-Host "2/4 Build công cụ dòng lệnh..."
-dotnet publish "$root\Tools\GradeCli\ExcelPractice.Cli.csproj" -c Release -o "$out\GradeCli"
-if ($LASTEXITCODE -ne 0) { throw "dotnet publish CLI thất bại" }
+Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\ExcelPractice.AddIn.csproj", "-c", "Release", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
+Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\ExcelPractice.Cli.csproj", "-c", "Release", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
 
 Write-Host "3/4 Gom gói học viên..."
 $stu = Join-Path $out "ExcelPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
-
-# Tim XLL packed: uu tien ban 64-bit trong output cua ExcelDNA
-$packed = Get-ChildItem "$root\AddIn\bin\Release" -Recurse -File -Filter "*AddIn64-packed.xll" |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object -First 1
-
-if ($packed) {
-    Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") -Force
-}
+$packed = Get-ChildItem "$out\_publish" -Filter "*AddIn64-packed.xll" | Select-Object -First 1
+if ($packed) { Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") }
 else {
-    # Fallback: tim XLL 64-bit chua packed
-    $x = Get-ChildItem "$root\AddIn\bin\Release" -Recurse -File -Filter "*AddIn64.xll" |
-        Where-Object { $_.FullName -notlike "*\publish\*" } |
-        Select-Object -First 1
-
-    if (-not $x) {
-        throw "Khong tim thay ExcelDNA XLL 64-bit trong AddIn\bin\Release"
-    }
-
-    Copy-Item $x.FullName (Join-Path $app "ExcelPractice.xll") -Force
-
-    # Copy cac dependency can thiet khi XLL chua packed
+    # không có bản "packed": chép cả thư mục publish (xll + dll) và đổi tên xll
     Copy-Item "$out\_publish\*" $app -Recurse -Force
+    $x = Get-ChildItem $app -Filter "*AddIn64.xll" | Select-Object -First 1
+    if (-not $x) { throw "Không tìm thấy file .xll sau khi publish" }
+    Rename-Item $x.FullName "ExcelPractice.xll"
 }
-
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu

@@ -101,7 +101,12 @@ sealed class LmsForm : Form
             _status.Text = L.P("Đang kết nối máy chủ (máy chủ có thể cần 20–40 giây để thức dậy)…", "Connecting (the server may need 20-40 s to wake up)…");
             // Thử địa chỉ đang nhập rồi các địa chỉ đã cấu hình; địa chỉ cũ/sai (localhost, địa chỉ trang web) tự bị bỏ qua.
             var (found, problem) = await ExamLibrary.FindWorkingServerAsync(XllDir(), _url.Visible ? _url.Text : null);
-            if (found == null) throw new HttpRequestException(problem ?? L.P("Không kết nối được máy chủ.", "Cannot reach the server."));
+            if (found == null)
+            {
+                using var ask = new ServerAddressForm(_url.Text, problem);
+                if (ask.ShowDialog(this) == DialogResult.OK && ask.Result != null) found = ask.Result;
+                else throw new HttpRequestException(problem ?? L.P("Không kết nối được máy chủ.", "Cannot reach the server."));
+            }
             var url = found;
             _url.Text = url;
             var result = await Task.Run(() =>

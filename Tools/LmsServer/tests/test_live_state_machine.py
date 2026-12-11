@@ -1,4 +1,5 @@
 """Tests for the upgraded Live Quiz state machine: countdown -> intro -> answering -> pause/resume -> reveal -> leaderboard."""
+from _wait import wait_status
 import os
 import sys
 import tempfile
@@ -126,7 +127,7 @@ def test_state_machine_countdown_intro_pause_skip_and_no_leak():
     assert ok_sub.status_code == 200
     assert ok_sub.json()["isCorrect"] is True
 
-    st_rev = c.get(f"/api/live/rooms/{room_id}/state", headers=p1_hdr).json()
+    st_rev = wait_status(c, room_id, p1_hdr, "reveal")
     assert st_rev["status"] == "reveal"
     assert st_rev["reveal"]["correctIndices"] == [0]
     assert st_rev["reveal"]["fastestPlayer"]["nickname"] == "P1"

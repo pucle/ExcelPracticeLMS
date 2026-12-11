@@ -12,6 +12,7 @@ export function RevealPanel({
   me,
   prevRank,
   isHost = false,
+  pending = false,
 }: {
   question: any;
   reveal: any;
@@ -19,6 +20,8 @@ export function RevealPanel({
   me?: any;
   prevRank?: number;
   isHost?: boolean;
+  /** Đang gửi/chấm đáp án của chính mình: không được hiện "Hết giờ" dù thông báo hết câu đã tới trước phản hồi. */
+  pending?: boolean;
 }) {
   if (!question || !reveal) return null;
 
@@ -69,7 +72,12 @@ export function RevealPanel({
         </div>
       )}
 
-      {!isHost && !myAnswer && (
+      {!isHost && !myAnswer && pending && (
+        <div className="ads-card" style={{ textAlign: 'center', background: 'rgba(15,23,42,0.75)', color: '#fff' }}>
+          <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>⏳ Đang chấm đáp án của bạn…</div>
+        </div>
+      )}
+      {!isHost && !myAnswer && !pending && (
         <div className="ads-card" style={{ textAlign: 'center', background: 'rgba(15,23,42,0.75)', color: '#fff' }}>
           <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>⏰ Hết giờ — Bạn chưa kịp nộp câu này</div>
         </div>

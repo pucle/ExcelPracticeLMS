@@ -1,6 +1,7 @@
 """Live Game Room Engine: PIN management, rate limiting, server clock, WebSocket broadcast, reconnect & state recovery."""
 import asyncio
 import json
+import logging
 import os
 import secrets
 import tempfile
@@ -71,6 +72,16 @@ class LiveHub:
         self.connections: dict[str, list[tuple[WebSocket, str, str]]] = defaultdict(list)
         self.ever_connected_players: dict[str, set[str]] = defaultdict(set)
         self.timers: dict[str, asyncio.Task] = {}
+        self.locks: dict[str, asyncio.Lock] = {}
+        self._progress: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+        self._progress_task: dict[str, asyncio.Task] = {}
+
+    def room_lock(self, room_id: str) -> asyncio.Lock:
+        """Một khoá cho mỗi phòng: hai người cuối cùng nộp bài cùng lúc không được khoá câu hỏi hai lần."""
+        lock = self.locks.get(room_id)
+        if lock is None:
+            lock = self.locks[room_id] = asyncio.Lock()
+        return lock
 
     async def connect(self, room_id: str, ws: WebSocket, role: str, player_id: str):
         await ws.accept()
@@ -84,19 +95,64 @@ class LiveHub:
             return
         self.connections[room_id] = [c for c in conns if c[0] is not ws]
 
-    async def broadcast(self, room_id: str, event: str, data: dict[str, Any], exclude_ws: WebSocket | None = None):
-        conns = list(self.connections.get(room_id) or [])
+    @staticmethod
+    async def _send(ws: WebSocket, msg: str) -> bool:
+        try:
+            # Một máy khách chậm/treo không được làm chậm cả phòng.
+            await asyncio.wait_for(ws.send_text(msg), timeout=3.0)
+            return True
+        except Exception:
+            return False
+
+    async def _drop(self, room_id: str, ws: WebSocket) -> None:
+        self.disconnect(room_id, ws)
+        try:
+            await ws.close(code=1011)       # ép client tự kết nối lại và đồng bộ trạng thái, thay vì giữ kết nối "zombie"
+        except Exception:
+            pass
+
+    async def broadcast(
+        self,
+        room_id: str,
+        event: str,
+        data: dict[str, Any],
+        exclude_ws: WebSocket | None = None,
+        roles: set[str] | None = None,
+    ):
+        conns = [
+            c for c in (self.connections.get(room_id) or [])
+            if (exclude_ws is None or c[0] is not exclude_ws) and (roles is None or c[1] in roles)
+        ]
+        if not conns:
+            return
         msg = json.dumps({"event": event, "data": data, "serverNow": _now_iso()}, ensure_ascii=False)
-        dead: list[WebSocket] = []
-        for ws, _role, _pid in conns:
-            if exclude_ws is not None and ws is exclude_ws:
-                continue
-            try:
-                await ws.send_text(msg)
-            except Exception:
-                dead.append(ws)
-        for ws in dead:
-            self.disconnect(room_id, ws)
+        # Gửi song song: trước đây gửi lần lượt nên người cuối cùng nhận chậm hơn người đầu hàng trăm mili giây.
+        results = await asyncio.gather(*(self._send(ws, msg) for ws, _r, _p in conns))
+        for (ws, _r, _p), ok in zip(conns, results):
+            if not ok:
+                asyncio.create_task(self._drop(room_id, ws))
+
+    def queue_progress(self, room_id: str, progress: dict[str, Any], leaderboard: dict[str, Any]) -> None:
+        """Gộp thông báo "đã trả lời x/y" và bảng xếp hạng tạm thời: tối đa một lần mỗi ~0.4 giây thay vì mỗi lần có người nộp.
+        Người chơi không nhận bảng xếp hạng giữa câu (đã có trong kết quả cuối câu), chỉ chủ phòng nhận."""
+        self._progress[room_id] = (progress, leaderboard)
+        task = self._progress_task.get(room_id)
+        if task and not task.done():
+            return
+
+        async def _flush():
+            await asyncio.sleep(0.4)
+            self._progress_task.pop(room_id, None)
+            item = self._progress.pop(room_id, None)
+            if not item:
+                return
+            await self.broadcast(room_id, "answer_progress", item[0])
+            await self.broadcast(room_id, "leaderboard_update", item[1], roles={"host"})
+
+        try:
+            self._progress_task[room_id] = asyncio.create_task(_flush())
+        except RuntimeError:
+            pass
 
     def online_player_ids(self, room_id: str) -> set[str]:
         return {pid for _ws, role, pid in (self.connections.get(room_id) or []) if role == "player" and pid}
@@ -106,7 +162,8 @@ class LiveHub:
 
     def cancel_timer(self, room_id: str):
         t = self.timers.pop(room_id, None)
-        if t and not t.done():
+        # Không tự huỷ chính tác vụ đang chạy (khi hẹn giờ gọi khoá câu hỏi, huỷ giữa chừng làm mất thông báo kết quả).
+        if t and not t.done() and t is not asyncio.current_task():
             t.cancel()
 
     def schedule_phase(self, room_id: str, delay_sec: float, coro_factory):
@@ -878,16 +935,16 @@ async def _enter_question(room_id: str, q_index: int) -> dict[str, Any]:
     return build_room_state(room_id, include_host_info=True)
 
 
-async def lock_current_question(room_id: str, q_index: int | None = None) -> dict[str, Any]:
+def _lock_question_sync(room_id: str, q_index: int | None) -> dict[str, Any]:
+    """Phần truy vấn DB của việc khoá câu hỏi (chạy trong luồng riêng để không chặn các kết nối khác)."""
     db = _db()
     room = db.fetchone("SELECT * FROM rooms WHERE id = ?", (room_id,))
     if not room or room["status"] not in ("question", "intro"):
-        return build_room_state(room_id, include_host_info=True) if room else {}
+        return {"skip": True, "state": build_room_state(room_id, include_host_info=True) if room else {}}
     cur_idx = int(room["current_index"])
     if q_index is not None and cur_idx != q_index:
-        return build_room_state(room_id, include_host_info=True)
+        return {"skip": True, "state": build_room_state(room_id, include_host_info=True)}
 
-    hub.cancel_timer(room_id)
     questions = json.loads(room["questions_json"] or "[]")
     raw_q = questions[cur_idx]
 
@@ -913,20 +970,29 @@ async def lock_current_question(room_id: str, q_index: int | None = None) -> dic
     lb = get_leaderboard(db, {**room, "status": "reveal"})
     mode_summary = mode.build_mode_summary(room, updated_players)
     rev = _build_rich_reveal(raw_q, q_answers, updated_players)
+    return {"skip": False, "cur_idx": cur_idx, "rev": rev, "lb": lb, "mode_meta": mode_meta, "mode_summary": mode_summary}
 
-    await hub.broadcast(
-        room_id,
-        "question_ended",
-        {
-            "index": cur_idx,
-            "reveal": rev,
-            "leaderboard": lb,
-            "modeMeta": mode_meta,
-            "modeSummary": mode_summary,
-        },
-    )
-    await hub.broadcast(room_id, "leaderboard_update", {"leaderboard": lb, "modeSummary": mode_summary, "index": cur_idx})
-    return build_room_state(room_id, include_host_info=True)
+
+async def lock_current_question(room_id: str, q_index: int | None = None) -> dict[str, Any]:
+    async with hub.room_lock(room_id):
+        res = await asyncio.to_thread(_lock_question_sync, room_id, q_index)
+        if res["skip"]:
+            return res["state"]
+        hub.cancel_timer(room_id)
+        cur_idx = res["cur_idx"]
+        await hub.broadcast(
+            room_id,
+            "question_ended",
+            {
+                "index": cur_idx,
+                "reveal": res["rev"],
+                "leaderboard": res["lb"],
+                "modeMeta": res["mode_meta"],
+                "modeSummary": res["mode_summary"],
+            },
+        )
+        await hub.broadcast(room_id, "leaderboard_update", {"leaderboard": res["lb"], "modeSummary": res["mode_summary"], "index": cur_idx})
+        return await asyncio.to_thread(build_room_state, room_id, "", True)
 
 
 async def auto_lock_question(room_id: str, q_index: int):
@@ -958,6 +1024,11 @@ async def advance_if_phase_expired(room_id: str) -> None:
             ends = _parse_iso(str(room["question_ends_at"] or ""))
             if ends and now >= ends + timedelta(seconds=0.5):
                 await lock_current_question(room_id, q_index=cur_idx)
+            else:
+                # Lưới an toàn: nếu tác vụ nền "khoá khi mọi người đã nộp" bị mất (khởi động lại, lỗi), lần đọc trạng thái kế tiếp sẽ khoá.
+                st = await asyncio.to_thread(_post_submit_state_sync, room_id, cur_idx, room["mode"])
+                if _everyone_answered(room_id, st["players"], st["answered"]):
+                    await lock_current_question(room_id, q_index=cur_idx)
 
 
 async def pause_room(room_id: str, host_id: str, is_admin: bool = False) -> dict[str, Any]:
@@ -1098,13 +1169,19 @@ async def finish_room(room_id: str, host_id: str, is_admin: bool = False) -> dic
     return build_room_state(room_id, include_host_info=True)
 
 
-async def submit_player_answer(
+log = logging.getLogger("live_engine")
+
+
+def _submit_player_answer_sync(
     room_id: str,
     player_id: str,
     q_index: int,
     answer: dict[str, Any],
-    workbook_bytes: bytes | None = None,
+    workbook_bytes: bytes | None,
 ) -> dict[str, Any]:
+    """Toàn bộ phần chậm của một lượt nộp bài (đọc DB, chấm bài, ghi DB). Chạy trong luồng riêng nên không chặn
+    WebSocket và các yêu cầu khác. Số truy vấn đã giảm từ ~12 xuống ~6: đọc phòng, đọc người chơi, đọc đáp án đã nộp,
+    rồi ghi đáp án, cập nhật điểm, commit. Bảng xếp hạng/hạng được tính trong bộ nhớ."""
     db = _db()
     rate_key = f"{room_id}:{player_id}"
     try:
@@ -1117,7 +1194,8 @@ async def submit_player_answer(
     room = db.fetchone("SELECT * FROM rooms WHERE id = ?", (room_id,))
     if not room:
         raise HTTPException(404, "Không tìm thấy phòng")
-    player = db.fetchone("SELECT * FROM room_players WHERE id = ? AND room_id = ?", (player_id, room_id))
+    players_before = get_players(db, room_id)
+    player = next((p for p in players_before if p["id"] == player_id), None)
     if not player:
         raise HTTPException(403, "Bạn không thuộc phòng thi này")
 
@@ -1126,11 +1204,11 @@ async def submit_player_answer(
     if not allowed:
         raise HTTPException(403, err_msg)
 
-    dup = db.fetchone(
-        "SELECT id FROM room_answers WHERE room_id = ? AND player_id = ? AND question_index = ?",
-        (room_id, player_id, q_index),
-    )
-    if dup:
+    answered_before = {
+        r["player_id"]
+        for r in db.fetchall("SELECT player_id FROM room_answers WHERE room_id = ? AND question_index = ?", (room_id, q_index))
+    }
+    if player_id in answered_before:
         raise HTTPException(409, "Bạn đã nộp câu này rồi (không thể sửa lại)")
 
     now = _now()
@@ -1184,8 +1262,7 @@ async def submit_player_answer(
         question_points=int(raw_q.get("points") or 1000),
     )
 
-    prev_lb = get_leaderboard(db, room)
-    prev_rank = next((r["rank"] for r in prev_lb if r["id"] == player_id), 0)
+    prev_rank = next((p["rank"] for p in mode.build_leaderboard(room, players_before) if p["id"] == player_id), 0)
 
     new_score = int(player["score"]) + breakdown.points_awarded
     new_max_streak = max(int(player["max_streak"]), breakdown.new_streak)
@@ -1228,41 +1305,16 @@ async def submit_player_answer(
     )
     db.commit()
 
-    all_players = get_players(db, room_id)
-    new_lb = get_leaderboard(db, room)
-    mode_summary = mode.build_mode_summary(room, all_players)
-    new_rank = next((r["rank"] for r in new_lb if r["id"] == player_id), 0)
-    overtook = prev_rank > 0 and new_rank > 0 and new_rank < prev_rank
-
-    answered_count = db.fetchone(
-        "SELECT COUNT(*) AS n FROM room_answers WHERE room_id = ? AND question_index = ?",
-        (room_id, q_index),
-    )["n"]
-    active_players = [p for p in all_players if not p.get("eliminated")]
-    online_ids = hub.online_player_ids(room_id)
-    ever_ids = hub.ever_connected_players.get(room_id, set())
-    dropped_ids = ever_ids - online_ids
-    # Only skip players who connected via WS and later dropped off;
-    # keep waiting for players who haven't opened WS yet (or use HTTP-only clients).
-    expected_players = [p for p in active_players if p["id"] not in dropped_ids] or active_players
-    answered_ids_set = {
-        r["player_id"]
-        for r in db.fetchall("SELECT player_id FROM room_answers WHERE room_id = ? AND question_index = ?", (room_id, q_index))
+    # Hạng và tóm tắt chế độ tính ngay trong bộ nhớ từ danh sách đã đọc (không đọc lại DB).
+    updated_me = {
+        **player, "score": new_score, "streak": breakdown.new_streak, "max_streak": new_max_streak,
+        "correct_count": new_correct, "total_time_ms": new_time_ms, "position": new_pos, "last_seen_at": now.isoformat(),
     }
-    target_ids = {p["id"] for p in expected_players}
-
-    await hub.broadcast(
-        room_id,
-        "answer_progress",
-        {"index": q_index, "answeredCount": answered_count, "playerCount": len(active_players), "onlineCount": len(target_ids)},
-    )
-    await hub.broadcast(room_id, "leaderboard_update", {"leaderboard": new_lb, "modeSummary": mode_summary, "index": q_index})
-
-    # If all connected active players in room have submitted synchronously, auto-lock immediately!
-    if mode.is_synchronous and target_ids and target_ids.issubset(answered_ids_set):
-        await lock_current_question(room_id, q_index=q_index)
-    elif not mode.is_synchronous and all(int(p.get("position", 0)) >= len(questions) for p in all_players):
-        await finish_room(room_id, room["host_id"], is_admin=True)
+    players_after = [updated_me if p["id"] == player_id else p for p in players_before]
+    ranked_after = mode.build_leaderboard(room, players_after)
+    mode_summary = mode.build_mode_summary(room, players_after)
+    new_rank = next((p["rank"] for p in ranked_after if p["id"] == player_id), 0)
+    overtook = prev_rank > 0 and new_rank > 0 and new_rank < prev_rank
 
     next_q = None
     player_finished = False
@@ -1274,21 +1326,89 @@ async def submit_player_answer(
             player_finished = True
 
     return {
-        "ok": True,
-        "isCorrect": is_correct,
-        "criteriaPassed": passed_c,
-        "criteriaTotal": total_c,
-        "criteriaDetails": criteria_details,
-        "pointsAwarded": breakdown.points_awarded,
-        "baseEarned": breakdown.base_earned,
-        "streakBonus": breakdown.streak_bonus,
-        "streak": breakdown.new_streak,
-        "totalScore": new_score,
-        "rank": new_rank,
-        "prevRank": prev_rank,
-        "overtook": overtook,
-        "responseMs": response_ms,
-        "nextQuestion": next_q,
-        "playerFinished": player_finished,
-        "modeSummary": mode_summary,
+        "response": {
+            "ok": True,
+            "isCorrect": is_correct,
+            "criteriaPassed": passed_c,
+            "criteriaTotal": total_c,
+            "criteriaDetails": criteria_details,
+            "pointsAwarded": breakdown.points_awarded,
+            "baseEarned": breakdown.base_earned,
+            "streakBonus": breakdown.streak_bonus,
+            "streak": breakdown.new_streak,
+            "totalScore": new_score,
+            "rank": new_rank,
+            "prevRank": prev_rank,
+            "overtook": overtook,
+            "responseMs": response_ms,
+            "nextQuestion": next_q,
+            "playerFinished": player_finished,
+            "modeSummary": mode_summary,
+        },
+        "post": {"sync": mode.is_synchronous, "q_count": len(questions), "host_id": room["host_id"], "mode": room["mode"]},
     }
+
+
+def _post_submit_state_sync(room_id: str, q_index: int, mode_name: str) -> dict[str, Any]:
+    """Đọc trạng thái MỚI NHẤT sau khi có người nộp (kể cả những người nộp cùng lúc), để quyết định có khoá câu hỏi không."""
+    db = _db()
+    room = db.fetchone("SELECT * FROM rooms WHERE id = ?", (room_id,))
+    players = get_players(db, room_id)
+    answered = {
+        r["player_id"]
+        for r in db.fetchall("SELECT player_id FROM room_answers WHERE room_id = ? AND question_index = ?", (room_id, q_index))
+    }
+    mode = get_mode(mode_name)
+    lb = [_player_public(p) for p in mode.build_leaderboard(room, players)] if room else []
+    summary = mode.build_mode_summary(room, players) if room else {}
+    return {"players": players, "answered": answered, "lb": lb, "summary": summary}
+
+
+def _expected_player_ids(room_id: str, players: list[dict[str, Any]]) -> set[str]:
+    """Những người câu hỏi còn phải chờ: người chơi còn trong cuộc, trừ người đã từng kết nối WS rồi rớt mạng
+    (để một người rớt mạng không làm cả phòng chờ hết giờ). Người chưa từng mở WS vẫn được chờ."""
+    active = [p for p in players if not p.get("eliminated")]
+    dropped = hub.ever_connected_players.get(room_id, set()) - hub.online_player_ids(room_id)
+    expected = [p for p in active if p["id"] not in dropped] or active
+    return {p["id"] for p in expected}
+
+
+def _everyone_answered(room_id: str, players: list[dict[str, Any]], answered: set[str]) -> bool:
+    target = _expected_player_ids(room_id, players)
+    return bool(target) and target.issubset(answered)
+
+
+async def _after_submit(room_id: str, q_index: int, post: dict[str, Any]) -> None:
+    """Chạy SAU khi đã trả lời HTTP cho người nộp: thông báo tiến độ (gộp) và tự khoá câu khi mọi người đã nộp."""
+    try:
+        st = await asyncio.to_thread(_post_submit_state_sync, room_id, q_index, post["mode"])
+        players, answered = st["players"], st["answered"]
+        active = [p for p in players if not p.get("eliminated")]
+        target_ids = _expected_player_ids(room_id, players)
+
+        hub.queue_progress(
+            room_id,
+            {"index": q_index, "answeredCount": len(answered), "playerCount": len(active), "onlineCount": len(target_ids)},
+            {"leaderboard": st["lb"], "modeSummary": st["summary"], "index": q_index},
+        )
+        if post["sync"] and _everyone_answered(room_id, players, answered):
+            # Chờ một nhịp ngắn để phản hồi HTTP của người nộp cuối cùng kịp đến máy họ trước thông báo "hết câu".
+            await asyncio.sleep(0.1)
+            await lock_current_question(room_id, q_index=q_index)
+        elif not post["sync"] and all(int(p.get("position", 0)) >= post["q_count"] for p in players):
+            await finish_room(room_id, post["host_id"], is_admin=True)
+    except Exception:
+        log.exception("after_submit failed (room %s, q %s)", room_id, q_index)
+
+
+async def submit_player_answer(
+    room_id: str,
+    player_id: str,
+    q_index: int,
+    answer: dict[str, Any],
+    workbook_bytes: bytes | None = None,
+) -> dict[str, Any]:
+    out = await asyncio.to_thread(_submit_player_answer_sync, room_id, player_id, q_index, answer, workbook_bytes)
+    # Trả lời cho người nộp NGAY; thông báo cho cả phòng và khoá câu hỏi xử lý ở nền.
+    asyncio.create_task(_after_submit(room_id, q_index, out["post"]))
+    return out["response"]

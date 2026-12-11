@@ -806,6 +806,7 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
             me={state.me}
             prevRank={prevRank}
             isHost={false}
+            pending={submitting}
           />
         )}
 

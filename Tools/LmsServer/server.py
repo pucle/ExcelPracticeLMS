@@ -8,18 +8,20 @@ và mở rộng thêm LMS v2 (/api/lms/*) + Live Game (/api/live/*, /ws/live/*) 
 import csv
 import io
 import json
+import logging
 import os
+import re
 import shlex
 import sqlite3
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
-from auth import ensure_bootstrap_admin
+from auth import decode_token, ensure_bootstrap_admin
 from db import get_db
 from grader_bridge import regrade_submission_detailed
 from migrate import upgrade
@@ -58,24 +60,38 @@ _v2_db = init_runtime()
 
 app = FastAPI(title="Excel Practice LMS")
 
-
+# Bỏ khoảng trắng và dấu "/" cuối (lỗi hay gặp khi dán địa chỉ: "https://app.vercel.app/" không khớp với "https://app.vercel.app").
 cors_origins = [
-    origin.strip().rstrip("/")
-    for origin in os.environ.get(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173"
-    ).split(",")
-    if origin.strip()
+    o.strip().rstrip("/")
+    for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000").split(",")
+    if o.strip()
 ]
-
+# Tuỳ chọn: cho phép cả bản xem trước của Vercel, ví dụ CORS_ORIGIN_REGEX=https://ten-app(-[a-z0-9-]+)?\.vercel\.app
+cors_origin_regex = (os.environ.get("CORS_ORIGIN_REGEX") or "").strip() or None
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
+    allow_origin_regex=cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+@app.exception_handler(Exception)
+async def _unhandled_error(request: Request, exc: Exception):
+    """Lỗi 500 chưa được bắt đi ra ngoài middleware CORS nên KHÔNG có header CORS: trình duyệt chỉ báo "Failed to fetch"
+    dù CORS cấu hình đúng và che mất lỗi thật. Trả JSON kèm header CORS để web hiện được thông báo."""
+    logging.getLogger("server").exception("Lỗi chưa xử lý: %s %s", request.method, request.url.path)
+    headers: dict[str, str] = {}
+    origin = (request.headers.get("origin") or "").rstrip("/")
+    if origin and (origin in cors_origins or (cors_origin_regex and re.fullmatch(cors_origin_regex, origin))):
+        headers = {"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin"}
+    return JSONResponse(
+        {"detail": "Lỗi máy chủ nội bộ. Hãy thử lại; nếu lặp lại, báo giáo viên kèm giờ xảy ra lỗi."},
+        status_code=500,
+        headers=headers,
+    )
 
 
 def _flag_on(name: str, default: str = "true") -> bool:
@@ -102,8 +118,20 @@ def need_admin(authorization):
 
 
 def need_student(authorization):
-    if STUDENT_TOKENS and (authorization or "").removeprefix("Bearer ") not in STUDENT_TOKENS | {ADMIN_TOKEN}:
-        raise HTTPException(401, "Token không hợp lệ")
+    """Mở khi chưa cấu hình STUDENT_TOKENS. Khi đã cấu hình: chấp nhận token tĩnh HOẶC phiên đăng nhập LMS
+    (học viên chỉ cần nhập MSSV trong add-in, add-in tự lấy phiên, không phải dán token)."""
+    if not STUDENT_TOKENS:
+        return
+    tok = (authorization or "").removeprefix("Bearer ").strip()
+    if tok in STUDENT_TOKENS or (ADMIN_TOKEN and tok == ADMIN_TOKEN):
+        return
+    if tok:
+        try:
+            decode_token(tok)
+            return
+        except HTTPException:
+            pass
+    raise HTTPException(401, "Cần đăng nhập: nhập MSSV trong add-in để lấy phiên làm bài")
 
 
 def regrade(zip_path):
@@ -114,14 +142,44 @@ def regrade(zip_path):
     return res.get("regraded"), res.get("note", "")
 
 
+def _is_staff(authorization) -> bool:
+    tok = (authorization or "").removeprefix("Bearer ").strip()
+    if not tok:
+        return False
+    if ADMIN_TOKEN and tok == ADMIN_TOKEN:
+        return True
+    try:
+        return decode_token(tok).get("role") in ("admin", "teacher")
+    except HTTPException:
+        return False
+
+
+def _student_class_ids(student_id: str) -> set[str]:
+    """Các lớp mà MSSV này có tên trong danh sách. Không cần học viên nhập mã lớp."""
+    if not student_id.strip():
+        return set()
+    rows = _v2_db.fetchall("SELECT class_id FROM class_students WHERE lower(student_code) = lower(?)", (student_id.strip(),))
+    return {r["class_id"] for r in rows}
+
+
 @app.get("/api/assignments")
-def list_assignments(studentId: str = "", authorization: str = Header(None)):
+def list_assignments(studentId: str = "", code: str = "", authorization: str = Header(None)):
+    """Danh sách bài được giao. `code` (mã lớp) chỉ còn để tương thích bản add-in cũ, không còn dùng.
+    Bài gán cho một lớp chỉ hiện với học viên có tên trong lớp đó; bài không gán lớp thì ai cũng thấy."""
     need_student(authorization)
+    my_classes = _student_class_ids(studentId)
+    staff = _is_staff(authorization)          # giáo viên/admin cần thấy mọi bài để gán lớp
     out = []
     for a in db.execute("select * from assignments order by created desc"):
+        cfg = _v2_db.fetchone("SELECT * FROM assignment_configs WHERE assignment_id = ?", (a["id"],))
+        class_id = (cfg["class_id"] if cfg else "") or ""
+        if class_id and class_id not in my_classes and not staff:
+            continue
         mine = db.execute("select count(*) n, max(score) best from submissions where assignment_id=? and student_id=?", (a["id"], studentId)).fetchone() if studentId else None
         out.append({"id": a["id"], "title": a["title"], "description": a["description"], "dueAt": a["due_at"], "version": a["version"], "signed": bool(a["signed"]), "maxAttempts": a["max_attempts"],
-                    "packageUrl": f"/api/assignments/{a['id']}/package", "myAttempts": mine["n"] if mine else 0, "myBestScore": mine["best"] if mine else None})
+                    "packageUrl": f"/api/assignments/{a['id']}/package", "myAttempts": mine["n"] if mine else 0, "myBestScore": mine["best"] if mine else None,
+                    "classId": class_id, "scoringPolicy": cfg["scoring_policy"] if cfg else "highest",
+                    "examMode": cfg["exam_mode"] if cfg else "assignment", "durationMinutes": cfg["duration_minutes"] if cfg else 30})
     return out
 
 

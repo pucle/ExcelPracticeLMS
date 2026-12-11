@@ -1,4 +1,5 @@
 """Tests for all 5 additional GameModes in GĐ4: self_paced, team_pk, pvp_1v1, race, survival."""
+from _wait import wait_status
 import os
 import shutil
 import sys
@@ -127,7 +128,7 @@ def test_team_pk_and_pvp_1v1_and_survival():
         c.post(f"/api/live/rooms/{srid}/answer", headers={"Authorization": f"Bearer {sp[0]['playerToken']}"}, json={"questionIndex": 0, "answer": {"index": 0}})
         c.post(f"/api/live/rooms/{srid}/answer", headers={"Authorization": f"Bearer {sp[1]['playerToken']}"}, json={"questionIndex": 0, "answer": {"index": 0}})
         c.post(f"/api/live/rooms/{srid}/answer", headers={"Authorization": f"Bearer {sp[2]['playerToken']}"}, json={"questionIndex": 0, "answer": {"index": 1}})
-        st_s = c.get(f"/api/live/rooms/{srid}/state", headers={"Authorization": f"Bearer {shtok}"}).json()
+        st_s = wait_status(c, srid, {"Authorization": f"Bearer {shtok}"}, "reveal")
         assert st_s["modeSummary"]["survivorCount"] == 2
         c.post(f"/api/live/rooms/{srid}/next", headers={"Authorization": f"Bearer {shtok}"})
         # Eliminated S2 cannot submit Q2

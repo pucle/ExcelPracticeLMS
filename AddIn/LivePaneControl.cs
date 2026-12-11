@@ -347,6 +347,37 @@ public sealed class LivePaneControl : UserControl
         }
     }
 
+    bool _askedServer;
+
+    /// <summary>Mở hộp hỏi địa chỉ máy chủ. Trả về địa chỉ đã kiểm tra và lưu, hoặc null nếu người dùng chọn "Để sau".</summary>
+    string? PromptForServer(string reason)
+    {
+        using var f = new ServerAddressForm(_serverUrlBox.Text, reason);
+        if (f.ShowDialog(this) == DialogResult.OK && f.Result != null)
+        {
+            _serverUrlBox.Text = f.Result;
+            return f.Result;
+        }
+        return null;
+    }
+
+    /// <summary>Lần đầu hiện add-in: nếu máy chưa có địa chỉ máy chủ thật (chỉ localhost) thì hỏi ngay.</summary>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        BeginInvoke(new Action(() =>
+        {
+            if (_askedServer) return;
+            _askedServer = true;
+            try
+            {
+                if (ExamLibrary.NeedsServerSetup(ResolveXllDir()))
+                    PromptForServer("Máy này chưa được cấu hình địa chỉ máy chủ của lớp.");
+            }
+            catch { }
+        }));
+    }
+
     static string ResolveXllDir()
     {
         try { return Path.GetDirectoryName(ExcelDnaUtil.XllPath) ?? ""; }
@@ -620,7 +651,12 @@ public sealed class LivePaneControl : UserControl
             SetJoinError("Đang kiểm tra máy chủ (có thể cần 20–40 giây nếu máy chủ đang ngủ)…");
             // Thử địa chỉ trong ô rồi các địa chỉ đã cấu hình; địa chỉ cũ/sai tự bị thay bằng địa chỉ đúng của gói cài.
             var (found, problem) = await ExamLibrary.FindWorkingServerAsync(ResolveXllDir(), srv);
-            if (found == null) { SetJoinError(problem ?? "Không kết nối được máy chủ."); return; }
+            if (found == null)
+            {
+                // Chưa có địa chỉ chạy được: hỏi người dùng thay vì chỉ báo lỗi.
+                found = PromptForServer(problem ?? "Không kết nối được máy chủ.");
+                if (found == null) { SetJoinError(problem ?? "Không kết nối được máy chủ."); return; }
+            }
             if (!string.Equals(found, srv, StringComparison.OrdinalIgnoreCase)) { srv = found; _serverUrlBox.Text = found; }
             SetJoinError("");
             using var http = new LiveHttpClient(srv);

@@ -1,0 +1,553 @@
+{
+  "id": "practice-live-mau-3-bang-tinh-dinh-dang",
+  "title": "Đề 3 - Quản lý bảng tính và định dạng cơ bản",
+  "durationMinutes": 15,
+  "i18n": {
+    "vi": {
+      "title": "Đề 3 - Quản lý bảng tính và định dạng cơ bản"
+    }
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Sample 3 - Worksheet management and basic formatting",
+      "overview": "Seven tasks on merge, freeze, rename, defined names, Data Validation, Conditional Formatting and data entry.",
+      "i18n": {
+        "vi": {
+          "title": "Đề 3 - Quản lý bảng tính và định dạng cơ bản",
+          "overview": "Bảy câu về gộp ô, cố định hàng, đổi tên sheet, đặt tên vùng, Data Validation, Conditional Formatting và nhập dữ liệu."
+        }
+      },
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Cau01_Merge",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "BANG DOANH THU QUY 1",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Thang",
+                    "DoanhThu",
+                    "ChiPhi",
+                    "LoiNhuan"
+                  ],
+                  [
+                    "T1",
+                    100,
+                    60,
+                    ""
+                  ],
+                  [
+                    "T2",
+                    120,
+                    70,
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau02_Freeze",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaNV",
+                    "HoTen",
+                    "Luong"
+                  ],
+                  [
+                    "NV01",
+                    "Nhan vien 1",
+                    1100
+                  ],
+                  [
+                    "NV02",
+                    "Nhan vien 2",
+                    1200
+                  ],
+                  [
+                    "NV03",
+                    "Nhan vien 3",
+                    1300
+                  ],
+                  [
+                    "NV04",
+                    "Nhan vien 4",
+                    1400
+                  ],
+                  [
+                    "NV05",
+                    "Nhan vien 5",
+                    1500
+                  ],
+                  [
+                    "NV06",
+                    "Nhan vien 6",
+                    1600
+                  ],
+                  [
+                    "NV07",
+                    "Nhan vien 7",
+                    1700
+                  ],
+                  [
+                    "NV08",
+                    "Nhan vien 8",
+                    1800
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Du_Lieu",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Thang",
+                    "DoanhThu"
+                  ],
+                  [
+                    "T1",
+                    100
+                  ],
+                  [
+                    "T2",
+                    120
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau04_Name",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "SanPham",
+                    "DonGia"
+                  ],
+                  [
+                    "But bi",
+                    5000
+                  ],
+                  [
+                    "Vo 200T",
+                    18000
+                  ],
+                  [
+                    "Cap hoc",
+                    150000
+                  ],
+                  [
+                    "Thuoc ke",
+                    3500
+                  ],
+                  [
+                    "Gom",
+                    2000
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau05_List",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "GioiTinh"
+                  ],
+                  [
+                    "An",
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    ""
+                  ],
+                  [
+                    "Dung",
+                    ""
+                  ],
+                  [
+                    "Em",
+                    ""
+                  ],
+                  [
+                    "Ha",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau06_CF",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Thang",
+                    "DoanhThu"
+                  ],
+                  [
+                    "T1",
+                    80
+                  ],
+                  [
+                    "T2",
+                    120
+                  ],
+                  [
+                    "T3",
+                    95
+                  ],
+                  [
+                    "T4",
+                    150
+                  ],
+                  [
+                    "T5",
+                    60
+                  ],
+                  [
+                    "T6",
+                    110
+                  ],
+                  [
+                    "T7",
+                    130
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau07_Nhap",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Ten",
+                    "ThanhPho",
+                    "Tuoi"
+                  ],
+                  [
+                    "Xuan",
+                    "Ha Noi",
+                    19
+                  ],
+                  [
+                    "Hoa",
+                    "Hue",
+                    21
+                  ],
+                  [
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p1t1",
+          "text": "On sheet Cau01_Merge, **merge** cells A1:D1 for the table title.",
+          "solution": "Select A1:D1 > Home > Merge & Center.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Dùng nhóm Alignment trên tab Home."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau01_Merge, **gộp ô** A1:D1 để làm tiêu đề bảng.",
+              "solution": "Chọn A1:D1 > Home > Merge & Center.",
+              "hints": [
+                "Dùng nhóm Alignment trên tab Home.",
+                "Chọn A1:D1 rồi bấm Merge & Center."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Cau01_Merge",
+              "range": "A1:D1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "text": "On sheet Cau02_Freeze, **freeze** the first row so the header stays visible while scrolling.",
+          "solution": "View > Freeze Panes > Freeze Top Row.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Tab View có nhóm Window."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau02_Freeze, **cố định (freeze)** hàng tiêu đề đầu tiên để luôn thấy khi cuộn xuống.",
+              "solution": "View > Freeze Panes > Freeze Top Row.",
+              "hints": [
+                "Tab View có nhóm Window.",
+                "View > Freeze Panes > Freeze Top Row."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Cau02_Freeze",
+              "expected": "1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "text": "Rename the worksheet **Du_Lieu** to **BaoCao**.",
+          "solution": "Double-click the sheet tab, type BaoCao, press Enter.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Nhấp đúp vào tên sheet ở dưới cùng."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Đổi tên worksheet **Du_Lieu** thành **BaoCao**.",
+              "solution": "Nhấp đúp tên sheet, gõ BaoCao, Enter.",
+              "hints": [
+                "Nhấp đúp vào tên sheet ở dưới cùng.",
+                "Gõ BaoCao rồi nhấn Enter."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "sheetExists",
+              "sheet": "BaoCao",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "text": "On sheet Cau04_Name, give range **B2:B6** the name **DonGia**.",
+          "solution": "Select B2:B6, type DonGia in the Name Box and press Enter.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Name Box nằm bên trái thanh công thức."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau04_Name, đặt tên vùng **B2:B6** là **DonGia**.",
+              "solution": "Chọn B2:B6, gõ DonGia vào Name Box rồi Enter.",
+              "hints": [
+                "Name Box nằm bên trái thanh công thức.",
+                "Chọn B2:B6 rồi gõ DonGia vào Name Box."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "definedName",
+              "expected": "DonGia",
+              "range": "Cau04_Name!$B$2:$B$6",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "text": "On sheet Cau05_List, add **Data Validation** of type **List** to **B2:B7** with the choices: Nam,Nu.",
+          "solution": "Data > Data Validation > Allow: List > Source: Nam,Nu.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Tab Data > Data Validation."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau05_List, tạo **Data Validation** dạng **List** cho vùng **B2:B7** với hai lựa chọn: Nam,Nu.",
+              "solution": "Data > Data Validation > Allow: List > Source: Nam,Nu.",
+              "hints": [
+                "Tab Data > Data Validation.",
+                "Allow = List, Source = Nam,Nu"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "dataValidation",
+              "sheet": "Cau05_List",
+              "range": "B2:B7",
+              "expected": "list",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t6",
+          "text": "On sheet Cau06_CF, apply **Conditional Formatting** with **Greater Than 100** to **B2:B8** (any fill).",
+          "solution": "Home > Conditional Formatting > Highlight Cells Rules > Greater Than... > 100.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Highlight Cells Rules có nhiều quy tắc sẵn."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau06_CF, áp **Conditional Formatting** dạng **Greater Than 100** cho vùng **B2:B8** (tô màu tuỳ chọn).",
+              "solution": "Home > Conditional Formatting > Highlight Cells Rules > Greater Than... > 100.",
+              "hints": [
+                "Highlight Cells Rules có nhiều quy tắc sẵn.",
+                "Chọn B2:B8 rồi Greater Than... nhập 100."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "conditionalFormat",
+              "sheet": "Cau06_CF",
+              "range": "B2:B8",
+              "expected": "cellIs",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t7",
+          "text": "On sheet Cau07_Nhap, enter in row 4: **A4**: Phuc; **B4**: Da Nang; **C4**: 20.",
+          "solution": "Select each cell, type the value and press Enter.",
+          "objective": "MO-200 | Manage worksheets and workbook options; format cells and ranges",
+          "hints": [
+            "Gõ dữ liệu trực tiếp vào ô."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau07_Nhap, nhập vào hàng 4: **A4**: Phuc; **B4**: Da Nang; **C4**: 20.",
+              "solution": "Chọn từng ô, gõ giá trị rồi Enter.",
+              "hints": [
+                "Gõ dữ liệu trực tiếp vào ô.",
+                "A4: Phuc, B4: Da Nang, C4: 20"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "cellValue",
+              "sheet": "Cau07_Nhap",
+              "cell": "A4",
+              "expected": "Phuc",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau07_Nhap",
+              "cell": "B4",
+              "expected": "Da Nang",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau07_Nhap",
+              "cell": "C4",
+              "expected": "20",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

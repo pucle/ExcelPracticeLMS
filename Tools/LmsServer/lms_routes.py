@@ -108,20 +108,32 @@ def login(req: LoginRequest):
             },
         }
 
-    # Student class + studentCode login (matched against class_students CSV roster)
+    # Học viên đăng nhập chỉ bằng MSSV (khớp danh sách lớp). Mã lớp là tuỳ chọn: có thì dùng để chọn đúng lớp
+    # khi MSSV có mặt ở nhiều lớp; không có thì tự tìm lớp theo MSSV.
     code = req.studentCode.strip()
     ccode = req.classCode.strip()
-    if not code or not ccode:
-        raise HTTPException(400, "Cần username/password hoặc Mã lớp + MSSV")
-    cls = db.fetchone("SELECT * FROM classes WHERE lower(code) = lower(?)", (ccode,))
-    if not cls:
-        raise HTTPException(404, f"Không tìm thấy lớp '{ccode}'")
-    roster = db.fetchone(
-        "SELECT * FROM class_students WHERE class_id = ? AND lower(student_code) = lower(?)",
-        (cls["id"], code),
-    )
-    if not roster:
-        raise HTTPException(403, f"MSSV '{code}' không có trong danh sách lớp '{cls['name']}'")
+    if not code:
+        raise HTTPException(400, "Cần username/password hoặc MSSV")
+    if ccode:
+        cls = db.fetchone("SELECT * FROM classes WHERE lower(code) = lower(?)", (ccode,))
+        if not cls:
+            raise HTTPException(404, f"Không tìm thấy lớp '{ccode}'")
+        roster = db.fetchone(
+            "SELECT * FROM class_students WHERE class_id = ? AND lower(student_code) = lower(?)",
+            (cls["id"], code),
+        )
+        if not roster:
+            raise HTTPException(403, f"MSSV '{code}' không có trong danh sách lớp '{cls['name']}'")
+    else:
+        rows = db.fetchall(
+            "SELECT cs.*, c.code AS c_code, c.name AS c_name FROM class_students cs JOIN classes c ON c.id = cs.class_id "
+            "WHERE lower(cs.student_code) = lower(?) ORDER BY c.created_at DESC",
+            (code,),
+        )
+        if not rows:
+            raise HTTPException(403, f"MSSV '{code}' chưa có trong lớp nào. Hãy kiểm tra lại MSSV hoặc nhờ giáo viên thêm bạn vào lớp.")
+        roster = rows[0]
+        cls = {"id": roster["class_id"], "code": roster["c_code"], "name": roster["c_name"]}
     display = req.fullName.strip() or roster["full_name"]
     token = issue_token(
         {
@@ -1690,12 +1702,21 @@ def compute_policy_score(scores: list[int], policy: str) -> int | None:
 def student_overview(studentCode: str = Query(...), classCode: str = Query("")):
     db = get_db()
     code = studentCode.strip()
-    cls = db.fetchone("SELECT * FROM classes WHERE lower(code) = lower(?)", (classCode.strip(),)) if classCode.strip() else None
+    my = db.fetchall(
+        "SELECT cs.class_id, c.code, c.name FROM class_students cs JOIN classes c ON c.id = cs.class_id WHERE lower(cs.student_code) = lower(?)",
+        (code,),
+    )
+    my_ids = {r["class_id"] for r in my}
+    cls = None
+    if classCode.strip():
+        cls = db.fetchone("SELECT * FROM classes WHERE lower(code) = lower(?)", (classCode.strip(),))
+    elif my:
+        cls = {"id": my[0]["class_id"], "code": my[0]["code"], "name": my[0]["name"]}
     assignments = db.fetchall("SELECT * FROM assignments ORDER BY created DESC")
     items = []
     for a in assignments:
         cfg = db.fetchone("SELECT * FROM assignment_configs WHERE assignment_id = ?", (a["id"],))
-        if cfg and cfg["class_id"] and cls and cfg["class_id"] != cls["id"]:
+        if cfg and cfg["class_id"] and cfg["class_id"] not in my_ids:
             continue
         subs = db.fetchall(
             "SELECT score, created FROM submissions WHERE assignment_id = ? AND lower(student_id) = lower(?) ORDER BY created ASC",
