@@ -39,6 +39,14 @@ git remote add origin https://github.com/<ban>/<repo>.git
 git push -u origin main
 ```
 
+Repo đã có `.gitignore` để KHÔNG đưa `node_modules`, `dist`, `bin`, `obj`, `Release`, `.env` lên GitHub. Nếu trước đây đã lỡ commit `node_modules`, gỡ ra:
+
+```bash
+git rm -r --cached Web/node_modules Web/dist
+git add .gitignore Web/package.json Web/vercel.json
+git commit -m "Bo node_modules khoi git" && git push
+```
+
 Không commit file `.env` thật. Thư mục gốc repo phải chứa cả `Core/`, `Tools/`, `Web/`, `Installer/` (Dockerfile build bộ chấm từ `Core` và `Tools/GradeCli`).
 
 ## 3. Cơ sở dữ liệu (Neon, miễn phí)
@@ -210,6 +218,8 @@ Chạy bộ test server: `cd Tools/LmsServer && python -m pytest -q tests` (đ�
 | Add-in báo "không phải máy chủ LMS" | Như trên, add-in tự phát hiện | Sửa `lms-server.txt` hoặc cài lại gói mới |
 | Add-in không kết nối, địa chỉ là `localhost` | Gói build không có `-ServerUrl` | Build lại gói có `-ServerUrl` (script mới bắt buộc) |
 | Trình duyệt báo lỗi **CORS** | `CORS_ORIGINS` thiếu địa chỉ web, hoặc có `/` cuối | Sửa đúng `https://TEN-APP.vercel.app`, deploy lại Render |
+| Vercel báo `tsc: Permission denied` (exit 126) | `node_modules` đã bị commit lên GitHub nên mất quyền chạy | Gỡ khỏi git như mục 2 (đã có `.gitignore`); `package.json` và `vercel.json` mới cũng tự xoá `node_modules` và chạy bằng `node`, nên deploy lại là được |
+| Build-Release.ps1 báo "Không tìm thấy file .xll sau khi publish" | ExcelDna ghi file đóng gói vào `AddIn\bin\Release\net8.0-windows\publish\`, không phải thư mục `-o` | Dùng `Build-Release.ps1` bản mới (tự tìm đúng chỗ, chỉ nhận file mới tạo trong lần build này) |
 | Web vẫn gọi `localhost:8000` sau khi deploy | Chưa đặt `VITE_API_BASE` hoặc chưa Redeploy | Đặt biến, **Redeploy** trên Vercel |
 | Lần đầu vào chậm 20–40 giây | Render gói Free ngủ khi lâu không có truy cập | Mở trang trước giờ học vài phút, hoặc dùng gói trả phí |
 | Mất bài, mất workbook sau khi Render khởi động lại | Đang dùng SQLite/`local` trên ổ đĩa tạm | Đặt `DATABASE_URL` và `STORAGE_BACKEND=s3` |

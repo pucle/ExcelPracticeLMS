@@ -7,6 +7,7 @@ $ErrorActionPreference = "Stop"
 if (-not $PSScriptRoot) { $PSScriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path }
 if (-not (Test-Path (Join-Path $PSScriptRoot "BuildHelpers.ps1"))) { throw "Thieu file Installer\BuildHelpers.ps1 (di kem Build-Release.ps1). Chep du thu muc Installer tu goi addin-tron-bo." }
 . (Join-Path $PSScriptRoot "BuildHelpers.ps1")
+Write-Host "Build-Release.ps1 phien ban 3 (tim file .xll trong AddIn\bin\Release\net8.0-windows\publish)" -ForegroundColor Cyan
 
 # --- 0. Dia chi MAY CHU API (Render): bat buoc, kiem tra that, neu khong hoc vien se bi loi 404 / khong ket noi ---
 $ServerUrl = Normalize-ServerUrl $ServerUrl
@@ -50,6 +51,7 @@ if (-not $KeepBuildCache) {
     }
 }
 
+$buildStarted = (Get-Date).AddSeconds(-5)
 Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\ExcelPractice.AddIn.csproj", "-c", "Release", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
 Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\ExcelPractice.Cli.csproj", "-c", "Release", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
 
@@ -57,14 +59,21 @@ Write-Host "3/4 Gom gói học viên..."
 $stu = Join-Path $out "ExcelPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
-$packed = Get-ChildItem "$out\_publish" -Filter "*AddIn64-packed.xll" | Select-Object -First 1
-if ($packed) { Copy-Item $packed.FullName (Join-Path $app "ExcelPractice.xll") }
-else {
-    # không có bản "packed": chép cả thư mục publish (xll + dll) và đổi tên xll
-    Copy-Item "$out\_publish\*" $app -Recurse -Force
-    $x = Get-ChildItem $app -Filter "*AddIn64.xll" | Select-Object -First 1
-    if (-not $x) { throw "Không tìm thấy file .xll sau khi publish" }
-    Rename-Item $x.FullName "ExcelPractice.xll"
+$xll = Find-AddInXll $root $out $buildStarted
+if ($xll.Packed) {
+    Copy-Item $xll.Path (Join-Path $app "ExcelPractice.xll")
+    Write-Host "Dung file add-in dong goi: $($xll.Path)"
+} else {
+    # Khong co ban "packed": chep ca thu muc build (xll + dna + dll) va doi ten CA BA file xll/dna/deps.json cung ten goc
+    Write-Host "Khong co ban dong goi, dung ban roi: $($xll.Path)" -ForegroundColor Yellow
+    Get-ChildItem $xll.Dir -Exclude "publish" | Copy-Item -Destination $app -Recurse -Force
+    $base = [IO.Path]::GetFileNameWithoutExtension($xll.Path)
+    foreach ($ext in @("xll", "dna")) {
+        $f = Join-Path $app "$base.$ext"
+        if (Test-Path $f) { Rename-Item $f "ExcelPractice.$ext" }
+    }
+    $deps = Join-Path $app "$base.deps.json"
+    if (Test-Path $deps) { Rename-Item $deps "ExcelPractice.deps.json" }
 }
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app

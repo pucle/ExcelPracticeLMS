@@ -1,0 +1,18 @@
+# Dependencies / build outputs (khong commit len GitHub: gay loi 'Permission denied' tren Vercel)
+node_modules/
+dist/
+bin/
+obj/
+Release/
+__pycache__/
+.pytest_cache/
+*.pyc
+.vs/
+# Du lieu va bi mat
+.env
+.env.*
+!.env.example
+Tools/LmsServer/data/
+*.db
+*.db-shm
+*.db-wal

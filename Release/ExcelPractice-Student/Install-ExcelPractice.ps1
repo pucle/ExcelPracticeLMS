@@ -51,6 +51,7 @@ New-ItemProperty "$cls\excelpractice" "URL Protocol" -Value "" -PropertyType Str
 Set-ItemProperty "$cls\excelpractice\shell\open\command" "(default)" $cmd
 
 # --- Dia chi may chu (ASCII de khong loi font tren PowerShell 5.1) ---
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 function Normalize-ServerUrl([string]$u) {
     $u = "$u".Trim().Trim('"').TrimEnd('/')
     if ($u -match '/api$') { $u = $u.Substring(0, $u.Length - 4).TrimEnd('/') }

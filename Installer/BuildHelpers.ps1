@@ -80,3 +80,27 @@ function Invoke-DotnetLogged([string]$Title, [string[]]$DotnetArgs, [string]$Log
         throw "$Title THAT BAI. Gui cho nguoi ho tro file log day du: $Log"
     }
 }
+
+
+# Tim file .xll cua add-in sau khi publish. ExcelDna 1.8 ghi file dong goi (-packed.xll) vao <bin>\Release\net8.0-windows\publish\,
+# KHONG nhat thiet nam trong thu muc -o cua "dotnet publish". Chi nhan file moi tao trong lan build nay (tranh dung nham file cu).
+# Tra ve @{ Path; Packed; Dir } hoac throw voi danh sach nhung gi da tim.
+function Find-AddInXll([string]$Root, [string]$OutDir, [datetime]$Since) {
+    $bin = Join-Path $Root "AddIn\bin\Release\net8.0-windows"
+    $dirs = @((Join-Path $OutDir "_publish"), (Join-Path $bin "publish"), $bin)
+    foreach ($d in $dirs) {
+        if (-not (Test-Path $d)) { continue }
+        $f = Get-ChildItem $d -Filter "*AddIn64-packed.xll" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $Since } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($f) { return @{ Path = $f.FullName; Packed = $true; Dir = $d } }
+    }
+    foreach ($d in $dirs) {
+        if (-not (Test-Path $d)) { continue }
+        $f = Get-ChildItem $d -Filter "*AddIn64.xll" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $Since } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($f) { return @{ Path = $f.FullName; Packed = $false; Dir = $d } }
+    }
+    $seen = @()
+    foreach ($d in $dirs) { if (Test-Path $d) { $seen += Get-ChildItem $d -Filter "*.xll" -ErrorAction SilentlyContinue | ForEach-Object { "  - $($_.FullName)  ($($_.LastWriteTime))" } } }
+    $msg = "Khong tim thay file .xll moi tao sau khi publish.`nDa tim trong:`n  - " + ($dirs -join "`n  - ")
+    if ($seen.Count -gt 0) { $msg += "`nCac file .xll dang co (co the la ban cu):`n" + ($seen -join "`n") } else { $msg += "`n(khong co file .xll nao)" }
+    throw $msg
+}
