@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
+import { API_BASE, apiConfigProblem, getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
 import { ClassesPage } from './pages/ClassesPage';
@@ -209,14 +209,23 @@ export default function App() {
           </div>
         </header>
 
-        {serverUp !== true && (
-          <div className={`banner ${serverUp === false ? 'bad' : 'warn'}`} role="status">
-            <Icon name={serverUp === false ? 'alert' : 'clock'} size={16} />
-            {serverUp === false
-              ? 'Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.'
-              : 'Máy chủ đang khởi động, thường mất 20–40 giây nếu đã lâu không có ai truy cập. Bạn có thể đợi ở trang này.'}
-          </div>
-        )}
+        {serverUp !== true && (() => {
+          const problem = apiConfigProblem();
+          const failed = serverUp === false || Boolean(problem);
+          return (
+            <div className={`banner ${failed ? 'bad' : 'warn'}`} role="status" style={{ flexWrap: 'wrap' }}>
+              <Icon name={failed ? 'alert' : 'clock'} size={16} />
+              <span>
+                {problem
+                  ? problem
+                  : serverUp === false
+                  ? 'Không kết nối được máy chủ. Kiểm tra mạng, hoặc máy chủ đang khởi động: đợi khoảng 1 phút rồi tải lại trang.'
+                  : 'Máy chủ đang khởi động, thường mất 20–40 giây nếu đã lâu không có ai truy cập. Bạn có thể đợi ở trang này.'}
+              </span>
+              <span style={{ opacity: 0.8, fontFamily: 'var(--ads-font-mono)', fontSize: '0.78rem' }}>Máy chủ API: {API_BASE}</span>
+            </div>
+          );
+        })()}
 
         <main id="main" className={isPane360 ? 'ads-pane-360' : undefined}>
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}

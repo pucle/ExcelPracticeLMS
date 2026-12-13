@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExamEngine.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d7e82b5bd1b67ca2f4fda2335d3d144625928454")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9b17c8c265ceea5edb857c19e2840d6b1bcd6492")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExamEngine.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExamEngine.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

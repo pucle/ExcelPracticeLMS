@@ -111,7 +111,32 @@ export async function wakeServer(): Promise<boolean> {
   }
 }
 
+/**
+ * Phát hiện cấu hình địa chỉ máy chủ sai ngay từ đầu (trước khi gọi mạng). Trả về câu giải thích, hoặc null nếu địa chỉ có vẻ hợp lệ.
+ * Ba lỗi hay gặp: quên đặt VITE_API_BASE (mặc định localhost), dùng http trên trang https, và dán nhầm địa chỉ của chính trang web.
+ */
+export function apiConfigProblem(): string | null {
+  if (typeof window === 'undefined') return null;
+  const here = window.location.hostname;
+  const isLocalPage = here === 'localhost' || here === '127.0.0.1';
+  if (!isLocalPage && /^https?:\/\/(localhost|127\.)/i.test(API_BASE)) {
+    return 'Trang web đang trỏ tới localhost: biến VITE_API_BASE chưa được đặt trên Vercel, hoặc đã đặt nhưng chưa Redeploy (bỏ chọn "Use existing Build Cache").';
+  }
+  if (window.location.protocol === 'https:' && API_BASE.startsWith('http://') && !/^http:\/\/(localhost|127\.)/i.test(API_BASE)) {
+    return `VITE_API_BASE đang là địa chỉ http (${API_BASE}). Trang https bị trình duyệt chặn khi gọi http: hãy dùng https://...`;
+  }
+  try {
+    if (new URL(API_BASE).origin === window.location.origin) {
+      return 'VITE_API_BASE đang là địa chỉ của chính trang web (Vercel). Phải là địa chỉ máy chủ API (Render), ví dụ https://ten-dich-vu.onrender.com.';
+    }
+  } catch {
+    return `VITE_API_BASE không phải địa chỉ hợp lệ: "${API_BASE}".`;
+  }
+  return null;
+}
+
 export async function wakeServerWithRetry(onAttempt?: (attempt: number) => void, maxAttempts = 6): Promise<boolean> {
+  if (apiConfigProblem()) return false;      // cấu hình sai thì thử lại cũng vô ích
   for (let i = 1; i <= maxAttempts; i++) {
     onAttempt?.(i);
     if (await wakeServer()) return true;
