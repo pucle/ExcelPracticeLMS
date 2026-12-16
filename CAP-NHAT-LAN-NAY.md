@@ -1,36 +1,40 @@
-# Tóm tắt lần cập nhật này
+# Cập nhật: tải add-in ngay trên LMS, chẩn đoán kết nối
 
-Dùng gói **ExcelPractice-ma-nguon-day-du.zip** (mã nguồn đầy đủ, 294 file, không có bin/obj/node_modules). Giải nén ra thư mục mới rồi build,
-thay vì chép đè từng file vào thư mục cũ: nhiều lỗi build là do chép thiếu hoặc lẫn bản cũ (ví dụ thiếu `AddIn\KahootControls.cs`).
-Nên xoá hẳn các thư mục `bin` và `obj` cũ trước khi build (script Build-Release.ps1 mới tự làm việc này).
+Dùng gói **ExcelPractice-ma-nguon-day-du.zip**: giải nén ra thư mục mới rồi build, đừng chép đè từng file.
 
-## Đã kiểm tra trong gói này
-- Web: `tsc` và `vite build` sạch.
-- Server: 15 test qua (gồm chấm bài thật bằng bộ chấm .NET).
-- Core (.NET): build sạch.
-- Build-Release.ps1 và BuildHelpers.ps1: đã chạy thật bằng PowerShell 7 để thử từng hàm (kiểm tra máy chủ, thiếu file nguồn, trùng định nghĩa, lỗi biên dịch). Chạy trên Windows PowerShell 5.1 thì chưa.
-- Bộ Excel Practice Live mẫu (thư mục MauExcelPracticeLive): 23 câu qua cả đường nhập của web, mở phòng và nộp bài với bộ chấm thật.
+## 1. Học viên tải add-in ngay trên LMS
+- Trang mới **Tải add-in Excel** (menu người dùng, chân trang, nút "Tải add-in" cho người chưa đăng nhập, và lời nhắc ở trang học viên).
+- Máy chủ giữ một **gói gốc**; mỗi lần tải, nó tự gắn địa chỉ máy chủ của chính nó vào gói. Không build lại, không gửi file riêng, không terminal.
+- Giáo viên đưa gói gốc lên bằng một trong hai cách: tải lên thủ công trên trang đó, hoặc để GitHub Actions (`.github/workflows/build-addin.yml`) tự build và LMS tự lấy (đặt `ADDIN_GITHUB_REPO` trên Render).
+- Trang hiện mã SHA-256 của đúng file sẽ tải, liệt kê những gì gói cài đặt làm, và nói rõ cảnh báo của Windows.
+- Hướng dẫn chi tiết: mục 8 trong `HUONG-DAN-DEPLOY.md`.
+
+### Nói thẳng về "tránh nghi ngờ"
+Gói chưa được ký số, nên Windows SmartScreen vẫn có thể hiện "Windows protected your PC" và Excel có thể hỏi bật add-in. Chỉ ký số bằng chứng chỉ mã hoá mới làm hết cảnh báo này.
+Cách làm hiện tại giảm nghi ngờ bằng minh bạch: tải từ chính trang LMS, nêu rõ mọi thay đổi trên máy, hiện mã SHA-256, tập lệnh cài đặt là văn bản đọc được.
+
+### Rà soát bảo mật khi viết trang này
+Gói cài đặt cũ có hai điểm người dùng cẩn thận cần biết, đã ghi trên trang tải:
+- Nó thêm thư mục add-in vào Trusted Locations của Excel và bỏ dấu "tải từ Internet" của file trong thư mục đó.
+- Nó đăng ký liên kết `excelpractice://`; trước đây liên kết này tải file từ địa chỉ BẤT KỲ. Đã sửa: bộ mở liên kết chỉ tải từ máy chủ LMS ghi trong `lms-server.txt` (đã thử 7 trường hợp, gồm tên miền giả mạo và cổng khác).
+
+## 2. Lỗi CORS / "blocked"
+Nút **Chẩn đoán kết nối** (trên banner cảnh báo, ở chân trang, hoặc mở `?diag=1`) tự thử từng bước và nói đúng nguyên nhân:
+- Cấu hình sai địa chỉ (localhost, http trên trang https, trùng địa chỉ chính trang web).
+- Yêu cầu bị chặn TRƯỚC khi tới máy chủ (Brave Shields, tiện ích chặn quảng cáo, mạng/VPN, mixed content): lỗi này không sửa được bằng `CORS_ORIGINS`.
+- CORS thật sự sai: máy chủ đến được, và nó in đúng giá trị `origin` cần đưa vào `CORS_ORIGINS`.
+
+Đã thử cả ba tình huống trong trình duyệt thật. Bấm "Sao chép kết quả" rồi gửi lại nếu cần hỗ trợ.
+
+Ảnh bạn gửi trước đó còn hiện dòng "20–40 giây" của bản cũ, nghĩa là Vercel chưa chạy bản mới: lần deploy gần đây báo `tsc: Permission denied` vì `node_modules` nằm trong git.
+Làm theo dòng "Vercel báo tsc: Permission denied" trong `HUONG-DAN-DEPLOY.md`, rồi kiểm tra trạng thái Ready ở tab Deployments.
+
+## Đã kiểm tra
+- Server: 17 test qua (gồm phát gói cài, gắn địa chỉ, đồng bộ GitHub bằng GitHub giả lập, chấm bài thật).
+- Web: `tsc` và build sạch; trang tải add-in, nút tải thật và chẩn đoán đã chạy trong trình duyệt.
+- PowerShell 7: `Build-Release.ps1` (cả `-Base`), `BuildHelpers.ps1`, `launcher.ps1` phân tích cú pháp 0 lỗi; hàm kiểm tra địa chỉ và bộ lọc liên kết đã thử.
 
 ## Chưa kiểm tra
-- Build toàn bộ add-in (cần Windows, ExcelDna, NuGet) và chạy trong Excel.
-- Máy chủ thật trên Render + Neon: số đo tốc độ bên dưới là trên máy mình, có mô phỏng độ trễ cơ sở dữ liệu.
-
-## Tốc độ (40 người trả lời cùng lúc, đo trên máy mình)
-| | Trước | Sau |
-|---|---|---|
-| Độ trễ nộp bài (không trễ DB) | P50 394 ms, P95 696 ms | P50 110 ms, P95 171 ms |
-| Độ trễ nộp bài (DB trễ 20 ms/truy vấn) | P50 8,3 giây, P95 15,4 giây | P50 1,6 giây, P95 2,7 giây |
-| Tin nhắn mỗi người mỗi câu | 91 | 16 |
-| Dữ liệu mỗi người mỗi câu | 482 KB | 46 KB |
-| Máy khách nhận "hết câu" trước khi nhận kết quả của chính mình | có | không |
-
-Cách giảm: bỏ gửi bảng xếp hạng đầy đủ cho từng người sau mỗi lượt nộp (giờ chỉ chủ phòng nhận, gộp 0,4 giây một lần), gửi song song
-thay vì lần lượt, đẩy phần truy vấn DB và chấm bài ra luồng riêng để không chặn kết nối khác, giảm truy vấn mỗi lượt nộp từ khoảng 12 xuống 6,
-và trả lời người nộp trước rồi mới thông báo cả phòng.
-Yếu tố lớn nhất còn lại là khoảng cách giữa Render và Neon: hãy đặt cùng một khu vực.
-
-## "Failed to fetch" dù CORS đúng
-Nguyên nhân hay gặp: máy chủ gặp lỗi 500 chưa được bắt thì phản hồi không có header CORS, trình duyệt chỉ báo "Failed to fetch". Đã sửa:
-máy chủ luôn trả JSON kèm header CORS, bỏ dấu "/" cuối trong CORS_ORIGINS, thêm CORS_ORIGIN_REGEX (cho bản xem trước Vercel),
-web tự thử lại khi máy chủ đang thức dậy và báo nguyên nhân dễ hiểu thay vì "Failed to fetch".
-Nếu vẫn còn: mở Console/Network của trình duyệt, gửi mình dòng đỏ và mã trạng thái (status) của yêu cầu lỗi.
+- Build add-in thật trên Windows (ExcelDna) và workflow GitHub Actions (YAML đã kiểm tra cú pháp, chưa chạy).
+- Chạy trên Windows PowerShell 5.1 và Excel thật.
+- Máy chủ Render + Neon thật.

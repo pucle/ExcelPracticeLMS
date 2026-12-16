@@ -151,9 +151,45 @@ Học viên dùng web: đăng nhập bằng **MSSV** (không cần mã lớp) �
 
 ## 8. Phát add-in cho học viên (Windows)
 
+### 8.0 Cách khuyến nghị: học viên tự tải ngay trên LMS
+
+Học viên vào LMS, bấm **Tải add-in Excel** (menu người dùng, chân trang, hoặc nút ở trang chủ học viên), tải về, giải nén, bấm đúp `Install.cmd`.
+Không build lại, không gửi file riêng, không dùng terminal. Mỗi lần tải, máy chủ **tự gắn địa chỉ máy chủ của chính nó** vào gói, nên không bao giờ lệch địa chỉ.
+
+Máy chủ cần một **gói gốc** (`ExcelPractice-Student-base.zip`, không chứa địa chỉ máy chủ). Có hai cách đưa nó lên:
+
+**Cách A: tải lên thủ công, một lần** (đơn giản nhất)
+1. Trên máy Windows có .NET 8 SDK: `powershell -ExecutionPolicy Bypass -File Installer\Build-Release.ps1 -Base`
+2. Đăng nhập LMS bằng tài khoản giáo viên, vào **Tải add-in Excel**, bấm **Tải gói gốc lên**, chọn `Release\ExcelPractice-Student-base.zip`.
+3. Xong. Học viên bấm tải là có gói đúng địa chỉ. Khi có bản add-in mới, build và tải lên lại.
+
+Gói gốc được lưu trong storage của máy chủ (R2/S3 theo mục 4), nên không mất khi Render khởi động lại. Nếu để `STORAGE_BACKEND=local` thì sẽ mất, hãy tải lên lại.
+
+**Cách B: GitHub tự build, máy chủ tự lấy** (không phải làm gì sau khi cài đặt)
+1. File `.github/workflows/build-addin.yml` đã có sẵn: mỗi lần bạn đẩy mã add-in lên `main`, GitHub build gói gốc trên máy Windows và đăng lên Release `addin-latest`.
+2. Trên Render thêm biến môi trường (xem bảng): `ADDIN_GITHUB_REPO=pucle/ExcelPracticeLMS`. Repo riêng tư thì thêm `GITHUB_TOKEN` (token chỉ cần quyền đọc nội dung/Releases của repo).
+3. Máy chủ tự kiểm tra bản mới tối đa 10 phút một lần, hoặc giáo viên bấm **Đồng bộ bản mới từ GitHub** trên trang Tải add-in.
+
+| Biến (Render) | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `PUBLIC_API_URL` | Không | Địa chỉ công khai của máy chủ gắn vào gói, ví dụ `https://excelpractice-lms-api.onrender.com`. Để trống thì lấy từ chính yêu cầu tải (Render gửi sẵn). Đặt khi dùng tên miền riêng hoặc proxy. |
+| `ADDIN_GITHUB_REPO` | Không | `chu-so-huu/ten-repo`, bật cách B |
+| `ADDIN_RELEASE_TAG` | Không | Mặc định `addin-latest` |
+| `GITHUB_TOKEN` | Không | Chỉ khi repo riêng tư |
+
+### 8.0.1 Về cảnh báo của Windows (nói thẳng)
+
+Gói chưa được **ký số** bằng chứng chỉ mã hoá (code signing). Vì vậy Windows SmartScreen có thể hiện "Windows protected your PC" khi mở `Install.cmd`, và Excel có thể hỏi bật add-in lần đầu.
+Điều này không phải lỗi của gói và chỉ mất hẳn khi ký số. Trang tải đã nói rõ điều này, liệt kê đúng những gì gói cài đặt làm, và hiện mã SHA-256 để đối chiếu, để học viên không bị hoang mang.
+Để hết cảnh báo cần mua chứng chỉ ký mã hoặc dùng dịch vụ ký số (điều kiện và giá thay đổi, hãy kiểm tra trước khi quyết định), rồi ký file `.xll` và các tập lệnh trong bước build.
+Học viên không muốn cài vẫn làm được bài thực hành ngay trên web bằng Chrome/Edge (mục "Không muốn cài gì?" trên trang tải).
+
+### 8.1 Build gói riêng cho một máy chủ (cách cũ, vẫn dùng được)
+
+
 Add-in là tuỳ chọn. Excel Practice Live cũng làm được ngay trên web bằng Chrome/Edge (trang đọc file Excel học viên chọn).
 
-### 8.1 Build gói cài (giáo viên chạy một lần)
+
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File Installer\Build-Release.ps1 -ServerUrl https://TEN-DICH-VU.onrender.com
@@ -204,7 +240,7 @@ Chạy bộ test server: `cd Tools/LmsServer && python -m pytest -q tests` (đ�
 
 ## 10. Bảng biến môi trường tóm tắt
 
-**Máy chủ (Render / local):** `JWT_SECRET`, `ADMIN_TOKEN`, `BOOTSTRAP_ADMIN_USER`, `BOOTSTRAP_ADMIN_PASS`, `DATABASE_URL`, `STORAGE_BACKEND`, `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `CORS_ORIGINS`, `STUDENT_TOKENS`, `ENABLE_LMS_V2`, `ENABLE_LIVE_GAME`, `EXPRACTICE_CLI` (Docker đã đặt), `LMS_DATA` (Docker đã đặt `/app/data`), `PORT` (Render tự đặt).
+**Máy chủ (Render / local):** `PUBLIC_API_URL`, `ADDIN_GITHUB_REPO`, `ADDIN_RELEASE_TAG`, `GITHUB_TOKEN` (bốn biến này tuỳ chọn, mục 8.0), `CORS_ORIGIN_REGEX` (tuỳ chọn), `JWT_SECRET`, `ADMIN_TOKEN`, `BOOTSTRAP_ADMIN_USER`, `BOOTSTRAP_ADMIN_PASS`, `DATABASE_URL`, `STORAGE_BACKEND`, `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `CORS_ORIGINS`, `STUDENT_TOKENS`, `ENABLE_LMS_V2`, `ENABLE_LIVE_GAME`, `EXPRACTICE_CLI` (Docker đã đặt), `LMS_DATA` (Docker đã đặt `/app/data`), `PORT` (Render tự đặt).
 
 **Web (Vercel):** `VITE_API_BASE` (lúc build).
 

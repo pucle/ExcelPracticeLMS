@@ -1,0 +1,47 @@
+# Build gói add-in GỐC trên máy Windows của GitHub mỗi khi mã add-in thay đổi, rồi đăng lên Release "addin-latest".
+# LMS (Render) tự lấy bản mới nhất từ đây (đặt ADDIN_GITHUB_REPO) và gắn địa chỉ máy chủ vào gói khi học viên bấm tải.
+name: Build add-in package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "AddIn/**"
+      - "Core/**"
+      - "Installer/**"
+      - "Tools/GradeCli/**"
+      - ".github/workflows/build-addin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # để tạo/cập nhật Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build gói gốc (không nhúng địa chỉ máy chủ)
+        shell: pwsh
+        run: ./Installer/Build-Release.ps1 -Base
+
+      - name: Đăng lên Release addin-latest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $zip = "Release/ExcelPractice-Student-base.zip"
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $notes = "Commit $env:GITHUB_SHA`nSHA-256: $sha"
+          gh release view addin-latest *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create addin-latest $zip "$zip.sha256" --target $env:GITHUB_SHA --title "Add-in (bản mới nhất)" --notes $notes --prerelease
+          } else {
+            gh release upload addin-latest $zip "$zip.sha256" --clobber
+            gh release edit addin-latest --notes $notes
+          }

@@ -2,25 +2,31 @@
    Yêu cầu: .NET 8 SDK trên máy giáo viên.   Chạy:  powershell -ExecutionPolicy Bypass -File Installer\Build-Release.ps1 [-ServerUrl https://lms.truong.edu.vn]
    Kết quả: Release\ExcelPractice-Student.zip  (gửi cho học viên: giải nén, bấm đúp Install.cmd)
             Release\GradeCli\                  (công cụ dòng lệnh chấm bài / đóng gói, dùng cho giáo viên và server LMS) #>
-param([string]$ServerUrl = "", [switch]$SkipCheck, [switch]$KeepBuildCache)
+param([string]$ServerUrl = "", [switch]$SkipCheck, [switch]$KeepBuildCache, [switch]$Base)
 $ErrorActionPreference = "Stop"
 if (-not $PSScriptRoot) { $PSScriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path }
 if (-not (Test-Path (Join-Path $PSScriptRoot "BuildHelpers.ps1"))) { throw "Thieu file Installer\BuildHelpers.ps1 (di kem Build-Release.ps1). Chep du thu muc Installer tu goi addin-tron-bo." }
 . (Join-Path $PSScriptRoot "BuildHelpers.ps1")
-Write-Host "Build-Release.ps1 phien ban 3 (tim file .xll trong AddIn\bin\Release\net8.0-windows\publish)" -ForegroundColor Cyan
+Write-Host "Build-Release.ps1 phien ban 4 (tim .xll trong bin\...\publish; -Base tao goi goc de LMS tu gan dia chi may chu)" -ForegroundColor Cyan
 
-# --- 0. Dia chi MAY CHU API (Render): bat buoc, kiem tra that, neu khong hoc vien se bi loi 404 / khong ket noi ---
-$ServerUrl = Normalize-ServerUrl $ServerUrl
-if (-not $ServerUrl) {
-    $ServerUrl = Normalize-ServerUrl (Read-Host "Nhap dia chi MAY CHU API (Render), vi du https://ten-dich-vu.onrender.com (KHONG phai dia chi Vercel)")
-}
-if (-not $ServerUrl) { throw "Can dia chi may chu API. Chay lai voi: -ServerUrl https://ten-dich-vu.onrender.com" }
-if (-not $SkipCheck) {
-    if ($ServerUrl -match '://(localhost|127\.)') { throw "Khong dung localhost cho goi gui hoc vien. Dung dia chi Render (hoac them -SkipCheck neu chi thu tren may nay)." }
-    Write-Host "Kiem tra $ServerUrl/healthz (may chu Render co the can ~40 giay de thuc day)..."
-    $chk = Test-ApiServer $ServerUrl
-    if (-not $chk.Ok) { throw "May chu $ServerUrl chua dung: $($chk.Reason)`nMo $ServerUrl/healthz tren trinh duyet: phai thay {""ok"":true,...}. Neu chi build thu tren may nay, them -SkipCheck." }
-    Write-Host "May chu hoat dong: $ServerUrl" -ForegroundColor Green
+# -Base: tao goi GOC khong co dia chi may chu. LMS se tu gan dia chi dung vao goi moi khi hoc vien bam "Tai add-in",
+# nen khong can build lai khi doi may chu. (Dung cho GitHub Actions hoac build mot lan roi tai len LMS.)
+if ($Base) {
+    Write-Host "Che do -Base: khong nhung dia chi may chu (LMS se gan khi hoc vien tai)." -ForegroundColor Cyan
+} else {
+    # --- 0. Dia chi MAY CHU API (Render): bat buoc, kiem tra that, neu khong hoc vien se bi loi 404 / khong ket noi ---
+    $ServerUrl = Normalize-ServerUrl $ServerUrl
+    if (-not $ServerUrl) {
+        $ServerUrl = Normalize-ServerUrl (Read-Host "Nhap dia chi MAY CHU API (Render), vi du https://ten-dich-vu.onrender.com (KHONG phai dia chi Vercel)")
+    }
+    if (-not $ServerUrl) { throw "Can dia chi may chu API. Chay lai voi: -ServerUrl https://ten-dich-vu.onrender.com" }
+    if (-not $SkipCheck) {
+        if ($ServerUrl -match '://(localhost|127\.)') { throw "Khong dung localhost cho goi gui hoc vien. Dung dia chi Render (hoac them -SkipCheck neu chi thu tren may nay)." }
+        Write-Host "Kiem tra $ServerUrl/healthz (may chu Render co the can ~40 giay de thuc day)..."
+        $chk = Test-ApiServer $ServerUrl
+        if (-not $chk.Ok) { throw "May chu $ServerUrl chua dung: $($chk.Reason)`nMo $ServerUrl/healthz tren trinh duyet: phai thay {""ok"":true,...}. Neu chi build thu tren may nay, them -SkipCheck." }
+        Write-Host "May chu hoat dong: $ServerUrl" -ForegroundColor Green
+    }
 }
 
 # --- 1. Kiem tra moi truong va du file nguon ---
@@ -79,11 +85,20 @@ Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
 # Ghi dia chi may chu vao CA goi cai dat va thu muc app (add-in doc file nay canh file .xll)
-Set-Content -Path (Join-Path $stu "lms-server.txt") -Value $ServerUrl -Encoding UTF8
-Set-Content -Path (Join-Path $app "lms-server.txt") -Value $ServerUrl -Encoding UTF8
-Write-Host "Da nhung dia chi may chu vao goi: $ServerUrl"
+if (-not $Base) {
+    Set-Content -Path (Join-Path $stu "lms-server.txt") -Value $ServerUrl -Encoding UTF8
+    Set-Content -Path (Join-Path $app "lms-server.txt") -Value $ServerUrl -Encoding UTF8
+    Write-Host "Da nhung dia chi may chu vao goi: $ServerUrl"
+}
+# Phien ban goi (LMS hien thi cho hoc vien, de biet dang tai ban nao)
+$ver = (Get-Date).ToString("yyyy.MM.dd.HHmm")
+if ($env:GITHUB_SHA) { $ver += "+" + $env:GITHUB_SHA.Substring(0, 7) }
+Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
 
 Write-Host "4/4 Nén..."
-Compress-Archive -Path "$stu\*" -DestinationPath "$out\ExcelPractice-Student.zip" -Force
+$zipName = if ($Base) { "ExcelPractice-Student-base.zip" } else { "ExcelPractice-Student.zip" }
+Compress-Archive -Path "$stu\*" -DestinationPath "$out\$zipName" -Force
 Remove-Item "$out\_publish" -Recurse -Force
-Write-Host "XONG: $out\ExcelPractice-Student.zip"
+$sha = (Get-FileHash "$out\$zipName" -Algorithm SHA256).Hash.ToLower()
+Set-Content -Path "$out\$zipName.sha256" -Value "$sha  $zipName" -Encoding ASCII
+Write-Host "XONG: $out\$zipName  (SHA-256: $sha)"

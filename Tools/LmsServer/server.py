@@ -107,6 +107,10 @@ if _flag_on("ENABLE_LIVE_GAME", "true"):
     app.include_router(live_routes.router)
 
 
+import addin_routes
+app.include_router(addin_routes.router)
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "serverNow": datetime.now(timezone.utc).isoformat()}

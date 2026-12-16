@@ -399,3 +399,23 @@ body.in-game .ads-arena { min-height: 100vh; }
 .xl-dot.ok { background: #16a34a; } .xl-dot.bad { background: #dc2626; }
 .xl-msg { margin-top: 10px; font-size: 0.85rem; font-weight: 700; color: #334155; }
 .xl-msg.ok { color: #15803d; } .xl-msg.warn { color: #b45309; } .xl-msg.bad { color: #b91c1c; }
+
+/* ---------- Trang tải add-in ---------- */
+.dl-hero { text-align: center; padding: 28px 22px; }
+.dl-btn { font-size: 1.1rem; padding: 14px 26px; text-decoration: none; }
+.dl-steps { text-align: left; max-width: 640px; margin: 22px auto 8px; padding-left: 22px; display: grid; gap: 8px; }
+.dl-steps li::marker { font-weight: 800; color: var(--primary); }
+.dl-note { margin-top: 12px; font-size: 0.88rem; color: var(--muted); }
+.plain-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 0.92rem; }
+.hash { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hash .code { word-break: break-all; font-size: 0.72rem; }
+
+/* ---------- Chẩn đoán kết nối ---------- */
+.diag { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; margin: 10px auto; max-width: 1100px; text-align: left; box-shadow: var(--shadow); }
+.diag-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.diag-list li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
+.diag-ico { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; background: var(--surface-2); }
+.diag-list li.ok .diag-ico { background: #dff3e6; color: #14532d; }
+.diag-list li.bad .diag-ico { background: #fde3e6; color: #8f1d2e; }
+.diag-list li.warn .diag-ico { background: #fff0cc; color: #7a4a00; }
+.diag-list pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 0.86rem; color: var(--muted); }

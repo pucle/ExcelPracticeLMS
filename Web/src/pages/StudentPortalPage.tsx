@@ -6,7 +6,7 @@ const MODE_LABEL: Record<string, string> = { exam: 'Thi', practice: 'Luyện t�
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-export function StudentPortalPage({ user }: { user: UserInfo }) {
+export function StudentPortalPage({ user, onOpenAddin }: { user: UserInfo; onOpenAddin?: () => void }) {
   const [data, setData] = useState<any | null>(null);
   const [err, setErr] = useState('');
 
@@ -36,6 +36,12 @@ export function StudentPortalPage({ user }: { user: UserInfo }) {
 
       {err && <div className="alert err" role="alert">{err}</div>}
 
+      {onOpenAddin && (
+        <div className="alert ok" style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <span>Làm bài thực hành Excel: dùng trực tiếp trên web (Chrome/Edge) hoặc cài add-in một lần.</span>
+          <button className="btn sm" onClick={onOpenAddin}><Icon name="download" size={14} /> Tải add-in Excel</button>
+        </div>
+      )}
       <div className="kpi-grid">
         {[
           ['Bài chưa làm', data ? pending : undefined, pending > 0 ? 'warn' : ''],

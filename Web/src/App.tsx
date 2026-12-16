@@ -8,6 +8,8 @@ import { ExamSetsPage } from './pages/ExamSetsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { StudentPortalPage } from './pages/StudentPortalPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { AddinPage } from './pages/AddinPage';
+import { ConnectionDiagnostics } from './components/ConnectionDiagnostics';
 import { LiveHostPage } from './pages/LiveHostPage';
 import { LivePlayPage } from './pages/LivePlayPage';
 import { DesignSystemPage } from './pages/DesignSystemPage';
@@ -16,7 +18,7 @@ import { Avatar, Icon, ToastProvider, useDismiss } from './components/ui/ui';
 
 export type Tab =
   | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'profile' | 'login';
+  | 'exams' | 'reports' | 'student' | 'profile' | 'login' | 'addin';
 
 const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học viên' } as const;
 
@@ -50,6 +52,7 @@ export default function App() {
   const [serverUp, setServerUp] = useState<boolean | null>(null);
   const [wakeAttempt, setWakeAttempt] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [diagOpen, setDiagOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('diag') === '1');
   const menuRef = useDismiss(menuOpen, () => setMenuOpen(false));
 
   useEffect(() => {
@@ -141,6 +144,11 @@ export default function App() {
               <button className={`btn ghost ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
                 <Icon name="grid" size={16} /> <span className="hide-sm">Nhập PIN</span>
               </button>
+              {!user && (
+                <button className={`btn ghost ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
+                  <Icon name="download" size={16} /> <span className="hide-sm">Tải add-in</span>
+                </button>
+              )}
               {isStaff && (
                 <button className={`btn live ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
                   <Icon name="bolt" size={16} /> <span className="hide-sm">Tổ chức thi đấu</span>
@@ -168,6 +176,9 @@ export default function App() {
                       </div>
                       <button role="menuitem" className="menu-item" onClick={() => go('profile')}>
                         <Icon name="user" /> Hồ sơ cá nhân
+                      </button>
+                      <button role="menuitem" className="menu-item" onClick={() => go('addin')}>
+                        <Icon name="download" /> Tải add-in Excel
                       </button>
                       <div className="menu-sep" />
                       <div className="menu-row">
@@ -223,9 +234,11 @@ export default function App() {
                   : 'Máy chủ đang khởi động, thường mất 20–40 giây nếu đã lâu không có ai truy cập. Bạn có thể đợi ở trang này.'}
               </span>
               <span style={{ opacity: 0.8, fontFamily: 'var(--ads-font-mono)', fontSize: '0.78rem' }}>Máy chủ API: {API_BASE}</span>
+              <button className="btn sm" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button>
             </div>
           );
         })()}
+        {diagOpen && <div style={{ padding: '0 14px' }}><ConnectionDiagnostics onClose={() => setDiagOpen(false)} /></div>}
 
         <main id="main" className={isPane360 ? 'ads-pane-360' : undefined}>
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}
@@ -249,7 +262,10 @@ export default function App() {
             </div>
           )}
           {user?.role === 'student' && tab === 'student' && (
-            <div className="container"><StudentPortalPage user={user} /></div>
+            <div className="container"><StudentPortalPage user={user} onOpenAddin={() => go('addin')} /></div>
+          )}
+          {tab === 'addin' && (
+            <div className="container"><AddinPage user={user} onGoLive={() => go('live-play')} /></div>
           )}
           {user && tab === 'profile' && (
             <div className="container"><ProfilePage user={user} onUserUpdated={setUser} /></div>
@@ -258,7 +274,7 @@ export default function App() {
 
         {!isArena && (
           <footer className="appfoot">
-            <span>ExcelPractice LMS</span>
+            <span>ExcelPractice LMS · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
           </footer>
         )}
