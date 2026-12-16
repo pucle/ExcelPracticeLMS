@@ -50,7 +50,9 @@ export function ClassAssignmentsPanel({ classId, className }: { classId: string;
     try {
       const assignment = await apiFetch<ClassAssignment>(`/api/lms/classes/${classId}/assignments`, {
         method: 'POST',
-        body: JSON.stringify({ examSetId: set.id }),
+        // Older Render deployments still validate a required title field.
+        // The current backend takes the canonical title from the exam set.
+        body: JSON.stringify({ examSetId: set.id, title: set.title }),
       });
       toast(`Đã giao “${assignment.title}” cho ${className}.`);
       await load();
