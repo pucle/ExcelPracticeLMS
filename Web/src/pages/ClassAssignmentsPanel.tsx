@@ -2,15 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../api/client';
 import { EmptyState, Icon, Skeleton, useToast } from '../components/ui/ui';
 
-interface PracticeQuestion {
+interface ExamSet {
   id: string;
   title: string;
-  topicTag: string;
-  payload: Record<string, any>;
-  graderSpec: Record<string, any>;
+  contentKind: string;
+  durationMinutes: number;
+  maxAttempts: number;
+  items: Array<{ q_type: string }>;
 }
 interface ClassAssignment {
   id: string;
+  examSetId: string;
   title: string;
   due_at: string;
   max_attempts: number;
@@ -21,99 +23,74 @@ const fmt = (s?: string) => s ? new Date(s).toLocaleString('vi-VN') : 'Không đ
 
 export function ClassAssignmentsPanel({ classId, className }: { classId: string; className: string }) {
   const toast = useToast();
-  const [questions, setQuestions] = useState<PracticeQuestion[] | null>(null);
+  const [examSets, setExamSets] = useState<ExamSet[] | null>(null);
   const [assignments, setAssignments] = useState<ClassAssignment[] | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [title, setTitle] = useState('');
-  const [dueAt, setDueAt] = useState('');
-  const [maxAttempts, setMaxAttempts] = useState(0);
-  const [duration, setDuration] = useState(30);
   const [query, setQuery] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState('');
 
   async function load() {
-    const [qs, rows] = await Promise.all([
-      apiFetch<PracticeQuestion[]>('/api/lms/questions?kind=practice'),
+    const [sets, rows] = await Promise.all([
+      apiFetch<ExamSet[]>('/api/lms/exam-sets?kind=practice'),
       apiFetch<ClassAssignment[]>(`/api/lms/classes/${classId}/assignments`),
     ]);
-    setQuestions(qs);
+    setExamSets(sets);
     setAssignments(rows);
   }
-  useEffect(() => { setQuestions(null); setAssignments(null); setSelected([]); load().catch((e) => toast(e.message, 'err')); }, [classId]);
+  useEffect(() => {
+    setExamSets(null); setAssignments(null);
+    load().catch((e) => toast(e.message, 'err'));
+  }, [classId]);
 
-  const usable = (q: PracticeQuestion) => Boolean(q.payload?.workbookSpec?.sheets?.length && q.graderSpec?.checks?.length);
-  const filtered = useMemo(() => (questions || []).filter((q) =>
-    (q.title + ' ' + (q.topicTag || '')).toLowerCase().includes(query.trim().toLowerCase())), [questions, query]);
+  const available = useMemo(() => (examSets || []).filter((s) =>
+    (s.title || '').toLowerCase().includes(query.trim().toLowerCase())), [examSets, query]);
+  const assignedSetIds = new Set((assignments || []).map((a) => a.examSetId).filter(Boolean));
 
-  function toggle(id: string) {
-    setSelected((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-  }
-
-  async function createAndAssign(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim() || !selected.length) return;
-    setBusy(true);
+  async function assign(set: ExamSet) {
+    setBusy(set.id);
     try {
       const assignment = await apiFetch<ClassAssignment>(`/api/lms/classes/${classId}/assignments`, {
         method: 'POST',
-        body: JSON.stringify({
-          title: title.trim(), questionIds: selected,
-          dueAt: dueAt ? new Date(dueAt).toISOString() : '',
-          maxAttempts, durationMinutes: duration,
-        }),
+        body: JSON.stringify({ examSetId: set.id }),
       });
-      toast(`Đã tạo bộ đề và giao “${assignment.title}” cho ${className}.`);
-      setTitle(''); setSelected([]); setDueAt(''); setMaxAttempts(0);
+      toast(`Đã giao “${assignment.title}” cho ${className}.`);
       await load();
-    } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(false); }
+    } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(''); }
   }
 
-  if (!questions || !assignments) return <div className="pad"><Skeleton h={24} /><div style={{ height: 12 }} /><Skeleton h={44} /><div style={{ height: 8 }} /><Skeleton h={44} /></div>;
+  if (!examSets || !assignments) return <div className="pad"><Skeleton h={24} /><div style={{ height: 12 }} /><Skeleton h={44} /><div style={{ height: 8 }} /><Skeleton h={44} /></div>;
 
   return (
     <div className="class-assignment-panel">
       <div className="pad">
         <div className="alert info" style={{ marginBottom: 16 }}>
-          Tạo bộ đề thực hành Excel ngay trong lớp từ ngân hàng câu hỏi. Học viên mở bài bằng Add-in; LMS tự đóng gói đề và gắn lớp.
+          Chọn bộ đề thực hành Excel đã tạo từ ngân hàng câu hỏi. LMS sẽ đóng gói đề cho Add-in và giao cho lớp {className}.
         </div>
-        <form onSubmit={createAndAssign}>
-          <div className="grid-2">
-            <label className="field"><span>Tên bài giao</span>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Bài thực hành · ${className}`} required /></label>
-            <label className="field"><span>Hạn nộp (không bắt buộc)</span>
-              <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} /></label>
-            <label className="field"><span>Số lần làm (0 = không giới hạn)</span>
-              <input type="number" min={0} value={maxAttempts} onChange={(e) => setMaxAttempts(Number(e.target.value))} /></label>
-            <label className="field"><span>Thời lượng (phút)</span>
-              <input type="number" min={1} max={600} value={duration} onChange={(e) => setDuration(Number(e.target.value))} /></label>
+        <div className="search boxed" style={{ marginBottom: 12 }}>
+          <Icon name="search" size={16} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm bộ đề" aria-label="Tìm bộ đề" />
+        </div>
+        {examSets.length === 0 ? (
+          <EmptyState icon="sets" title="Chưa có bộ đề thực hành Excel" hint="Tạo bộ đề từ câu thực hành Excel trong mục Bộ đề trước, rồi quay lại đây để giao cho lớp." />
+        ) : available.length === 0 ? (
+          <EmptyState icon="search" title="Không tìm thấy bộ đề phù hợp" />
+        ) : (
+          <div className="class-question-list">
+            {available.map((set) => (
+              <div className="class-question" key={set.id}>
+                <span><b>{set.title}</b><small>{set.items.length} câu · {set.durationMinutes} phút · {set.maxAttempts ? `${set.maxAttempts} lượt` : 'Không giới hạn lượt'}</small></span>
+                <button className="btn sm" disabled={Boolean(busy) || assignedSetIds.has(set.id)} onClick={() => assign(set)}>
+                  <Icon name="check" size={14} /> {busy === set.id ? 'Đang giao…' : assignedSetIds.has(set.id) ? 'Đã giao' : 'Giao đề'}
+                </button>
+              </div>
+            ))}
           </div>
-          <div className="search boxed" style={{ margin: '12px 0' }}>
-            <Icon name="search" size={16} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm câu thực hành Excel" aria-label="Tìm câu hỏi" />
-          </div>
-          {questions.length === 0 ? (
-            <EmptyState icon="file" title="Chưa có câu thực hành Excel" hint="Tạo câu hỏi loại Thực hành Excel trong Ngân hàng câu hỏi trước." />
-          ) : filtered.length === 0 ? <EmptyState icon="search" title="Không tìm thấy câu hỏi phù hợp" /> : (
-            <div className="class-question-list">
-              {filtered.map((q) => {
-                const ready = usable(q);
-                return <label className={`class-question${ready ? '' : ' disabled'}`} key={q.id}>
-                  <input type="checkbox" disabled={!ready || busy} checked={selected.includes(q.id)} onChange={() => toggle(q.id)} />
-                  <span><b>{q.title}</b><small>{q.topicTag || 'Chưa gắn chủ đề'}{ready ? '' : ' · Thiếu workbook mẫu hoặc tiêu chí chấm'}</small></span>
-                </label>;
-              })}
-            </div>
-          )}
-          <div className="row" style={{ marginTop: 14 }}>
-            <button className="btn" disabled={busy || !title.trim() || selected.length === 0}>
-              <Icon name="check" size={15} /> {busy ? 'Đang tạo và giao…' : `Tạo bộ đề và giao${selected.length ? ` (${selected.length} câu)` : ''}`}
-            </button>
-          </div>
-        </form>
+        )}
       </div>
 
       <div className="card-head"><h3>Bài đã giao cho lớp</h3><span className="muted small">{assignments.length} bài</span></div>
-      {assignments.length === 0 ? <EmptyState icon="file" title="Lớp chưa có bài giao" hint="Chọn câu hỏi thực hành ở trên để tạo và giao bài đầu tiên." /> : (
+      {assignments.length === 0 ? (
+        <EmptyState icon="file" title="Lớp chưa có bài giao" hint="Chọn một bộ đề ở trên để giao bài đầu tiên." />
+      ) : (
         <div className="table-wrap">
           <table><thead><tr><th>Bài giao</th><th>Hạn nộp</th><th>Lượt làm</th></tr></thead>
             <tbody>{assignments.map((a) => <tr key={a.id}>

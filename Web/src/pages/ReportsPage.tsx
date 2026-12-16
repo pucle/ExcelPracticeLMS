@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { API_BASE, apiFetch, getStoredToken } from '../api/client';
-import { Avatar, EmptyState, Icon, PageHeader, Tabs } from '../components/ui/ui';
+import { Avatar, EmptyState, Icon, PageHeader, Skeleton, Tabs } from '../components/ui/ui';
 
 export function ReportsPage() {
   const [rows, setRows] = useState<any[]>([]);
   const [liveRooms, setLiveRooms] = useState<any[]>([]);
   const [liveReport, setLiveReport] = useState<any | null>(null);
+  const [assignmentReports, setAssignmentReports] = useState<any[]>([]);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState('');
+  const [assignmentReport, setAssignmentReport] = useState<any | null>(null);
+  const [assignmentLoading, setAssignmentLoading] = useState(false);
+  const [assignmentErr, setAssignmentErr] = useState('');
   const [detail, setDetail] = useState<any | null>(null);
   const [className, setClassName] = useState('');
   const [examId, setExamId] = useState('');
   const [student, setStudent] = useState('');
   const [anomalyOnly, setAnomalyOnly] = useState(false);
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState<'exams' | 'live'>('exams');
+  const [tab, setTab] = useState<'exams' | 'assignments' | 'live'>('exams');
 
   async function load() {
     setErr('');
@@ -33,6 +38,16 @@ export function ReportsPage() {
     setLiveReport(await apiFetch(`/api/live/rooms/${roomId}/report`));
   }
 
+  async function loadAssignmentReports() {
+    setAssignmentErr('');
+    setAssignmentLoading(true);
+    try {
+      const data = await apiFetch<any[]>('/api/lms/reports/assignments');
+      setAssignmentReports(data);
+      if (!data.some((a) => a.id === selectedAssignmentId)) setSelectedAssignmentId(data[0]?.id || '');
+    } catch (e: any) { setAssignmentErr(e.message); } finally { setAssignmentLoading(false); }
+  }
+
   async function downloadLiveCsv(roomId: string, pin: string) {
     const res = await fetch(`${API_BASE}/api/live/rooms/${roomId}/report.csv`, {
       headers: { Authorization: `Bearer ${getStoredToken()}` },
@@ -47,6 +62,19 @@ export function ReportsPage() {
   useEffect(() => {
     load().catch((e) => setErr(e.message));
   }, []);
+
+  useEffect(() => {
+    if (tab === 'assignments') loadAssignmentReports();
+  }, [tab]);
+
+  useEffect(() => {
+    if (tab !== 'assignments' || !selectedAssignmentId) { setAssignmentReport(null); return; }
+    setAssignmentReport(null);
+    setAssignmentErr('');
+    apiFetch(`/api/lms/reports/assignments/${selectedAssignmentId}`)
+      .then(setAssignmentReport)
+      .catch((e) => setAssignmentErr(e.message));
+  }, [tab, selectedAssignmentId]);
 
   async function openDetail(id: string) {
     setDetail(await apiFetch(`/api/lms/reports/exams/${id}`));
@@ -70,32 +98,94 @@ export function ReportsPage() {
 
   const avg = rows.length ? Math.round(rows.reduce((a, r) => a + (r.score1000 || 0), 0) / rows.length) : null;
   const flagged = rows.filter((r) => r.anomalies?.length > 0).length;
+  const assignmentStudents: any[] = assignmentReport?.students || [];
+  const assignmentSubmitted = assignmentStudents.filter((s) => s.attempts > 0);
+  const assignmentPending = assignmentStudents.length - assignmentSubmitted.length;
+  const assignmentAvg = assignmentSubmitted.length
+    ? Math.round(assignmentSubmitted.reduce((sum, s) => sum + (s.score || 0), 0) / assignmentSubmitted.length)
+    : null;
   const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 
   return (
     <div>
       <PageHeader
         title="Báo cáo & kết quả"
-        sub="Điểm và thời gian làm của bài thi, cùng thống kê các trận thi đấu live."
+        sub="Xem kết quả bài thi, bài tập Add-in và các trận thi đấu live."
         actions={<>
-          <button className="btn ghost" onClick={() => load().catch((e) => setErr(e.message))}>Làm mới</button>
-          <button className="btn" onClick={downloadCsv}><Icon name="download" size={16} /> Xuất CSV</button>
+          <button className="btn ghost" onClick={() => tab === 'assignments' ? loadAssignmentReports() : load().catch((e) => setErr(e.message))}>Làm mới</button>
+          {tab === 'exams' && <button className="btn" onClick={downloadCsv}><Icon name="download" size={16} /> Xuất CSV</button>}
         </>}
       />
       {err && <div className="alert err" role="alert">{err}</div>}
 
-      <div className="kpi-grid">
-        <div className="kpi-card"><div className="kpi-label">Bài đã nộp</div><div className="kpi-value">{rows.length}</div></div>
-        <div className="kpi-card"><div className="kpi-label">Điểm trung bình</div><div className="kpi-value">{avg ?? '—'}</div></div>
-        <div className={`kpi-card ${flagged ? 'warn' : ''}`}><div className="kpi-label">Bài có cảnh báo</div><div className="kpi-value">{flagged}</div></div>
-        <div className="kpi-card"><div className="kpi-label">Trận live</div><div className="kpi-value">{liveRooms.length}</div></div>
-      </div>
+      {tab === 'assignments' && assignmentReport ? (
+        <div className="kpi-grid">
+          <div className="kpi-card"><div className="kpi-label">Học sinh trong lớp</div><div className="kpi-value">{assignmentStudents.length}</div></div>
+          <div className="kpi-card"><div className="kpi-label">Đã nộp</div><div className="kpi-value">{assignmentSubmitted.length}</div></div>
+          <div className="kpi-card warn"><div className="kpi-label">Chưa làm</div><div className="kpi-value">{assignmentPending}</div></div>
+          <div className="kpi-card"><div className="kpi-label">Điểm trung bình</div><div className="kpi-value">{assignmentAvg ?? '—'}</div></div>
+        </div>
+      ) : tab !== 'assignments' && (
+        <div className="kpi-grid">
+          <div className="kpi-card"><div className="kpi-label">Bài đã nộp</div><div className="kpi-value">{rows.length}</div></div>
+          <div className="kpi-card"><div className="kpi-label">Điểm trung bình</div><div className="kpi-value">{avg ?? '—'}</div></div>
+          <div className={`kpi-card ${flagged ? 'warn' : ''}`}><div className="kpi-label">Bài có cảnh báo</div><div className="kpi-value">{flagged}</div></div>
+          <div className="kpi-card"><div className="kpi-label">Trận live</div><div className="kpi-value">{liveRooms.length}</div></div>
+        </div>
+      )}
 
       <Tabs
         value={tab}
         onChange={setTab}
-        items={[{ id: 'exams', label: 'Bài thi', count: rows.length }, { id: 'live', label: 'Trận thi đấu live', count: liveRooms.length }]}
+        items={[{ id: 'exams', label: 'Bài thi', count: rows.length }, { id: 'assignments', label: 'Bài tập', count: assignmentReports.length }, { id: 'live', label: 'Trận thi đấu live', count: liveRooms.length }]}
       />
+
+      {tab === 'assignments' && (
+        <section className="card flush" style={{ marginTop: 16 }}>
+          {assignmentErr && <div className="alert err" style={{ margin: 14 }}>{assignmentErr}</div>}
+          {assignmentReports.length === 0 ? (
+            <EmptyState icon="chart" title={assignmentLoading ? 'Đang tải bài giao…' : 'Chưa có bài tập được giao'} hint="Bài được giao cho lớp sẽ xuất hiện tại đây." />
+          ) : (
+            <>
+              <div className="filters">
+                <label className="field" style={{ flex: '1 1 320px', margin: 0 }}>
+                  <span>Chọn bài giao</span>
+                  <select value={selectedAssignmentId} onChange={(e) => setSelectedAssignmentId(e.target.value)}>
+                    {assignmentReports.map((a) => <option key={a.id} value={a.id}>{a.classCode} · {a.title}</option>)}
+                  </select>
+                </label>
+              </div>
+              {assignmentReport ? (
+                <>
+                  <div className="card-head">
+                    <div><h2>{assignmentReport.assignment.title}</h2><span className="muted small">{assignmentReport.assignment.classCode} · {assignmentReport.assignment.className} · Hạn: {when(assignmentReport.assignment.dueAt)}</span></div>
+                    <span className="muted small">{assignmentReport.assignment.scoringPolicy === 'latest' ? 'Tính lần cuối' : assignmentReport.assignment.scoringPolicy === 'average' ? 'Tính trung bình' : 'Tính điểm cao nhất'}</span>
+                  </div>
+                  {assignmentStudents.length === 0 ? (
+                    <EmptyState icon="users" title="Lớp chưa có học sinh" hint="Nhập danh sách học sinh vào lớp để theo dõi bài tập." />
+                  ) : (
+                    <div className="table-wrap">
+                      <table>
+                        <thead><tr><th>Học sinh</th><th>Trạng thái</th><th className="num">Lượt làm</th><th className="num">Điểm</th><th>Lần nộp cuối</th><th>Kiểm tra</th></tr></thead>
+                        <tbody>{assignmentStudents.map((s: any) => (
+                          <tr key={s.studentCode}>
+                            <td><span className="who"><Avatar name={s.studentName} size={28} /><span>{s.studentName}<br /><span className="code">{s.studentCode}</span></span></span></td>
+                            <td>{s.attempts ? <span className="pill ok">Đã nộp</span> : <span className="pill warn">Chưa làm</span>}</td>
+                            <td className="num">{s.attempts}{assignmentReport.assignment.maxAttempts ? ` / ${assignmentReport.assignment.maxAttempts}` : ''}</td>
+                            <td className="num">{s.score == null ? '—' : <b>{s.score} / 1000</b>}</td>
+                            <td className="muted">{s.submittedAt ? when(s.submittedAt) : '—'}</td>
+                            <td>{s.attempts ? (s.verified ? <span className="pill ok">Đã chấm lại</span> : <span className="pill warn">Chưa chấm lại</span>) : '—'}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              ) : <div className="pad"><Skeleton h={24} /><div style={{ height: 12 }} /><Skeleton h={44} /></div>}
+            </>
+          )}
+        </section>
+      )}
 
       {tab === 'exams' && (
         <section className="card flush" style={{ marginTop: 16 }}>

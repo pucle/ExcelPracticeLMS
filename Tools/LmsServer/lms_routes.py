@@ -83,11 +83,8 @@ class CreateUserRequest(BaseModel):
 
 
 class ClassAssignmentIn(BaseModel):
-    title: str
-    questionIds: list[str] = Field(default_factory=list)
+    examSetId: str
     dueAt: str = ""
-    maxAttempts: int = 0
-    durationMinutes: int = 30
 
 
 @router.post("/auth/login")
@@ -1274,28 +1271,43 @@ def configure_assignment(req: ConfigureAssignmentRequest, user: dict = Depends(r
 def list_class_assignments(class_id: str, user: dict = Depends(require_teacher)):
     db = get_db()
     _require_class_access(db, class_id, user)
-    return db.fetchall(
-        """SELECT a.id, a.title, a.description, a.due_at, a.max_attempts, a.created, c.duration_minutes, c.scoring_policy
+    rows = db.fetchall(
+        """SELECT a.id, a.title, a.description, a.due_at, a.max_attempts, a.created, c.duration_minutes, c.scoring_policy, c.settings_json
            FROM assignments a JOIN assignment_configs c ON c.assignment_id = a.id
            WHERE c.class_id = ? ORDER BY a.created DESC""",
         (class_id,),
     )
+    for row in rows:
+        try:
+            row["examSetId"] = json.loads(row.get("settings_json") or "{}").get("examSetId", "")
+        except (TypeError, json.JSONDecodeError):
+            row["examSetId"] = ""
+        row.pop("settings_json", None)
+    return rows
 
 
 @router.post("/classes/{class_id}/assignments")
 def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Request, user: dict = Depends(require_teacher)):
-    """Create an Add-in .expractice package from Excel-practice questions and assign it to one class."""
-    title = req.title.strip()
-    question_ids = list(dict.fromkeys(req.questionIds))
-    if not title or not question_ids:
-        raise HTTPException(400, "Nhập tên bài và chọn ít nhất một câu thực hành Excel")
-    if len(question_ids) > 100:
-        raise HTTPException(400, "Một bài giao tối đa 100 câu thực hành")
-    duration_minutes = max(1, min(600, int(req.durationMinutes)))
-    max_attempts = max(0, min(100, int(req.maxAttempts)))
-
+    """Package an existing Excel-practice exam set for Add-in and assign it to one class."""
     db = get_db()
     _require_class_access(db, class_id, user)
+    exam_set = db.fetchone("SELECT * FROM exam_sets WHERE id = ?", (req.examSetId,))
+    if not exam_set:
+        raise HTTPException(404, "Không tìm thấy bộ đề")
+    if user["role"] != "admin" and exam_set["owner_id"] != user["id"]:
+        raise HTTPException(403, "Không có quyền giao bộ đề này")
+    title = exam_set["title"]
+    duration_minutes = max(1, min(600, int(exam_set["duration_minutes"] or 30)))
+    max_attempts = max(0, min(100, int(exam_set["max_attempts"] or 0)))
+    question_ids = [r["question_id"] for r in db.fetchall(
+        "SELECT question_id FROM exam_set_items WHERE exam_set_id = ? ORDER BY order_index ASC", (req.examSetId,)
+    )]
+    if not question_ids:
+        raise HTTPException(400, "Bộ đề chưa có câu hỏi")
+    if _infer_exam_set_kind(db, question_ids) != "practice":
+        raise HTTPException(400, "Chỉ có thể giao bộ đề thực hành Excel qua Add-in")
+    if len(question_ids) > 100:
+        raise HTTPException(400, "Một bài giao tối đa 100 câu thực hành")
     placeholders = ",".join("?" for _ in question_ids)
     rows = db.fetchall(f"SELECT * FROM questions WHERE id IN ({placeholders})", tuple(question_ids))
     by_id = {r["id"]: r for r in rows}
@@ -1371,17 +1383,7 @@ def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Requ
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"))
     get_storage(_data_dir()).put_bytes(f"packages/{assignment_id}.expractice", package_bytes.getvalue(), "application/octet-stream")
 
-    set_id = "es_" + uuid.uuid4().hex[:10]
     now = _now_iso()
-    db.execute(
-        """INSERT INTO exam_sets(id, owner_id, title, description, mode, content_kind, duration_minutes, max_attempts, scoring_policy, source_exam_id, exam_json_key, settings_json, created_at)
-           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (set_id, user["id"], title, "", "assignment", "practice", duration_minutes, max_attempts, "highest", assignment_id, "", "{}", now),
-    )
-    for i, question_id in enumerate(question_ids):
-        db.execute("INSERT INTO exam_set_items(id, exam_set_id, question_id, order_index, points_override) VALUES(?,?,?,?,?)",
-                   ("esi_" + uuid.uuid4().hex[:10], set_id, question_id, i, None))
-
     db.execute(
         """INSERT INTO assignments(id,title,description,due_at,version,exam_id,signed,max_attempts,created)
            VALUES(?,?,?,?,?,?,?,?,?)""",
@@ -1390,14 +1392,14 @@ def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Requ
     db.execute(
         """INSERT INTO assignment_configs(assignment_id,owner_id,class_id,scoring_policy,exam_mode,duration_minutes,settings_json)
            VALUES(?,?,?,?,?,?,?)""",
-        (assignment_id, user["id"], class_id, "highest", "assignment", duration_minutes, json.dumps({"examSetId": set_id})),
+        (assignment_id, user["id"], class_id, exam_set["scoring_policy"] or "highest", "assignment", duration_minutes, json.dumps({"examSetId": req.examSetId})),
     )
     db.commit()
 
     exams_dir = _data_dir() / "exams"
     exams_dir.mkdir(parents=True, exist_ok=True)
     (exams_dir / f"{assignment_id}.json").write_bytes(exam_bytes)
-    return {"id": assignment_id, "examSetId": set_id, "title": title, "dueAt": due_at, "maxAttempts": max_attempts}
+    return {"id": assignment_id, "examSetId": req.examSetId, "title": title, "dueAt": due_at, "maxAttempts": max_attempts}
 
 
 # --------------------------------------------------------------------------- Exam Mode (Thi nghiêm túc)
@@ -1729,6 +1731,81 @@ def get_exam_reports(
 ):
     db = get_db()
     return _query_exam_reports(db, user, className, examId, student, anomalyOnly)
+
+
+@router.get("/reports/assignments")
+def get_assignment_report_list(user: dict = Depends(require_teacher)):
+    db = get_db()
+    sql = """SELECT a.id, a.title, a.due_at, a.max_attempts, a.created, c.class_id, c.settings_json,
+                    cl.code AS class_code, cl.name AS class_name
+             FROM assignments a
+             JOIN assignment_configs c ON c.assignment_id = a.id
+             JOIN classes cl ON cl.id = c.class_id
+             ORDER BY a.created DESC"""
+    rows = db.fetchall(sql)
+    teacher_ids = _teacher_class_ids(db, user) if user["role"] != "admin" else None
+    out = []
+    for row in rows:
+        if teacher_ids is not None and row["class_id"] not in teacher_ids:
+            continue
+        subs = db.fetchall("SELECT student_id FROM submissions WHERE assignment_id = ?", (row["id"],))
+        out.append({
+            "id": row["id"], "title": row["title"], "dueAt": row["due_at"],
+            "maxAttempts": row["max_attempts"], "createdAt": row["created"],
+            "classId": row["class_id"], "classCode": row["class_code"], "className": row["class_name"],
+            "studentCount": db.fetchone("SELECT COUNT(*) AS n FROM class_students WHERE class_id = ?", (row["class_id"],))["n"],
+            "submittedCount": len({str(s["student_id"]).lower() for s in subs}),
+        })
+    return out
+
+
+@router.get("/reports/assignments/{assignment_id}")
+def get_assignment_report(assignment_id: str, user: dict = Depends(require_teacher)):
+    db = get_db()
+    assignment = db.fetchone(
+        """SELECT a.id, a.title, a.description, a.due_at, a.max_attempts, a.created,
+                  c.class_id, c.duration_minutes, c.scoring_policy, cl.code AS class_code, cl.name AS class_name
+           FROM assignments a JOIN assignment_configs c ON c.assignment_id = a.id
+           JOIN classes cl ON cl.id = c.class_id WHERE a.id = ?""",
+        (assignment_id,),
+    )
+    if not assignment:
+        raise HTTPException(404, "Không tìm thấy bài giao cho lớp")
+    _require_class_access(db, assignment["class_id"], user)
+    roster = db.fetchall(
+        "SELECT student_code, full_name, email FROM class_students WHERE class_id = ? ORDER BY lower(full_name), lower(student_code)",
+        (assignment["class_id"],),
+    )
+    subs = db.fetchall(
+        """SELECT student_id, score, verified, attempt, created, note
+           FROM submissions WHERE assignment_id = ? ORDER BY created ASC""",
+        (assignment_id,),
+    )
+    by_student: dict[str, list[dict[str, Any]]] = {}
+    for sub in subs:
+        by_student.setdefault(str(sub["student_id"]).strip().lower(), []).append(sub)
+    policy = assignment["scoring_policy"] or "highest"
+    students = []
+    for person in roster:
+        attempts = by_student.get(str(person["student_code"]).strip().lower(), [])
+        scores = [int(s["score"] or 0) for s in attempts]
+        final_score = compute_policy_score(scores, policy)
+        last = attempts[-1] if attempts else None
+        students.append({
+            "studentCode": person["student_code"], "studentName": person["full_name"], "email": person["email"],
+            "attempts": len(attempts), "score": final_score, "latestScore": scores[-1] if scores else None,
+            "bestScore": max(scores) if scores else None, "submittedAt": last["created"] if last else "",
+            "verified": bool(last["verified"]) if last else False, "note": last["note"] if last else "",
+        })
+    return {
+        "assignment": {
+            "id": assignment["id"], "title": assignment["title"], "dueAt": assignment["due_at"],
+            "maxAttempts": assignment["max_attempts"], "durationMinutes": assignment["duration_minutes"],
+            "scoringPolicy": policy, "classId": assignment["class_id"],
+            "classCode": assignment["class_code"], "className": assignment["class_name"],
+        },
+        "students": students,
+    }
 
 
 @router.get("/reports/exams.csv")
