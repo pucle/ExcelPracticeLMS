@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiFetch, UserInfo } from '../api/client';
+import { API_BASE, apiFetch, getStoredToken, UserInfo } from '../api/client';
 import { Avatar, EmptyState, Icon, Skeleton } from '../components/ui/ui';
 
 const MODE_LABEL: Record<string, string> = { exam: 'Thi', practice: 'Luyện tập', assignment: 'Bài tập', live: 'Thi đấu live' };
@@ -82,6 +82,11 @@ export function StudentPortalPage({ user, onOpenAddin }: { user: UserInfo; onOpe
                   <div className="task-score">
                     {a.myScore != null ? <><b>{a.myScore}</b><small>/1000</small></> : <span className="muted">—</span>}
                   </div>
+                  <a
+                    className="btn sm"
+                    href={`excelpractice://open?package=${encodeURIComponent(`${API_BASE}/api/assignments/${a.id}/package`)}&token=${encodeURIComponent(getStoredToken())}`}
+                    aria-label={`Mở bài ${a.title} trong Excel Add-in`}
+                  >Mở bằng Add-in</a>
                 </li>
               );
             })}

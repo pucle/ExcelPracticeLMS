@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../api/client';
-import { EmptyState, Icon, PageHeader, Tabs, useToast } from '../components/ui/ui';
-import { AssignmentsPanel } from './AssignmentsPanel';
+import { EmptyState, Icon, PageHeader, useToast } from '../components/ui/ui';
 
 const SAMPLE_KAHOOT_CSV = [
   'Question,Answer 1,Answer 2,Answer 3,Answer 4,Time limit,Correct answer(s),Topic,Difficulty',
@@ -86,7 +85,6 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
   const [err, setErr] = useState('');
   const toast = useToast();
   const [builderOpen, setBuilderOpen] = useState(false);
-  const [view, setView] = useState<'sets' | 'assign'>('sets');
   const [listQuery, setListQuery] = useState('');
   const [listMode, setListMode] = useState('');
 
@@ -361,15 +359,6 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
         actions={<button className="btn" onClick={openNew}><Icon name="plus" size={16} /> Tạo bộ đề</button>}
       />
 
-      <Tabs value={view} onChange={setView} items={[{ id: 'sets', label: 'Bộ đề', count: sets.length }, { id: 'assign', label: 'Bài giao cho lớp' }]} />
-
-      {view === 'assign' && (
-        <section className="card flush" style={{ marginTop: 16 }}>
-          <AssignmentsPanel />
-        </section>
-      )}
-
-      {view === 'sets' && (
       <section className="card flush" style={{ marginTop: 16 }}>
         <div className="filters">
           <div className="search boxed" style={{ flex: '1 1 220px' }}>
@@ -463,7 +452,6 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
           </div>
         )}
       </section>
-      )}
 
       {builderOpen && (
         <div className="drawer-wrap" onClick={closeBuilder}>
@@ -819,7 +807,6 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
 
           </aside>
         </div>
-      )}
     </div>
   );
 }

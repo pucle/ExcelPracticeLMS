@@ -9,9 +9,10 @@ from typing import Any, Iterable
 class DbConn:
     """Thread-safe lightweight wrapper normalizing SQLite and psycopg3 connections."""
 
-    def __init__(self, backend: str, conn: Any):
+    def __init__(self, backend: str, conn: Any, reconnect=None):
         self.backend = backend
         self.conn = conn
+        self._reconnect = reconnect
         self._lock = threading.RLock()
 
     def _sql(self, query: str) -> str:
@@ -21,9 +22,30 @@ class DbConn:
 
     def execute(self, query: str, params: Iterable[Any] = ()):
         with self._lock:
-            cur = self.conn.cursor()
-            cur.execute(self._sql(query), tuple(params))
-            return cur
+            sql = self._sql(query)
+            args = tuple(params)
+            for attempt in range(2):
+                try:
+                    cur = self.conn.cursor()
+                    cur.execute(sql, args)
+                    return cur
+                except Exception as exc:
+                    state = getattr(exc, "sqlstate", None)
+                    if self.backend != "postgres" or attempt:
+                        raise
+                    safe_read = sql.lstrip().upper().startswith(("SELECT", "SHOW"))
+                    if state == "25P02" and safe_read:
+                        self.conn.rollback()
+                        continue
+                    if self._reconnect and (state == "25P03" or bool(getattr(self.conn, "closed", False))):
+                        try:
+                            self.conn.close()
+                        except Exception:
+                            pass
+                        self.conn = self._reconnect()
+                        if safe_read:
+                            continue
+                    raise
 
     def fetchone(self, query: str, params: Iterable[Any] = ()) -> dict[str, Any] | None:
         with self._lock:
@@ -61,8 +83,10 @@ def create_connection(data_dir: Path | None = None, database_url: str | None = N
         import psycopg
         from psycopg.rows import dict_row
 
-        conn = psycopg.connect(url, row_factory=dict_row)
-        return DbConn("postgres", conn)
+        def connect():
+            return psycopg.connect(url, row_factory=dict_row)
+
+        return DbConn("postgres", connect(), connect)
 
     root = data_dir or Path(os.environ.get("LMS_DATA", "data"))
     root.mkdir(parents=True, exist_ok=True)

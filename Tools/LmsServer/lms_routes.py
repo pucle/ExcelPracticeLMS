@@ -1,5 +1,6 @@
 """LMS v2 routes: Auth, Users, Classes + CSV Roster, Question Bank, Exam Sets, Exam Mode (Thi), Reports."""
 import csv
+import hashlib
 import io
 import json
 import os
@@ -12,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
@@ -79,6 +80,14 @@ class CreateUserRequest(BaseModel):
     role: str = "teacher"
     displayName: str = ""
     studentCode: str = ""
+
+
+class ClassAssignmentIn(BaseModel):
+    title: str
+    questionIds: list[str] = Field(default_factory=list)
+    dueAt: str = ""
+    maxAttempts: int = 0
+    durationMinutes: int = 30
 
 
 @router.post("/auth/login")
@@ -1259,6 +1268,136 @@ def configure_assignment(req: ConfigureAssignmentRequest, user: dict = Depends(r
         )
     db.commit()
     return {"ok": True}
+
+
+@router.get("/classes/{class_id}/assignments")
+def list_class_assignments(class_id: str, user: dict = Depends(require_teacher)):
+    db = get_db()
+    _require_class_access(db, class_id, user)
+    return db.fetchall(
+        """SELECT a.id, a.title, a.description, a.due_at, a.max_attempts, a.created, c.duration_minutes, c.scoring_policy
+           FROM assignments a JOIN assignment_configs c ON c.assignment_id = a.id
+           WHERE c.class_id = ? ORDER BY a.created DESC""",
+        (class_id,),
+    )
+
+
+@router.post("/classes/{class_id}/assignments")
+def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Request, user: dict = Depends(require_teacher)):
+    """Create an Add-in .expractice package from Excel-practice questions and assign it to one class."""
+    title = req.title.strip()
+    question_ids = list(dict.fromkeys(req.questionIds))
+    if not title or not question_ids:
+        raise HTTPException(400, "Nhập tên bài và chọn ít nhất một câu thực hành Excel")
+    if len(question_ids) > 100:
+        raise HTTPException(400, "Một bài giao tối đa 100 câu thực hành")
+    duration_minutes = max(1, min(600, int(req.durationMinutes)))
+    max_attempts = max(0, min(100, int(req.maxAttempts)))
+
+    db = get_db()
+    _require_class_access(db, class_id, user)
+    placeholders = ",".join("?" for _ in question_ids)
+    rows = db.fetchall(f"SELECT * FROM questions WHERE id IN ({placeholders})", tuple(question_ids))
+    by_id = {r["id"]: r for r in rows}
+    if len(by_id) != len(question_ids):
+        raise HTTPException(400, "Một số câu hỏi đã bị xóa hoặc không còn truy cập được")
+
+    projects: dict[str, dict[str, Any]] = {}
+    for question_id in question_ids:
+        row = by_id[question_id]
+        if row["q_type"] != "excel_task":
+            raise HTTPException(400, "Add-in chỉ nhận câu hỏi thực hành Excel, không nhận câu trắc nghiệm LMS")
+        payload = json.loads(row["payload_json"] or "{}")
+        workbook = payload.get("workbookSpec")
+        if not isinstance(workbook, dict) or not workbook.get("sheets"):
+            raise HTTPException(400, f'Câu “{row["title"]}” chưa có workbook mẫu. Mở câu hỏi và thêm workbookSpec trước khi giao.')
+        source_project_id = str(payload.get("projectId") or row["id"])
+        project_key = f"{payload.get('examId', '')}:{source_project_id}"
+        if project_key not in projects:
+            projects[project_key] = {
+                "id": f"p{len(projects) + 1}",
+                "title": str(payload.get("projectTitle") or row["topic_tag"] or title),
+                "overview": "",
+                "workbook": workbook,
+                "tasks": [],
+            }
+        project = projects[project_key]
+        if project["workbook"] != workbook:
+            raise HTTPException(400, "Các câu thuộc cùng project có workbook mẫu không đồng nhất")
+        task = json.loads(row["grader_spec_json"] or "{}")
+        if not isinstance(task, dict):
+            task = {}
+        task = {k: task[k] for k in ("id", "text", "solution", "objective", "hints", "i18n", "checks") if k in task}
+        task["id"] = str(task.get("id") or payload.get("taskId") or row["id"])
+        task["text"] = str(task.get("text") or payload.get("prompt") or row["title"])
+        task.setdefault("checks", [])
+        if not task["checks"]:
+            raise HTTPException(400, f'Câu “{row["title"]}” chưa có tiêu chí chấm (checks).')
+        project["tasks"].append(task)
+
+    assignment_id = "asg_" + uuid.uuid4().hex[:12]
+    exam = {
+        "id": assignment_id,
+        "title": title,
+        "durationMinutes": duration_minutes,
+        "projects": list(projects.values()),
+    }
+    exam_bytes = json.dumps(exam, ensure_ascii=False, indent=2).encode("utf-8")
+    due_at = req.dueAt.strip()
+    server_url = (os.environ.get("PUBLIC_API_URL") or str(request.base_url)).rstrip("/")
+    manifest = {
+        "schema": 1,
+        "examId": assignment_id,
+        "title": title,
+        "version": 1,
+        "createdAt": _now_iso(),
+        "files": [{"name": "exam.json", "sha256": hashlib.sha256(exam_bytes).hexdigest()}],
+        "lms": {
+            "serverUrl": server_url,
+            "assignmentId": assignment_id,
+            "submitUrl": "/api/submissions",
+            "token": "",
+            "title": title,
+            "dueAt": due_at,
+            "version": 1,
+            "maxAttempts": max_attempts,
+        },
+        "keyId": "",
+        "signature": "",
+    }
+    package_bytes = io.BytesIO()
+    with zipfile.ZipFile(package_bytes, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("exam.json", exam_bytes)
+        archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"))
+    get_storage(_data_dir()).put_bytes(f"packages/{assignment_id}.expractice", package_bytes.getvalue(), "application/octet-stream")
+
+    set_id = "es_" + uuid.uuid4().hex[:10]
+    now = _now_iso()
+    db.execute(
+        """INSERT INTO exam_sets(id, owner_id, title, description, mode, content_kind, duration_minutes, max_attempts, scoring_policy, source_exam_id, exam_json_key, settings_json, created_at)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (set_id, user["id"], title, "", "assignment", "practice", duration_minutes, max_attempts, "highest", assignment_id, "", "{}", now),
+    )
+    for i, question_id in enumerate(question_ids):
+        db.execute("INSERT INTO exam_set_items(id, exam_set_id, question_id, order_index, points_override) VALUES(?,?,?,?,?)",
+                   ("esi_" + uuid.uuid4().hex[:10], set_id, question_id, i, None))
+
+    db.execute(
+        """INSERT INTO assignments(id,title,description,due_at,version,exam_id,signed,max_attempts,created)
+           VALUES(?,?,?,?,?,?,?,?,?)""",
+        (assignment_id, title, "", due_at, 1, assignment_id, 0, max_attempts, now),
+    )
+    db.execute(
+        """INSERT INTO assignment_configs(assignment_id,owner_id,class_id,scoring_policy,exam_mode,duration_minutes,settings_json)
+           VALUES(?,?,?,?,?,?,?)""",
+        (assignment_id, user["id"], class_id, "highest", "assignment", duration_minutes, json.dumps({"examSetId": set_id})),
+    )
+    db.commit()
+
+    exams_dir = _data_dir() / "exams"
+    exams_dir.mkdir(parents=True, exist_ok=True)
+    (exams_dir / f"{assignment_id}.json").write_bytes(exam_bytes)
+    return {"id": assignment_id, "examSetId": set_id, "title": title, "dueAt": due_at, "maxAttempts": max_attempts}
 
 
 # --------------------------------------------------------------------------- Exam Mode (Thi nghiêm túc)

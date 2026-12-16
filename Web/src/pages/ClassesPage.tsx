@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '../api/client';
 import { Avatar, EmptyState, Icon, PageHeader, Skeleton, Tabs, useToast } from '../components/ui/ui';
+import { ClassAssignmentsPanel } from './ClassAssignmentsPanel';
 
 interface ClassItem { id: string; code: string; name: string; student_count: number }
 interface StudentRow { id: string; student_code: string; full_name: string; email: string }
-type Pane = 'students' | 'import';
+type Pane = 'students' | 'import' | 'assignments';
 
 const TEMPLATE = 'full_name,student_code,email\nNguyễn Văn An,SV001,an@example.com\nTrần Thị Bình,SV002,binh@example.com\n';
 
@@ -182,10 +183,10 @@ export function ClassesPage() {
                   <span className="code">{selected.code}</span>
                   <h2>{selected.name}</h2>
                 </div>
-                <div className="row">
+                {pane !== 'assignments' && <div className="row">
                   <button className="btn ghost" onClick={downloadTemplate}><Icon name="download" size={16} /> File mẫu</button>
                   <button className="btn" onClick={() => setPane('import')}><Icon name="upload" size={16} /> Nhập CSV</button>
-                </div>
+                </div>}
               </div>
               <div className="pad-x">
                 <Tabs<Pane>
@@ -194,6 +195,7 @@ export function ClassesPage() {
                   items={[
                     { id: 'students', label: 'Học viên', count: selected.student_count },
                     { id: 'import', label: 'Nhập danh sách' },
+                    { id: 'assignments', label: 'Bài tập' },
                   ]}
                 />
               </div>
@@ -282,6 +284,7 @@ export function ClassesPage() {
                   </div>
                 </div>
               )}
+              {pane === 'assignments' && <ClassAssignmentsPanel classId={selected.id} className={`${selected.code} · ${selected.name}`} />}
             </>
           )}
         </section>

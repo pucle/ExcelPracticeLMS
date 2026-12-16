@@ -12,19 +12,19 @@ import logging
 import os
 import re
 import shlex
-import sqlite3
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 
 from auth import decode_token, ensure_bootstrap_admin
 from db import get_db
 from grader_bridge import regrade_submission_detailed
 from migrate import upgrade
+from storage import get_storage
 
 DATA = Path(os.environ.get("LMS_DATA", "data"))
 (DATA / "packages").mkdir(parents=True, exist_ok=True)
@@ -34,15 +34,6 @@ ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 STUDENT_TOKENS = {t for t in os.environ.get("STUDENT_TOKENS", "").split(",") if t}   # trống = ai có link cũng dùng được (chỉ nên dùng khi thử)
 CLI = shlex.split(os.environ.get("EXPRACTICE_CLI", ""), posix=os.name != "nt") if os.environ.get("EXPRACTICE_CLI") else []
 
-# Giữ bảng legacy cho hợp đồng cũ + chạy migration mở rộng
-db = sqlite3.connect(DATA / "lms.db", check_same_thread=False)
-db.row_factory = sqlite3.Row
-db.executescript("""
-create table if not exists assignments(id text primary key, title text, description text, due_at text, version integer, exam_id text, signed integer, max_attempts integer, created text);
-create table if not exists submissions(id integer primary key autoincrement, assignment_id text, student_id text, student_name text, class_name text, claimed integer, score integer,
-  verified integer, attempt integer, file text, created text, note text);
-""")
-
 # Khởi tạo schema mở rộng (có thể rollback qua migrate.py)
 def init_runtime():
     global DATA
@@ -51,12 +42,22 @@ def init_runtime():
     (DATA / "exams").mkdir(exist_ok=True)
     (DATA / "submissions").mkdir(exist_ok=True)
     v2_db = get_db(DATA)
+    if v2_db.backend == "sqlite":
+        v2_db.executescript("""
+        CREATE TABLE IF NOT EXISTS assignments(id text primary key, title text, description text, due_at text, version integer, exam_id text, signed integer, max_attempts integer, created text);
+        CREATE TABLE IF NOT EXISTS submissions(id integer primary key autoincrement, assignment_id text, student_id text, student_name text, class_name text, claimed integer, score integer,
+          verified integer, attempt integer, file text, created text, note text);
+        """)
+        v2_db.commit()
     upgrade(v2_db)
     ensure_bootstrap_admin(v2_db)
     return v2_db
 
 
 _v2_db = init_runtime()
+# Keep legacy Add-in endpoints on the same database as the LMS. Previously they
+# used a separate SQLite file even when production was configured for PostgreSQL.
+db = _v2_db
 
 app = FastAPI(title="Excel Practice LMS")
 
@@ -146,6 +147,25 @@ def regrade(zip_path):
     return res.get("regraded"), res.get("note", "")
 
 
+def ensure_exam_cache(assignment: dict):
+    """Restore the grading exam from durable package storage after a Render restart."""
+    exam_id = str(assignment.get("exam_id") or "")
+    if not exam_id:
+        return
+    target = DATA / "exams" / f"{exam_id.replace('/', '_')}.json"
+    if target.exists():
+        return
+    key = f"packages/{assignment['id']}.expractice"
+    try:
+        raw = get_storage(DATA).get_bytes(key)
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            exam = archive.read("exam.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(exam)
+    except Exception:
+        logging.getLogger("server").exception("Không khôi phục được đề chấm cho assignment %s", assignment["id"])
+
+
 def _is_staff(authorization) -> bool:
     tok = (authorization or "").removeprefix("Bearer ").strip()
     if not tok:
@@ -190,10 +210,11 @@ def list_assignments(studentId: str = "", code: str = "", authorization: str = H
 @app.get("/api/assignments/{aid}/package")
 def package(aid: str, authorization: str = Header(None)):
     need_student(authorization)
-    p = DATA / "packages" / f"{aid}.expractice"
-    if not p.exists():
+    key = f"packages/{aid}.expractice"
+    storage = get_storage(DATA)
+    if not storage.exists(key):
         raise HTTPException(404, "Không có bài này")
-    return FileResponse(p, media_type="application/octet-stream", filename=f"{aid}.expractice")
+    return Response(storage.get_bytes(key), media_type="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{aid}.expractice"'})
 
 
 @app.get("/api/publickey")
@@ -209,16 +230,18 @@ async def create_assignment(id: str = Form(...), title: str = Form(...), descrip
                             file: UploadFile = File(...), authorization: str = Header(None)):
     need_admin(authorization)
     raw = await file.read()
-    pkg = DATA / "packages" / f"{id}.expractice"
-    pkg.write_bytes(raw)
-    with zipfile.ZipFile(pkg) as z:
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
         man = json.loads(z.read("manifest.json"))
         for n in z.namelist():                               # đưa đề + file mẫu ra thư mục đề dùng để chấm lại
             if n == "manifest.json" or n.endswith("/"):
                 continue
             target = (man["examId"].replace("/", "_") + ".json") if n == "exam.json" else Path(n).name
             (DATA / "exams" / target).write_bytes(z.read(n))
-    db.execute("insert or replace into assignments values(?,?,?,?,?,?,?,?,?)", (id, title, description, dueAt, version, man["examId"], 1 if man.get("signature") else 0, maxAttempts, datetime.utcnow().isoformat()))
+    get_storage(DATA).put_bytes(f"packages/{id}.expractice", raw, "application/octet-stream")
+    db.execute("""INSERT INTO assignments(id,title,description,due_at,version,exam_id,signed,max_attempts,created)
+                  VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, description=excluded.description,
+                  due_at=excluded.due_at, version=excluded.version, exam_id=excluded.exam_id, signed=excluded.signed,
+                  max_attempts=excluded.max_attempts""", (id, title, description, dueAt, version, man["examId"], 1 if man.get("signature") else 0, maxAttempts, datetime.utcnow().isoformat()))
     db.commit()
     return {"ok": True, "examId": man["examId"], "signed": bool(man.get("signature"))}
 
@@ -232,9 +255,11 @@ async def submit(assignmentId: str = Form(...), studentId: str = Form(...), stud
         raise HTTPException(404, "Không có bài này")
     if a["due_at"] and datetime.fromisoformat(a["due_at"].replace("Z", "")) < datetime.utcnow():
         raise HTTPException(403, "Đã quá hạn nộp")
-    n = db.execute("select count(*) from submissions where assignment_id=? and student_id=?", (assignmentId, studentId)).fetchone()[0]
+    count_row = db.execute("select count(*) AS n from submissions where assignment_id=? and student_id=?", (assignmentId, studentId)).fetchone()
+    n = count_row["n"]
     if a["max_attempts"] and n >= a["max_attempts"]:
         raise HTTPException(403, f"Đã nộp đủ {a['max_attempts']} lần")
+    ensure_exam_cache({"id": a["id"], "exam_id": a["exam_id"]})
     d = DATA / "submissions" / assignmentId / studentId
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"{n + 1}.zip"
