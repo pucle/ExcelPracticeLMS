@@ -807,6 +807,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
 
           </aside>
         </div>
+      )}
     </div>
   );
 }
