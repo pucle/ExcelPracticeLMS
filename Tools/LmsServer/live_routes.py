@@ -59,10 +59,16 @@ def _require_room_host(room_id: str, authorization: str | None) -> tuple[str, bo
     tok = _extract_bearer(authorization)
     if not tok:
         raise HTTPException(401, "Thiếu token chủ phòng")
+    db = get_db()
+    room = db.fetchone("SELECT id, host_id FROM rooms WHERE id = ?", (room_id,))
+    if not room:
+        raise HTTPException(404, "Không tìm thấy phòng")
     # Try standard user / ADMIN_TOKEN first
     user = resolve_user(authorization)
     if user and user.get("role") in ("admin", "teacher"):
-        return user["id"], user["role"] == "admin"
+        if user["role"] == "admin" or room["host_id"] == user["id"]:
+            return user["id"], user["role"] == "admin"
+        raise HTTPException(403, "Chỉ chủ phòng hoặc quản trị viên mới có quyền điều khiển phòng này")
     claims = decode_token(tok)
     if claims.get("role") == "host" and claims.get("roomId") == room_id:
         return str(claims.get("hostId") or ""), False
@@ -489,12 +495,26 @@ class UpdateProfileIn(BaseModel):
 
 
 @router.get("/api/live/profile")
-def api_get_profile(studentKey: str = Query("guest"), displayName: str = Query("")):
+def api_get_profile(studentKey: str = Query("guest"), displayName: str = Query(""), authorization: str | None = Header(None)):
+    user = resolve_user(authorization)
+    if not user:
+        raise HTTPException(401, "Cần đăng nhập để xem hồ sơ")
+    if user.get("role") not in ("admin", "teacher"):
+        own_key = user.get("studentCode") or user.get("username") or user.get("id")
+        if studentKey != own_key:
+            raise HTTPException(403, "Không có quyền xem hồ sơ của người khác")
     return get_or_create_profile(get_db(), studentKey, displayName)
 
 
 @router.put("/api/live/profile")
-def api_update_profile(req: UpdateProfileIn):
+def api_update_profile(req: UpdateProfileIn, authorization: str | None = Header(None)):
+    user = resolve_user(authorization)
+    if not user:
+        raise HTTPException(401, "Cần đăng nhập để cập nhật hồ sơ")
+    if user.get("role") not in ("admin", "teacher"):
+        own_key = user.get("studentCode") or user.get("username") or user.get("id")
+        if req.studentKey != own_key:
+            raise HTTPException(403, "Không có quyền sửa hồ sơ của người khác")
     return update_avatar_profile(get_db(), req.studentKey, req.avatar, req.displayName)
 
 
@@ -505,6 +525,13 @@ async def ws_live_room(websocket: WebSocket, room_id: str, token: str = Query(..
     try:
         user = resolve_user(f"Bearer {token}")
         if user and user.get("role") in ("admin", "teacher"):
+            room = get_db().fetchone("SELECT host_id FROM rooms WHERE id = ?", (room_id,))
+            if not room:
+                await websocket.close(code=4404)
+                return
+            if user.get("role") != "admin" and room["host_id"] != user.get("id"):
+                await websocket.close(code=4403)
+                return
             role = "host"
         else:
             claims = decode_token(token)

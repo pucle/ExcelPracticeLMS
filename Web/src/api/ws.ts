@@ -1,4 +1,4 @@
-import { API_BASE } from './client';
+import { WS_ORIGIN } from './client';
 
 export interface WsEnvelope {
   event: string;
@@ -7,7 +7,8 @@ export interface WsEnvelope {
 }
 
 export function wsBaseUrl(): string {
-  return API_BASE.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+  const base = WS_ORIGIN || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8000');
+  return base.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
 }
 
 export class LiveWsClient {
@@ -17,6 +18,10 @@ export class LiveWsClient {
   private reconnectTimer: number | null = null;
   private pingTimer: number | null = null;
   public serverOffsetMs = 0;
+  public lastRttMs = 0;
+  private hasSyncedClock = false;
+  private onlineHandler: (() => void) | null = null;
+  private visHandler: (() => void) | null = null;
 
   constructor(
     private roomId: string,
@@ -27,10 +32,67 @@ export class LiveWsClient {
 
   connect() {
     this.closedManually = false;
+    this.attachBrowserListeners();
     this.openSocket();
   }
 
+  private attachBrowserListeners() {
+    if (typeof window === 'undefined') return;
+    if (!this.onlineHandler) {
+      this.onlineHandler = () => {
+        if (!this.closedManually && (!this.ws || this.ws.readyState !== WebSocket.OPEN)) {
+          this.attempt = 0;
+          if (this.reconnectTimer !== null) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = null;
+          }
+          this.openSocket();
+        }
+      };
+      window.addEventListener('online', this.onlineHandler);
+    }
+    if (!this.visHandler) {
+      this.visHandler = () => {
+        if (document.visibilityState === 'visible' && !this.closedManually) {
+          if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+            this.attempt = 0;
+            if (this.reconnectTimer !== null) {
+              clearTimeout(this.reconnectTimer);
+              this.reconnectTimer = null;
+            }
+            this.openSocket();
+          } else {
+            // Ping ngay khi quay lại tab để đồng bộ lại đồng hồ server
+            this.sendPing();
+          }
+        }
+      };
+      document.addEventListener('visibilitychange', this.visHandler);
+    }
+  }
+
+  private detachBrowserListeners() {
+    if (typeof window === 'undefined') return;
+    if (this.onlineHandler) {
+      window.removeEventListener('online', this.onlineHandler);
+      this.onlineHandler = null;
+    }
+    if (this.visHandler) {
+      document.removeEventListener('visibilitychange', this.visHandler);
+      this.visHandler = null;
+    }
+  }
+
+  private sendPing() {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
+    }
+  }
+
   private openSocket() {
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
     this.onStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
     const url = `${wsBaseUrl()}/ws/live/${encodeURIComponent(this.roomId)}?token=${encodeURIComponent(this.token)}`;
     const ws = new WebSocket(url);
@@ -39,13 +101,25 @@ export class LiveWsClient {
     ws.onopen = () => {
       this.attempt = 0;
       this.onStatus('connected');
+      this.sendPing(); // Đo RTT & đồng bộ đồng hồ ngay lập tức
       this.startPing();
     };
 
     ws.onmessage = (ev) => {
       try {
-        const msg: WsEnvelope = JSON.parse(ev.data);
-        if (msg.serverNow) {
+        const msg: WsEnvelope & { clientTs?: number } = JSON.parse(ev.data);
+        if (msg.event === 'pong' && msg.serverNow && typeof msg.clientTs === 'number') {
+          const now = Date.now();
+          const rtt = Math.max(0, now - msg.clientTs);
+          this.lastRttMs = rtt;
+          const sampleOffset = Date.parse(msg.serverNow) + rtt / 2 - now;
+          this.serverOffsetMs = this.hasSyncedClock
+            ? Math.round(this.serverOffsetMs * 0.7 + sampleOffset * 0.3)
+            : Math.round(sampleOffset);
+          this.hasSyncedClock = true;
+          return;
+        }
+        if (msg.serverNow && !this.hasSyncedClock) {
           this.serverOffsetMs = Date.parse(msg.serverNow) - Date.now();
         }
         this.onEvent(msg);
@@ -60,10 +134,12 @@ export class LiveWsClient {
         this.onStatus('closed');
         return;
       }
-      const delay = Math.min(8000, 1000 * Math.pow(2, this.attempt));
+      // Jitter nhẹ để tránh cả lớp reconnect cùng một mili-giây
+      const baseDelay = Math.min(8000, 800 * Math.pow(2, this.attempt));
+      const jitter = Math.round(Math.random() * 400);
       this.attempt += 1;
       this.onStatus('reconnecting');
-      this.reconnectTimer = window.setTimeout(() => this.openSocket(), delay);
+      this.reconnectTimer = window.setTimeout(() => this.openSocket(), baseDelay + jitter);
     };
 
     ws.onerror = () => {
@@ -73,11 +149,7 @@ export class LiveWsClient {
 
   private startPing() {
     this.stopPing();
-    this.pingTimer = window.setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        this.ws.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
-      }
-    }, 10000);
+    this.pingTimer = window.setInterval(() => this.sendPing(), 10000);
   }
 
   private stopPing() {
@@ -89,6 +161,7 @@ export class LiveWsClient {
 
   close() {
     this.closedManually = true;
+    this.detachBrowserListeners();
     this.stopPing();
     if (this.reconnectTimer !== null) {
       clearTimeout(this.reconnectTimer);

@@ -65,7 +65,7 @@ static class PaneHost
             if (LiveSession.Active != null)
             {
                 _pane.DockPosition = MsoCTPDockPosition.msoCTPDockPositionRight;
-                _pane.Width = 370;
+                _pane.Width = 340;
             }
             else
             {
@@ -74,9 +74,9 @@ static class PaneHost
             }
             _pane.Visible = true;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            MessageBox.Show(ex.ToString(), "Excel Practice - lỗi");
+            MessageBox.Show("Không thể mở khung bài tập lúc này. Vui lòng thử lại hoặc khởi động lại Excel.", "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

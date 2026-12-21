@@ -18,10 +18,11 @@ function fmtWhen(iso?: string): string {
   return d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-export function HomePage({ user, onGo }: { user: UserInfo; onGo: (t: Tab) => void }) {
+export function HomePage({ user, onGo, onJoinPin }: { user: UserInfo; onGo: (t: Tab) => void; onJoinPin?: (pin: string) => void }) {
   const [counts, setCounts] = useState<Counts | null>(null);
   const [recent, setRecent] = useState<any[] | null>(null);
   const [classes, setClasses] = useState<any[]>([]);
+  const [quickPin, setQuickPin] = useState('');
 
   useEffect(() => {
     Promise.all([
@@ -52,6 +53,45 @@ export function HomePage({ user, onGo }: { user: UserInfo; onGo: (t: Tab) => voi
           {counts ? ` — ${counts.classes} lớp, ${counts.students} học viên đang quản lý.` : ''}
         </p>
       </div>
+
+      <section aria-label="Hành động chính" className="hero-actions">
+        <div className="hero-action-card primary">
+          <h3>Tổ chức &amp; làm tiếp</h3>
+          <p>Mở phòng thi đấu trực tiếp hoặc tiếp tục quản lý bộ đề gần đây.</p>
+          <div className="row">
+            <button className="btn sm" onClick={() => onGo('live-host')}><Icon name="bolt" size={15} /> Tổ chức Live</button>
+            <button className="btn sm ghost" onClick={() => onGo('exams')}>Bộ đề</button>
+          </div>
+        </div>
+        <div className="hero-action-card">
+          <h3>Tạo đề mới (4 bước)</h3>
+          <p>Soạn trắc nghiệm, task Excel chấm tự động, nhập từ file Excel hoặc chọn mẫu Add-in.</p>
+          <div>
+            <button className="btn sm" onClick={() => onGo('self-study')}><Icon name="plus" size={15} /> Tạo đề ngay</button>
+          </div>
+        </div>
+        <div className="hero-action-card">
+          <h3>Vào phòng bằng PIN</h3>
+          <p>Nhập mã PIN 6 số để tham gia thi đấu Live Quiz hoặc Excel Practice Live.</p>
+          <form
+            className="pin-inline"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (onJoinPin) onJoinPin(quickPin.replace(/\D/g, '').slice(0, 6));
+              else onGo('live-play');
+            }}
+          >
+            <input
+              value={quickPin}
+              onChange={(e) => setQuickPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              aria-label="Mã PIN 6 số"
+              maxLength={6}
+            />
+            <button className="btn sm" type="submit">Vào</button>
+          </form>
+        </div>
+      </section>
 
       <section aria-label="Bắt đầu nhanh" className="quick">
         <button className="quick-card live" onClick={() => onGo('live-host')}>

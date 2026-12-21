@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { API_BASE, apiFetch, getStoredToken } from '../api/client';
+import { API_BASE, apiFetch, getStoredToken, wakeServer } from '../api/client';
 import { LiveWsClient } from '../api/ws';
 import { AvatarBadge } from '../components/AvatarPicker';
 import { PodiumAndBadges } from '../components/PodiumAndConfetti';
@@ -56,6 +56,8 @@ export function LiveHostPage() {
   }, [examSets, roomType, examSetId]);
 
   useEffect(() => {
+    // Host chủ động đánh thức máy chủ ngay khi mở trang Tổ chức thi đấu
+    wakeServer();
     Promise.all([
       apiFetch<any[]>('/api/lms/exam-sets'),
       apiFetch<any>('/api/live/presets'),
@@ -557,18 +559,9 @@ export function LiveHostPage() {
             <span className="pill" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff' }}>
               {state.mode} · {state.playerCount} người chơi
             </span>
-            <span className={`pill ${wsStatus === 'connected' ? 'ok' : 'warn'}`}>WS: {wsStatus}</span>
-            {(state as any).roomType === 'practice_live' && (
-              <button
-                type="button"
-                className="pill"
-                style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', cursor: 'pointer', border: 0 }}
-                title="Học viên nhập địa chỉ này vào ô Máy chủ trong add-in (không phải địa chỉ trang web)"
-                onClick={() => navigator.clipboard?.writeText(API_BASE)}
-              >
-                Máy chủ add-in: {API_BASE} · sao chép
-              </button>
-            )}
+            <span className={`pill ${wsStatus === 'connected' ? 'ok' : 'warn'}`}>
+              {wsStatus === 'connected' ? 'Trực tuyến' : 'Đang kết nối lại…'}
+            </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

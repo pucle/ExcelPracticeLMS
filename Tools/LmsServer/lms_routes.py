@@ -1915,9 +1915,16 @@ def compute_policy_score(scores: list[int], policy: str) -> int | None:
 
 
 @router.get("/student/overview")
-def student_overview(studentCode: str = Query(...), classCode: str = Query("")):
+def student_overview(
+    studentCode: str = Query(""),
+    classCode: str = Query(""),
+    user: dict = Depends(require_user),
+):
     db = get_db()
-    code = studentCode.strip()
+    if user.get("role") in ("admin", "teacher"):
+        code = studentCode.strip() or str(user.get("studentCode") or user.get("username") or "").strip()
+    else:
+        code = str(user.get("studentCode") or user.get("username") or "").strip()
     my = db.fetchall(
         "SELECT cs.class_id, c.code, c.name FROM class_students cs JOIN classes c ON c.id = cs.class_id WHERE lower(cs.student_code) = lower(?)",
         (code,),

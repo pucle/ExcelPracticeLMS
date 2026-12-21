@@ -32,8 +32,7 @@ sealed class ServerAddressForm : Form
         {
             Dock = DockStyle.Top, Height = 92, Font = new Font("Segoe UI", 9.5f),
             Text = (string.IsNullOrWhiteSpace(reason) ? "" : reason + "\n\n") +
-                   "Nhập địa chỉ MÁY CHỦ do giáo viên cung cấp, ví dụ https://ten-dich-vu.onrender.com\n" +
-                   "(không phải địa chỉ trang web Vercel).",
+                   "Nhập địa chỉ kết nối do giáo viên cung cấp để đồng bộ với hệ thống lớp học.",
         };
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft };
         buttons.Controls.Add(_later);
@@ -59,7 +58,7 @@ sealed class ServerAddressForm : Form
         if (url.Length == 0) { _status.ForeColor = Color.FromArgb(0xB9, 0x1C, 0x1C); _status.Text = "Hãy nhập địa chỉ máy chủ."; return; }
         _busy = true; _ok.Enabled = false;
         _status.ForeColor = Color.FromArgb(0x43, 0x38, 0xCA);
-        _status.Text = "Đang kiểm tra " + url + " (máy chủ có thể cần 20–40 giây để thức dậy)…";
+        _status.Text = "Đang kết nối tới máy chủ, vui lòng chờ trong giây lát…";
         try
         {
             var problem = await LiveHttpClient.CheckServerAsync(url, 4);

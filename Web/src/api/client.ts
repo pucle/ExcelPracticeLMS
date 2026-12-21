@@ -1,4 +1,6 @@
-export const API_BASE = (import.meta.env.VITE_API_BASE || 'http://localhost:8000').replace(/\/+$/, '');
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE ?? 'http://localhost:8000').trim().replace(/\/+$/, '');
+export const API_BASE = RAW_API_BASE;
+export const WS_ORIGIN = (import.meta.env.VITE_WS_BASE ?? RAW_API_BASE).trim().replace(/\/+$/, '');
 
 export interface UserInfo {
   id: string;
@@ -36,19 +38,32 @@ export function getStoredUser(): UserInfo | null {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Lỗi mạng của trình duyệt chỉ có một câu chung ("Failed to fetch"). Đoán nguyên nhân thường gặp để báo cho người dùng biết cần làm gì. */
+/** Trả thông báo lỗi tiếng Việt dễ hiểu, tuyệt đối không để lộ địa chỉ máy chủ hay chi tiết kỹ thuật. */
 function explainNetworkError(): string {
-  if (typeof window !== 'undefined') {
-    const here = window.location.hostname;
-    const isLocalPage = here === 'localhost' || here === '127.0.0.1';
-    if (API_BASE.includes('localhost') && !isLocalPage) {
-      return 'Trang web đang trỏ tới localhost: chưa đặt biến VITE_API_BASE trên Vercel hoặc chưa Redeploy sau khi đặt.';
-    }
-    if (window.location.protocol === 'https:' && API_BASE.startsWith('http://') && !API_BASE.includes('localhost')) {
-      return `Trang https không gọi được địa chỉ http (${API_BASE}). Hãy dùng https cho VITE_API_BASE.`;
-    }
+  return 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra đường truyền mạng hoặc đợi vài giây rồi thử lại.';
+}
+
+/** Làm sạch nội dung lỗi từ server/proxy (tránh hiện trang HTML 502/503 của Render hay stack trace). */
+function sanitizeErrorText(raw: unknown, status: number): string {
+  if (typeof raw === 'object' && raw !== null && 'detail' in raw) {
+    const d = (raw as any).detail;
+    if (typeof d === 'string' && d.trim()) return sanitizeErrorText(d, status);
   }
-  return `Không kết nối được máy chủ (${API_BASE}). Máy chủ có thể đang khởi động (20–40 giây nếu lâu không dùng): hãy thử lại. Nếu vẫn lỗi, mở ${API_BASE}/healthz để kiểm tra.`;
+  if (typeof raw === 'string') {
+    const t = raw.trim();
+    const looksTechnical =
+      !t ||
+      t.length > 260 ||
+      /<(!doctype|html|head|body)/i.test(t) ||
+      /traceback|exception|stack|onrender\.com|vercel\.app|http:\/\/|https:\/\//i.test(t);
+    if (!looksTechnical) return t;
+  }
+  if (status === 401) return 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.';
+  if (status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
+  if (status === 404) return 'Không tìm thấy dữ liệu yêu cầu.';
+  if (status === 429) return 'Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.';
+  if (status >= 500) return 'Máy chủ đang bận hoặc đang khởi động lại. Vui lòng thử lại sau giây lát.';
+  return 'Đã xảy ra lỗi khi xử lý yêu cầu. Vui lòng thử lại.';
 }
 
 // Chỉ tự thử lại các lệnh an toàn: đọc dữ liệu, và vài lệnh đăng nhập/vào phòng (nếu lặp lại cũng không gây hại).
@@ -96,15 +111,14 @@ export async function apiFetch<T = any>(path: string, init: RequestInit = {}): P
     data = text;
   }
   if (!res.ok) {
-    const detail = typeof data === 'object' && data?.detail ? data.detail : typeof data === 'string' && data.length < 300 ? data : `Máy chủ trả về lỗi ${res.status}`;
-    throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    throw new Error(sanitizeErrorText(data, res.status));
   }
   return data as T;
 }
 
 export async function wakeServer(): Promise<boolean> {
   try {
-    const res = await fetch(`${API_BASE}/healthz`);
+    const res = await fetch(`${API_BASE}/healthz`, { cache: 'no-store' });
     return res.ok;
   } catch {
     return false;
@@ -112,25 +126,23 @@ export async function wakeServer(): Promise<boolean> {
 }
 
 /**
- * Phát hiện cấu hình địa chỉ máy chủ sai ngay từ đầu (trước khi gọi mạng). Trả về câu giải thích, hoặc null nếu địa chỉ có vẻ hợp lệ.
- * Ba lỗi hay gặp: quên đặt VITE_API_BASE (mặc định localhost), dùng http trên trang https, và dán nhầm địa chỉ của chính trang web.
+ * Kiểm tra cấu hình kết nối phía client. Trả thông báo thân thiện (không lộ URL/env) hoặc null nếu hợp lệ.
  */
 export function apiConfigProblem(): string | null {
   if (typeof window === 'undefined') return null;
+  if (!API_BASE) return null; // Cho phép dùng proxy cùng origin (/api/*)
   const here = window.location.hostname;
   const isLocalPage = here === 'localhost' || here === '127.0.0.1';
   if (!isLocalPage && /^https?:\/\/(localhost|127\.)/i.test(API_BASE)) {
-    return 'Trang web đang trỏ tới localhost: biến VITE_API_BASE chưa được đặt trên Vercel, hoặc đã đặt nhưng chưa Redeploy (bỏ chọn "Use existing Build Cache").';
+    return 'Hệ thống chưa sẵn sàng kết nối. Vui lòng liên hệ giáo viên hoặc quản trị viên.';
   }
   if (window.location.protocol === 'https:' && API_BASE.startsWith('http://') && !/^http:\/\/(localhost|127\.)/i.test(API_BASE)) {
-    return `VITE_API_BASE đang là địa chỉ http (${API_BASE}). Trang https bị trình duyệt chặn khi gọi http: hãy dùng https://...`;
+    return 'Kết nối bảo mật chưa được thiết lập đúng. Vui lòng liên hệ quản trị viên.';
   }
   try {
-    if (new URL(API_BASE).origin === window.location.origin) {
-      return 'VITE_API_BASE đang là địa chỉ của chính trang web (Vercel). Phải là địa chỉ máy chủ API (Render), ví dụ https://ten-dich-vu.onrender.com.';
-    }
+    new URL(API_BASE);
   } catch {
-    return `VITE_API_BASE không phải địa chỉ hợp lệ: "${API_BASE}".`;
+    return 'Cấu hình kết nối không hợp lệ. Vui lòng liên hệ quản trị viên.';
   }
   return null;
 }

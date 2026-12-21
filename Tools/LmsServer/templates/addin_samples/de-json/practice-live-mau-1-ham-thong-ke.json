@@ -1,0 +1,917 @@
+{
+  "id": "practice-live-mau-1-ham-thong-ke",
+  "title": "Đề 1 - Hàm thống kê và điều kiện",
+  "durationMinutes": 20,
+  "i18n": {
+    "vi": {
+      "title": "Đề 1 - Hàm thống kê và điều kiện"
+    }
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Sample 1 - Statistical and conditional functions",
+      "overview": "Eight tasks on SUMIF, COUNTIFS, AVERAGEIF, SUMIFS, MAX/MIN, ROUND, text functions and RANK.",
+      "i18n": {
+        "vi": {
+          "title": "Đề 1 - Hàm thống kê và điều kiện",
+          "overview": "Tám câu về SUMIF, COUNTIFS, AVERAGEIF, SUMIFS, MAX/MIN, ROUND, hàm văn bản và RANK."
+        }
+      },
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Cau01_SUMIF",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaNV",
+                    "KhuVuc",
+                    "DoanhThu",
+                    "",
+                    "TongHN"
+                  ],
+                  [
+                    "NV01",
+                    "HN",
+                    120,
+                    "",
+                    ""
+                  ],
+                  [
+                    "NV02",
+                    "HCM",
+                    200,
+                    "",
+                    ""
+                  ],
+                  [
+                    "NV03",
+                    "HN",
+                    150,
+                    "",
+                    ""
+                  ],
+                  [
+                    "NV04",
+                    "DN",
+                    90,
+                    "",
+                    ""
+                  ],
+                  [
+                    "NV05",
+                    "HN",
+                    180,
+                    "",
+                    ""
+                  ],
+                  [
+                    "NV06",
+                    "HCM",
+                    260,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau02_COUNTIFS",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaDH",
+                    "KhuVuc",
+                    "SoLuong",
+                    "",
+                    "KetQua"
+                  ],
+                  [
+                    "DH01",
+                    "HCM",
+                    12,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH02",
+                    "HN",
+                    5,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH03",
+                    "HCM",
+                    20,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH04",
+                    "HCM",
+                    8,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH05",
+                    "DN",
+                    18,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH06",
+                    "HCM",
+                    10,
+                    "",
+                    ""
+                  ],
+                  [
+                    "DH07",
+                    "HN",
+                    15,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau03_AVERAGEIF",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "Lop",
+                    "Diem",
+                    "",
+                    "TBLopA1"
+                  ],
+                  [
+                    "An",
+                    "A1",
+                    7,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    "A2",
+                    6,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    "A1",
+                    8,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Dung",
+                    "A2",
+                    9,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Em",
+                    "A1",
+                    9,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Ha",
+                    "A2",
+                    5,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau04_SUMIFS",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaDH",
+                    "KhuVuc",
+                    "Quy",
+                    "DoanhThu",
+                    "",
+                    "KetQua"
+                  ],
+                  [
+                    "D01",
+                    "HN",
+                    "Q1",
+                    100,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D02",
+                    "HCM",
+                    "Q1",
+                    80,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D03",
+                    "HN",
+                    "Q2",
+                    60,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D04",
+                    "HN",
+                    "Q1",
+                    40,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D05",
+                    "DN",
+                    "Q1",
+                    70,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D06",
+                    "HN",
+                    "Q2",
+                    30,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D07",
+                    "HCM",
+                    "Q2",
+                    90,
+                    "",
+                    ""
+                  ],
+                  [
+                    "D08",
+                    "HN",
+                    "Q1",
+                    25,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau05_MAXMIN",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Thang",
+                    "DoanhThu",
+                    "",
+                    "",
+                    "Chi tieu",
+                    "KetQua"
+                  ],
+                  [
+                    "T1",
+                    45,
+                    "",
+                    "",
+                    "Lon nhat",
+                    ""
+                  ],
+                  [
+                    "T2",
+                    80,
+                    "",
+                    "",
+                    "Nho nhat",
+                    ""
+                  ],
+                  [
+                    "T3",
+                    62,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "T4",
+                    91,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "T5",
+                    33,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "T6",
+                    75,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "T7",
+                    58,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "T8",
+                    88,
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau06_ROUND",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "SanPham",
+                    "DonGia",
+                    "ThueSuat",
+                    "",
+                    "ThueLamTron"
+                  ],
+                  [
+                    "But bi",
+                    12345,
+                    0.075,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Vo 200T",
+                    28900,
+                    0.08,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Cap hoc",
+                    150000,
+                    0.1,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau07_TEXT",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "",
+                    "MaHienThi"
+                  ],
+                  [
+                    "Nguyen Van An",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Tran Thi Binh",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Le Hoang Chi",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau08_RANK",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "Diem",
+                    "",
+                    "XepHang"
+                  ],
+                  [
+                    "An",
+                    85,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    92,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    78,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Dung",
+                    92,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Em",
+                    60,
+                    "",
+                    ""
+                  ],
+                  [
+                    "Ha",
+                    70,
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p1t1",
+          "text": "On sheet Cau01_SUMIF, in cell **E2** use **SUMIF** to total DoanhThu (C2:C7) where KhuVuc (B2:B7) is \"HN\".",
+          "solution": "1. Select E2.\n2. Type =SUMIF(B2:B7,\"HN\",C2:C7) and press Enter.",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "Hàm SUMIF cần 3 phần: vùng điều kiện, điều kiện, vùng cộng."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau01_SUMIF, tại ô **E2** dùng hàm **SUMIF** tính tổng DoanhThu (C2:C7) của các dòng có KhuVuc (B2:B7) là \"HN\".",
+              "solution": "1. Chọn E2.\n2. Gõ =SUMIF(B2:B7,\"HN\",C2:C7) rồi Enter.",
+              "hints": [
+                "Hàm SUMIF cần 3 phần: vùng điều kiện, điều kiện, vùng cộng.",
+                "Vùng điều kiện là B2:B7, điều kiện \"HN\", vùng cộng là C2:C7."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau01_SUMIF",
+              "cell": "E2",
+              "accept": [
+                "SUMIF("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau01_SUMIF",
+              "cell": "E2",
+              "expected": "450",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "text": "On sheet Cau02_COUNTIFS, in **E2** use **COUNTIFS** to count orders where KhuVuc (B2:B8) is \"HCM\" AND SoLuong (C2:C8) is 10 or more.",
+          "solution": "=COUNTIFS(B2:B8,\"HCM\",C2:C8,\">=10\")",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "COUNTIFS nhận từng cặp: vùng, điều kiện."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau02_COUNTIFS, tại ô **E2** dùng **COUNTIFS** đếm số đơn hàng có KhuVuc (B2:B8) là \"HCM\" VÀ SoLuong (C2:C8) từ 10 trở lên.",
+              "solution": "=COUNTIFS(B2:B8,\"HCM\",C2:C8,\">=10\")",
+              "hints": [
+                "COUNTIFS nhận từng cặp: vùng, điều kiện.",
+                "Cặp 1: B2:B8 và \"HCM\". Cặp 2: C2:C8 và \">=10\"."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau02_COUNTIFS",
+              "cell": "E2",
+              "accept": [
+                "COUNTIFS("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau02_COUNTIFS",
+              "cell": "E2",
+              "expected": "3",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "text": "On sheet Cau03_AVERAGEIF, in **E2** use **AVERAGEIF** to find the average Diem (C2:C7) for class \"A1\" (B2:B7).",
+          "solution": "=AVERAGEIF(B2:B7,\"A1\",C2:C7)",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "AVERAGEIF giống SUMIF nhưng tính trung bình."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau03_AVERAGEIF, tại ô **E2** dùng **AVERAGEIF** tính điểm trung bình (C2:C7) của học sinh lớp \"A1\" (B2:B7).",
+              "solution": "=AVERAGEIF(B2:B7,\"A1\",C2:C7)",
+              "hints": [
+                "AVERAGEIF giống SUMIF nhưng tính trung bình.",
+                "=AVERAGEIF(vùng điều kiện, \"A1\", vùng điểm)."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau03_AVERAGEIF",
+              "cell": "E2",
+              "accept": [
+                "AVERAGEIF("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau03_AVERAGEIF",
+              "cell": "E2",
+              "expected": "8",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "text": "On sheet Cau04_SUMIFS, in **F2** use **SUMIFS** to total DoanhThu (D2:D9) for KhuVuc \"HN\" (B2:B9) in Quy \"Q1\" (C2:C9).",
+          "solution": "=SUMIFS(D2:D9,B2:B9,\"HN\",C2:C9,\"Q1\")",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "SUMIFS: vùng cộng đứng ĐẦU TIÊN."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau04_SUMIFS, tại ô **F2** dùng **SUMIFS** tính tổng DoanhThu (D2:D9) của KhuVuc \"HN\" (B2:B9) trong Quy \"Q1\" (C2:C9).",
+              "solution": "=SUMIFS(D2:D9,B2:B9,\"HN\",C2:C9,\"Q1\")",
+              "hints": [
+                "SUMIFS: vùng cộng đứng ĐẦU TIÊN.",
+                "=SUMIFS(D2:D9, B2:B9,\"HN\", C2:C9,\"Q1\")"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau04_SUMIFS",
+              "cell": "F2",
+              "accept": [
+                "SUMIFS("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau04_SUMIFS",
+              "cell": "F2",
+              "expected": "165",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "text": "On sheet Cau05_MAXMIN, in **F2** use **MAX** for the highest revenue and in **F3** use **MIN** for the lowest, over B2:B9.",
+          "solution": "F2: =MAX(B2:B9)\nF3: =MIN(B2:B9)",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "Hai ô, hai hàm khác nhau."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau05_MAXMIN, tại **F2** dùng hàm **MAX** tìm doanh thu lớn nhất và tại **F3** dùng hàm **MIN** tìm doanh thu nhỏ nhất trong vùng B2:B9.",
+              "solution": "F2: =MAX(B2:B9)\nF3: =MIN(B2:B9)",
+              "hints": [
+                "Hai ô, hai hàm khác nhau.",
+                "F2 =MAX(B2:B9), F3 =MIN(B2:B9)."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau05_MAXMIN",
+              "cell": "F2",
+              "accept": [
+                "MAX("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_MAXMIN",
+              "cell": "F2",
+              "expected": "91",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "formulaUses",
+              "sheet": "Cau05_MAXMIN",
+              "cell": "F3",
+              "accept": [
+                "MIN("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_MAXMIN",
+              "cell": "F3",
+              "expected": "33",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t6",
+          "text": "On sheet Cau06_ROUND, in **E2** use **ROUND** to round B2*C2 to a whole number, then fill the formula down to E3:E4.",
+          "solution": "E2: =ROUND(B2*C2,0), fill down to E4",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "ROUND(số, số_chữ_số) với 0 là làm tròn tới số nguyên."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau06_ROUND, tại **E2** dùng **ROUND** làm tròn đến số nguyên của DonGia nhân ThueSuat (B2*C2), rồi sao chép công thức xuống E3:E4.",
+              "solution": "E2: =ROUND(B2*C2,0), kéo xuống E4",
+              "hints": [
+                "ROUND(số, số_chữ_số) với 0 là làm tròn tới số nguyên.",
+                "=ROUND(B2*C2,0) rồi kéo núm điền xuống."
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau06_ROUND",
+              "cell": "E2",
+              "accept": [
+                "ROUND("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_ROUND",
+              "cell": "E2",
+              "expected": "926",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_ROUND",
+              "cell": "E3",
+              "expected": "2312",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_ROUND",
+              "cell": "E4",
+              "expected": "15000",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t7",
+          "text": "On sheet Cau07_TEXT, in **C2** build a code: first 3 letters of A2 in **uppercase**, a \"-\", then the length of A2 (e.g. \"NGU-13\"). Use UPPER, LEFT and LEN.",
+          "solution": "=UPPER(LEFT(A2,3))&\"-\"&LEN(A2)",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "Nối chuỗi bằng toán tử &."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau07_TEXT, tại ô **C2** tạo mã hiển thị gồm 3 chữ cái đầu của HoTen (A2) **viết hoa**, dấu \"-\", rồi độ dài của HoTen. Ví dụ \"NGU-13\". Dùng UPPER, LEFT, LEN.",
+              "solution": "=UPPER(LEFT(A2,3))&\"-\"&LEN(A2)",
+              "hints": [
+                "Nối chuỗi bằng toán tử &.",
+                "=UPPER(LEFT(A2,3))&\"-\"&LEN(A2)"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau07_TEXT",
+              "cell": "C2",
+              "accept": [
+                "UPPER(",
+                "LEFT(",
+                "LEN("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau07_TEXT",
+              "cell": "C2",
+              "expected": "NGU-13",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t8",
+          "text": "On sheet Cau08_RANK, in **D2** use **RANK** to rank B2 within B2:B7 (highest score is rank 1). Make the range **absolute**, then fill down to D7.",
+          "solution": "=RANK(B2,$B$2:$B$7) then fill down",
+          "objective": "MO-200 | Perform operations by using formulas and functions",
+          "hints": [
+            "Nhấn F4 để thêm dấu $ vào vùng."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau08_RANK, tại ô **D2** dùng hàm **RANK** xếp hạng Diem của B2 trong vùng B2:B7 (điểm cao nhất hạng 1), vùng phải **cố định** bằng tham chiếu tuyệt đối, rồi kéo xuống D7.",
+              "solution": "=RANK(B2,$B$2:$B$7) rồi kéo xuống",
+              "hints": [
+                "Nhấn F4 để thêm dấu $ vào vùng.",
+                "=RANK(B2,$B$2:$B$7)"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau08_RANK",
+              "cell": "D2",
+              "accept": [
+                "RANK(",
+                "$B$2:$B$7"
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau08_RANK",
+              "cell": "D2",
+              "expected": "4",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau08_RANK",
+              "cell": "D3",
+              "expected": "1",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau08_RANK",
+              "cell": "D6",
+              "expected": "6",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

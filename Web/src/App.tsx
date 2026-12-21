@@ -1,24 +1,38 @@
-import React, { useEffect, useState } from 'react';
-import { API_BASE, apiConfigProblem, getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
-import { LoginPage } from './pages/LoginPage';
-import { HomePage } from './pages/HomePage';
-import { ClassesPage } from './pages/ClassesPage';
-import { QuestionsPage } from './pages/QuestionsPage';
-import { ExamSetsPage } from './pages/ExamSetsPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { StudentPortalPage } from './pages/StudentPortalPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { AddinPage } from './pages/AddinPage';
-import { ConnectionDiagnostics } from './components/ConnectionDiagnostics';
-import { LiveHostPage } from './pages/LiveHostPage';
-import { LivePlayPage } from './pages/LivePlayPage';
-import { DesignSystemPage } from './pages/DesignSystemPage';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
+import { apiConfigProblem, getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
 import { isSoundEnabled, setSoundEnabled, unlockAudio } from './utils/sound';
-import { Avatar, Icon, ToastProvider, useDismiss } from './components/ui/ui';
+import { Avatar, Icon, Skeleton, ToastProvider, useDismiss } from './components/ui/ui';
+
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const ClassesPage = lazy(() => import('./pages/ClassesPage').then((m) => ({ default: m.ClassesPage })));
+const QuestionsPage = lazy(() => import('./pages/QuestionsPage').then((m) => ({ default: m.QuestionsPage })));
+const ExamSetsPage = lazy(() => import('./pages/ExamSetsPage').then((m) => ({ default: m.ExamSetsPage })));
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const StudentPortalPage = lazy(() => import('./pages/StudentPortalPage').then((m) => ({ default: m.StudentPortalPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const AddinPage = lazy(() => import('./pages/AddinPage').then((m) => ({ default: m.AddinPage })));
+const ConnectionDiagnostics = lazy(() => import('./components/ConnectionDiagnostics').then((m) => ({ default: m.ConnectionDiagnostics })));
+const LiveHostPage = lazy(() => import('./pages/LiveHostPage').then((m) => ({ default: m.LiveHostPage })));
+const LivePlayPage = lazy(() => import('./pages/LivePlayPage').then((m) => ({ default: m.LivePlayPage })));
+const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })));
+const SelfStudyPage = lazy(() => import('./pages/SelfStudyPage').then((m) => ({ default: m.SelfStudyPage })));
+
+function PageLoader() {
+  return (
+    <div className="container" style={{ padding: '32px 16px' }} role="status" aria-label="Đang tải trang">
+      <div className="card" style={{ display: 'grid', gap: 14 }}>
+        <Skeleton h={26} w="42%" />
+        <Skeleton h={14} w="72%" />
+        <Skeleton h={120} />
+      </div>
+    </div>
+  );
+}
 
 export type Tab =
   | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'profile' | 'login' | 'addin';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'profile' | 'login' | 'addin';
 
 const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học viên' } as const;
 
@@ -66,6 +80,12 @@ export default function App() {
     localStorage.setItem('ep_font', fontScale);
   }, [fontScale]);
 
+  function retryWake() {
+    setServerUp(null);
+    setWakeAttempt(1);
+    wakeServerWithRetry((n) => setWakeAttempt(n)).then(setServerUp);
+  }
+
   useEffect(() => {
     wakeServerWithRetry((n) => setWakeAttempt(n)).then(setServerUp);
     const onFirstTouch = () => {
@@ -94,6 +114,15 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }
 
+  function goWithPin(pin: string) {
+    if (pin && typeof window !== 'undefined') {
+      const u = new URL(window.location.href);
+      u.searchParams.set('pin', pin);
+      window.history.replaceState({}, '', u.toString());
+    }
+    go('live-play');
+  }
+
   const isStaff = Boolean(user && (user.role === 'admin' || user.role === 'teacher'));
   const isArena = tab === 'live-play' || tab === 'design';
   const isPane360 = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('pane') === '360';
@@ -105,6 +134,7 @@ export default function App() {
     { id: 'exams', label: 'Bộ đề', show: isStaff },
     { id: 'reports', label: 'Báo cáo', show: isStaff },
     { id: 'student', label: 'Bài của tôi', show: user?.role === 'student' },
+    { id: 'self-study', label: 'Tự ra đề', show: Boolean(user) },
   ];
   const visibleNav = mainNav.filter((i) => i.show);
 
@@ -223,29 +253,48 @@ export default function App() {
         {serverUp !== true && (() => {
           const problem = apiConfigProblem();
           const failed = serverUp === false || Boolean(problem);
+          const pct = failed ? 100 : Math.min(92, Math.max(15, wakeAttempt * 16));
           return (
-            <div className={`banner ${failed ? 'bad' : 'warn'}`} role="status" style={{ flexWrap: 'wrap' }}>
+            <div className={`banner ${failed ? 'bad' : 'warn'}`} role="status" style={{ flexWrap: 'wrap', gap: 10 }}>
               <Icon name={failed ? 'alert' : 'clock'} size={16} />
-              <span>
-                {problem
-                  ? problem
-                  : serverUp === false
-                  ? 'Không kết nối được máy chủ. Kiểm tra mạng, hoặc máy chủ đang khởi động: đợi khoảng 1 phút rồi tải lại trang.'
-                  : 'Máy chủ đang khởi động, thường mất 20–40 giây nếu đã lâu không có ai truy cập. Bạn có thể đợi ở trang này.'}
-              </span>
-              <span style={{ opacity: 0.8, fontFamily: 'var(--ads-font-mono)', fontSize: '0.78rem' }}>Máy chủ API: {API_BASE}</span>
-              <button className="btn sm" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button>
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <div>
+                  {problem
+                    ? problem
+                    : serverUp === false
+                    ? 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc bấm thử lại.'
+                    : wakeAttempt > 1
+                    ? `Đang đánh thức máy chủ (lần thử ${wakeAttempt}/6)… Vui lòng đợi trong giây lát.`
+                    : 'Đang kết nối tới máy chủ…'}
+                </div>
+                {!failed && (
+                  <div style={{ marginTop: 6, height: 5, borderRadius: 99, background: 'rgba(0,0,0,0.12)', overflow: 'hidden', maxWidth: 340 }}>
+                    <div style={{ width: `${pct}%`, height: '100%', background: 'currentColor', transition: 'width 0.4s ease' }} />
+                  </div>
+                )}
+              </div>
+              {failed && !problem && (
+                <button className="btn sm" onClick={retryWake}>Thử lại ngay</button>
+              )}
+              {user?.role === 'admin' && (
+                <button className="btn sm ghost" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button>
+              )}
             </div>
           );
         })()}
-        {diagOpen && <div style={{ padding: '0 14px' }}><ConnectionDiagnostics onClose={() => setDiagOpen(false)} /></div>}
+        {diagOpen && user?.role === 'admin' && (
+          <Suspense fallback={null}>
+            <div style={{ padding: '0 14px' }}><ConnectionDiagnostics onClose={() => setDiagOpen(false)} /></div>
+          </Suspense>
+        )}
 
         <main id="main" className={isPane360 ? 'ads-pane-360' : undefined}>
+          <Suspense fallback={<PageLoader />}>
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}
           {tab === 'live-host' && isStaff && <LiveHostPage />}
           {tab === 'design' && <DesignSystemPage onBack={() => setTab('live-play')} />}
           {tab === 'login' && !user && <LoginPage onLoggedIn={onLoggedIn} onJoinPin={() => go('live-play')} />}
-          {isStaff && tab === 'home' && <div className="container"><HomePage user={user!} onGo={go} /></div>}
+          {isStaff && tab === 'home' && <div className="container"><HomePage user={user!} onGo={go} onJoinPin={goWithPin} /></div>}
           {isStaff && (tab === 'classes' || tab === 'questions' || tab === 'exams' || tab === 'reports') && (
             <div className="container">
               {tab === 'classes' && <ClassesPage />}
@@ -262,7 +311,25 @@ export default function App() {
             </div>
           )}
           {user?.role === 'student' && tab === 'student' && (
-            <div className="container"><StudentPortalPage user={user} onOpenAddin={() => go('addin')} /></div>
+            <div className="container">
+              <StudentPortalPage
+                user={user}
+                onOpenAddin={() => go('addin')}
+                onOpenSelfStudy={() => go('self-study')}
+                onJoinPin={goWithPin}
+              />
+            </div>
+          )}
+          {user && tab === 'self-study' && (
+            <div className="container">
+              <SelfStudyPage
+                user={user}
+                onHostExamSet={isStaff ? (id) => {
+                  sessionStorage.setItem('ep_host_selected_set', id);
+                  setTab('live-host');
+                } : undefined}
+              />
+            </div>
           )}
           {tab === 'addin' && (
             <div className="container"><AddinPage user={user} onGoLive={() => go('live-play')} /></div>
@@ -270,11 +337,12 @@ export default function App() {
           {user && tab === 'profile' && (
             <div className="container"><ProfilePage user={user} onUserUpdated={setUser} /></div>
           )}
+          </Suspense>
         </main>
 
         {!isArena && (
           <footer className="appfoot">
-            <span>ExcelPractice LMS · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></span>
+            <span>ExcelPractice LMS · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
           </footer>
         )}

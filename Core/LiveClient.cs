@@ -69,6 +69,7 @@ public sealed class CriteriaCheckDetail
 public sealed class LiveAnswerResult
 {
     public bool Ok { get; set; }
+    public bool Locked { get; set; }
     public bool IsCorrect { get; set; }
     public int CriteriaPassed { get; set; }
     public int CriteriaTotal { get; set; } = 1;

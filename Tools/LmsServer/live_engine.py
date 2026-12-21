@@ -132,6 +132,31 @@ class LiveHub:
             if not ok:
                 asyncio.create_task(self._drop(room_id, ws))
 
+    async def broadcast_question_ended(
+        self,
+        room_id: str,
+        base_data: dict[str, Any],
+        per_player_results: dict[str, dict[str, Any]],
+    ):
+        """Gửi sự kiện question_ended, kèm kết quả chấm cá nhân (myAnswer) riêng cho từng người chơi tại thời điểm công bố."""
+        conns = list(self.connections.get(room_id) or [])
+        if not conns:
+            return
+        now_iso = _now_iso()
+        host_msg = json.dumps({"event": "question_ended", "data": base_data, "serverNow": now_iso}, ensure_ascii=False)
+        coros = []
+        for ws, role, pid in conns:
+            if role == "player" and pid and pid in per_player_results:
+                p_data = {**base_data, "myAnswer": per_player_results[pid]}
+                msg = json.dumps({"event": "question_ended", "data": p_data, "serverNow": now_iso}, ensure_ascii=False)
+            else:
+                msg = host_msg
+            coros.append(self._send(ws, msg))
+        results = await asyncio.gather(*coros)
+        for (ws, _r, _p), ok in zip(conns, results):
+            if not ok:
+                asyncio.create_task(self._drop(room_id, ws))
+
     def queue_progress(self, room_id: str, progress: dict[str, Any], leaderboard: dict[str, Any]) -> None:
         """Gộp thông báo "đã trả lời x/y" và bảng xếp hạng tạm thời: tối đa một lần mỗi ~0.4 giây thay vì mỗi lần có người nộp.
         Người chơi không nhận bảng xếp hạng giữa câu (đã có trong kết quả cuối câu), chỉ chủ phòng nhận."""
@@ -628,16 +653,25 @@ def build_room_state(room_id: str, player_id: str = "", include_host_info: bool 
                     c_details = json.loads(ans.get("criteria_details_json") or "[]")
                 except Exception:
                     c_details = []
-                my_answer = {
-                    "isCorrect": bool(ans["is_correct"]),
-                    "pointsAwarded": int(ans["points_awarded"]),
-                    "streakBonus": int(ans["streak_bonus"]),
-                    "responseMs": int(ans["response_ms"]),
-                    "criteriaPassed": int(ans["criteria_passed"]),
-                    "criteriaTotal": int(ans["criteria_total"]),
-                    "criteriaDetails": c_details,
-                    "answer": parsed_ans,
-                }
+                if mode.is_synchronous and room["status"] in ("question", "intro", "countdown"):
+                    # Không lộ đúng/sai hay điểm trước khi kết thúc câu hỏi ở chế độ đồng bộ.
+                    my_answer = {
+                        "locked": True,
+                        "responseMs": int(ans["response_ms"]),
+                        "answer": parsed_ans,
+                    }
+                else:
+                    my_answer = {
+                        "locked": True,
+                        "isCorrect": bool(ans["is_correct"]),
+                        "pointsAwarded": int(ans["points_awarded"]),
+                        "streakBonus": int(ans["streak_bonus"]),
+                        "responseMs": int(ans["response_ms"]),
+                        "criteriaPassed": int(ans["criteria_passed"]),
+                        "criteriaTotal": int(ans["criteria_total"]),
+                        "criteriaDetails": c_details,
+                        "answer": parsed_ans,
+                    }
 
     public_settings = {k: v for k, v in settings.items() if not str(k).startswith("_")}
     state: dict[str, Any] = {
@@ -970,7 +1004,37 @@ def _lock_question_sync(room_id: str, q_index: int | None) -> dict[str, Any]:
     lb = get_leaderboard(db, {**room, "status": "reveal"})
     mode_summary = mode.build_mode_summary(room, updated_players)
     rev = _build_rich_reveal(raw_q, q_answers, updated_players)
-    return {"skip": False, "cur_idx": cur_idx, "rev": rev, "lb": lb, "mode_meta": mode_meta, "mode_summary": mode_summary}
+    per_player_results: dict[str, dict[str, Any]] = {}
+    for ans in q_answers:
+        pid = str(ans["player_id"])
+        try:
+            parsed_ans = json.loads(ans["answer_json"] or "{}")
+        except Exception:
+            parsed_ans = {}
+        try:
+            c_details = json.loads(ans.get("criteria_details_json") or "[]")
+        except Exception:
+            c_details = []
+        per_player_results[pid] = {
+            "locked": True,
+            "isCorrect": bool(ans["is_correct"]),
+            "pointsAwarded": int(ans["points_awarded"]),
+            "streakBonus": int(ans["streak_bonus"]),
+            "responseMs": int(ans["response_ms"]),
+            "criteriaPassed": int(ans["criteria_passed"]),
+            "criteriaTotal": int(ans["criteria_total"]),
+            "criteriaDetails": c_details,
+            "answer": parsed_ans,
+        }
+    return {
+        "skip": False,
+        "cur_idx": cur_idx,
+        "rev": rev,
+        "lb": lb,
+        "mode_meta": mode_meta,
+        "mode_summary": mode_summary,
+        "per_player_results": per_player_results,
+    }
 
 
 async def lock_current_question(room_id: str, q_index: int | None = None) -> dict[str, Any]:
@@ -980,9 +1044,8 @@ async def lock_current_question(room_id: str, q_index: int | None = None) -> dic
             return res["state"]
         hub.cancel_timer(room_id)
         cur_idx = res["cur_idx"]
-        await hub.broadcast(
+        await hub.broadcast_question_ended(
             room_id,
-            "question_ended",
             {
                 "index": cur_idx,
                 "reveal": res["rev"],
@@ -990,6 +1053,7 @@ async def lock_current_question(room_id: str, q_index: int | None = None) -> dic
                 "modeMeta": res["mode_meta"],
                 "modeSummary": res["mode_summary"],
             },
+            res["per_player_results"],
         )
         await hub.broadcast(room_id, "leaderboard_update", {"leaderboard": res["lb"], "modeSummary": res["mode_summary"], "index": cur_idx})
         return await asyncio.to_thread(build_room_state, room_id, "", True)
@@ -1325,9 +1389,17 @@ def _submit_player_answer_sync(
         else:
             player_finished = True
 
-    return {
-        "response": {
+    if mode.is_synchronous:
+        # Chế độ đồng bộ: chỉ xác nhận đã ghi nhận đáp án, KHÔNG tiết lộ đúng/sai hay điểm trước lúc công bố.
+        response_payload: dict[str, Any] = {
             "ok": True,
+            "locked": True,
+            "responseMs": response_ms,
+        }
+    else:
+        response_payload = {
+            "ok": True,
+            "locked": True,
             "isCorrect": is_correct,
             "criteriaPassed": passed_c,
             "criteriaTotal": total_c,
@@ -1344,7 +1416,10 @@ def _submit_player_answer_sync(
             "nextQuestion": next_q,
             "playerFinished": player_finished,
             "modeSummary": mode_summary,
-        },
+        }
+
+    return {
+        "response": response_payload,
         "post": {"sync": mode.is_synchronous, "q_count": len(questions), "host_id": room["host_id"], "mode": room["mode"]},
     }
 

@@ -211,7 +211,6 @@ async def addin_info(request: Request):
     meta = _read_meta()
     out: dict[str, Any] = {
         "available": bool(meta),
-        "serverUrl": public_server_url(request),
         "downloadPath": "/api/addin/download",
         "githubConfigured": github_configured(),
         "lastSyncError": _state["last_sync_error"],

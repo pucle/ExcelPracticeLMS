@@ -127,50 +127,69 @@ public sealed class LiveSession : IDisposable
         await RunOnExcelAsync(() =>
         {
             dynamic app = ExcelDnaUtil.Application;
-            dynamic? prevWb = null;
-            try { prevWb = app.ActiveWorkbook; } catch { }
-            dynamic? wb = FindOpenWorkbook(app);
-            if (wb == null) wb = app.Workbooks.Open(WorkbookPath);
-            else wb.Activate();
-            if (!string.IsNullOrWhiteSpace(targetSheet))
-            {
-                bool activated = false;
-                try { wb.Worksheets[targetSheet].Activate(); activated = true; } catch { }
-                if (!activated && File.Exists(WorkbookPath + ".orig.xlsx"))
-                {
-                    dynamic? origWb = null;
-                    try
-                    {
-                        origWb = app.Workbooks.Open(WorkbookPath + ".orig.xlsx", ReadOnly: true);
-                        dynamic origSheet = origWb.Worksheets[targetSheet];
-                        origSheet.Copy(After: wb.Worksheets[wb.Worksheets.Count]);
-                        wb.Activate();
-                        wb.Worksheets[targetSheet].Activate();
-                    }
-                    catch { }
-                    finally
-                    {
-                        try { origWb?.Close(SaveChanges: false); } catch { }
-                    }
-                }
-            }
-            PaneHost.EnsureAttachedToActiveWindow();
+            bool prevUpdating = true;
+            bool prevAlerts = true;
+            try { prevUpdating = (bool)app.ScreenUpdating; } catch { }
+            try { prevAlerts = (bool)app.DisplayAlerts; } catch { }
             try
             {
-                if (prevWb != null && !object.ReferenceEquals(prevWb, wb))
+                try { app.ScreenUpdating = false; app.DisplayAlerts = false; } catch { }
+                dynamic? prevWb = null;
+                try { prevWb = app.ActiveWorkbook; } catch { }
+                dynamic? wb = FindOpenWorkbook(app);
+                if (wb == null) wb = app.Workbooks.Open(WorkbookPath);
+                else if (prevWb == null || !object.ReferenceEquals(prevWb, wb)) wb.Activate();
+
+                if (!string.IsNullOrWhiteSpace(targetSheet))
                 {
-                    string prevPath = "";
-                    int sheetCount = 0;
-                    try { prevPath = prevWb.Path ?? ""; sheetCount = (int)prevWb.Worksheets.Count; } catch { }
-                    if (string.IsNullOrEmpty(prevPath) && sheetCount <= 1)
+                    string curSheetName = "";
+                    try { curSheetName = (string)(wb.ActiveSheet?.Name ?? ""); } catch { }
+                    if (!string.Equals(curSheetName, targetSheet, StringComparison.OrdinalIgnoreCase))
                     {
-                        try { prevWb.Saved = true; } catch { }
-                        prevWb.Close(false);
-                        wb?.Activate();
+                        bool activated = false;
+                        try { wb.Worksheets[targetSheet].Activate(); activated = true; } catch { }
+                        if (!activated && File.Exists(WorkbookPath + ".orig.xlsx"))
+                        {
+                            dynamic? origWb = null;
+                            try
+                            {
+                                origWb = app.Workbooks.Open(WorkbookPath + ".orig.xlsx", ReadOnly: true);
+                                dynamic origSheet = origWb.Worksheets[targetSheet];
+                                origSheet.Copy(After: wb.Worksheets[wb.Worksheets.Count]);
+                                wb.Activate();
+                                wb.Worksheets[targetSheet].Activate();
+                            }
+                            catch { }
+                            finally
+                            {
+                                try { origWb?.Close(SaveChanges: false); } catch { }
+                            }
+                        }
                     }
                 }
+                PaneHost.EnsureAttachedToActiveWindow();
+                try
+                {
+                    if (prevWb != null && !object.ReferenceEquals(prevWb, wb))
+                    {
+                        string prevPath = "";
+                        int sheetCount = 0;
+                        try { prevPath = prevWb.Path ?? ""; sheetCount = (int)prevWb.Worksheets.Count; } catch { }
+                        if (string.IsNullOrEmpty(prevPath) && sheetCount <= 1)
+                        {
+                            try { prevWb.Saved = true; } catch { }
+                            prevWb.Close(false);
+                            wb?.Activate();
+                        }
+                    }
+                }
+                catch { }
             }
-            catch { }
+            finally
+            {
+                try { app.DisplayAlerts = prevAlerts; } catch { }
+                try { app.ScreenUpdating = prevUpdating; } catch { }
+            }
             return true;
         });
     }

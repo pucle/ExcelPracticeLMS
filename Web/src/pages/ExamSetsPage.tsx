@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiFetch } from '../api/client';
+import { API_BASE, apiFetch, getStoredToken } from '../api/client';
 import { EmptyState, Icon, PageHeader, useToast } from '../components/ui/ui';
 
 const SAMPLE_KAHOOT_CSV = [
@@ -57,6 +57,8 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
   const [pkgTitle, setPkgTitle] = useState('');
   const [pkgMode, setPkgMode] = useState('assignment');
   const [pkgDuration, setPkgDuration] = useState(30);
+  const [addinTemplates, setAddinTemplates] = useState<any[]>([]);
+  const [cloningTplId, setCloningTplId] = useState('');
 
   // Smart Builder state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -91,6 +93,40 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
   // Feedback goes to toasts instead of a banner that scrolls out of view.
   useEffect(() => { if (msg) { toast(msg); setMsg(''); } }, [msg]);
   useEffect(() => { if (err) { toast(err, 'err'); setErr(''); } }, [err]);
+
+  useEffect(() => {
+    apiFetch<any>('/api/lms/self/addin-templates')
+      .then((res) => setAddinTemplates(res?.sampleExams || []))
+      .catch(() => {});
+  }, []);
+
+  async function downloadAuthAsset(path: string, filename: string) {
+    try {
+      const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getStoredToken()}` } });
+      if (!res.ok) throw new Error('Không tải được file mẫu');
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    } catch (e: any) {
+      setErr(e.message || 'Lỗi tải file mẫu');
+    }
+  }
+
+  async function importBundledTemplate(tplId: string) {
+    setCloningTplId(tplId);
+    try {
+      const r = await apiFetch<any>(`/api/lms/self/addin-templates/${tplId}/clone`, { method: 'POST' });
+      setMsg(`Đã nhập bộ đề mẫu "${r.title}" (${r.questionCount} câu thực hành)`);
+      await load();
+      setBuilderOpen(false);
+    } catch (e: any) {
+      setErr(e.message || 'Không nhập được bộ đề mẫu');
+    } finally {
+      setCloningTplId('');
+    }
+  }
 
   async function load() {
     const [es, qs] = await Promise.all([apiFetch<any[]>('/api/lms/exam-sets'), apiFetch<any[]>('/api/lms/questions')]);
@@ -800,6 +836,60 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
               <button className="btn success" disabled={!pkgFile}>
                 Nhập đề &amp; Tạo bộ đề
               </button>
+
+              {addinTemplates.length > 0 && (
+                <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                  <div style={{ fontWeight: 800, marginBottom: 4 }}>Bộ đề Add-in mẫu có sẵn (3 đề · 23 câu chuẩn MOS)</div>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--muted)', margin: '0 0 10px' }}>
+                    Tải file <strong>.json</strong> để tham khảo/chỉnh sửa cấu trúc, tải <strong>.xlsx</strong> để chạy thử, hoặc bấm <strong>Nhập luôn</strong> để tạo bộ đề ngay.
+                  </p>
+                  <div style={{ display: 'grid', gap: 10 }}>
+                    {addinTemplates.map((tpl) => (
+                      <div key={tpl.id} style={{ padding: 10, border: '1px solid var(--border)', borderRadius: 10, background: 'var(--surface-2)' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{tpl.title}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--muted)', margin: '2px 0 8px' }}>
+                          {tpl.taskCount} câu thực hành · {tpl.durationMinutes} phút{tpl.description ? ` — ${tpl.description}` : ''}
+                        </div>
+                        <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                          <button
+                            type="button"
+                            className="btn sm ghost"
+                            onClick={() => downloadAuthAsset(`/api/lms/self/addin-templates/${tpl.id}/json`, `${tpl.id}.json`)}
+                          >
+                            ↓ Tải .json mẫu
+                          </button>
+                          {tpl.hasStarterXlsx && (
+                            <button
+                              type="button"
+                              className="btn sm ghost"
+                              onClick={() => downloadAuthAsset(`/api/lms/self/addin-templates/${tpl.id}/xlsx?kind=starter`, `${tpl.id}-file-de.xlsx`)}
+                            >
+                              ↓ File đề .xlsx
+                            </button>
+                          )}
+                          {tpl.hasAnswerXlsx && (
+                            <button
+                              type="button"
+                              className="btn sm ghost"
+                              onClick={() => downloadAuthAsset(`/api/lms/self/addin-templates/${tpl.id}/xlsx?kind=answer`, `${tpl.id}-dap-an.xlsx`)}
+                            >
+                              ↓ Đáp án .xlsx
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn sm"
+                            disabled={cloningTplId === tpl.id}
+                            onClick={() => importBundledTemplate(tpl.id)}
+                          >
+                            {cloningTplId === tpl.id ? 'Đang nhập…' : '+ Nhập luôn'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </form>
           )}
         </div>

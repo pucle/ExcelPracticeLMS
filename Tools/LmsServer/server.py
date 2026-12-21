@@ -101,7 +101,9 @@ def _flag_on(name: str, default: str = "true") -> bool:
 
 if _flag_on("ENABLE_LMS_V2", "true"):
     import lms_routes
+    import self_study_routes
     app.include_router(lms_routes.router)
+    app.include_router(self_study_routes.router)
 
 if _flag_on("ENABLE_LIVE_GAME", "true"):
     import live_routes
@@ -123,9 +125,9 @@ def need_admin(authorization):
 
 
 def need_student(authorization):
-    """Mở khi chưa cấu hình STUDENT_TOKENS. Khi đã cấu hình: chấp nhận token tĩnh HOẶC phiên đăng nhập LMS
-    (học viên chỉ cần nhập MSSV trong add-in, add-in tự lấy phiên, không phải dán token)."""
-    if not STUDENT_TOKENS:
+    """Yêu cầu phiên đăng nhập JWT (hoặc STUDENT_TOKENS / ADMIN_TOKEN).
+    Chỉ mở ẩn danh khi đặt rõ ALLOW_ANON_LEGACY=true (môi trường thử nghiệm cục bộ)."""
+    if os.environ.get("ALLOW_ANON_LEGACY", "").strip().lower() == "true" and not STUDENT_TOKENS:
         return
     tok = (authorization or "").removeprefix("Bearer ").strip()
     if tok in STUDENT_TOKENS or (ADMIN_TOKEN and tok == ADMIN_TOKEN):
@@ -136,7 +138,7 @@ def need_student(authorization):
             return
         except HTTPException:
             pass
-    raise HTTPException(401, "Cần đăng nhập: nhập MSSV trong add-in để lấy phiên làm bài")
+    raise HTTPException(401, "Cần đăng nhập để thực hiện thao tác này")
 
 
 def regrade(zip_path):

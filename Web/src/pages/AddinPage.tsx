@@ -94,7 +94,7 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
               <li>Mở <b>Excel</b>, thấy thẻ <b>Practice</b>. Vào phòng bằng mã PIN giáo viên đưa.</li>
             </ol>
             <div className="dl-note">
-              Gói đã được gắn sẵn địa chỉ máy chủ của lớp (<span className="code">{info.serverUrl}</span>), không cần nhập gì thêm.
+              Gói cài đặt đã được cấu hình sẵn kết nối tới hệ thống lớp học, bạn không cần nhập thêm thông tin máy chủ.
             </div>
           </>
         ) : info ? (

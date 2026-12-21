@@ -1,0 +1,830 @@
+{
+  "id": "practice-live-mau-2-do-tim-logic",
+  "title": "Đề 2 - Hàm dò tìm và logic",
+  "durationMinutes": 20,
+  "i18n": {
+    "vi": {
+      "title": "Đề 2 - Hàm dò tìm và logic"
+    }
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Sample 2 - Lookup and logical functions",
+      "overview": "Eight tasks on VLOOKUP, XLOOKUP, INDEX+MATCH, IF, nested IF, AND, IFERROR and COUNTIF.",
+      "i18n": {
+        "vi": {
+          "title": "Đề 2 - Hàm dò tìm và logic",
+          "overview": "Tám câu về VLOOKUP, XLOOKUP, INDEX+MATCH, IF, IF lồng, AND, IFERROR và COUNTIF."
+        }
+      },
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Cau01_VLOOKUP",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaSP",
+                    "TenSP",
+                    "DonGia",
+                    "",
+                    "MaCanTim",
+                    "GiaTraVe"
+                  ],
+                  [
+                    "SP01",
+                    "But bi",
+                    5000,
+                    "",
+                    "SP03",
+                    ""
+                  ],
+                  [
+                    "SP02",
+                    "Vo 200T",
+                    18000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP03",
+                    "Cap hoc",
+                    150000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP04",
+                    "Thuoc ke",
+                    3500,
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau02_XLOOKUP",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaSP",
+                    "TenSP",
+                    "DonGia",
+                    "",
+                    "MaCanTim",
+                    "TenTraVe"
+                  ],
+                  [
+                    "SP01",
+                    "But bi",
+                    5000,
+                    "",
+                    "SP02",
+                    ""
+                  ],
+                  [
+                    "SP02",
+                    "Vo 200T",
+                    18000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP03",
+                    "Cap hoc",
+                    150000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP04",
+                    "Thuoc ke",
+                    3500,
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau03_INDEXMATCH",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaSP",
+                    "TenSP",
+                    "DonGia",
+                    "",
+                    "MaCanTim",
+                    "GiaTraVe"
+                  ],
+                  [
+                    "SP01",
+                    "But bi",
+                    5000,
+                    "",
+                    "SP04",
+                    ""
+                  ],
+                  [
+                    "SP02",
+                    "Vo 200T",
+                    18000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP03",
+                    "Cap hoc",
+                    150000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP04",
+                    "Thuoc ke",
+                    3500,
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau04_IF",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "Diem",
+                    "KetQua"
+                  ],
+                  [
+                    "An",
+                    7,
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    4,
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    5.5,
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau05_IFlong",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "Diem",
+                    "XepLoai"
+                  ],
+                  [
+                    "An",
+                    9.0,
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    7.2,
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    5.5,
+                    ""
+                  ],
+                  [
+                    "Dung",
+                    3.0,
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau06_AND",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "HoTen",
+                    "Toan",
+                    "Van",
+                    "KetQua"
+                  ],
+                  [
+                    "An",
+                    7,
+                    6,
+                    ""
+                  ],
+                  [
+                    "Binh",
+                    8,
+                    4,
+                    ""
+                  ],
+                  [
+                    "Chi",
+                    4,
+                    9,
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau07_IFERROR",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "MaSP",
+                    "TenSP",
+                    "DonGia",
+                    "",
+                    "MaCanTim",
+                    "KetQua"
+                  ],
+                  [
+                    "SP01",
+                    "But bi",
+                    5000,
+                    "",
+                    "SP99",
+                    ""
+                  ],
+                  [
+                    "SP02",
+                    "Vo 200T",
+                    18000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP03",
+                    "Cap hoc",
+                    150000,
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "SP04",
+                    "Thuoc ke",
+                    3500,
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          },
+          {
+            "name": "Cau08_COUNTIF",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "TenCongTy",
+                    "",
+                    "",
+                    "",
+                    "SoCongTyBatDauBangA"
+                  ],
+                  [
+                    "An Phat",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Anh Duong",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Binh Minh",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Cong Danh",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "An Khang",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Bao An",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Dai Phat",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Ao Dai",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "columnWidths": {
+              "A": 16,
+              "B": 14,
+              "C": 14,
+              "D": 12,
+              "E": 16,
+              "F": 16
+            }
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p1t1",
+          "text": "On sheet Cau01_VLOOKUP, in **F2** use **VLOOKUP** to return the DonGia (3rd column) of the code in E2 from table A2:C5, exact match.",
+          "solution": "=VLOOKUP(E2,A2:C5,3,FALSE)",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "Tham số thứ 4 của VLOOKUP quyết định tìm chính xác hay gần đúng."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau01_VLOOKUP, tại ô **F2** dùng **VLOOKUP** tra DonGia (cột thứ 3) của mã ở E2 trong bảng A2:C5, tìm chính xác.",
+              "solution": "=VLOOKUP(E2,A2:C5,3,FALSE)",
+              "hints": [
+                "Tham số thứ 4 của VLOOKUP quyết định tìm chính xác hay gần đúng.",
+                "=VLOOKUP(E2,A2:C5,3,FALSE)"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau01_VLOOKUP",
+              "cell": "F2",
+              "accept": [
+                "VLOOKUP("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau01_VLOOKUP",
+              "cell": "F2",
+              "expected": "150000",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "text": "On sheet Cau02_XLOOKUP, in **F2** use **XLOOKUP** to find the TenSP (B2:B5) matching the code in E2 within MaSP (A2:A5).",
+          "solution": "=XLOOKUP(E2,A2:A5,B2:B5)",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "XLOOKUP(giá trị tìm, cột tìm, cột trả về)."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau02_XLOOKUP, tại ô **F2** dùng **XLOOKUP** tìm TenSP (B2:B5) ứng với mã ở E2 trong cột MaSP (A2:A5).",
+              "solution": "=XLOOKUP(E2,A2:A5,B2:B5)",
+              "hints": [
+                "XLOOKUP(giá trị tìm, cột tìm, cột trả về).",
+                "=XLOOKUP(E2,A2:A5,B2:B5)"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau02_XLOOKUP",
+              "cell": "F2",
+              "accept": [
+                "XLOOKUP("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau02_XLOOKUP",
+              "cell": "F2",
+              "expected": "Vo 200T",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "text": "On sheet Cau03_INDEXMATCH, in **F2** combine **INDEX** and **MATCH** to return DonGia (C2:C5) for the code in E2 (look in A2:A5, exact match).",
+          "solution": "=INDEX(C2:C5,MATCH(E2,A2:A5,0))",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "MATCH trả về vị trí, INDEX lấy giá trị tại vị trí đó."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau03_INDEXMATCH, tại ô **F2** kết hợp **INDEX** và **MATCH** để lấy DonGia (C2:C5) của mã ở E2 (tìm trong A2:A5, khớp chính xác).",
+              "solution": "=INDEX(C2:C5,MATCH(E2,A2:A5,0))",
+              "hints": [
+                "MATCH trả về vị trí, INDEX lấy giá trị tại vị trí đó.",
+                "=INDEX(C2:C5,MATCH(E2,A2:A5,0))"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau03_INDEXMATCH",
+              "cell": "F2",
+              "accept": [
+                "INDEX(",
+                "MATCH("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau03_INDEXMATCH",
+              "cell": "F2",
+              "expected": "3500",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "text": "On sheet Cau04_IF, in **C2** use **IF**: if Diem (B2) is 5 or more return \"Dat\", otherwise \"Khong dat\". Fill down to C4.",
+          "solution": "=IF(B2>=5,\"Dat\",\"Khong dat\")",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "IF(điều kiện, nếu đúng, nếu sai)."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau04_IF, tại **C2** dùng **IF**: nếu Diem (B2) từ 5 trở lên thì \"Dat\", ngược lại \"Khong dat\". Kéo xuống C4.",
+              "solution": "=IF(B2>=5,\"Dat\",\"Khong dat\")",
+              "hints": [
+                "IF(điều kiện, nếu đúng, nếu sai).",
+                "=IF(B2>=5,\"Dat\",\"Khong dat\")"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau04_IF",
+              "cell": "C2",
+              "accept": [
+                "IF("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau04_IF",
+              "cell": "C2",
+              "expected": "Dat",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau04_IF",
+              "cell": "C3",
+              "expected": "Khong dat",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau04_IF",
+              "cell": "C4",
+              "expected": "Dat",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "text": "On sheet Cau05_IFlong, in **C2** grade B2 with nested IF: 8+ \"Gioi\", 6.5+ \"Kha\", 5+ \"Trung binh\", else \"Yeu\". Fill down to C5.",
+          "solution": "=IF(B2>=8,\"Gioi\",IF(B2>=6.5,\"Kha\",IF(B2>=5,\"Trung binh\",\"Yeu\")))",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "Kiểm tra từ ngưỡng cao xuống thấp."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau05_IFlong, tại **C2** xếp loại theo Diem (B2) bằng IF lồng nhau: từ 8 là \"Gioi\", từ 6.5 là \"Kha\", từ 5 là \"Trung binh\", còn lại \"Yeu\". Kéo xuống C5.",
+              "solution": "=IF(B2>=8,\"Gioi\",IF(B2>=6.5,\"Kha\",IF(B2>=5,\"Trung binh\",\"Yeu\")))",
+              "hints": [
+                "Kiểm tra từ ngưỡng cao xuống thấp.",
+                "IF(B2>=8,\"Gioi\", IF(B2>=6.5,\"Kha\", ...))"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau05_IFlong",
+              "cell": "C2",
+              "accept": [
+                "IF(",
+                "IF("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_IFlong",
+              "cell": "C2",
+              "expected": "Gioi",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_IFlong",
+              "cell": "C3",
+              "expected": "Kha",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_IFlong",
+              "cell": "C4",
+              "expected": "Trung binh",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau05_IFlong",
+              "cell": "C5",
+              "expected": "Yeu",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t6",
+          "text": "On sheet Cau06_AND, in **D2** use **IF** with **AND**: if both Toan (B2) and Van (C2) are 5 or more return \"Dau\", else \"Rot\". Fill down to D4.",
+          "solution": "=IF(AND(B2>=5,C2>=5),\"Dau\",\"Rot\")",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "AND trả về TRUE khi mọi điều kiện đúng."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau06_AND, tại **D2** dùng **IF** kết hợp **AND**: nếu cả Toan (B2) và Van (C2) đều từ 5 trở lên thì \"Dau\", ngược lại \"Rot\". Kéo xuống D4.",
+              "solution": "=IF(AND(B2>=5,C2>=5),\"Dau\",\"Rot\")",
+              "hints": [
+                "AND trả về TRUE khi mọi điều kiện đúng.",
+                "=IF(AND(B2>=5,C2>=5),\"Dau\",\"Rot\")"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau06_AND",
+              "cell": "D2",
+              "accept": [
+                "IF(",
+                "AND("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_AND",
+              "cell": "D2",
+              "expected": "Dau",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_AND",
+              "cell": "D3",
+              "expected": "Rot",
+              "tolerance": 0.01,
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau06_AND",
+              "cell": "D4",
+              "expected": "Rot",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t7",
+          "text": "On sheet Cau07_IFERROR, the code in E2 is not in the table. In **F2** wrap a VLOOKUP (3rd column of A2:C5, exact) in **IFERROR** so errors show \"Khong co\".",
+          "solution": "=IFERROR(VLOOKUP(E2,A2:C5,3,FALSE),\"Khong co\")",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "IFERROR(giá trị, giá trị nếu lỗi)."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau07_IFERROR, mã cần tìm ở E2 không có trong bảng. Tại **F2** dùng **IFERROR** bọc VLOOKUP (tra cột 3 của bảng A2:C5, chính xác) để khi lỗi hiện \"Khong co\".",
+              "solution": "=IFERROR(VLOOKUP(E2,A2:C5,3,FALSE),\"Khong co\")",
+              "hints": [
+                "IFERROR(giá trị, giá trị nếu lỗi).",
+                "=IFERROR(VLOOKUP(E2,A2:C5,3,FALSE),\"Khong co\")"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau07_IFERROR",
+              "cell": "F2",
+              "accept": [
+                "IFERROR(",
+                "VLOOKUP("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau07_IFERROR",
+              "cell": "F2",
+              "expected": "Khong co",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t8",
+          "text": "On sheet Cau08_COUNTIF, in **E2** use **COUNTIF** with a wildcard to count companies in A2:A9 whose name **starts with A**.",
+          "solution": "=COUNTIF(A2:A9,\"A*\")",
+          "objective": "MO-200 | Look up and reference data; use logical functions",
+          "hints": [
+            "Dấu * thay cho nhiều ký tự bất kỳ."
+          ],
+          "i18n": {
+            "vi": {
+              "text": "Trên sheet Cau08_COUNTIF, tại **E2** dùng **COUNTIF** với ký tự đại diện đếm số công ty có TenCongTy (A2:A9) **bắt đầu bằng chữ A**.",
+              "solution": "=COUNTIF(A2:A9,\"A*\")",
+              "hints": [
+                "Dấu * thay cho nhiều ký tự bất kỳ.",
+                "=COUNTIF(A2:A9,\"A*\")"
+              ]
+            }
+          },
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Cau08_COUNTIF",
+              "cell": "E2",
+              "accept": [
+                "COUNTIF(",
+                "\"A*\""
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Cau08_COUNTIF",
+              "cell": "E2",
+              "expected": "4",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

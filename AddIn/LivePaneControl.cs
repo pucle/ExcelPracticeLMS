@@ -526,10 +526,10 @@ public sealed class LivePaneControl : UserControl
         formFlow.Controls.Add(_joinError);
         formCard.Controls.Add(formFlow);
 
-        // Link ẩn chỉnh server URL (tự lấy từ code, chỉ mở khi cần)
+        // Link ẩn chỉnh cấu hình nâng cao (không lộ địa chỉ máy chủ ra giao diện)
         var srvToggle = new LinkLabel
         {
-            Text = "Cài đặt máy chủ (tự động: " + resolvedUrl + ")",
+            Text = "Cài đặt nâng cao",
             AutoSize = true,
             LinkColor = StageSoft,
             Font = new Font("Segoe UI", 8f),
@@ -852,7 +852,15 @@ public sealed class LivePaneControl : UserControl
                 if (data.TryGetProperty("reveal", out var rev))
                     st.Reveal = JsonSerializer.Deserialize<LiveReveal>(rev.GetRawText(), ExamJson.Read);
                 if (data.TryGetProperty("leaderboard", out var lb))
+                {
                     st.Leaderboard = JsonSerializer.Deserialize<List<LivePlayer>>(lb.GetRawText(), ExamJson.Read) ?? st.Leaderboard;
+                    st.Me = st.Leaderboard.FirstOrDefault(p => p.Id == _live.PlayerId) ?? st.Me;
+                }
+                if (data.TryGetProperty("myAnswer", out var ma))
+                {
+                    st.MyAnswer = JsonSerializer.Deserialize<LiveAnswerResult>(ma.GetRawText(), ExamJson.Read);
+                    _myAnswerIndex = st.CurrentIndex;
+                }
                 break;
             case "leaderboard_update":
                 if (data.TryGetProperty("leaderboard", out var lb2))
@@ -966,36 +974,42 @@ public sealed class LivePaneControl : UserControl
         {
             var a = myAns;
             _scoreDecayBar.Locked = true;
-            _feedbackLabel.ForeColor = a.IsCorrect ? KahootGreen : Color.FromArgb(0xD9, 0x2B, 0x4B);
-            var criteria = q?.QType == "excel_task" ? $" ({a.CriteriaPassed}/{a.CriteriaTotal} tiêu chí)" : "";
-            var over = a.Overtook ? $" · Vượt lên #{a.Rank}!" : "";
-            var lines = new List<string>
+            if (st.Status == "question" && st.IsSynchronous)
             {
-                $"{(a.IsCorrect ? "✓ Chính xác!" : a.CriteriaPassed > 0 ? "~ Đạt một phần" : "✕ Chưa đạt")}{criteria}   +{a.PointsAwarded} điểm" +
-                (a.StreakBonus > 0 ? $" (+{a.StreakBonus} streak)" : "") + over
-            };
-            // Per-criterion result is shown right after submitting (not only when the host reveals the question).
-            if (a.CriteriaDetails.Count > 0)
-            {
-                foreach (var chk in a.CriteriaDetails)
-                    lines.Add($"  {(chk.Passed ? "✓" : "✕")} {chk.Message}");
+                // Chế độ đồng bộ: chỉ hiển thị trạng thái đã khóa bài, chưa công bố đúng/sai cho đến khi hết câu.
+                _feedbackLabel.ForeColor = KahootPurple;
+                _feedbackLabel.Text = $"✓ Đã khóa bài nộp ({st.AnsweredCount}/{Math.Max(1, st.PlayerCount)} người đã nộp).\n⏳ Đang chờ các bạn khác hoặc giáo viên công bố kết quả…";
             }
-            else if (q?.QType == "excel_task" && !a.IsCorrect)
+            else
             {
-                lines.Add("  Máy chấm không trả về chi tiết. Kiểm tra lại đúng sheet và đúng ô theo đề.");
+                _feedbackLabel.ForeColor = a.IsCorrect ? KahootGreen : Color.FromArgb(0xD9, 0x2B, 0x4B);
+                var criteria = q?.QType == "excel_task" ? $" ({a.CriteriaPassed}/{a.CriteriaTotal} tiêu chí)" : "";
+                var over = a.Overtook ? $" · Vượt lên #{a.Rank}!" : "";
+                var lines = new List<string>
+                {
+                    $"{(a.IsCorrect ? "✓ Chính xác!" : a.CriteriaPassed > 0 ? "~ Đạt một phần" : "✕ Chưa đạt")}{criteria}   +{a.PointsAwarded} điểm" +
+                    (a.StreakBonus > 0 ? $" (+{a.StreakBonus} streak)" : "") + over
+                };
+                if (a.CriteriaDetails.Count > 0)
+                {
+                    foreach (var chk in a.CriteriaDetails)
+                        lines.Add($"  {(chk.Passed ? "✓" : "✕")} {chk.Message}");
+                }
+                else if (q?.QType == "excel_task" && !a.IsCorrect)
+                {
+                    lines.Add("  Kiểm tra lại đúng sheet và đúng ô theo yêu cầu đề bài.");
+                }
+                if (st.Status == "reveal" && st.Reveal != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(st.Reveal.ExpectedFormula))
+                        lines.Add($"[*] Đáp án mẫu: {st.Reveal.ExpectedFormula}");
+                    if (!string.IsNullOrWhiteSpace(st.Reveal.Explanation))
+                        lines.Add($"[!] Giải thích: {st.Reveal.Explanation}");
+                    if (st.Reveal.FastestPlayer != null)
+                        lines.Add($">> Nhanh nhất: {st.Reveal.FastestPlayer.Nickname} ({st.Reveal.FastestPlayer.ResponseMs / 1000.0:0.00}s) · Tỉ lệ đúng: {st.Reveal.CorrectRate}%");
+                }
+                _feedbackLabel.Text = string.Join("\n", lines);
             }
-            if (st.Status == "question")
-                lines.Add("⏳ Đã nộp. Chờ cả phòng nộp xong hoặc giáo viên kết thúc câu hỏi.");
-            if (st.Status == "reveal" && st.Reveal != null)
-            {
-                if (!string.IsNullOrWhiteSpace(st.Reveal.ExpectedFormula))
-                    lines.Add($"[*] Đáp án mẫu: {st.Reveal.ExpectedFormula}");
-                if (!string.IsNullOrWhiteSpace(st.Reveal.Explanation))
-                    lines.Add($"[!] Giải thích: {st.Reveal.Explanation}");
-                if (st.Reveal.FastestPlayer != null)
-                    lines.Add($">> Nhanh nhất: {st.Reveal.FastestPlayer.Nickname} ({st.Reveal.FastestPlayer.ResponseMs / 1000.0:0.00}s) · Tỉ lệ đúng: {st.Reveal.CorrectRate}%");
-            }
-            _feedbackLabel.Text = string.Join("\n", lines);
         }
         else if (_submitting)
         {
@@ -1025,6 +1039,11 @@ public sealed class LivePaneControl : UserControl
             _feedbackLabel.Text = "";
         }
 
+        // Đảm bảo khi chuyển từ chưa nộp -> đã nộp, nút task được cập nhật trạng thái khóa ngay lập tức
+        if (q != null && myAns != null && st.Status == "question")
+        {
+            DisableInputs();
+        }
         if (st.Status == "reveal") RenderLeaderboard(st.Leaderboard);
         else _board.SetRows(new List<KLeaderboard.Row>());
     }
@@ -1205,7 +1224,23 @@ public sealed class LivePaneControl : UserControl
                 try { await _live.EnsureWorkbookOpenAsync(q.Payload.Sheet); }
                 catch (Exception ex) { _feedbackLabel.Text = ex.Message; }
             };
-            var submitBtn = new KButton { Width = w, Height = 54, EdgeDepth = 5, Text = _pendingRetrySnapshot != null ? "Gửi lại bài thực hành" : "Nộp bài thực hành (Chấm Server)", BackColor = KahootGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Enabled = !locked };
+            string taskBtnText = locked
+                ? $"✓ Đã nộp Task {q.Index + 1} (Đã khóa)"
+                : _pendingRetrySnapshot != null
+                    ? $"Gửi lại Task {q.Index + 1}"
+                    : $"Nộp Task {q.Index + 1}";
+            var submitBtn = new KButton
+            {
+                Width = w,
+                Height = 50,
+                EdgeDepth = locked ? 2 : 5,
+                Text = taskBtnText,
+                BackColor = locked ? Color.FromArgb(0x64, 0x74, 0x8B) : KahootGreen,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                Enabled = !locked
+            };
             submitBtn.FlatAppearance.BorderSize = 0;
             submitBtn.Click += async (s, e) => await SubmitPracticalAsync(q.Index, submitBtn);
             _inputsHost.Controls.AddRange(new Control[] { sheetInfo, focusBtn, submitBtn });

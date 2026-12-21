@@ -6,9 +6,20 @@ const MODE_LABEL: Record<string, string> = { exam: 'Thi', practice: 'Luyện t�
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
-export function StudentPortalPage({ user, onOpenAddin }: { user: UserInfo; onOpenAddin?: () => void }) {
+export function StudentPortalPage({
+  user,
+  onOpenAddin,
+  onOpenSelfStudy,
+  onJoinPin,
+}: {
+  user: UserInfo;
+  onOpenAddin?: () => void;
+  onOpenSelfStudy?: () => void;
+  onJoinPin?: (pin: string) => void;
+}) {
   const [data, setData] = useState<any | null>(null);
   const [err, setErr] = useState('');
+  const [quickPin, setQuickPin] = useState('');
 
   useEffect(() => {
     const p = new URLSearchParams({ studentCode: user.studentCode || user.username });
@@ -35,6 +46,43 @@ export function StudentPortalPage({ user, onOpenAddin }: { user: UserInfo; onOpe
       </div>
 
       {err && <div className="alert err" role="alert">{err}</div>}
+
+      <section aria-label="Hành động chính" className="hero-actions">
+        <div className="hero-action-card primary">
+          <h3>Làm tiếp &amp; Luyện tập</h3>
+          <p>{pending > 0 ? `Bạn còn ${pending} bài được giao chưa làm.` : 'Tất cả bài giao đã xong — tiếp tục luyện tập thêm!'}</p>
+          <div className="row">
+            {onOpenSelfStudy && <button className="btn sm" onClick={onOpenSelfStudy}>Luyện tập &amp; Làm lại câu sai</button>}
+          </div>
+        </div>
+        <div className="hero-action-card">
+          <h3>Tự tạo đề mới</h3>
+          <p>Tạo bộ đề riêng (trắc nghiệm, sắp xếp, thực hành Excel) hoặc dùng 3 đề Add-in mẫu.</p>
+          <div>
+            {onOpenSelfStudy && <button className="btn sm" onClick={onOpenSelfStudy}><Icon name="plus" size={15} /> Tạo đề ngay</button>}
+          </div>
+        </div>
+        <div className="hero-action-card">
+          <h3>Vào phòng bằng PIN</h3>
+          <p>Nhập mã PIN 6 số giáo viên chiếu để tham gia đấu trường Live.</p>
+          <form
+            className="pin-inline"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onJoinPin?.(quickPin.replace(/\D/g, '').slice(0, 6));
+            }}
+          >
+            <input
+              value={quickPin}
+              onChange={(e) => setQuickPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              aria-label="Mã PIN 6 số"
+              maxLength={6}
+            />
+            <button className="btn sm" type="submit">Vào</button>
+          </form>
+        </div>
+      </section>
 
       {onOpenAddin && (
         <div className="alert ok" style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -82,11 +130,15 @@ export function StudentPortalPage({ user, onOpenAddin }: { user: UserInfo; onOpe
                   <div className="task-score">
                     {a.myScore != null ? <><b>{a.myScore}</b><small>/1000</small></> : <span className="muted">—</span>}
                   </div>
-                  <a
+                  <button
+                    type="button"
                     className="btn sm"
-                    href={`excelpractice://open?package=${encodeURIComponent(`${API_BASE}/api/assignments/${a.id}/package`)}&token=${encodeURIComponent(getStoredToken())}`}
+                    onClick={() => {
+                      const pkgUrl = `${API_BASE || window.location.origin}/api/assignments/${a.id}/package`;
+                      window.location.href = `excelpractice://open?package=${encodeURIComponent(pkgUrl)}&token=${encodeURIComponent(getStoredToken())}`;
+                    }}
                     aria-label={`Mở bài ${a.title} trong Excel Add-in`}
-                  >Mở bằng Add-in</a>
+                  >Mở bằng Add-in</button>
                 </li>
               );
             })}

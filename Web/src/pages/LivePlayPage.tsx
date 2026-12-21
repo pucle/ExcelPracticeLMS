@@ -92,6 +92,30 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
 
   useEffect(() => {
     if (!roomId || !playerToken) return;
+    // Khôi phục ngay trạng thái phòng qua REST khi reload trang (không cần chờ WS mở xong)
+    apiFetch<any>(`/api/live/rooms/${roomId}/state`, {
+      headers: { Authorization: `Bearer ${playerToken}` },
+    })
+      .then((d) => {
+        setState(d);
+        setHostOnline(d.hostOnline !== false);
+        if (d.me?.rank) prevRankRef.current = d.me.rank;
+        if (d.currentIndex !== lastQIdxRef.current) {
+          lastQIdxRef.current = d.currentIndex;
+          resetQuestionInputs(d.question);
+        }
+        if (d.myAnswer) {
+          setMyAnswer(d.myAnswer);
+          setHasSubmitted(true);
+        }
+      })
+      .catch(() => {
+        // Nếu phòng không còn tồn tại / token hết hạn sẽ được xử lý khi WS đóng hoặc người dùng thoát
+      });
+  }, [roomId, playerToken]);
+
+  useEffect(() => {
+    if (!roomId || !playerToken) return;
     const client = new LiveWsClient(
       roomId,
       playerToken,
@@ -188,8 +212,10 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
           setPrevRank(oldRank);
           const myRow = (env.data.leaderboard || []).find((r: any) => r.id === playerId);
           if (myRow?.rank) prevRankRef.current = myRow.rank;
-          if (myAnswer) {
-            if (myAnswer.isCorrect) {
+          const graded = env.data.myAnswer || null;
+          if (graded) {
+            setMyAnswer(graded);
+            if (graded.isCorrect) {
               if ((myRow?.streak || 0) >= 2) playStreak();
               else playCorrect();
               if (oldRank > 0 && myRow?.rank > 0 && myRow.rank < oldRank) playRankUp();
@@ -205,6 +231,7 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
                   paused: false,
                   reveal: env.data.reveal,
                   leaderboard: env.data.leaderboard,
+                  myAnswer: graded || s.myAnswer,
                   me: myRow || s.me,
                   modeSummary: env.data.modeSummary ?? s.modeSummary,
                 }
