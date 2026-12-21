@@ -12,7 +12,77 @@ $dest = Join-Path $env:LOCALAPPDATA "ExcelPractice\App"
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item "$src\*" $dest -Recurse -Force
 Get-ChildItem $dest -Recurse -File | Unblock-File
-$xll = (Join-Path $dest "ExcelPractice.xll")
+
+# --- Tu dong nhan dien Excel 32-bit hay 64-bit de nap dung file .xll (tranh loi mo file ra chu 'MZ... This program cannot be run in DOS mode') ---
+function Get-ExcelBitness {
+    # 1. Kiem tra PE header cua excel.exe (chinh xac 100%)
+    $candidates = @()
+    foreach ($rp in @(
+        "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\excel.exe",
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\excel.exe",
+        "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\excel.exe"
+    )) {
+        try {
+            $p = (Get-ItemProperty $rp -ErrorAction SilentlyContinue).'(default)'
+            if ($p -and (Test-Path $p)) { $candidates += $p }
+        } catch { }
+    }
+    $candidates += @(
+        "$env:ProgramFiles\Microsoft Office\root\Office16\EXCEL.EXE",
+        "${env:ProgramFiles(x86)}\Microsoft Office\root\Office16\EXCEL.EXE",
+        "$env:ProgramFiles\Microsoft Office\Office16\EXCEL.EXE",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office16\EXCEL.EXE"
+    )
+    foreach ($exe in ($candidates | Select-Object -Unique)) {
+        if (-not $exe -or -not (Test-Path $exe)) { continue }
+        try {
+            $fs = [IO.File]::OpenRead($exe)
+            $br = New-Object IO.BinaryReader($fs)
+            $fs.Position = 0x3C
+            $peOffset = $br.ReadInt32()
+            $fs.Position = $peOffset + 4
+            $machine = $br.ReadUInt16()
+            $br.Close(); $fs.Close()
+            if ($machine -eq 0x8664) { return "x64" }
+            if ($machine -eq 0x014C) { return "x86" }
+        } catch { }
+    }
+    # 2. Fallback: Registry Office Bitness
+    foreach ($rk in @(
+        "HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration",
+        "HKLM:\SOFTWARE\Microsoft\Office\16.0\Outlook",
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Office\16.0\Outlook"
+    )) {
+        try {
+            $b = (Get-ItemProperty $rk -ErrorAction SilentlyContinue).Platform
+            if (-not $b) { $b = (Get-ItemProperty $rk -ErrorAction SilentlyContinue).Bitness }
+            if ($b -match '64') { return "x64" }
+            if ($b -match '86|32') { return "x86" }
+        } catch { }
+    }
+    return "x64"
+}
+
+$excelBits = Get-ExcelBitness
+$xll64 = Join-Path $dest "ExcelPractice64.xll"
+$xll32 = Join-Path $dest "ExcelPractice32.xll"
+$xll = Join-Path $dest "ExcelPractice.xll"
+if ($excelBits -eq "x86" -and (Test-Path $xll32)) {
+    Copy-Item $xll32 $xll -Force
+    Write-Host "Phat hien Excel 32-bit -> chon add-in 32-bit." -ForegroundColor Cyan
+} elseif (Test-Path $xll64) {
+    Copy-Item $xll64 $xll -Force
+    Write-Host "Phat hien Excel 64-bit -> chon add-in 64-bit." -ForegroundColor Cyan
+}
+Unblock-File $xll -ErrorAction SilentlyContinue
+
+# Kiem tra .NET 8 Desktop Runtime khop bitness Excel
+$dotnetDir = if ($excelBits -eq "x86") { "${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App" } else { "$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App" }
+$hasNet8 = (Test-Path $dotnetDir) -and (@(Get-ChildItem $dotnetDir -Directory -Filter "8.*" -ErrorAction SilentlyContinue).Count -gt 0)
+if (-not $hasNet8) {
+    Write-Host "LUU Y: May chua co .NET 8 Desktop Runtime ($excelBits). Neu Excel mo file ra ky tu la, hay cai .NET 8 Desktop Runtime ($excelBits) tai https://dotnet.microsoft.com/download/dotnet/8.0" -ForegroundColor Yellow
+}
+
 $launcher = (Join-Path $dest "launcher.ps1")
 
 # thư mục đề: Excel Practice đọc đề ở thư mục Exams cạnh file .xll

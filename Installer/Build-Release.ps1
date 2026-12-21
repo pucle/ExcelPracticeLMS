@@ -68,7 +68,15 @@ New-Item -ItemType Directory -Force $app | Out-Null
 $xll = Find-AddInXll $root $out $buildStarted
 if ($xll.Packed) {
     Copy-Item $xll.Path (Join-Path $app "ExcelPractice.xll")
-    Write-Host "Dung file add-in dong goi: $($xll.Path)"
+    Copy-Item $xll.Path (Join-Path $app "ExcelPractice64.xll")
+    # Kem them ban 32-bit (*AddIn-packed.xll) de Install-ExcelPractice.ps1 tu chon dung ban cho Excel 32-bit/64-bit
+    $xll32 = Get-ChildItem $xll.Dir -Filter "*AddIn-packed.xll" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "*AddIn64*" } | Select-Object -First 1
+    if ($xll32) {
+        Copy-Item $xll32.FullName (Join-Path $app "ExcelPractice32.xll")
+        Write-Host "Dung ca 2 ban dong goi: 64-bit + 32-bit ($($xll32.Name))"
+    } else {
+        Write-Host "Dung file add-in dong goi 64-bit: $($xll.Path)"
+    }
 } else {
     # Khong co ban "packed": chep ca thu muc build (xll + dna + dll) va doi ten CA BA file xll/dna/deps.json cung ten goc
     Write-Host "Khong co ban dong goi, dung ban roi: $($xll.Path)" -ForegroundColor Yellow
