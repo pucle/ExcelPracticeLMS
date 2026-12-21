@@ -3,9 +3,16 @@ namespace ExamEngine;
 /// <summary>Đường dẫn dùng chung giữa đề, session và checker.</summary>
 public static class ExamPaths
 {
+    /// <summary>Thư mục mặc định (Documents\ExcelPracticeFiles) nếu người dùng không chọn thư mục khác.</summary>
+    public static string DefaultFilesDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ExcelPracticeFiles");
+
+    /// <summary>Thư mục do người dùng chọn để lưu file CSV/dữ liệu đính kèm (null = dùng mặc định).</summary>
+    public static string? CustomFilesDir { get; set; }
+
     /// <summary>Thư mục chứa tệp đính kèm của đề (vd Accessories.csv) và nơi người thi lưu file xuất ra.</summary>
     public static string FilesDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ExcelPracticeFiles");
+        string.IsNullOrWhiteSpace(CustomFilesDir) ? DefaultFilesDir : CustomFilesDir!;
 
     /// <summary>Đổi đường dẫn trong đề thành đường dẫn thật: hỗ trợ {files}, biến môi trường; đường dẫn tương đối tính từ FilesDir.</summary>
     public static string Resolve(string path)

@@ -101,7 +101,30 @@ public class Session
             _openPath[i] = NewPath(i);
             CreateWorkbookFile(i, _openPath[i]);
         }
-        foreach (var pr in exam.Projects) ExamPaths.WriteFiles(pr.Files);   // tệp đính kèm (vd Accessories.csv) vào thư mục ExcelPracticeFiles
+        // Nếu đề có tệp CSV/TXT đính kèm, cho phép người dùng chọn thư mục lưu thay vì ép lưu vào Documents
+        var hasCsvData = exam.Projects.Any(pr => (pr.Files ?? Enumerable.Empty<FileSpec>()).Any(f =>
+            !string.IsNullOrWhiteSpace(f.Name) &&
+            (f.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase) ||
+             f.Name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ||
+             f.Name.EndsWith(".tsv", StringComparison.OrdinalIgnoreCase))));
+        if (hasCsvData)
+        {
+            Directory.CreateDirectory(ExamPaths.DefaultFilesDir);
+            using var fb = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Chọn thư mục lưu file dữ liệu (.csv / .txt) của đề thi.\n(Bấm Cancel để dùng mặc định: Documents\\ExcelPracticeFiles)",
+                SelectedPath = ExamPaths.FilesDir,
+                UseDescriptionForTitle = true,
+            };
+            ExamPaths.CustomFilesDir = fb.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(fb.SelectedPath)
+                ? fb.SelectedPath
+                : null;
+        }
+        else
+        {
+            ExamPaths.CustomFilesDir = null;
+        }
+        foreach (var pr in exam.Projects) ExamPaths.WriteFiles(pr.Files);   // tệp đính kèm (vd Accessories.csv) vào thư mục đã chọn (hoặc mặc định)
         EndTime = assignment ? DateTime.Now.AddYears(5) : DateTime.Now.AddMinutes(exam.DurationMinutes);   // bài tập không giới hạn thời gian
         ProjectIndex = 0;
         App.Workbooks.Open(_openPath[0]);
