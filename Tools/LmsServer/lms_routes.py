@@ -622,11 +622,17 @@ def import_exam_questions(req: ImportExamQuestionsRequest, user: dict = Depends(
                 "hints": task.get("hints") or [],
                 "examId": exam_id,
                 "projectId": pid,
+                "projectTitle": str(proj.get("title") or ""),
+                "projectOverview": str(proj.get("overview") or ""),
                 "taskId": tid,
                 "sheet": target_sheet,
             }
             if proj.get("workbook"):
                 payload["workbookSpec"] = proj["workbook"]
+            if isinstance(proj.get("files"), list) and proj["files"]:
+                payload["projectFiles"] = proj["files"]
+            if isinstance(proj.get("i18n"), dict) and proj["i18n"]:
+                payload["projectI18n"] = proj["i18n"]
             db.execute(
                 "INSERT INTO questions(id, owner_id, title, q_type, question_kind, topic_tag, difficulty, points, payload_json, grader_spec_json, template_key, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
@@ -938,11 +944,17 @@ def _parse_json_questions(data: Any, default_points: int = 1000) -> tuple[str, l
                     "hints": task.get("hints") or [],
                     "examId": exam_id,
                     "projectId": pid,
+                    "projectTitle": str(proj.get("title") or ""),
+                    "projectOverview": str(proj.get("overview") or ""),
                     "taskId": tid,
                     "sheet": target_sheet,
                 }
                 if proj.get("workbook"):
                     payload["workbookSpec"] = proj["workbook"]
+                if isinstance(proj.get("files"), list) and proj["files"]:
+                    payload["projectFiles"] = proj["files"]
+                if isinstance(proj.get("i18n"), dict) and proj["i18n"]:
+                    payload["projectI18n"] = proj["i18n"]
                 out.append(
                     {
                         "title": title[:180],
@@ -1326,13 +1338,18 @@ def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Requ
         source_project_id = str(payload.get("projectId") or row["id"])
         project_key = f"{payload.get('examId', '')}:{source_project_id}"
         if project_key not in projects:
-            projects[project_key] = {
+            proj_obj: dict[str, Any] = {
                 "id": f"p{len(projects) + 1}",
                 "title": str(payload.get("projectTitle") or row["topic_tag"] or title),
-                "overview": "",
+                "overview": str(payload.get("projectOverview") or ""),
                 "workbook": workbook,
                 "tasks": [],
             }
+            if isinstance(payload.get("projectFiles"), list) and payload["projectFiles"]:
+                proj_obj["files"] = payload["projectFiles"]
+            if isinstance(payload.get("projectI18n"), dict) and payload["projectI18n"]:
+                proj_obj["i18n"] = payload["projectI18n"]
+            projects[project_key] = proj_obj
         project = projects[project_key]
         if project["workbook"] != workbook:
             raise HTTPException(400, "Các câu thuộc cùng project có workbook mẫu không đồng nhất")
