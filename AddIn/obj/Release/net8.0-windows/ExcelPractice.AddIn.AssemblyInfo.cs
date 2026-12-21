@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExcelPractice.AddIn")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9b17c8c265ceea5edb857c19e2840d6b1bcd6492")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+741e9fe97df7773a177853f955d2b3543e327bfc")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExcelPractice.AddIn")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExcelPractice.AddIn")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
