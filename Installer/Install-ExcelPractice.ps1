@@ -76,11 +76,76 @@ if ($excelBits -eq "x86" -and (Test-Path $xll32)) {
 }
 Unblock-File $xll -ErrorAction SilentlyContinue
 
-# Kiem tra .NET 8 Desktop Runtime khop bitness Excel
-$dotnetDir = if ($excelBits -eq "x86") { "${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App" } else { "$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App" }
-$hasNet8 = (Test-Path $dotnetDir) -and (@(Get-ChildItem $dotnetDir -Directory -Filter "8.*" -ErrorAction SilentlyContinue).Count -gt 0)
-if (-not $hasNet8) {
-    Write-Host "LUU Y: May chua co .NET 8 Desktop Runtime ($excelBits). Neu Excel mo file ra ky tu la, hay cai .NET 8 Desktop Runtime ($excelBits) tai https://dotnet.microsoft.com/download/dotnet/8.0" -ForegroundColor Yellow
+# --- Kiem tra & TU DONG CAI .NET 8 Desktop Runtime khop bitness Excel (x64 / x86) ---
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+
+function Test-Net8DesktopRuntime([string]$Bits) {
+    $dirs = if ($Bits -eq "x86") {
+        @("${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+    } else {
+        @("$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+    }
+    foreach ($d in $dirs) {
+        if ((Test-Path $d) -and (@(Get-ChildItem $d -Directory -Filter "8.*" -ErrorAction SilentlyContinue).Count -gt 0)) {
+            return $true
+        }
+    }
+    return $false
+}
+
+function Install-Net8DesktopRuntime([string]$Bits) {
+    Write-Host "May chua co .NET 8 Desktop Runtime ($Bits). Dang tu dong tai va cai dat..." -ForegroundColor Yellow
+
+    # Cach 1: dung winget (co san tren Windows 10/11)
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+        try {
+            Write-Host "  [1/2] Dang cai qua winget (co the mat 1-2 phut)..." -ForegroundColor Cyan
+            $p = Start-Process -FilePath $winget.Source -ArgumentList @(
+                "install", "Microsoft.DotNet.DesktopRuntime.8",
+                "--architecture", $Bits,
+                "--accept-package-agreements", "--accept-source-agreements",
+                "--silent"
+            ) -Wait -PassThru -NoNewWindow
+            if ($p.ExitCode -eq 0 -or (Test-Net8DesktopRuntime $Bits)) {
+                Write-Host "  Da cai xong .NET 8 Desktop Runtime ($Bits)!" -ForegroundColor Green
+                return $true
+            }
+        } catch { }
+    }
+
+    # Cach 2: tai bo cai chinh thuc tu Microsoft release metadata
+    try {
+        Write-Host "  [2/2] Dang tai bo cai chinh thuc tu Microsoft (.NET 8 Desktop Runtime $Bits)..." -ForegroundColor Cyan
+        $meta = Invoke-RestMethod -Uri "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/8.0/releases.json" -TimeoutSec 30
+        $latest = $meta.releases | Select-Object -First 1
+        $rid = if ($Bits -eq "x86") { "win-x86" } else { "win-x64" }
+        $fileObj = $latest.'windowsdesktop'.files | Where-Object { $_.rid -eq $rid -and $_.name -like "*.exe" } | Select-Object -First 1
+        if ($fileObj -and $fileObj.url) {
+            $tmpExe = Join-Path $env:TEMP ("windowsdesktop-runtime-8-" + $rid + ".exe")
+            Invoke-WebRequest -Uri $fileObj.url -OutFile $tmpExe -UseBasicParsing -TimeoutSec 120
+            Write-Host "  Dang chay trinh cai dat .NET 8 Desktop Runtime (vui long bam Yes neu Windows hoi UAC)..." -ForegroundColor Cyan
+            $p2 = Start-Process -FilePath $tmpExe -ArgumentList @("/install", "/passive", "/norestart") -Wait -PassThru
+            Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+            if ($p2.ExitCode -eq 0 -or $p2.ExitCode -eq 3010 -or (Test-Net8DesktopRuntime $Bits)) {
+                Write-Host "  Da cai xong .NET 8 Desktop Runtime ($Bits)!" -ForegroundColor Green
+                return $true
+            }
+        }
+    } catch {
+        Write-Host "  Khong the tu dong tai bo cai: $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+
+    Write-Host "KHONG THE TU DONG CAI .NET 8 Desktop Runtime ($Bits)." -ForegroundColor Red
+    Write-Host "Trinh duyet se mo trang tai chinh thuc cua Microsoft: hay tai '.NET Desktop Runtime 8.0 - Windows $Bits' va cai dat, sau do mo lai Excel." -ForegroundColor Yellow
+    try { Start-Process "https://dotnet.microsoft.com/en-us/download/dotnet/8.0" } catch { }
+    return $false
+}
+
+if (-not (Test-Net8DesktopRuntime $excelBits)) {
+    [void](Install-Net8DesktopRuntime $excelBits)
+} else {
+    Write-Host "Da co san .NET 8 Desktop Runtime ($excelBits)." -ForegroundColor Green
 }
 
 $launcher = (Join-Path $dest "launcher.ps1")
@@ -104,6 +169,21 @@ foreach ($ver in "16.0", "15.0", "14.0") {
     New-ItemProperty $tl "Path" -Value ($dest + "\") -PropertyType String -Force | Out-Null
     New-ItemProperty $tl "AllowSubFolders" -Value 1 -PropertyType DWord -Force | Out-Null
     New-ItemProperty $tl "Description" -Value "Excel Practice" -PropertyType String -Force | Out-Null
+    # Go ExcelPractice khoi DisabledItems neu lan mo truoc bi loi (do thieu .NET 8) khien Excel tu khoa add-in
+    $dis = "HKCU:\Software\Microsoft\Office\$ver\Excel\Resiliency\DisabledItems"
+    if (Test-Path $dis) {
+        try {
+            $dProps = (Get-ItemProperty $dis).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' }
+            foreach ($dp in $dProps) {
+                if ($dp.Value -is [byte[]]) {
+                    $txt = [Text.Encoding]::Unicode.GetString($dp.Value)
+                    if ($txt -like "*ExcelPractice*") {
+                        Remove-ItemProperty -Path $dis -Name $dp.Name -ErrorAction SilentlyContinue
+                    }
+                }
+            }
+        } catch { }
+    }
     $registered = $true
 }
 if (-not $registered) { Write-Host "Không tìm thấy khoá cấu hình Excel (hãy mở Excel một lần rồi chạy lại)." -ForegroundColor Yellow }
