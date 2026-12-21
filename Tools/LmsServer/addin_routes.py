@@ -206,8 +206,8 @@ def _personalized(request: Request) -> tuple[bytes, dict[str, Any], str]:
 
 
 @router.get("/api/addin/info")
-async def addin_info(request: Request):
-    await _maybe_sync()
+async def addin_info(request: Request, refresh: bool = False):
+    await _maybe_sync(force=refresh)
     meta = _read_meta()
     out: dict[str, Any] = {
         "available": bool(meta),

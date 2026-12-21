@@ -57,9 +57,20 @@ if (-not $KeepBuildCache) {
     }
 }
 
+# Doc phien ban chuan SemVer tu file VERSION (vd: 1.2.0 -> 1.2.0.<run_number>)
+$baseVer = "1.2.0"
+$verFile = Join-Path $root "VERSION"
+if (Test-Path $verFile) {
+    $rawVer = (Get-Content $verFile -Raw).Trim()
+    if ($rawVer -match '^\d+\.\d+\.\d+$') { $baseVer = $rawVer }
+}
+$buildNum = if ($env:GITHUB_RUN_NUMBER -and $env:GITHUB_RUN_NUMBER -match '^\d+$') { $env:GITHUB_RUN_NUMBER } else { "0" }
+$ver = "$baseVer.$buildNum"
+Write-Host "Phien ban build: v$ver" -ForegroundColor Cyan
+
 $buildStarted = (Get-Date).AddSeconds(-5)
-Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\ExcelPractice.AddIn.csproj", "-c", "Release", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
-Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\ExcelPractice.Cli.csproj", "-c", "Release", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
+Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\ExcelPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
+Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\ExcelPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
 
 Write-Host "3/4 Gom gói học viên..."
 $stu = Join-Path $out "ExcelPractice-Student"
@@ -98,10 +109,9 @@ if (-not $Base) {
     Set-Content -Path (Join-Path $app "lms-server.txt") -Value $ServerUrl -Encoding UTF8
     Write-Host "Da nhung dia chi may chu vao goi: $ServerUrl"
 }
-# Phien ban goi (LMS hien thi cho hoc vien, de biet dang tai ban nao)
-$ver = (Get-Date).ToString("yyyy.MM.dd.HHmm")
-if ($env:GITHUB_SHA) { $ver += "+" + $env:GITHUB_SHA.Substring(0, 7) }
+# Ghi phien ban vao CA thu muc cai dat va thu muc app (de add-in doc duoc phien ban hien tai khi kiem tra cap nhat)
 Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
+Set-Content -Path (Join-Path $app "version.txt") -Value $ver -Encoding ASCII
 
 Write-Host "4/4 Nén..."
 $zipName = if ($Base) { "ExcelPractice-Student-base.zip" } else { "ExcelPractice-Student.zip" }

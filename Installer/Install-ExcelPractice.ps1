@@ -3,10 +3,21 @@
    - đăng ký để Excel tự nạp add-in mỗi lần mở + thêm thư mục vào Trusted Locations (không hỏi cảnh báo)
    - gắn đuôi .expractice và liên kết excelpractice:// : bấm đúp gói bài tập hoặc bấm nút "Làm bài" trên LMS là mở Excel và vào làm bài
    Chạy lại bất cứ lúc nào để cập nhật. #>
+param([switch]$Quiet)
 $ErrorActionPreference = "Stop"
 $src = Join-Path $PSScriptRoot "app"
 if (-not (Test-Path $src)) { throw "Không thấy thư mục 'app' cạnh file cài đặt." }
-if (Get-Process excel -ErrorAction SilentlyContinue) { Write-Host "Hãy đóng Excel trước khi cài (đang mở)." -ForegroundColor Yellow; Read-Host "Đóng Excel xong bấm Enter"; }
+if (Get-Process excel -ErrorAction SilentlyContinue) {
+    if ($Quiet) {
+        for ($i = 0; $i -lt 20; $i++) {
+            if (-not (Get-Process excel -ErrorAction SilentlyContinue)) { break }
+            Start-Sleep -Milliseconds 500
+        }
+    } else {
+        Write-Host "Hãy đóng Excel trước khi cài (đang mở)." -ForegroundColor Yellow
+        Read-Host "Đóng Excel xong bấm Enter"
+    }
+}
 
 $dest = Join-Path $env:LOCALAPPDATA "ExcelPractice\App"
 New-Item -ItemType Directory -Force $dest | Out-Null
@@ -216,8 +227,12 @@ if (-not $url) {
     if (Test-Path $appFile) { $url = Normalize-ServerUrl (Get-Content $appFile -Raw) }
 }
 if (-not $url -or $url -match '://(localhost|127\.)') {
-    $url = Normalize-ServerUrl (Read-Host "Nhap dia chi may chu (giao vien cung cap), vi du https://ten-dich-vu.onrender.com")
+    if (-not $Quiet) {
+        $url = Normalize-ServerUrl (Read-Host "Nhap dia chi may chu (giao vien cung cap), vi du https://ten-dich-vu.onrender.com")
+    }
 }
+$verSrc = Join-Path $PSScriptRoot "version.txt"
+if (Test-Path $verSrc) { Copy-Item $verSrc (Join-Path $dest "version.txt") -Force }
 if ($url) {
     # add-in doc file lms-server.txt canh file .xll; dia chi cu/sai trong settings.json se tu bi bo qua khi mo add-in
     Set-Content -Path (Join-Path $dest "lms-server.txt") -Value $url -Encoding UTF8

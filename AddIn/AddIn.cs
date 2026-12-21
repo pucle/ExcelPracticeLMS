@@ -16,6 +16,7 @@ public class PracticeRibbon : ExcelRibbon
         <button id='btnStart' label='Bắt đầu bài thi' size='large' onAction='OnStart'/>
         <button id='btnPane'  label='Hiện/ẩn khung đề' size='large' onAction='OnTogglePane'/>
         <button id='btnLive'  label='Thi đấu (PIN)' size='large' onAction='OnLive'/>
+        <button id='btnUpdate' label='Cập nhật' size='large' onAction='OnUpdate'/>
       </group>
     </tab>
   </tabs></ribbon>
@@ -24,6 +25,7 @@ public class PracticeRibbon : ExcelRibbon
     public void OnStart(IRibbonControl c) => PaneHost.Show();
     public void OnTogglePane(IRibbonControl c) => PaneHost.Toggle();
     public void OnLive(IRibbonControl c) => PaneHost.ShowLive();
+    public void OnUpdate(IRibbonControl c) => Updater.CheckAndUpdate();
 }
 
 static class PaneHost
