@@ -59,6 +59,16 @@ export function ClassAssignmentsPanel({ classId, className }: { classId: string;
     } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(''); }
   }
 
+  async function revoke(a: ClassAssignment) {
+    if (!window.confirm(`Thu hồi bài “${a.title}” khỏi lớp ${className}?\nHọc viên sẽ không còn thấy bài này nữa (điểm đã nộp trước đó vẫn được lưu).`)) return;
+    setBusy(a.id);
+    try {
+      await apiFetch(`/api/lms/classes/${classId}/assignments/${a.id}`, { method: 'DELETE' });
+      toast(`Đã thu hồi “${a.title}” khỏi ${className}.`);
+      await load();
+    } catch (e: any) { toast(e.message, 'err'); } finally { setBusy(''); }
+  }
+
   if (!examSets || !assignments) return <div className="pad"><Skeleton h={24} /><div style={{ height: 12 }} /><Skeleton h={44} /><div style={{ height: 8 }} /><Skeleton h={44} /></div>;
 
   return (
@@ -94,10 +104,21 @@ export function ClassAssignmentsPanel({ classId, className }: { classId: string;
         <EmptyState icon="file" title="Lớp chưa có bài giao" hint="Chọn một bộ đề ở trên để giao bài đầu tiên." />
       ) : (
         <div className="table-wrap">
-          <table><thead><tr><th>Bài giao</th><th>Hạn nộp</th><th>Lượt làm</th></tr></thead>
+          <table><thead><tr><th>Bài giao</th><th>Hạn nộp</th><th>Lượt làm</th><th style={{ width: 120 }}></th></tr></thead>
             <tbody>{assignments.map((a) => <tr key={a.id}>
               <td><b>{a.title}</b><div className="muted small code">{a.id}</div></td>
               <td>{fmt(a.due_at)}</td><td>{a.max_attempts ? a.max_attempts : 'Không giới hạn'}</td>
+              <td style={{ textAlign: 'right' }}>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
+                  disabled={Boolean(busy)}
+                  onClick={() => revoke(a)}
+                >
+                  {busy === a.id ? 'Đang thu hồi…' : 'Thu hồi'}
+                </button>
+              </td>
             </tr>)}</tbody>
           </table>
         </div>

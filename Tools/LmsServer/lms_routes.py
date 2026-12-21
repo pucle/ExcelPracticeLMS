@@ -1298,6 +1298,31 @@ def list_class_assignments(class_id: str, user: dict = Depends(require_teacher))
     return rows
 
 
+@router.delete("/classes/{class_id}/assignments/{assignment_id}")
+def revoke_class_assignment(class_id: str, assignment_id: str, user: dict = Depends(require_teacher)):
+    """Thu hồi một bài đã giao khỏi lớp (học viên không còn thấy bài này; dữ liệu điểm đã nộp vẫn được giữ)."""
+    db = get_db()
+    _require_class_access(db, class_id, user)
+    cfg = db.fetchone(
+        "SELECT * FROM assignment_configs WHERE assignment_id = ? AND class_id = ?",
+        (assignment_id, class_id),
+    )
+    if not cfg:
+        raise HTTPException(404, "Không tìm thấy bài giao này trong lớp")
+    if user["role"] != "admin" and cfg["owner_id"] != user["id"]:
+        raise HTTPException(403, "Chỉ giáo viên giao bài hoặc quản trị viên mới được thu hồi")
+    db.execute("DELETE FROM assignment_configs WHERE assignment_id = ? AND class_id = ?", (assignment_id, class_id))
+    db.execute("DELETE FROM assignments WHERE id = ?", (assignment_id,))
+    db.commit()
+    try:
+        storage = get_storage(_data_dir())
+        if hasattr(storage, "delete"):
+            storage.delete(f"packages/{assignment_id}.expractice")
+    except Exception:
+        pass
+    return {"ok": True, "revoked": assignment_id}
+
+
 @router.post("/classes/{class_id}/assignments")
 def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Request, user: dict = Depends(require_teacher)):
     """Package an existing Excel-practice exam set for Add-in and assign it to one class."""
