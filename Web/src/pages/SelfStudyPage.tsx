@@ -1023,7 +1023,12 @@ export function SelfStudyPage({
         }
       />
 
-      {err && <div className="alert err">{err}</div>}
+      {err && (
+        <div className="alert err" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span>{err}</span>
+          <button className="btn sm" onClick={() => { setErr(''); setSets(null); setTemplates(null); loadAll(); }}>Thử lại</button>
+        </div>
+      )}
 
       {mixOpen && (
         <section className="card" style={{ marginBottom: 14 }}>
@@ -1077,9 +1082,9 @@ export function SelfStudyPage({
               <h2>Bộ đề của bạn</h2>
               <span className="muted small">{sets ? `${sets.length} bộ đề` : ''}</span>
             </div>
-            {sets === null ? (
+            {sets === null && !err ? (
               <div className="pad"><Skeleton h={64} /></div>
-            ) : sets.length === 0 ? (
+            ) : !sets || sets.length === 0 ? (
               <EmptyState
                 icon="file"
                 title="Bạn chưa có bộ đề nào"
@@ -1120,8 +1125,10 @@ export function SelfStudyPage({
               <h2>Thư viện đề Add-in mẫu (Excel Practice Live)</h2>
               <span className="muted small">3 đề · 23 câu thực hành chuẩn MOS</span>
             </div>
-            {!templates ? (
+            {!templates && !err ? (
               <div className="pad"><Skeleton h={64} /></div>
+            ) : !templates ? (
+              <EmptyState icon="alert" title="Chưa tải được thư viện mẫu" hint="Hãy bấm 'Thử lại' sau khi máy chủ hoàn tất cập nhật." />
             ) : (
               <ul className="task-list">
                 {templates.sampleExams.map((t) => (

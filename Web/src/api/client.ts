@@ -51,6 +51,9 @@ function sanitizeErrorText(raw: unknown, status: number): string {
   }
   if (typeof raw === 'string') {
     const t = raw.trim();
+    if (/^not found$/i.test(t)) {
+      return 'Tính năng này đang được cập nhật trên máy chủ. Vui lòng đợi máy chủ hoàn tất khởi động lại (2–4 phút) rồi bấm Thử lại.';
+    }
     const looksTechnical =
       !t ||
       t.length > 260 ||
