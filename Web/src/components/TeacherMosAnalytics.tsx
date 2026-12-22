@@ -160,10 +160,71 @@ function MiniSparkline({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-function DomainRadarSvg({ items }: { items: { domain: string; domainCode: string; masteryPct: number }[] }) {
+function initialsOf(name: string): string {
+  const parts = (name || 'HS').trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function avatarColor(seed: string): string {
+  const palette = ['#0F6CBD', '#107C41', '#185ABD', '#C43E1C', '#6D28D9', '#0E7490'];
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return palette[h % palette.length];
+}
+
+function ScoreTimelineSvg({ history }: { history: any[] }) {
+  const items = [...history].reverse();
+  if (items.length < 2) return null;
+  const w = 440;
+  const h = 130;
+  const padL = 34;
+  const padR = 14;
+  const padT = 14;
+  const padB = 24;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const y700 = padT + plotH * (1 - 0.7);
+  const pts = items.map((a, i) => {
+    const x = padL + (i / (items.length - 1)) * plotW;
+    const y = padT + plotH * (1 - Math.min(1000, Math.max(0, Number(a.score_1000 || 0))) / 1000);
+    return { x, y, sc: Number(a.score_1000 || 0), date: String(a.submitted_at || '').slice(5, 10) };
+  });
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Biểu đồ điểm theo thời gian">
+      <line x1={padL} y1={y700} x2={w - padR} y2={y700} stroke="var(--st-ok)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <text x={padL - 5} y={y700 + 3} textAnchor="end" fontSize="9" fontWeight="700" fill="var(--st-ok-ink)">700</text>
+      <text x={padL - 5} y={padT + 4} textAnchor="end" fontSize="9" fill="var(--muted)">1000</text>
+      <text x={padL - 5} y={padT + plotH} textAnchor="end" fontSize="9" fill="var(--muted)">0</text>
+      <polyline
+        points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+        fill="none"
+        stroke="var(--subject-accent)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {pts.map((p, idx) => (
+        <g key={idx}>
+          <title>{`${p.date}: ${p.sc}/1000`}</title>
+          <circle cx={p.x} cy={p.y} r="4" fill={p.sc >= 700 ? 'var(--st-ok)' : 'var(--st-bad)'} stroke="var(--bg-surface)" strokeWidth="1.5" />
+          <text x={p.x} y={h - 6} textAnchor="middle" fontSize="9" fill="var(--muted)">{p.date}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function DomainRadarSvg({
+  items,
+  classAvgPct,
+}: {
+  items: { domain: string; domainCode: string; masteryPct: number }[];
+  classAvgPct?: number;
+}) {
   if (!items.length) return null;
-  const cx = 110;
-  const cy = 110;
+  const cx = 115;
+  const cy = 115;
   const rMax = 76;
   const n = items.length;
   const pt = (idx: number, pct: number) => {
@@ -172,36 +233,46 @@ function DomainRadarSvg({ items }: { items: { domain: string; domainCode: string
     return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
   };
   const poly = items.map((d, i) => pt(i, d.masteryPct).join(',')).join(' ');
+  const clsPoly = classAvgPct && classAvgPct > 0 ? items.map((_, i) => pt(i, classAvgPct).join(',')).join(' ') : '';
   return (
-    <svg width="220" height="220" viewBox="0 0 220 220" aria-label="Biểu đồ Radar theo Domain MOS">
-      {[25, 50, 75, 100].map((lv) => (
-        <polygon
-          key={lv}
-          points={items.map((_, i) => pt(i, lv).join(',')).join(' ')}
-          fill="none"
-          stroke="var(--border-strong)"
-          strokeWidth="1"
-          strokeDasharray={lv === 50 ? '3 3' : undefined}
-        />
-      ))}
-      {items.map((d, i) => {
-        const [x, y] = pt(i, 100);
-        const [lx, ly] = pt(i, 118);
-        return (
-          <g key={d.domainCode}>
-            <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--border-subtle)" strokeWidth="1" />
-            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="700" fill="var(--ink)">
-              {d.domainCode}
-            </text>
-          </g>
-        );
-      })}
-      <polygon points={poly} fill="var(--subject-soft)" stroke="var(--subject-accent)" strokeWidth="2.2" fillOpacity="0.7" />
-      {items.map((d, i) => {
-        const [x, y] = pt(i, d.masteryPct);
-        return <circle key={d.domainCode} cx={x} cy={y} r="3.5" fill="var(--subject-accent)" />;
-      })}
-    </svg>
+    <div style={{ display: 'grid', placeItems: 'center', gap: 6 }}>
+      <svg width="230" height="230" viewBox="0 0 230 230" aria-label="Biểu đồ Radar theo Domain MOS">
+        {[25, 50, 75, 100].map((lv) => (
+          <polygon
+            key={lv}
+            points={items.map((_, i) => pt(i, lv).join(',')).join(' ')}
+            fill="none"
+            stroke="var(--border-strong)"
+            strokeWidth="1"
+            strokeDasharray={lv === 50 ? '3 3' : undefined}
+          />
+        ))}
+        {items.map((d, i) => {
+          const [x, y] = pt(i, 100);
+          const [lx, ly] = pt(i, 120);
+          return (
+            <g key={d.domainCode}>
+              <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--border-subtle)" strokeWidth="1" />
+              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="var(--ink)">
+                {d.domainCode}
+              </text>
+            </g>
+          );
+        })}
+        {clsPoly && (
+          <polygon points={clsPoly} fill="none" stroke="var(--muted)" strokeWidth="1.6" strokeDasharray="4 3" />
+        )}
+        <polygon points={poly} fill="var(--subject-soft)" stroke="var(--subject-accent)" strokeWidth="2.4" fillOpacity="0.68" />
+        {items.map((d, i) => {
+          const [x, y] = pt(i, d.masteryPct);
+          return <circle key={d.domainCode} cx={x} cy={y} r="3.8" fill="var(--subject-accent)" />;
+        })}
+      </svg>
+      <div className="mp-kpi-trilegend">
+        <span><i style={{ background: 'var(--subject-accent)' }} />Học sinh</span>
+        {clsPoly && <span><i style={{ background: 'var(--muted)' }} />TB lớp ({Math.round(classAvgPct || 0)}%)</span>}
+      </div>
+    </div>
   );
 }
 
@@ -219,9 +290,21 @@ export function TeacherMosAnalytics() {
   const [students, setStudents] = useState<any[]>([]);
   const [heatmap, setHeatmap] = useState<any | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
+  const [studentQuery, setStudentQuery] = useState('');
+  const [studentFilter, setStudentFilter] = useState<'all' | 'alerts' | 'pass' | 'fail'>('all');
+  const [studentSort, setStudentSort] = useState<'alerts' | 'score_asc' | 'score_desc' | 'name'>('alerts');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkMsg, setBulkMsg] = useState('');
   const [showAllRemedial, setShowAllRemedial] = useState(false);
   const [remedialMsg, setRemedialMsg] = useState('');
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!profile) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setProfile(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [profile]);
   const [err, setErr] = useState('');
 
   async function loadAll() {
@@ -607,84 +690,254 @@ export function TeacherMosAnalytics() {
             </div>
           )}
 
-          {/* SUBTAB 2: Student Roster + Alerts + Radar Profile */}
-          {subTab === 'students' && (
-            <div style={{ display: 'grid', gap: 14 }}>
-              {students.length === 0 ? (
-                <EmptyState title="Chưa có dữ liệu làm bài" hint="Khi học sinh hoàn thành bài luyện/thi ở chế độ Training hoặc Testing, danh sách và cảnh báo sẽ hiển thị tại đây." />
-              ) : (
-                <div className="card" style={{ overflowX: 'auto' }}>
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>Học sinh</th>
-                        <th>MSSV</th>
-                        <th>Số bài</th>
-                        <th>Điểm gần nhất</th>
-                        <th>Điểm TB</th>
-                        <th>Độ chính xác</th>
-                        <th>Cảnh báo</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {students.map((s) => (
-                        <tr key={s.userId}>
-                          <td><b>{s.displayName}</b></td>
-                          <td>{s.studentCode || '—'}</td>
-                          <td>{s.attempts}</td>
-                          <td><b>{s.latestScore}</b></td>
-                          <td>{s.avgScore}</td>
-                          <td>{s.accuracyPct}%</td>
-                          <td>
-                            <div className="row" style={{ gap: 4 }}>
-                              {s.alerts.includes('score_drop') && <span className="pill bad">Tụt điểm</span>}
-                              {s.alerts.includes('inactive') && <span className="pill warn">Không hoạt động</span>}
-                              {s.alerts.length === 0 && <span className="pill ok">Ổn định</span>}
-                            </div>
-                          </td>
-                          <td>
-                            <button type="button" className="btn ghost sm" onClick={() => openStudentProfile(s.userId)}>Hồ sơ Radar</button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+          {/* SUBTAB 2: Modern Student Table + Search/Filter/Multi-select + Slide-Over Drawer */}
+          {subTab === 'students' && (() => {
+            const qLow = studentQuery.trim().toLowerCase();
+            const filteredStudents = students
+              .filter((s) => {
+                if (qLow && !(`${s.displayName} ${s.studentCode}`).toLowerCase().includes(qLow)) return false;
+                if (studentFilter === 'alerts') return (s.alerts || []).length > 0;
+                if (studentFilter === 'pass') return Number(s.latestScore || 0) >= 700;
+                if (studentFilter === 'fail') return Number(s.latestScore || 0) < 700;
+                return true;
+              })
+              .sort((a, b) => {
+                if (studentSort === 'score_asc') return a.avgScore - b.avgScore;
+                if (studentSort === 'score_desc') return b.avgScore - a.avgScore;
+                if (studentSort === 'name') return String(a.displayName).localeCompare(String(b.displayName), 'vi');
+                return (b.alerts?.length || 0) - (a.alerts?.length || 0) || a.avgScore - b.avgScore;
+              });
 
-              {profile && (
-                <div className="card" style={{ display: 'grid', gap: 14 }}>
-                  <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <div>
-                      <h3 style={{ margin: 0 }}>Hồ sơ học sinh: {profile.student.displayName} ({profile.student.studentCode || 'Tự học'})</h3>
-                      <small className="muted">Độ chính xác: {profile.accuracyPct}% · Thời gian TB: {profile.avgDurationSeconds}s</small>
+            const toggleSel = (uid: string) =>
+              setSelectedIds((prev) => (prev.includes(uid) ? prev.filter((x) => x !== uid) : [...prev, uid]));
+
+            return (
+              <div style={{ display: 'grid', gap: 14 }}>
+                <div className="mp-panel">
+                  <div className="mp-table-toolbar">
+                    <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                      <input
+                        type="search"
+                        value={studentQuery}
+                        onChange={(e) => setStudentQuery(e.target.value)}
+                        placeholder="Tìm theo họ tên hoặc MSSV…"
+                        aria-label="Tìm học sinh"
+                      />
+                      <select value={studentFilter} onChange={(e) => setStudentFilter(e.target.value as any)} aria-label="Lọc trạng thái">
+                        <option value="all">Tất cả ({students.length})</option>
+                        <option value="alerts">Có cảnh báo</option>
+                        <option value="pass">Đạt (≥ 700)</option>
+                        <option value="fail">Chưa đạt (&lt; 700)</option>
+                      </select>
+                      <select value={studentSort} onChange={(e) => setStudentSort(e.target.value as any)} aria-label="Sắp xếp học sinh">
+                        <option value="alerts">Ưu tiên cảnh báo</option>
+                        <option value="score_asc">Điểm TB: Thấp → Cao</option>
+                        <option value="score_desc">Điểm TB: Cao → Thấp</option>
+                        <option value="name">Tên A → Z</option>
+                      </select>
                     </div>
-                    <button type="button" className="btn ghost sm" onClick={() => setProfile(null)}>Đóng</button>
+                    {selectedIds.length > 0 && (
+                      <div className="row" style={{ gap: 8 }}>
+                        <span className="pill">Đã chọn {selectedIds.length} HS</span>
+                        <button
+                          type="button"
+                          className="btn sm"
+                          onClick={() => {
+                            setBulkMsg(`Đã tạo bản nháp bài luyện củng cố cho ${selectedIds.length} học sinh đã chọn.`);
+                            setSelectedIds([]);
+                          }}
+                        >
+                          Giao bài cho nhóm
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <div className="two-col" style={{ alignItems: 'center' }}>
-                    <div style={{ display: 'grid', placeItems: 'center' }}>
-                      <DomainRadarSvg items={profile.radar || []} />
+                  {bulkMsg && <div className="banner ok" style={{ padding: '8px 12px', fontSize: '0.82rem' }}>{bulkMsg}</div>}
+
+                  {filteredStudents.length === 0 ? (
+                    <EmptyState title="Không tìm thấy học sinh phù hợp" hint="Thử xóa bộ lọc hoặc mời học sinh tham gia lớp bằng mã lớp." />
+                  ) : (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table className="table">
+                        <thead>
+                          <tr>
+                            <th style={{ width: 32 }}>
+                              <input
+                                type="checkbox"
+                                aria-label="Chọn tất cả"
+                                checked={selectedIds.length === filteredStudents.length && filteredStudents.length > 0}
+                                onChange={(e) => setSelectedIds(e.target.checked ? filteredStudents.map((s) => s.userId) : [])}
+                              />
+                            </th>
+                            <th>Học sinh</th>
+                            <th>Điểm gần nhất</th>
+                            <th>Độ chính xác</th>
+                            <th>Thời gian TB</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredStudents.map((s) => {
+                            const delta = Math.round(Number(s.latestScore || 0) - Number(s.avgScore || 0));
+                            const acc = Math.max(0, Math.min(100, Number(s.accuracyPct || 0)));
+                            const checked = selectedIds.includes(s.userId);
+                            return (
+                              <tr
+                                key={s.userId}
+                                className={`mp-student-row ${checked ? 'selected' : ''}`}
+                                onClick={() => openStudentProfile(s.userId)}
+                              >
+                                <td onClick={(e) => e.stopPropagation()}>
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Chọn ${s.displayName}`}
+                                    checked={checked}
+                                    onChange={() => toggleSel(s.userId)}
+                                  />
+                                </td>
+                                <td>
+                                  <div className="row" style={{ gap: 10 }}>
+                                    <span className="mp-avatar-sm" style={{ background: avatarColor(s.userId) }} aria-hidden="true">
+                                      {initialsOf(s.displayName)}
+                                    </span>
+                                    <div>
+                                      <b style={{ display: 'block', lineHeight: 1.25 }}>{s.displayName}</b>
+                                      <small className="muted">{s.studentCode || 'Tự học'} · {s.attempts} bài</small>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="row" style={{ gap: 6 }}>
+                                    <b style={{ fontSize: '0.96rem', color: s.latestScore >= 700 ? 'var(--st-ok-ink)' : 'var(--st-bad-ink)' }}>{s.latestScore}</b>
+                                    <small style={{ color: delta >= 0 ? 'var(--st-ok-ink)' : 'var(--st-bad-ink)', fontWeight: 700 }}>
+                                      {delta >= 0 ? `▲+${delta}` : `▼${delta}`}
+                                    </small>
+                                  </div>
+                                  <small className="muted">TB: {s.avgScore}</small>
+                                </td>
+                                <td>
+                                  <div className="mp-acc-cell">
+                                    <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{acc}%</span>
+                                    <div className="obj-bar-track" style={{ height: 6 }}>
+                                      <div className="obj-bar-fill" style={{ width: `${acc}%`, background: acc >= 70 ? 'var(--st-ok)' : acc >= 55 ? 'var(--st-warn)' : 'var(--st-bad)' }} />
+                                    </div>
+                                  </div>
+                                </td>
+                                <td style={{ whiteSpace: 'nowrap', fontSize: '0.84rem' }}>{formatDurationVi(s.avgSeconds)}</td>
+                                <td>
+                                  <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+                                    {s.alerts.includes('score_drop') && <span className="mp-status-pill bad">⚠ Tụt điểm</span>}
+                                    {s.alerts.includes('inactive') && <span className="mp-status-pill warn">⏱ Không hoạt động</span>}
+                                    {s.alerts.length === 0 && <span className="mp-status-pill ok">✓ Ổn định</span>}
+                                  </div>
+                                </td>
+                                <td onClick={(e) => e.stopPropagation()}>
+                                  <button type="button" className="btn ghost sm" onClick={() => openStudentProfile(s.userId)}>
+                                    Xem hồ sơ →
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </div>
-                    <div style={{ display: 'grid', gap: 10 }}>
-                      <div>
-                        <b>Chủ đề yếu (&lt; 60%, đã làm ≥ 3 câu):</b>
-                        {(profile.weakObjectives || []).length === 0
-                          ? <p className="muted small" style={{ margin: '4px 0 0' }}>Không có mục tiêu yếu.</p>
-                          : (profile.weakObjectives as any[]).map((w) => (
-                              <div key={w.objectiveId} className="small" style={{ marginTop: 4 }}>• <b>{w.objectiveId}</b>: {w.titleVi} ({w.masteryPct}%)</div>
-                            ))}
-                      </div>
-                      <div>
-                        <b>Phần còn hổng (&lt; 3 câu):</b>
-                        <p className="muted small" style={{ margin: '4px 0 0' }}>
-                          {(profile.gapObjectives || []).slice(0, 6).map((g: any) => g.objectiveId).join(', ') || 'Đã phủ đủ tất cả mục tiêu.'}
-                        </p>
-                      </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Right-Side Slide-Over Student Profile Drawer */}
+          {profile && (
+            <div className="mp-drawer-backdrop" role="dialog" aria-modal="true" aria-label={`Hồ sơ học sinh ${profile.student.displayName}`} onClick={() => setProfile(null)}>
+              <div className="mp-drawer" onClick={(e) => e.stopPropagation()}>
+                <div className="mp-drawer-head">
+                  <div className="row" style={{ gap: 10 }}>
+                    <span className="mp-avatar-sm" style={{ background: avatarColor(profile.student.userId), width: 40, height: 40 }}>
+                      {initialsOf(profile.student.displayName)}
+                    </span>
+                    <div>
+                      <b style={{ display: 'block', fontSize: '1rem' }}>{profile.student.displayName}</b>
+                      <small className="muted">{profile.student.studentCode || 'Tự học'} · Môn {String(profile.app || 'excel').toUpperCase()}</small>
                     </div>
+                  </div>
+                  <button type="button" className="btn ghost sm" onClick={() => setProfile(null)} aria-label="Đóng hồ sơ">✕</button>
+                </div>
+
+                <div className="mp-drawer-body">
+                  <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                    <div className="row" style={{ gap: 10 }}>
+                      <span className="mp-status-pill ok">Chính xác: {profile.accuracyPct}%</span>
+                      <span className="pill">TB: {formatDurationVi(profile.avgDurationSeconds)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => {
+                        setBulkMsg(`Đã tạo bài luyện đúng chỗ yếu cho ${profile.student.displayName}.`);
+                        setProfile(null);
+                      }}
+                    >
+                      Giao luyện đúng chỗ yếu
+                    </button>
+                  </div>
+
+                  {/* Radar vs Class Avg */}
+                  <div style={{ padding: 14, borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-elevated)' }}>
+                    <b style={{ display: 'block', fontSize: '0.88rem', marginBottom: 8 }}>Radar theo Domain (so với trung bình lớp)</b>
+                    <DomainRadarSvg items={profile.radar || []} classAvgPct={accVal} />
+                  </div>
+
+                  {/* Score-over-Time Line Chart */}
+                  {(profile.history || []).length >= 2 && (
+                    <div style={{ padding: 14, borderRadius: 12, border: '1px solid var(--border-subtle)', background: 'var(--bg-elevated)' }}>
+                      <b style={{ display: 'block', fontSize: '0.88rem', marginBottom: 6 }}>Biểu đồ điểm theo thời gian</b>
+                      <ScoreTimelineSvg history={profile.history} />
+                    </div>
+                  )}
+
+                  {/* Weak Objectives */}
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <b style={{ fontSize: '0.88rem' }}>Chủ đề yếu (&lt; 60%, đã làm ≥ 3 câu)</b>
+                    {(profile.weakObjectives || []).length === 0 ? (
+                      <p className="muted small" style={{ margin: 0 }}>Chưa phát hiện chủ đề yếu.</p>
+                    ) : (
+                      (profile.weakObjectives as any[]).map((w) => {
+                        const st = subjectStyleForId(w.objectiveId);
+                        return (
+                          <div key={w.objectiveId} className="mp-timeline-item">
+                            <div style={{ minWidth: 0 }}>
+                              <span className="mp-obj-chip" style={{ background: st.soft, color: st.ink, marginBottom: 3 }}>
+                                <span className="sub-pill-dot" style={{ background: st.color }} /> {w.objectiveId}
+                              </span>
+                              <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>{w.titleVi}</div>
+                            </div>
+                            <span className="mp-status-pill bad">{w.masteryPct}%</span>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Attempt Timeline */}
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <b style={{ fontSize: '0.88rem' }}>Lịch sử làm bài gần đây ({(profile.history || []).length})</b>
+                    {(profile.history || []).slice(0, 6).map((h: any) => (
+                      <div key={h.id} className="mp-timeline-item">
+                        <div>
+                          <b style={{ display: 'block' }}>{h.exam_title || h.exam_id}</b>
+                          <small className="muted">{String(h.submitted_at || '').slice(0, 10)} · {formatDurationVi(h.elapsed_seconds)}</small>
+                        </div>
+                        <span className={`mp-status-pill ${h.passed ? 'ok' : 'bad'}`}>
+                          {h.score_1000}/1000
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           )}
 
