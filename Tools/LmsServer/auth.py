@@ -114,6 +114,25 @@ def require_user(authorization: str | None = Header(None)) -> dict[str, Any]:
     u = resolve_user(authorization)
     if not u:
         raise HTTPException(401, "Chưa đăng nhập")
+    # Enforce backend account lock & session revocation in Neon/SQLite
+    uid = u.get("id")
+    if uid and uid != "env_admin":
+        try:
+            from db import get_db
+
+            db = get_db()
+            prof = db.fetchone("SELECT is_locked FROM user_profiles WHERE user_id = ?", (uid,))
+            if prof and int(prof.get("is_locked") or 0) == 1:
+                raise HTTPException(403, "Tài khoản đã bị quản trị viên khóa")
+            sid = u.get("sid")
+            if sid:
+                sess = db.fetchone("SELECT revoked_at FROM user_sessions WHERE id = ?", (sid,))
+                if sess and (sess.get("revoked_at") or "").strip():
+                    raise HTTPException(401, "Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.")
+        except HTTPException:
+            raise
+        except Exception:
+            pass
     return u
 
 

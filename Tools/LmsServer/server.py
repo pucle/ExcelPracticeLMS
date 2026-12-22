@@ -111,8 +111,10 @@ if _flag_on("ENABLE_LIVE_GAME", "true"):
 
 
 import addin_routes
+import auth_oauth_routes
 import ops_routes
 app.include_router(addin_routes.router)
+app.include_router(auth_oauth_routes.router)
 app.include_router(ops_routes.router)
 
 

@@ -9,6 +9,58 @@ export function ProfilePage({ user, onUserUpdated }: { user: UserInfo; onUserUpd
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [legacyCode, setLegacyCode] = useState(user.studentCode || '');
+  const [legacyName, setLegacyName] = useState(user.displayName || '');
+  const [legacyPreview, setLegacyPreview] = useState<any | null>(null);
+  const [switchingRole, setSwitchingRole] = useState(false);
+
+  async function handleSwitchRole(nextRole: 'teacher' | 'student') {
+    setErr('');
+    setMsg('');
+    setSwitchingRole(true);
+    try {
+      const res = await apiFetch<{ token: string; user: UserInfo }>('/api/auth/role', {
+        method: 'PUT',
+        body: JSON.stringify({ role: nextRole }),
+      });
+      setStoredAuth(res.token, res.user);
+      onUserUpdated(res.user);
+      setMsg(`Đã chuyển vai trò sang ${nextRole === 'teacher' ? 'Giáo viên' : 'Học sinh / Tự học'}.`);
+    } catch (e: any) {
+      setErr(e.message || 'Không thể đổi vai trò');
+    } finally {
+      setSwitchingRole(false);
+    }
+  }
+
+  async function previewLegacy() {
+    setErr('');
+    setMsg('');
+    try {
+      const res = await apiFetch<any>('/api/auth/link-legacy/preview', {
+        method: 'POST',
+        body: JSON.stringify({ studentCode: legacyCode.trim(), studentName: legacyName.trim() }),
+      });
+      setLegacyPreview(res);
+    } catch (e: any) {
+      setErr(e.message || 'Không tra cứu được kết quả cũ');
+    }
+  }
+
+  async function confirmLegacy() {
+    setErr('');
+    setMsg('');
+    try {
+      await apiFetch('/api/auth/link-legacy/confirm', {
+        method: 'POST',
+        body: JSON.stringify({ studentCode: legacyCode.trim(), studentName: legacyName.trim() }),
+      });
+      setLegacyPreview(null);
+      setMsg(`Đã liên kết kết quả cũ của MSSV ${legacyCode.trim()} vào tài khoản của bạn.`);
+    } catch (e: any) {
+      setErr(e.message || 'Không liên kết được kết quả cũ');
+    }
+  }
 
   const roleLabel =
     user.role === 'admin' ? 'Quản trị viên' : user.role === 'teacher' ? 'Giáo viên' : 'Học viên';
@@ -122,6 +174,62 @@ export function ProfilePage({ user, onUserUpdated }: { user: UserInfo; onUserUpd
               {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
             </button>
           </form>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ marginTop: 16 }}>
+        {user.role !== 'admin' && (
+          <div className="card">
+            <h3>Đổi vai trò sử dụng</h3>
+            <p className="muted small" style={{ marginTop: 0 }}>
+              Chuyển linh hoạt giữa chế độ <b>Học sinh / Tự học</b> và <b>Giáo viên</b>. Quyền truy cập được xác thực lại trên máy chủ.
+            </p>
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className={`btn sm ${user.role === 'student' ? '' : 'ghost'}`}
+                disabled={switchingRole || user.role === 'student'}
+                onClick={() => handleSwitchRole('student')}
+              >
+                Học sinh / Tự học
+              </button>
+              <button
+                type="button"
+                className={`btn sm ${user.role === 'teacher' ? '' : 'ghost'}`}
+                disabled={switchingRole || user.role === 'teacher'}
+                onClick={() => handleSwitchRole('teacher')}
+              >
+                Giáo viên
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="card">
+          <h3>Liên kết kết quả cũ (Họ tên + MSSV)</h3>
+          <p className="muted small" style={{ marginTop: 0 }}>
+            Nếu trước đây bạn từng làm bài bằng MSSV chưa có tài khoản Google, hãy tra cứu và xác nhận để gộp lịch sử điểm vào tài khoản này.
+          </p>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <input
+              style={{ flex: 1, minWidth: 130 }}
+              value={legacyCode}
+              onChange={(e) => setLegacyCode(e.target.value)}
+              placeholder="MSSV cũ (vd: SV2026)"
+            />
+            <button type="button" className="btn sm ghost" onClick={previewLegacy}>Tra cứu</button>
+          </div>
+          {legacyPreview && (
+            <div className="alert ok" style={{ marginTop: 10 }}>
+              <div>
+                Tìm thấy <b>{legacyPreview.examSessionsCount}</b> bài thi và <b>{legacyPreview.submissionsCount}</b> bài nộp của MSSV <b>{legacyPreview.studentCode}</b>.
+              </div>
+              <div className="row" style={{ marginTop: 8 }}>
+                <button type="button" className="btn sm" onClick={confirmLegacy}>Xác nhận gộp vào tài khoản</button>
+                <button type="button" className="btn sm ghost" onClick={() => setLegacyPreview(null)}>Hủy</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

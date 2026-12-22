@@ -55,11 +55,11 @@ def _mk_user(uid: str, username: str, role: str) -> str:
 
 def test_migration_007_reversible():
     db = get_db()
-    # Rollback 007 then re-apply 007 cleanly
-    rolled = downgrade(db, steps=1)
-    assert rolled == ["007_mos_platform_core"]
+    # Rollback latest migrations down through 007 then re-apply cleanly
+    rolled = downgrade(db, steps=2)
+    assert "007_mos_platform_core" in rolled
     applied = upgrade(db)
-    assert applied == ["007_mos_platform_core"]
+    assert "007_mos_platform_core" in applied
     # Verify all new tables exist
     for tbl in ("mos_objectives", "attempts", "task_results", "user_objective_mastery", "class_objective_stats", "exam_stats", "community_reviews", "community_reports"):
         row = db.fetchone(f"SELECT COUNT(*) AS n FROM {tbl}")

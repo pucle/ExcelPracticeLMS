@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { apiFetch, setStoredAuth, UserInfo } from '../api/client';
 import { Icon } from '../components/ui/ui';
 
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+
 const MODES = [
-  ['Luyện tập', 'Làm ngay trong Excel, có gợi ý và lời giải, làm lại không giới hạn.'],
-  ['Bài tập', 'Giao theo lớp, có hạn nộp, tính điểm cao nhất, lần cuối hoặc trung bình.'],
-  ['Thi', 'Nhập họ tên và MSSV, nộp một lần, đồng hồ do máy chủ tính.'],
+  ['Training Mode', 'Không giới hạn thời gian, gợi ý từng bước, xem đáp án & ôn lại câu sai.'],
+  ['Testing Mode', 'Mô phỏng kỳ thi MOS thật 50 phút cho Excel, Word và PowerPoint.'],
+  ['Bài tập lớp', 'Giao theo lớp, phân tích tỷ lệ đạt theo từng mục tiêu MOS.'],
   ['Thi đấu live', 'Vào phòng bằng mã PIN 6 số, xếp hạng ngay sau mỗi câu.'],
 ];
 
-export function LoginPage({ onLoggedIn, onJoinPin }: { onLoggedIn: (u: UserInfo) => void; onJoinPin: () => void }) {
+export function LoginPage({
+  onLoggedIn,
+  onJoinPin,
+}: {
+  onLoggedIn: (u: UserInfo, onboardingRequired?: boolean) => void;
+  onJoinPin: () => void;
+}) {
   const [mode, setMode] = useState<'teacher' | 'student'>('teacher');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -18,6 +26,47 @@ export function LoginPage({ onLoggedIn, onJoinPin }: { onLoggedIn: (u: UserInfo)
   const [fullName, setFullName] = useState('');
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || typeof window === 'undefined') return;
+    const renderBtn = () => {
+      const g = (window as any).google?.accounts?.id;
+      if (!g || !googleBtnRef.current) return;
+      g.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (resp: { credential?: string }) => {
+          if (!resp.credential) return;
+          setErr('');
+          setLoading(true);
+          try {
+            const data = await apiFetch<{ token: string; user: UserInfo; onboardingRequired?: boolean }>('/api/auth/google', {
+              method: 'POST',
+              body: JSON.stringify({ idToken: resp.credential }),
+            });
+            setStoredAuth(data.token, data.user);
+            onLoggedIn(data.user, Boolean(data.onboardingRequired));
+          } catch (e: any) {
+            setErr(e.message || 'Đăng nhập Google thất bại. Vui lòng thử lại.');
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      g.renderButton(googleBtnRef.current, { theme: 'outline', size: 'large', width: 320, text: 'signin_with', locale: 'vi' });
+    };
+    if ((window as any).google?.accounts?.id) {
+      renderBtn();
+      return;
+    }
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true;
+    sc.defer = true;
+    sc.onload = renderBtn;
+    document.head.appendChild(sc);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,6 +109,12 @@ export function LoginPage({ onLoggedIn, onJoinPin }: { onLoggedIn: (u: UserInfo)
           </div>
 
           {err && <div className="alert err" role="alert">{err}</div>}
+
+          {GOOGLE_CLIENT_ID && (
+            <div style={{ marginBottom: 14, display: 'flex', justifyContent: 'center' }}>
+              <div ref={googleBtnRef} />
+            </div>
+          )}
 
           <form onSubmit={submit}>
             {mode === 'teacher' ? (

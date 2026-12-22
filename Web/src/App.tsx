@@ -17,6 +17,7 @@ const LiveHostPage = lazy(() => import('./pages/LiveHostPage').then((m) => ({ de
 const LivePlayPage = lazy(() => import('./pages/LivePlayPage').then((m) => ({ default: m.LivePlayPage })));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })));
 const SelfStudyPage = lazy(() => import('./pages/SelfStudyPage').then((m) => ({ default: m.SelfStudyPage })));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 
 function PageLoader() {
   return (
@@ -32,7 +33,7 @@ function PageLoader() {
 
 export type Tab =
   | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'self-study' | 'profile' | 'login' | 'addin';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin';
 
 const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học viên' } as const;
 
@@ -96,8 +97,12 @@ export default function App() {
     return () => window.removeEventListener('pointerdown', onFirstTouch);
   }, []);
 
-  function onLoggedIn(u: UserInfo) {
+  function onLoggedIn(u: UserInfo, onboardingRequired = false) {
     setUser(u);
+    if (onboardingRequired) {
+      setTab('onboarding');
+      return;
+    }
     setTab(u.role === 'student' ? 'student' : 'home');
   }
 
@@ -294,6 +299,9 @@ export default function App() {
           {tab === 'live-host' && isStaff && <LiveHostPage />}
           {tab === 'design' && <DesignSystemPage onBack={() => setTab('live-play')} />}
           {tab === 'login' && !user && <LoginPage onLoggedIn={onLoggedIn} onJoinPin={() => go('live-play')} />}
+          {user && tab === 'onboarding' && (
+            <div className="container"><OnboardingPage user={user} onCompleted={(u) => onLoggedIn(u, false)} /></div>
+          )}
           {isStaff && tab === 'home' && <div className="container"><HomePage user={user!} onGo={go} onJoinPin={goWithPin} /></div>}
           {isStaff && (tab === 'classes' || tab === 'questions' || tab === 'exams' || tab === 'reports') && (
             <div className="container">
