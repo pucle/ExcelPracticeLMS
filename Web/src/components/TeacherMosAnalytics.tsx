@@ -296,6 +296,8 @@ export function TeacherMosAnalytics() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkMsg, setBulkMsg] = useState('');
   const [showAllRemedial, setShowAllRemedial] = useState(false);
+  const [showEmptyObjectives, setShowEmptyObjectives] = useState(false);
+  const [hmSortWeakest, setHmSortWeakest] = useState(true);
   const [remedialMsg, setRemedialMsg] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -941,40 +943,251 @@ export function TeacherMosAnalytics() {
             </div>
           )}
 
-          {/* SUBTAB 3: Heatmap + Objectives Breakdown */}
-          {subTab === 'heatmap' && (
-            <div className="card" style={{ display: 'grid', gap: 12, overflowX: 'auto' }}>
-              <h3 style={{ margin: 0 }}>Phân tích theo Mục tiêu MOS (Objectives Breakdown — {(app === 'all' ? 'EXCEL' : app.toUpperCase())})</h3>
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Mã mục tiêu</th>
-                    <th>Domain</th>
-                    <th>Tên mục tiêu</th>
-                    <th>Số HS đã làm</th>
-                    <th>Mastery TB</th>
-                    <th>Tỷ lệ đạt (≥ 60%)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(heatmap?.objectivesBreakdown || []).map((o: any) => (
-                    <tr key={o.objectiveId}>
-                      <td><code>{o.objectiveId}</code></td>
-                      <td className="small muted">{o.domain}</td>
-                      <td>{o.titleVi}</td>
-                      <td>{o.studentsAttempted}</td>
-                      <td>
-                        <span className={`pill ${o.studentsAttempted === 0 ? '' : o.avgMasteryPct < 60 ? 'bad' : 'ok'}`}>
-                          {o.studentsAttempted === 0 ? 'Chưa có' : `${o.avgMasteryPct}%`}
-                        </span>
-                      </td>
-                      <td>{o.studentsAttempted === 0 ? '—' : `${o.passRatePct}%`}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {/* SUBTAB 3: True Class x MOS Objective Heatmap + Compact Objectives Breakdown */}
+          {subTab === 'heatmap' && (() => {
+            const hmApp = app === 'all' ? 'excel' : app;
+            const hmStudents: any[] = heatmap?.students || [];
+            const hmBreakdown: any[] = heatmap?.objectivesBreakdown || [];
+            const hmCells: any[] = heatmap?.cells || [];
+            const cellMap = new Map<string, any>();
+            for (const c of hmCells) cellMap.set(`${c.userId}|${c.objectiveId}`, c);
+
+            const visibleObjs = showEmptyObjectives
+              ? hmBreakdown
+              : hmBreakdown.filter((o) => Number(o.studentsAttempted || 0) > 0);
+            const hiddenCount = hmBreakdown.length - hmBreakdown.filter((o) => Number(o.studentsAttempted || 0) > 0).length;
+
+            const hmClass = (taskCount: number, pct: number) => {
+              if (!taskCount) return 'hm-0';
+              if (pct < 40) return 'hm-1';
+              if (pct < 60) return 'hm-2';
+              if (pct < 75) return 'hm-3';
+              if (pct < 90) return 'hm-4';
+              return 'hm-5';
+            };
+
+            const studentAvgs = new Map<string, number>();
+            for (const s of hmStudents) {
+              const vals = visibleObjs
+                .map((o) => cellMap.get(`${s.userId}|${o.objectiveId}`))
+                .filter((c) => c && c.taskCount > 0)
+                .map((c) => Number(c.masteryPct || 0));
+              studentAvgs.set(s.userId, vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : -1);
+            }
+            const sortedHmStudents = [...hmStudents].sort((a, b) => {
+              if (!hmSortWeakest) return String(a.displayName).localeCompare(String(b.displayName), 'vi');
+              return (studentAvgs.get(a.userId) ?? 999) - (studentAvgs.get(b.userId) ?? 999);
+            });
+
+            // Group visible objectives by domain for top header
+            const domainGroups: { domain: string; code: string; count: number }[] = [];
+            for (const o of visibleObjs) {
+              const d = String(o.domain || 'Khác');
+              const code = d.split('.')[0] ? `D${d.split('.')[0].trim()}` : 'D';
+              const last = domainGroups[domainGroups.length - 1];
+              if (last && last.domain === d) last.count += 1;
+              else domainGroups.push({ domain: d, code, count: 1 });
+            }
+
+            return (
+              <div style={{ display: 'grid', gap: 16 }}>
+                <div className="mp-panel">
+                  <div className="mp-panel-head" style={{ flexWrap: 'wrap' }}>
+                    <div>
+                      <h3>Heatmap Lớp × Mục tiêu MOS ({hmApp.toUpperCase()})</h3>
+                      <p className="mp-panel-sub">Ô tô màu theo mức nắm vững (0–100%) · Ô gạch chéo là chưa có dữ liệu · Bấm hàng học sinh để mở hồ sơ Radar</p>
+                    </div>
+                    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      {([
+                        ['excel', 'Excel', 'var(--sub-excel)', 'var(--sub-excel-soft)', 'var(--sub-excel-ink)'],
+                        ['word', 'Word', 'var(--sub-word)', 'var(--sub-word-soft)', 'var(--sub-word-ink)'],
+                        ['powerpoint', 'PowerPoint', 'var(--sub-ppt)', 'var(--sub-ppt-soft)', 'var(--sub-ppt-ink)'],
+                      ] as const).map(([k, lbl, col, soft, ink]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          className={`sub-pill ${hmApp === k ? 'active' : ''}`}
+                          style={{ height: 30, fontSize: '0.76rem', '--pill-color': col, '--pill-soft': soft, '--pill-ink': ink } as React.CSSProperties}
+                          onClick={() => setApp(k)}
+                        >
+                          <span className="sub-pill-dot" /> {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Legend + Controls */}
+                  <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                    <div className="mp-hm-legend" aria-label="Chú giải thang màu Heatmap">
+                      <span>Thang nắm vững:</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--st-empty-hatch)' }} />Chưa có</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--hm-1-bg)' }} />&lt;40%</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--hm-2-bg)' }} />40–59%</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--hm-3-bg)' }} />60–74%</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--hm-4-bg)' }} />75–89%</span>
+                      <span className="mp-hm-swatch"><i style={{ background: 'var(--hm-5-bg)' }} />90–100%</span>
+                    </div>
+                    <div className="row" style={{ gap: 8 }}>
+                      <button type="button" className="btn ghost sm" onClick={() => setHmSortWeakest(!hmSortWeakest)}>
+                        {hmSortWeakest ? 'Đang xếp: Yếu nhất trước' : 'Đang xếp: A → Z'}
+                      </button>
+                      {hiddenCount > 0 && (
+                        <button type="button" className="btn ghost sm" onClick={() => setShowEmptyObjectives(!showEmptyObjectives)}>
+                          {showEmptyObjectives ? 'Ẩn mục tiêu chưa làm' : `Hiện cả mục tiêu chưa làm (+${hiddenCount})`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {sortedHmStudents.length === 0 || visibleObjs.length === 0 ? (
+                    <EmptyState
+                      title="Chưa có dữ liệu Heatmap cho môn này"
+                      hint="Khi học sinh nộp bài có gắn mã mục tiêu MOS, lưới màu nắm vững sẽ hiển thị trực tiếp tại đây."
+                    />
+                  ) : (
+                    <div className="mp-hm-wrap">
+                      <table className="mp-hm-table" role="grid" aria-label="Ma trận Heatmap học sinh theo mục tiêu MOS">
+                        <thead>
+                          <tr>
+                            <th rowSpan={2} className="mp-hm-sticky">Học sinh</th>
+                            {domainGroups.map((dg) => (
+                              <th key={dg.domain} colSpan={dg.count} title={dg.domain} style={{ fontSize: '0.73rem', color: 'var(--muted)' }}>
+                                {dg.code}
+                              </th>
+                            ))}
+                            <th rowSpan={2}>TB HS</th>
+                          </tr>
+                          <tr>
+                            {visibleObjs.map((o) => {
+                              const shortCode = String(o.objectiveId).split('.').slice(1).join('.') || o.objectiveId;
+                              return (
+                                <th key={o.objectiveId} title={`${o.objectiveId}: ${o.titleVi}`}>
+                                  {shortCode}
+                                </th>
+                              );
+                            })}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortedHmStudents.map((s) => {
+                            const avgS = studentAvgs.get(s.userId) ?? -1;
+                            return (
+                              <tr key={s.userId} className="mp-student-row" onClick={() => openStudentProfile(s.userId)}>
+                                <td className="mp-hm-sticky">
+                                  <div className="row" style={{ gap: 8 }}>
+                                    <span className="mp-avatar-sm" style={{ background: avatarColor(s.userId), width: 26, height: 26, fontSize: '0.68rem' }}>
+                                      {initialsOf(s.displayName)}
+                                    </span>
+                                    <div>
+                                      <b style={{ display: 'block', fontSize: '0.82rem' }}>{s.displayName}</b>
+                                      <small className="muted" style={{ fontSize: '0.7rem' }}>{s.studentCode || 'Tự học'}</small>
+                                    </div>
+                                  </div>
+                                </td>
+                                {visibleObjs.map((o) => {
+                                  const cell = cellMap.get(`${s.userId}|${o.objectiveId}`);
+                                  const tcnt = Number(cell?.taskCount || 0);
+                                  const pct = Math.round(Number(cell?.masteryPct || 0));
+                                  return (
+                                    <td key={o.objectiveId}>
+                                      <span
+                                        className={`mp-hm-cell ${hmClass(tcnt, pct)}`}
+                                        title={`${s.displayName} · ${o.objectiveId} (${o.titleVi}): ${tcnt > 0 ? `${pct}% (${tcnt} câu)` : 'Chưa làm'}`}
+                                      >
+                                        {tcnt > 0 ? `${pct}%` : '—'}
+                                      </span>
+                                    </td>
+                                  );
+                                })}
+                                <td>
+                                  <span className={`mp-hm-cell ${hmClass(avgS >= 0 ? 1 : 0, Math.max(0, avgS))}`}>
+                                    {avgS >= 0 ? `${avgS}%` : '—'}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                          {/* Summary row: Class Average per Objective */}
+                          <tr className="mp-hm-summary-row">
+                            <td className="mp-hm-sticky">TB cả lớp ({sortedHmStudents.length} HS)</td>
+                            {visibleObjs.map((o) => {
+                              const pct = Math.round(Number(o.avgMasteryPct || 0));
+                              const cnt = Number(o.studentsAttempted || 0);
+                              return (
+                                <td key={o.objectiveId}>
+                                  <span className={`mp-hm-cell ${hmClass(cnt, pct)}`}>
+                                    {cnt > 0 ? `${pct}%` : '—'}
+                                  </span>
+                                </td>
+                              );
+                            })}
+                            <td>—</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* Compact Objectives Breakdown Table */}
+                <div className="mp-panel">
+                  <div className="mp-panel-head">
+                    <div>
+                      <h3>Chi tiết Objectives Breakdown</h3>
+                      <p className="mp-panel-sub">Hiển thị {visibleObjs.length}/{hmBreakdown.length} mục tiêu {showEmptyObjectives ? '(tất cả)' : '(đã có dữ liệu)'}</p>
+                    </div>
+                  </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Mục tiêu</th>
+                          <th>Tên mục tiêu</th>
+                          <th>Số HS</th>
+                          <th style={{ minWidth: 160 }}>Mastery TB</th>
+                          <th>Tỷ lệ đạt (≥ 60%)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleObjs.map((o: any) => {
+                          const st = subjectStyleForId(o.objectiveId);
+                          const pct = Math.round(Number(o.avgMasteryPct || 0));
+                          const hasData = Number(o.studentsAttempted || 0) > 0;
+                          return (
+                            <tr key={o.objectiveId}>
+                              <td>
+                                <span className="mp-obj-chip" style={{ background: st.soft, color: st.ink }}>
+                                  <span className="sub-pill-dot" style={{ background: st.color }} /> {o.objectiveId}
+                                </span>
+                              </td>
+                              <td>
+                                <b style={{ display: 'block', fontSize: '0.86rem' }}>{o.titleVi}</b>
+                                <small className="muted">{o.domain}</small>
+                              </td>
+                              <td>{o.studentsAttempted}</td>
+                              <td>
+                                {hasData ? (
+                                  <div className="mp-acc-cell">
+                                    <span style={{ fontSize: '0.8rem', fontWeight: 800, color: pct < 60 ? 'var(--st-bad-ink)' : 'var(--st-ok-ink)' }}>{pct}%</span>
+                                    <div className="obj-bar-track" style={{ height: 6 }}>
+                                      <div className="obj-bar-fill" style={{ width: `${pct}%`, background: pct < 40 ? 'var(--st-bad)' : pct < 60 ? 'var(--st-warn)' : 'var(--st-ok)' }} />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <span className="muted small">Chưa làm</span>
+                                )}
+                              </td>
+                              <td>{hasData ? <b>{o.passRatePct}%</b> : '—'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </>
       )}
     </div>

@@ -1607,3 +1607,92 @@ html[data-subject='powerpoint'] .mp-hero-band {
   background: var(--bg-elevated);
   font-size: 0.84rem;
 }
+
+/* ==========================================================================
+   Step 5: True Class x MOS Objective Heatmap (Sticky Col, 5-Step Scale, Hatch)
+   ========================================================================== */
+.mp-hm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.mp-hm-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mp-hm-swatch i {
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  display: inline-block;
+}
+.mp-hm-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+.mp-hm-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+}
+.mp-hm-table th,
+.mp-hm-table td {
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 7px 8px;
+  text-align: center;
+}
+.mp-hm-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-elevated);
+  z-index: 3;
+  font-weight: 800;
+  color: var(--ink);
+}
+.mp-hm-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--bg-surface);
+  text-align: left !important;
+  min-width: 190px;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.05);
+}
+.mp-hm-table thead th.mp-hm-sticky {
+  z-index: 5;
+  background: var(--bg-elevated);
+}
+.mp-hm-cell {
+  min-width: 62px;
+  height: 36px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  transition: transform 110ms ease, box-shadow 110ms ease;
+}
+.mp-hm-cell:hover {
+  transform: scale(1.06);
+  box-shadow: var(--shadow-4);
+}
+.mp-hm-cell.hm-0 { background: var(--st-empty-hatch); color: var(--st-empty); font-weight: 600; }
+.mp-hm-cell.hm-1 { background: var(--hm-1-bg); color: var(--hm-1-ink); }
+.mp-hm-cell.hm-2 { background: var(--hm-2-bg); color: var(--hm-2-ink); }
+.mp-hm-cell.hm-3 { background: var(--hm-3-bg); color: var(--hm-3-ink); }
+.mp-hm-cell.hm-4 { background: var(--hm-4-bg); color: var(--hm-4-ink); }
+.mp-hm-cell.hm-5 { background: var(--hm-5-bg); color: var(--hm-5-ink); }
+.mp-hm-summary-row td {
+  background: var(--bg-elevated);
+  font-weight: 800;
+}
