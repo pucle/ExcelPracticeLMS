@@ -12,6 +12,7 @@ import { RevealPanel } from '../components/quiz/RevealPanel';
 import { ScoreDecayBar } from '../components/quiz/ScoreDecayBar';
 import { computeScoreDecaySample, resolveUiPhase } from '../utils/quizState';
 import { playCorrect, playLock, playRankUp, playStreak, playVictoryFanfare, playWrong } from '../utils/sound';
+import { ssDel, ssGet, ssSet } from '../utils/storage';
 
 const FUN_TIPS = [
   'Mẹo Excel: Nhấn F4 khi gõ công thức để chuyển nhanh sang tham chiếu tuyệt đối $A$1!',
@@ -40,9 +41,9 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
   });
   const [joining, setJoining] = useState(false);
 
-  const [roomId, setRoomId] = useState(() => sessionStorage.getItem('ep_play_room_id') || '');
-  const [playerToken, setPlayerToken] = useState(() => sessionStorage.getItem('ep_play_token') || '');
-  const [playerId, setPlayerId] = useState(() => sessionStorage.getItem('ep_play_id') || '');
+  const [roomId, setRoomId] = useState(() => ssGet('mp_play_room_id', 'ep_play_room_id') || '');
+  const [playerToken, setPlayerToken] = useState(() => ssGet('mp_play_token', 'ep_play_token') || '');
+  const [playerId, setPlayerId] = useState(() => ssGet('mp_play_id', 'ep_play_id') || '');
   const [state, setState] = useState<any | null>(null);
   const [wsStatus, setWsStatus] = useState('closed');
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
@@ -282,9 +283,9 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
       setPlayerToken(res.playerToken);
       setPlayerId(res.playerId);
       setState(res.state);
-      sessionStorage.setItem('ep_play_room_id', res.roomId);
-      sessionStorage.setItem('ep_play_token', res.playerToken);
-      sessionStorage.setItem('ep_play_id', res.playerId);
+      ssSet('mp_play_room_id', res.roomId);
+      ssSet('mp_play_token', res.playerToken);
+      ssSet('mp_play_id', res.playerId);
     } catch (ex: any) {
       const msg = ex.message || 'Không thể vào phòng';
       if (msg.toLowerCase().includes('họ tên') || msg.toLowerCase().includes('mssv')) {
@@ -519,9 +520,9 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
               className="ads-btn-3d ghost"
               style={{ padding: '5px 10px', fontSize: 12 }}
               onClick={() => {
-                sessionStorage.removeItem('ep_play_room_id');
-                sessionStorage.removeItem('ep_play_token');
-                sessionStorage.removeItem('ep_play_id');
+                ssDel('mp_play_room_id', 'ep_play_room_id');
+                ssDel('mp_play_token', 'ep_play_token');
+                ssDel('mp_play_id', 'ep_play_id');
                 setRoomId('');
                 setPlayerToken('');
                 setState(null);

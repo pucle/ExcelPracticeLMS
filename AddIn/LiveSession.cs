@@ -2,7 +2,7 @@ using System.Text.Json;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 public sealed class SavedLiveState
 {

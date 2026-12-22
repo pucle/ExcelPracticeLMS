@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Hàm vẽ dùng chung cho bộ giao diện kiểu Kahoot của task pane (chỉ dùng System.Drawing, không thư viện ngoài).</summary>
 static class KStyle

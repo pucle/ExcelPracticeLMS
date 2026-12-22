@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
-logger = logging.getLogger("excelpractice.db")
+logger = logging.getLogger("mospractice.db")
 
 _TRANSIENT_SQLSTATES = {"57P01", "57P02", "57P03", "08000", "08003", "08006", "25P03"}
 

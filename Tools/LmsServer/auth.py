@@ -14,7 +14,7 @@ from fastapi import Header, HTTPException
 
 from db import DbConn
 
-logger = logging.getLogger("excelpractice.auth")
+logger = logging.getLogger("mospractice.auth")
 
 _EPHEMERAL_JWT_SECRET: str | None = None
 
@@ -49,13 +49,17 @@ def verify_password(password: str, stored: str) -> bool:
 
 def issue_token(payload: dict[str, Any], ttl_seconds: int = 8 * 3600) -> str:
     now = int(time.time())
-    claims = {**payload, "iat": now, "exp": now + ttl_seconds}
+    claims = {"iss": "mospractice", **payload, "iat": now, "exp": now + ttl_seconds}
     return jwt.encode(claims, get_jwt_secret(), algorithm="HS256")
 
 
 def decode_token(token: str) -> dict[str, Any]:
     try:
-        return jwt.decode(token, get_jwt_secret(), algorithms=["HS256"])
+        claims = jwt.decode(token, get_jwt_secret(), algorithms=["HS256"])
+        iss = claims.get("iss")
+        if iss not in (None, "", "mospractice", "excelpractice"):
+            raise HTTPException(401, "Token không hợp lệ")
+        return claims
     except jwt.ExpiredSignatureError:
         raise HTTPException(401, "Phiên đăng nhập đã hết hạn")
     except jwt.InvalidTokenError:

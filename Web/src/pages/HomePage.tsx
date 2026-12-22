@@ -72,7 +72,7 @@ export function HomePage({ user, onGo, onJoinPin }: { user: UserInfo; onGo: (t: 
         </div>
         <div className="hero-action-card">
           <h3>Vào phòng bằng PIN</h3>
-          <p>Nhập mã PIN 6 số để tham gia thi đấu Live Quiz hoặc Excel Practice Live.</p>
+          <p>Nhập mã PIN 6 số để tham gia thi đấu Live Quiz hoặc MOS Practice Live.</p>
           <form
             className="pin-inline"
             onSubmit={(e) => {

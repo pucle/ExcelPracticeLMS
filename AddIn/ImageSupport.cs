@@ -3,7 +3,7 @@ using System.Drawing.Drawing2D;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Excel-DNA gọi khi nạp add-in: gắn bộ so sánh ảnh vào Core.</summary>
 public class PracticeAddIn : IExcelAddIn

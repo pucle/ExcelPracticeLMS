@@ -135,7 +135,7 @@ export function StudentPortalPage({
                     className="btn sm"
                     onClick={() => {
                       const pkgUrl = `${API_BASE || window.location.origin}/api/assignments/${a.id}/package`;
-                      window.location.href = `excelpractice://open?package=${encodeURIComponent(pkgUrl)}&token=${encodeURIComponent(getStoredToken())}`;
+                      window.location.href = `mospractice://open?package=${encodeURIComponent(pkgUrl)}&token=${encodeURIComponent(getStoredToken())}`;
                     }}
                     aria-label={`Mở bài ${a.title} trong Excel Add-in`}
                   >Mở bằng Add-in</button>

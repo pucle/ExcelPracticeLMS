@@ -1,6 +1,6 @@
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Dịch chuỗi giao diện: mã nguồn viết tiếng Việt, khi ngôn ngữ là "en" thì đổi sang tiếng Anh theo bảng dưới (không có thì giữ nguyên).</summary>
 static class L
@@ -32,7 +32,7 @@ static class L
         ["Chọn một đề trong danh sách trước."] = "Select an exam in the list first.",
         ["Chọn thư mục để giải nén gói đề (đề và file mẫu sẽ nằm cùng thư mục)"] = "Choose a folder to extract the package into (the exam and template files go in the same folder)",
         ["Các file mẫu sau đã tồn tại và sẽ bị ghi đè:\n"] = "These template files already exist and will be overwritten:\n",
-        ["Excel Practice - chọn bài thi và chế độ"] = "Excel Practice - choose an exam and mode",
+        ["MosPractice - chọn bài thi và chế độ"] = "MosPractice - choose an exam and mode",
         ["Gỡ đề"] = "Remove exam",
         ["Gợi ý, lời giải và kiểm tra task (chỉ ở chế độ Practice)"] = "Hints, solution and task check (Practice mode only)",
         ["Hãy chọn một tab Task trước."] = "Select a Task tab first.",

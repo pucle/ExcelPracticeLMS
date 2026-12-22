@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Nhập đề từ file .json hoặc gói .zip: hỏi nơi lưu (Save As) rồi tạo file, không cần build lại.</summary>
 static class ExamImporter

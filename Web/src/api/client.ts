@@ -1,3 +1,5 @@
+import { lsDel, lsGet, lsSet } from '../utils/storage';
+
 const RAW_API_BASE = (import.meta.env.VITE_API_BASE ?? 'http://localhost:8000').trim().replace(/\/+$/, '');
 export const API_BASE = RAW_API_BASE;
 export const WS_ORIGIN = (import.meta.env.VITE_WS_BASE ?? RAW_API_BASE).trim().replace(/\/+$/, '');
@@ -14,22 +16,22 @@ export interface UserInfo {
 }
 
 export function getStoredToken(): string {
-  return localStorage.getItem('ep_lms_token') || '';
+  return lsGet('mp_lms_token', 'ep_lms_token') || '';
 }
 
 export function setStoredAuth(token: string, user: UserInfo | null) {
   if (token && user) {
-    localStorage.setItem('ep_lms_token', token);
-    localStorage.setItem('ep_lms_user', JSON.stringify(user));
+    lsSet('mp_lms_token', token);
+    lsSet('mp_lms_user', JSON.stringify(user));
   } else {
-    localStorage.removeItem('ep_lms_token');
-    localStorage.removeItem('ep_lms_user');
+    lsDel('mp_lms_token', 'ep_lms_token');
+    lsDel('mp_lms_user', 'ep_lms_user');
   }
 }
 
 export function getStoredUser(): UserInfo | null {
   try {
-    const raw = localStorage.getItem('ep_lms_user');
+    const raw = lsGet('mp_lms_user', 'ep_lms_user');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

@@ -3,13 +3,13 @@ using System.Windows.Forms;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Luồng "học viên nhận bài từ LMS": mở gói giao bài (xác thực chữ ký) -> hỏi thông tin -> làm bài -> nộp tự động lên LMS.</summary>
 static class LmsFlow
 {
     public static string InboxDir => Path.Combine(ExamLibrary.DataDir, "Inbox");
-    public static string SubmissionsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ExcelPractice", "Submissions");
+    public static string SubmissionsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MosPractice", "Submissions");
     public static string PendingExamsDir => Path.Combine(ExamLibrary.DataDir, "PendingExamSubmissions");
 
     /// <summary>
@@ -48,7 +48,7 @@ static class LmsFlow
         }
         catch (HttpRequestException ex) when (ex.Message.Contains("403") || ex.Message.Contains("409"))
         {
-            MessageBox.Show(owner, ex.Message, "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(owner, ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
         catch
@@ -71,7 +71,7 @@ static class LmsFlow
         try { meta = s.ExportSubmission(zipPath); }
         catch (Exception ex)
         {
-            MessageBox.Show(owner, L.P("Không đóng gói được bài thi: ", "Could not package the exam: ") + ex.Message, "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(owner, L.P("Không đóng gói được bài thi: ", "Could not package the exam: ") + ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (string.IsNullOrWhiteSpace(server)) return;
@@ -85,14 +85,14 @@ static class LmsFlow
                 MessageBox.Show(owner,
                     L.P($"Đã gửi kết quả thi về giáo viên/LMS.\nĐiểm ghi nhận: {res.Score} / 1000\n{res.Message}",
                         $"Exam result submitted to teacher/LMS.\nRecorded score: {res.Score} / 1000\n{res.Message}"),
-                    "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 MessageBox.Show(owner,
                     L.P($"LMS chưa nhận bài thi: {res.Message}\n\nBản lưu dự phòng tại:\n{zipPath}",
                         $"LMS rejected exam submission: {res.Message}\n\nBackup saved at:\n{zipPath}"),
-                    "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
         catch (Exception ex)
@@ -100,7 +100,7 @@ static class LmsFlow
             MessageBox.Show(owner,
                 L.P($"Không kết nối được LMS để gửi kết quả thi ({ex.Message}).\nBản lưu dự phòng vẫn giữ tại:\n{zipPath}",
                     $"Could not reach LMS to submit exam ({ex.Message}).\nBackup kept at:\n{zipPath}"),
-                "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -110,16 +110,16 @@ static class LmsFlow
         OpenedPackage pk;
         List<string> issues;
         try { pk = AssignmentPackage.Open(packagePath, Session.ExamsDir(), ExamLibrary.GetTrustedKeys(), out issues); }
-        catch (Exception ex) { MessageBox.Show(owner, L.P("Gói bài tập không hợp lệ:\n", "Invalid assignment package:\n") + ex.Message, "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+        catch (Exception ex) { MessageBox.Show(owner, L.P("Gói bài tập không hợp lệ:\n", "Invalid assignment package:\n") + ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
 
         if (pk.Signed && !pk.Trusted)
         {
             if (MessageBox.Show(owner, L.P("Bài này có chữ ký nhưng KHÔNG khớp khoá tin cậy của bạn (có thể bị sửa hoặc do người lạ phát). Vẫn tiếp tục?", "This assignment is signed but the signature does not match any trusted key (it may be altered or from a stranger). Continue anyway?"),
-                    "Excel Practice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                    "MosPractice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         }
         else if (!pk.Signed && ExamLibrary.GetRequireSigned())
         {
-            MessageBox.Show(owner, L.P("Cài đặt yêu cầu bài tập phải có chữ ký, nhưng gói này không được ký.", "Settings require signed assignments but this package is unsigned."), "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(owner, L.P("Cài đặt yêu cầu bài tập phải có chữ ký, nhưng gói này không được ký.", "Settings require signed assignments but this package is unsigned."), "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         StartAssignment(pk.ExamPath, pk.Manifest.Lms, owner);
@@ -129,7 +129,7 @@ static class LmsFlow
     public static void StartAssignment(string examPath, LmsInfo? lms, IWin32Window? owner)
     {
         if (SessionState.Exists && MessageBox.Show(owner, L.P("Đang có một bài làm dở. Bắt đầu bài mới sẽ thay thế nó. Tiếp tục?", "There is an unfinished exam. Starting a new one replaces it. Continue?"),
-                "Excel Practice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "MosPractice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         using var sf = new StudentForm(ExamLibrary.GetStudent());
         if (sf.ShowDialog(owner) != DialogResult.OK) return;
         ExamLibrary.SetStudent(sf.Result);
@@ -140,7 +140,7 @@ static class LmsFlow
             Session.Active = s;
             PaneHost.Show();
         }
-        catch (Exception ex) { MessageBox.Show(owner, ex.Message, "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(owner, ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     /// <summary>Đóng gói bài nộp và nộp lên LMS (nếu bài có địa chỉ nộp). Luôn giữ một bản .zip trong Documents\ExcelPractice\Submissions.</summary>
@@ -150,12 +150,12 @@ static class LmsFlow
         var local = Path.Combine(SubmissionsDir, $"submission_{ExamLibrary.Sanitize(s.Student.Id)}_{ExamLibrary.Sanitize(s.Exam.Id)}_{DateTime.Now:yyyyMMdd-HHmm}.zip");
         SubmissionMeta meta;
         try { meta = s.ExportSubmission(local); }
-        catch (Exception ex) { MessageBox.Show(owner, L.P("Không tạo được gói nộp bài: ", "Could not create the submission: ") + ex.Message, "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+        catch (Exception ex) { MessageBox.Show(owner, L.P("Không tạo được gói nộp bài: ", "Could not create the submission: ") + ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
 
         var lms = s.Lms;
         if (lms == null || string.IsNullOrWhiteSpace(lms.SubmitUrl))
         {
-            MessageBox.Show(owner, L.P($"Đã lưu bài nộp:\n{local}\n\nĐiểm: {meta.Score1000} / 1000. Hãy nộp file .zip này cho giáo viên (hoặc tải lên LMS).", $"Submission saved:\n{local}\n\nScore: {meta.Score1000} / 1000. Hand this .zip in to your teacher (or upload it to the LMS)."), "Excel Practice");
+            MessageBox.Show(owner, L.P($"Đã lưu bài nộp:\n{local}\n\nĐiểm: {meta.Score1000} / 1000. Hãy nộp file .zip này cho giáo viên (hoặc tải lên LMS).", $"Submission saved:\n{local}\n\nScore: {meta.Score1000} / 1000. Hand this .zip in to your teacher (or upload it to the LMS)."), "MosPractice");
             try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{local}\"") { UseShellExecute = true }); } catch { }
             return;
         }
@@ -171,18 +171,18 @@ static class LmsFlow
             MessageBox.Show(owner, r.Ok
                 ? L.P($"Đã nộp lên LMS.\nĐiểm: {r.Score ?? meta.Score1000} / 1000 (lần nộp {r.Attempt}).\n{r.Message}\n\nBản lưu: {local}", $"Submitted to the LMS.\nScore: {r.Score ?? meta.Score1000} / 1000 (attempt {r.Attempt}).\n{r.Message}\n\nLocal copy: {local}")
                 : L.P($"LMS không nhận bài:\n{r.Message}\n\nBài đã lưu ở:\n{local}\nBạn có thể bấm \"Nộp bài\" để thử lại hoặc nộp file .zip thủ công.", $"The LMS rejected the submission:\n{r.Message}\n\nSaved at:\n{local}\nYou can select Submit to retry or upload the .zip yourself."),
-                "Excel Practice", MessageBoxButtons.OK, r.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                "MosPractice", MessageBoxButtons.OK, r.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
         catch (Exception ex)
         {
             Cursor.Current = Cursors.Default;
             MessageBox.Show(owner, L.P($"Không kết nối được LMS: {ex.Message}\n\nBài đã lưu ở:\n{local}\nBạn có thể bấm \"Nộp bài\" để thử lại khi có mạng.", $"Could not reach the LMS: {ex.Message}\n\nSaved at:\n{local}\nSelect Submit to retry when you are online."),
-                "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }
 
-/// <summary>Theo dõi thư mục Inbox: gói .expractice mới (tải từ LMS, bấm đúp, hoặc link excelpractice://) tự mở trong Excel.</summary>
+/// <summary>Theo dõi thư mục Inbox: gói .mospractice / .expractice mới (tải từ LMS, bấm đúp, hoặc link mospractice:// / excelpractice://) tự mở trong Excel.</summary>
 static class PackageInbox
 {
     static FileSystemWatcher? _watcher;
@@ -193,10 +193,10 @@ static class PackageInbox
         try
         {
             Directory.CreateDirectory(LmsFlow.InboxDir);
-            foreach (var f in Directory.GetFiles(LmsFlow.InboxDir, "*" + AssignmentPackage.Ext)) Queue(f);
-            _watcher = new FileSystemWatcher(LmsFlow.InboxDir, "*" + AssignmentPackage.Ext) { EnableRaisingEvents = true };
-            _watcher.Created += (s, e) => Queue(e.FullPath);
-            _watcher.Renamed += (s, e) => Queue(e.FullPath);
+            foreach (var f in Directory.GetFiles(LmsFlow.InboxDir, "*.*").Where(AssignmentPackage.IsPackageFile)) Queue(f);
+            _watcher = new FileSystemWatcher(LmsFlow.InboxDir, "*.*") { EnableRaisingEvents = true };
+            _watcher.Created += (s, e) => { if (AssignmentPackage.IsPackageFile(e.FullPath)) Queue(e.FullPath); };
+            _watcher.Renamed += (s, e) => { if (AssignmentPackage.IsPackageFile(e.FullPath)) Queue(e.FullPath); };
         }
         catch { /* inbox là tiện ích, lỗi không được làm hỏng add-in */ }
     }
@@ -214,7 +214,7 @@ static class PackageInbox
                 File.Move(path, moved, true);
                 LmsFlow.ImportAndStart(moved, null);
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Excel Practice"); }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "MosPractice"); }
             finally { lock (Busy) Busy.Remove(path); }
         }));
     }

@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Danh sách các lần làm bài (đọc từ history.jsonl); bấm đúp để xem điểm từng project/task.</summary>
 sealed class HistoryForm : Form

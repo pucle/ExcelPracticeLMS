@@ -1,7 +1,7 @@
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Nhập họ tên, MSSV/ID và lớp trước khi làm bài tập (ghi vào gói nộp bài, nhớ cho lần sau).</summary>
 sealed class StudentForm : Form

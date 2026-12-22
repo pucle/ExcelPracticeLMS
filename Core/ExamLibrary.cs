@@ -28,8 +28,51 @@ public static class ExamLibrary
     /// <summary>Địa chỉ Server LMS/Live mặc định biên dịch sẵn trong mã nguồn (có thể ghi đè qua settings/lms-server.txt/biến môi trường).</summary>
     public const string DefaultServerUrl = "http://localhost:8000";
 
-    public static string DataDir =>
+    static bool _migratedLegacyDataDir;
+
+    public static string LegacyDataDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ExcelPractice");
+
+    public static string DataDir
+    {
+        get
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice");
+            if (!_migratedLegacyDataDir)
+            {
+                _migratedLegacyDataDir = true;
+                try
+                {
+                    if (Directory.Exists(LegacyDataDir))
+                    {
+                        Directory.CreateDirectory(dir);
+                        foreach (var name in new[] { "settings.json", "lms-server.txt", "history.json" })
+                        {
+                            var src = Path.Combine(LegacyDataDir, name);
+                            var dst = Path.Combine(dir, name);
+                            if (File.Exists(src) && !File.Exists(dst)) File.Copy(src, dst, overwrite: false);
+                        }
+                        foreach (var sub in new[] { "Exams", "Inbox", "History" })
+                        {
+                            var srcSub = Path.Combine(LegacyDataDir, sub);
+                            var dstSub = Path.Combine(dir, sub);
+                            if (Directory.Exists(srcSub))
+                            {
+                                Directory.CreateDirectory(dstSub);
+                                foreach (var f in Directory.GetFiles(srcSub, "*", SearchOption.TopDirectoryOnly))
+                                {
+                                    var dst = Path.Combine(dstSub, Path.GetFileName(f));
+                                    if (!File.Exists(dst)) File.Copy(f, dst, overwrite: false);
+                                }
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
+            return dir;
+        }
+    }
     public static string DefaultDir => Path.Combine(DataDir, "Exams");
     static string SettingsPath => Path.Combine(DataDir, "settings.json");
 
@@ -72,8 +115,9 @@ public static class ExamLibrary
         var list = new List<string>();
         void Add(string? u) { var n = NormalizeServerUrl(u); if (n.Length > 0 && !list.Contains(n, StringComparer.OrdinalIgnoreCase)) list.Add(n); }
         Add(GetLms().url);
+        Add(Environment.GetEnvironmentVariable("MOSPRACTICE_SERVER_URL"));
         Add(Environment.GetEnvironmentVariable("EXCELPRACTICE_SERVER_URL"));
-        foreach (var dir in new[] { baseDir, AppContext.BaseDirectory, DataDir }) Add(ReadServerFile(dir));
+        foreach (var dir in new[] { baseDir, AppContext.BaseDirectory, DataDir, LegacyDataDir }) Add(ReadServerFile(dir));
         Add(DefaultServerUrl);
         return list;
     }

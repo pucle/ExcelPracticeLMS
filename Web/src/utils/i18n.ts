@@ -1,13 +1,15 @@
+import { lsGet, lsSet } from './storage';
+
 export type Lang = 'vi' | 'en';
 export type SubjectId = 'neutral' | 'excel' | 'word' | 'powerpoint';
 
 export function getStoredLang(): Lang {
   if (typeof window === 'undefined') return 'vi';
-  return localStorage.getItem('ep_lang') === 'en' ? 'en' : 'vi';
+  return lsGet('mp_lang', 'ep_lang') === 'en' ? 'en' : 'vi';
 }
 
 export function setStoredLang(lang: Lang) {
-  if (typeof window !== 'undefined') localStorage.setItem('ep_lang', lang);
+  if (typeof window !== 'undefined') lsSet('mp_lang', lang);
 }
 
 export const SUBJECT_META: Record<

@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using ExamEngine;
 
-// excelpractice-cli: công cụ dòng lệnh dùng chung (chạy được trên Windows/Linux/macOS, không cần Excel) cho LMS và giáo viên:
+// mospractice-cli: công cụ dòng lệnh dùng chung (chạy được trên Windows/Linux/macOS, không cần Excel) cho LMS và giáo viên:
 // chấm bài nộp, đóng gói bài giao, nhập/xuất đề CSV, in đề, dựng file Excel của project.
 static string? Opt(string[] a, string name) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 static bool Flag(string[] a, string name) => Array.IndexOf(a, name) >= 0;
@@ -18,13 +18,13 @@ static Func<string, Exam?> ExamFinder(string path)
 
 static void Usage()
 {
-    Console.WriteLine(@"excelpractice-cli <lệnh> [tham số]
+    Console.WriteLine(@"mospractice-cli <lệnh> [tham số]
   grade           --submission x.zip --exams <thư mục|file.json> [--json]        chấm lại một bài nộp
   grade-task      (--exam exam.json --project p1 --task p1t1 | --spec task.json) --file f.xlsx [--json]  chấm 1 task trên file Excel
   grade-folder    --dir <thư mục zip> --exams <thư mục đề> [--csv out.csv] [--leaderboard]
   make-submission --exam exam.json --output p1=file.xlsx [--output p2=...] --student-id ID --student-name TEN [--class LOP] --out x.zip
-  pack            --exam exam.json --out x.expractice [--server URL --assignment ID --submit-url URL --token T --due ISO --version N --title T] [--key private.pem]
-  verify          --package x.expractice [--trust public.pem]
+  pack            --exam exam.json --out x.mospractice [--server URL --assignment ID --submit-url URL --token T --due ISO --version N --title T] [--key private.pem]
+  verify          --package x.mospractice [--trust public.pem]
   keygen          --out <thư mục>                                                 tạo cặp khoá ký đề (private.pem / public.pem)
   csv-export      --exam exam.json --out exam.csv
   csv-import      --in exam.csv|exam.xlsx --out exam.json [--id ID --title T --minutes N]

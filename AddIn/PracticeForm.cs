@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 sealed class PracticeConfig
 {

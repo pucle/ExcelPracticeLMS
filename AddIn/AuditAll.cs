@@ -2,7 +2,7 @@ using System.Text;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>
 /// Tự kiểm định MỌI đề trong thư viện bằng đáp án JSON: dựng file mẫu và file đáp án bằng bộ dựng của ứng dụng, để Excel tính công thức

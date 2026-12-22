@@ -1,7 +1,7 @@
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Giáo viên: thông tin để đóng gói bài giao (.expractice) gắn với LMS, có thể ký bằng khoá riêng.</summary>
 sealed class PackageForm : Form
@@ -14,7 +14,7 @@ sealed class PackageForm : Form
 
     public PackageForm(string examId, string title)
     {
-        Text = "Xuất gói giao bài (.expractice)";
+        Text = "Xuất gói giao bài (.mospractice)";
         Width = 560; Height = 440; StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
         var (url, token, _) = ExamLibrary.GetLms();
         _server.Text = url; _id.Text = examId; _title.Text = title; _submit.Text = "/api/submissions"; _token.Text = token;

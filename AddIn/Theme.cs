@@ -2,7 +2,7 @@ using System.Drawing;
 using ExamEngine;
 using Microsoft.Win32;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Bảng màu LMS của khung đề. Hỗ trợ Sáng / Tối / Xanh MOS và chế độ Tự động theo Office/Windows.</summary>
 sealed class Theme

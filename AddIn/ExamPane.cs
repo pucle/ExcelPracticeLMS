@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 sealed class ExamItem
 {
@@ -52,7 +52,7 @@ public class ExamPane : UserControl, IExamPane
     readonly Label _brandLabel = new()
     {
         AutoSize = true,
-        Text = "ExcelPractice LMS",
+        Text = "MosPractice LMS",
         ForeColor = TextOn(HeaderBg),
         Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
         Margin = new Padding(6, 9, 12, 0)
@@ -806,7 +806,7 @@ public class ExamPane : UserControl, IExamPane
         _text.ResumeLayout();
     }
 
-    static void ShowError(Exception ex, string title) => MessageBox.Show(ex.ToString(), "Excel Practice - " + title);
+    static void ShowError(Exception ex, string title) => MessageBox.Show(ex.ToString(), "MosPractice - " + title);
 
     static void RunLater(Action a) =>
         ExcelAsyncUtil.QueueAsMacro(() =>
@@ -1029,11 +1029,11 @@ public class ExamPane : UserControl, IExamPane
     {
         if (_examList.SelectedItem is not ExamItem item)
         {
-            MessageBox.Show(L.T("Chưa có đề để chọn."), "Excel Practice");
+            MessageBox.Show(L.T("Chưa có đề để chọn."), "MosPractice");
             return;
         }
         if (SessionState.Exists && MessageBox.Show(L.P("Đang có một bài thi làm dở. Bắt đầu bài mới sẽ thay thế bài dở đó. Tiếp tục?", "There is an unfinished exam. Starting a new one will replace it. Continue?"),
-                "Excel Practice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "MosPractice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         try
         {
             _tick.Stop();
@@ -1233,7 +1233,7 @@ public class ExamPane : UserControl, IExamPane
 
     void DiscardResume()
     {
-        if (MessageBox.Show(L.P("Bỏ bài thi đang làm dở? Không thể hoàn tác.", "Discard the unfinished exam? This cannot be undone."), "Excel Practice",
+        if (MessageBox.Show(L.P("Bỏ bài thi đang làm dở? Không thể hoàn tác.", "Discard the unfinished exam? This cannot be undone."), "MosPractice",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
         SessionState.Delete();
         Render();
@@ -1246,9 +1246,9 @@ public class ExamPane : UserControl, IExamPane
         try
         {
             var (exam, n) = PracticeComposer.Build(f.Config);
-            if (exam == null) { MessageBox.Show(L.P("Không có task nào phù hợp.", "No matching tasks."), "Excel Practice"); return; }
+            if (exam == null) { MessageBox.Show(L.P("Không có task nào phù hợp.", "No matching tasks."), "MosPractice"); return; }
             if (SessionState.Exists && MessageBox.Show(L.P("Đang có một bài thi làm dở. Bắt đầu buổi ôn tập sẽ thay thế nó. Tiếp tục?", "There is an unfinished exam. Starting a practice session will replace it. Continue?"),
-                    "Excel Practice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                    "MosPractice", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             _tick.Stop();
             _report = null;
             Session.Active = new Session(exam, Session.ExamsDir(), testMode: false);
@@ -1483,7 +1483,7 @@ public class ExamPane : UserControl, IExamPane
         var s = _lastSession;
         if (s == null || !s.Assignment || s.LastResult == null)
         {
-            MessageBox.Show(L.P("Chỉ nộp được sau khi kết thúc một bài tập.", "You can only submit after finishing an assignment."), "Excel Practice");
+            MessageBox.Show(L.P("Chỉ nộp được sau khi kết thúc một bài tập.", "You can only submit after finishing an assignment."), "MosPractice");
             return;
         }
         if (s.Lms != null && !string.IsNullOrWhiteSpace(s.Lms.SubmitUrl)) { LmsFlow.Submit(s, this); return; }
@@ -1498,7 +1498,7 @@ public class ExamPane : UserControl, IExamPane
         {
             s.ExportSubmission(sd.FileName);
             MessageBox.Show(L.P($"Đã tạo gói nộp bài:\n{sd.FileName}\n\nĐiểm: {s.LastResult.Score1000} / 1000. Hãy nộp file .zip này cho giáo viên.",
-                                $"Submission created:\n{sd.FileName}\n\nScore: {s.LastResult.Score1000} / 1000. Hand this .zip file in to your teacher."), "Excel Practice");
+                                $"Submission created:\n{sd.FileName}\n\nScore: {s.LastResult.Score1000} / 1000. Hand this .zip file in to your teacher."), "MosPractice");
         }
         catch (Exception ex) { ShowError(ex, L.P("lỗi khi tạo gói nộp bài", "error creating the submission")); }
     }

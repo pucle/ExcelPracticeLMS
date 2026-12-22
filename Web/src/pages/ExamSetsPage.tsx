@@ -391,7 +391,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
     <div>
       <PageHeader
         title="Bộ đề"
-        sub={`${sets.length} bộ đề. Live Quiz chỉ dùng câu quiz, Excel Practice Live chỉ dùng câu thực hành.`}
+        sub={`${sets.length} bộ đề. Live Quiz chỉ dùng câu quiz, MOS Practice Live chỉ dùng câu thực hành.`}
         actions={<button className="btn" onClick={openNew}><Icon name="plus" size={16} /> Tạo bộ đề</button>}
       />
 
@@ -462,7 +462,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
                       <td>
                         {kind === 'practice' && <span className="pill ok">Thực hành Excel</span>}
                         {kind === 'quiz' && <span className="pill">Quiz</span>}
-                        {kind === 'mixed' && <span className="pill warn" title="Live Quiz chỉ chơi được câu quiz, Excel Practice Live chỉ chơi được câu thực hành">Trộn quiz + thực hành</span>}
+                        {kind === 'mixed' && <span className="pill warn" title="Live Quiz chỉ chơi được câu quiz, MOS Practice Live chỉ chơi được câu thực hành">Trộn quiz + thực hành</span>}
                         {kind === 'empty' && <span className="muted small">Chưa có câu</span>}
                       </td>
                       <td><span className="pill">{MODE_LABEL[s.mode] || s.mode}</span></td>
@@ -504,7 +504,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
                 </span>
                 {selectedIds.some((id) => questionById.get(id)?.qType === 'excel_task') && selectedIds.some((id) => questionById.get(id)?.qType !== 'excel_task') && (
                   <div className="alert warn" style={{ marginTop: 8, marginBottom: 0 }}>
-                    Bộ đề trộn quiz và thực hành. Live Quiz chỉ chơi được câu quiz, Excel Practice Live chỉ chơi được câu thực hành, nên hãy tách thành hai bộ đề.
+                    Bộ đề trộn quiz và thực hành. Live Quiz chỉ chơi được câu quiz, MOS Practice Live chỉ chơi được câu thực hành, nên hãy tách thành hai bộ đề.
                   </div>
                 )}
               </div>
@@ -715,7 +715,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
             <form onSubmit={importExamSet}>
               <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
                 <span style={{ fontSize: '0.88rem', color: 'var(--muted)' }}>
-                  Hỗ trợ CSV chuẩn Kahoot, JSON mảng câu hỏi, hoặc file đề ExcelPractice JSON.
+                  Hỗ trợ CSV chuẩn Kahoot, JSON mảng câu hỏi, hoặc file đề MosPractice JSON.
                 </span>
                 <div className="row">
                   <button type="button" className="btn secondary" style={{ padding: '5px 10px', fontSize: '0.8rem' }} onClick={() => downloadFile('mau-kahoot.csv', SAMPLE_KAHOOT_CSV, 'text/csv;charset=utf-8')}>
@@ -799,7 +799,7 @@ export function ExamSetsPage({ onHostExamSet }: { onHostExamSet?: (examSetId: st
           ) : (
             <form onSubmit={importAddInPackage}>
               <p style={{ fontSize: '0.88rem', color: 'var(--muted)', marginTop: 0 }}>
-                Nhập trực tiếp file đề <strong>.json</strong> hoặc gói đề <strong>.zip</strong> từ ExcelPractice Add-in (tự động tách toàn bộ Project &amp; Task kèm workbook mẫu và tiêu chí chấm).
+                Nhập trực tiếp file đề <strong>.json</strong> hoặc gói đề <strong>.zip</strong> từ MosPractice Add-in (tự động tách toàn bộ Project &amp; Task kèm workbook mẫu và tiêu chí chấm).
               </p>
               <label className="field">
                 <span>Chọn file đề (.json hoặc .zip)</span>

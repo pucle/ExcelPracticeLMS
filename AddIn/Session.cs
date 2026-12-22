@@ -2,7 +2,7 @@ using System.Text.Json;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>
 /// Một lượt thi gồm nhiều project (mỗi project một workbook): mở/đổi project, timer, chấm project/task,
@@ -112,7 +112,7 @@ public class Session
             Directory.CreateDirectory(ExamPaths.DefaultFilesDir);
             using var fb = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "Chọn thư mục lưu file dữ liệu (.csv / .txt) của đề thi.\n(Bấm Cancel để dùng mặc định: Documents\\ExcelPracticeFiles)",
+                Description = "Chọn thư mục lưu file dữ liệu (.csv / .txt) của đề thi.\n(Bấm Cancel để dùng mặc định: Documents\\MosPracticeFiles)",
                 SelectedPath = ExamPaths.FilesDir,
                 UseDescriptionForTitle = true,
             };

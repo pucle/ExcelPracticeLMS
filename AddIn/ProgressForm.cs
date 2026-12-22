@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Bảng tiến bộ: điểm theo thời gian, độ thành thạo theo nhóm kỹ năng, thời gian mỗi task, so sánh Practice và Test.</summary>
 sealed class ProgressForm : Form

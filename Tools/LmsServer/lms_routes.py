@@ -1317,6 +1317,7 @@ def revoke_class_assignment(class_id: str, assignment_id: str, user: dict = Depe
     try:
         storage = get_storage(_data_dir())
         if hasattr(storage, "delete"):
+            storage.delete(f"packages/{assignment_id}.mospractice")
             storage.delete(f"packages/{assignment_id}.expractice")
     except Exception:
         pass
@@ -1423,7 +1424,7 @@ def create_class_assignment(class_id: str, req: ClassAssignmentIn, request: Requ
     with zipfile.ZipFile(package_bytes, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("exam.json", exam_bytes)
         archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"))
-    get_storage(_data_dir()).put_bytes(f"packages/{assignment_id}.expractice", package_bytes.getvalue(), "application/octet-stream")
+    get_storage(_data_dir()).put_bytes(f"packages/{assignment_id}.mospractice", package_bytes.getvalue(), "application/octet-stream")
 
     now = _now_iso()
     db.execute(

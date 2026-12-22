@@ -4,6 +4,7 @@ import { isSoundEnabled, setSoundEnabled, unlockAudio } from './utils/sound';
 import { Avatar, Icon, Skeleton, ToastProvider, useDismiss } from './components/ui/ui';
 import { SubjectSwitcher } from './components/SubjectSwitcher';
 import { getStoredLang, Lang, setStoredLang, SubjectId, SUBJECT_META } from './utils/i18n';
+import { lsGet, lsSet, migrateLegacyStorage, ssSet } from './utils/storage';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
@@ -38,6 +39,41 @@ export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
   | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin';
 
+const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
+  home: '/tong-quan',
+  classes: '/lop-hoc',
+  questions: '/ngan-hang-cau-hoi',
+  exams: '/bo-de',
+  reports: '/bao-cao',
+  student: '/bai-cua-toi',
+  'self-study': '/tu-ra-de',
+  'live-play': '/thi-dau',
+  'live-host': '/to-chuc-thi-dau',
+  addin: '/tai-add-in',
+  profile: '/ho-so',
+  login: '/dang-nhap',
+  onboarding: '/bat-dau',
+  design: '/design',
+};
+
+const TAB_TITLE: Record<Tab, string> = {
+  landing: 'MosPractice — Nền tảng luyện thi MOS',
+  home: 'Tổng quan — MosPractice',
+  classes: 'Lớp học — MosPractice',
+  questions: 'Ngân hàng câu hỏi — MosPractice',
+  exams: 'Bộ đề — MosPractice',
+  reports: 'Báo cáo — MosPractice',
+  student: 'Bài của tôi — MosPractice',
+  'self-study': 'Tự ra đề & Luyện tập — MosPractice',
+  'live-play': 'Thi đấu Live — MosPractice',
+  'live-host': 'Tổ chức thi đấu — MosPractice',
+  addin: 'Tải Add-in Excel — MosPractice',
+  profile: 'Hồ sơ cá nhân — MosPractice',
+  login: 'Đăng nhập — MosPractice',
+  onboarding: 'Thiết lập tài khoản — MosPractice',
+  design: 'Design System — MosPractice',
+};
+
 function subjectFromPath(pathname: string): SubjectId {
   const p = pathname.toLowerCase().replace(/\/+$/, '');
   if (p === '/excel') return 'excel';
@@ -46,39 +82,69 @@ function subjectFromPath(pathname: string): SubjectId {
   return 'neutral';
 }
 
+function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab {
+  const p = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  if (p === '/design' || (typeof window !== 'undefined' && window.location.hash === '#/design')) return 'design';
+  if (new URLSearchParams(search).get('pin')) return 'live-play';
+  if (p === '/excel' || p === '/word' || p === '/powerpoint') return 'landing';
+  const slugMap: Record<string, Tab> = {
+    '/tong-quan': 'home', '/home': 'home',
+    '/lop-hoc': 'classes', '/classes': 'classes',
+    '/ngan-hang-cau-hoi': 'questions', '/questions': 'questions',
+    '/bo-de': 'exams', '/exams': 'exams',
+    '/bao-cao': 'reports', '/reports': 'reports',
+    '/bai-cua-toi': 'student', '/student': 'student',
+    '/tu-ra-de': 'self-study', '/self-study': 'self-study',
+    '/thi-dau': 'live-play', '/live': 'live-play',
+    '/to-chuc-thi-dau': 'live-host', '/host': 'live-host', '/live-host': 'live-host',
+    '/tai-add-in': 'addin', '/addin': 'addin',
+    '/ho-so': 'profile', '/profile': 'profile',
+    '/dang-nhap': 'login', '/login': 'login',
+    '/bat-dau': 'onboarding', '/onboarding': 'onboarding',
+  };
+  const matched = slugMap[p];
+  if (matched) {
+    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design'];
+    if (!u && !publicTabs.includes(matched)) return 'login';
+    if (u && matched === 'login') return u.role === 'student' ? 'student' : 'home';
+    return matched;
+  }
+  if (!u) return 'landing';
+  return u.role === 'student' ? 'student' : 'home';
+}
+
+function slugFor(t: Tab, sub: SubjectId): string {
+  if (t === 'landing') return SUBJECT_META[sub].path;
+  return TAB_SLUG[t];
+}
+
 const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học viên' } as const;
 
 function BrandMark() {
-  // A 3x3 sheet with one "active cell" — the product's whole idea in one glyph.
   return (
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-      <rect x="1" y="1" width="28" height="28" rx="6" fill="var(--primary)" />
-      <g stroke="#fff" strokeOpacity=".45" strokeWidth="1.2">
-        <path d="M10.3 5v20M19.7 5v20M5 10.3h20M5 19.7h20" />
-      </g>
-      <rect x="10.3" y="10.3" width="9.4" height="9.4" fill="#fff" />
-      <rect x="18" y="18" width="3.4" height="3.4" fill="var(--primary)" stroke="#fff" strokeWidth="1.2" />
+    <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="var(--primary)" />
+      <rect x="11" y="13" width="18" height="18" rx="4.5" fill="#185ABD" stroke="#FFFFFF" strokeWidth="2.2" />
+      <rect x="35" y="13" width="18" height="18" rx="4.5" fill="#107C41" stroke="#FFFFFF" strokeWidth="2.2" />
+      <rect x="11" y="35" width="18" height="18" rx="4.5" fill="#C43E1C" stroke="#FFFFFF" strokeWidth="2.2" />
+      <rect x="35" y="35" width="18" height="18" rx="4.5" fill="#FFFFFF" />
+      <path d="M40 44.5L43 47.5L49 40.5" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export default function App() {
+  migrateLegacyStorage();
   const [user, setUser] = useState<UserInfo | null>(() => getStoredUser());
   const [subject, setSubject] = useState<SubjectId>(() =>
     typeof window !== 'undefined' ? subjectFromPath(window.location.pathname) : 'neutral'
   );
   const [lang, setLang] = useState<Lang>(() => getStoredLang());
-  const [tab, setTab] = useState<Tab>(() => {
-    if (typeof window !== 'undefined') {
-      if (window.location.pathname === '/design' || window.location.hash === '#/design') return 'design';
-      if (new URLSearchParams(window.location.search).get('pin')) return 'live-play';
-    }
-    const u = getStoredUser();
-    if (!u) return 'landing';
-    return u.role === 'student' ? 'student' : 'home';
-  });
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('ep_theme') === 'dark' ? 'dark' : 'light'));
-  const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>(() => (localStorage.getItem('ep_font') as any) || 'md');
+  const [tab, setTab] = useState<Tab>(() =>
+    typeof window !== 'undefined' ? tabFromPath(window.location.pathname, window.location.search, getStoredUser()) : 'landing'
+  );
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => (lsGet('mp_theme', 'ep_theme') === 'dark' ? 'dark' : 'light'));
+  const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>(() => (lsGet('mp_font', 'ep_font') as any) || 'md');
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [serverUp, setServerUp] = useState<boolean | null>(null);
   const [wakeAttempt, setWakeAttempt] = useState(0);
@@ -88,7 +154,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('ep_theme', theme);
+    lsSet('mp_theme', theme);
   }, [theme]);
 
   useEffect(() => {
@@ -101,30 +167,43 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = tab === 'landing' && subject !== 'neutral'
+        ? `${SUBJECT_META[subject].nameVi} (${SUBJECT_META[subject].code}) — MosPractice`
+        : TAB_TITLE[tab];
+    }
+  }, [tab, subject]);
+
+  useEffect(() => {
     const onPop = () => {
       const nextSub = subjectFromPath(window.location.pathname);
       setSubject(nextSub);
-      if (!getStoredUser()) setTab('landing');
+      setTab(tabFromPath(window.location.pathname, window.location.search, getStoredUser()));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  function pushSlug(nextTab: Tab, nextSub: SubjectId = subject, querySuffix = '') {
+    if (typeof window === 'undefined') return;
+    const target = slugFor(nextTab, nextSub) + querySuffix;
+    if (window.location.pathname + window.location.search !== target) {
+      window.history.pushState({}, '', target);
+    }
+  }
+
   function selectSubject(next: SubjectId) {
     setSubject(next);
-    if (typeof window !== 'undefined' && (!user || tab === 'landing')) {
-      const path = SUBJECT_META[next].path;
-      if (window.location.pathname !== path) {
-        window.history.pushState({}, '', path);
-      }
-      if (!user) setTab('landing');
+    if (!user || tab === 'landing') {
+      setTab('landing');
+      pushSlug('landing', next);
     }
   }
 
   useEffect(() => {
     const px = fontScale === 'sm' ? '14px' : fontScale === 'lg' ? '18px' : '16px';
     document.documentElement.style.fontSize = px;
-    localStorage.setItem('ep_font', fontScale);
+    lsSet('mp_font', fontScale);
   }, [fontScale]);
 
   function retryWake() {
@@ -145,11 +224,9 @@ export default function App() {
 
   function onLoggedIn(u: UserInfo, onboardingRequired = false) {
     setUser(u);
-    if (onboardingRequired) {
-      setTab('onboarding');
-      return;
-    }
-    setTab(u.role === 'student' ? 'student' : 'home');
+    const nextTab: Tab = onboardingRequired ? 'onboarding' : (u.role === 'student' ? 'student' : 'home');
+    setTab(nextTab);
+    pushSlug(nextTab);
   }
 
   function logout() {
@@ -157,25 +234,22 @@ export default function App() {
     setUser(null);
     setMenuOpen(false);
     setSubject('neutral');
-    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
-      window.history.pushState({}, '', '/');
-    }
     setTab('landing');
+    pushSlug('landing', 'neutral');
   }
 
   function go(t: Tab) {
     setTab(t);
     setMenuOpen(false);
+    pushSlug(t);
     window.scrollTo({ top: 0 });
   }
 
   function goWithPin(pin: string) {
-    if (pin && typeof window !== 'undefined') {
-      const u = new URL(window.location.href);
-      u.searchParams.set('pin', pin);
-      window.history.replaceState({}, '', u.toString());
-    }
-    go('live-play');
+    setTab('live-play');
+    setMenuOpen(false);
+    pushSlug('live-play', subject, pin ? `?pin=${encodeURIComponent(pin)}` : '');
+    window.scrollTo({ top: 0 });
   }
 
   const isStaff = Boolean(user && (user.role === 'admin' || user.role === 'teacher'));
@@ -215,11 +289,11 @@ export default function App() {
                     go('landing');
                   }
                 }}
-                aria-label="Trang chủ MOS Practice"
+                aria-label="Trang chủ MosPractice"
               >
                 <BrandMark />
                 <span className="brand-text">
-                  <b>ExcelPractice</b>
+                  <b>MosPractice</b>
                   <small>{lang === 'vi' ? 'Nền tảng luyện thi MOS' : 'MOS Practice Platform'}</small>
                 </span>
               </button>
@@ -394,8 +468,8 @@ export default function App() {
               {tab === 'exams' && (
                 <ExamSetsPage
                   onHostExamSet={(id) => {
-                    sessionStorage.setItem('ep_host_selected_set', id);
-                    setTab('live-host');
+                    ssSet('mp_host_selected_set', id);
+                    go('live-host');
                   }}
                 />
               )}
@@ -417,8 +491,8 @@ export default function App() {
               <SelfStudyPage
                 user={user}
                 onHostExamSet={isStaff ? (id) => {
-                  sessionStorage.setItem('ep_host_selected_set', id);
-                  setTab('live-host');
+                  ssSet('mp_host_selected_set', id);
+                  go('live-host');
                 } : undefined}
               />
             </div>
@@ -434,7 +508,7 @@ export default function App() {
 
         {!isArena && (
           <footer className="appfoot">
-            <span>ExcelPractice LMS · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
+            <span>MosPractice · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
           </footer>
         )}

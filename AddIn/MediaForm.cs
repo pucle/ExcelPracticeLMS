@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>"Show me how": hiện ảnh / GIF minh họa của task (tệp nằm trong thư mục ExcelPracticeFiles).</summary>
 sealed class MediaForm : Form

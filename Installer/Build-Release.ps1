@@ -36,7 +36,7 @@ try { $dotnetVer = (& dotnet --version 2>$null | Select-Object -First 1) } catch
 if (-not $dotnetVer) { throw "Khong tim thay dotnet. Cai .NET 8 SDK (https://dotnet.microsoft.com/download/dotnet/8.0) roi mo lai PowerShell." }
 if ([int]($dotnetVer.Split('.')[0]) -lt 8) { throw "Can .NET SDK 8 tro len (dang co $dotnetVer)." }
 Assert-SourceComplete $root
-foreach ($f in @("Installer\launcher.ps1", "Installer\Install.cmd", "Installer\Install-ExcelPractice.ps1", "Installer\Uninstall-ExcelPractice.ps1", "Installer\README-HocVien.txt", "AddIn\Exams")) {
+foreach ($f in @("Installer\launcher.ps1", "Installer\Install.cmd", "Installer\Install-MosPractice.ps1", "Installer\Install-ExcelPractice.ps1", "Installer\Uninstall-MosPractice.ps1", "Installer\Uninstall-ExcelPractice.ps1", "Installer\README-HocVien.txt", "AddIn\Exams")) {
     if (-not (Test-Path (Join-Path $root $f))) { throw "Thieu $f trong du an (can de dong goi cho hoc vien)." }
 }
 
@@ -69,21 +69,21 @@ $ver = "$baseVer.$buildNum"
 Write-Host "Phien ban build: v$ver" -ForegroundColor Cyan
 
 $buildStarted = (Get-Date).AddSeconds(-5)
-Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\ExcelPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
-Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\ExcelPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
+Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
+Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
 
 Write-Host "3/4 Gom gói học viên..."
-$stu = Join-Path $out "ExcelPractice-Student"
+$stu = Join-Path $out "MosPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
 $xll = Find-AddInXll $root $out $buildStarted
 if ($xll.Packed) {
-    Copy-Item $xll.Path (Join-Path $app "ExcelPractice.xll")
-    Copy-Item $xll.Path (Join-Path $app "ExcelPractice64.xll")
-    # Kem them ban 32-bit (*AddIn-packed.xll) de Install-ExcelPractice.ps1 tu chon dung ban cho Excel 32-bit/64-bit
+    Copy-Item $xll.Path (Join-Path $app "MosPractice.xll")
+    Copy-Item $xll.Path (Join-Path $app "MosPractice64.xll")
+    # Kem them ban 32-bit (*AddIn-packed.xll) de Install-MosPractice.ps1 tu chon dung ban cho Excel 32-bit/64-bit
     $xll32 = Get-ChildItem $xll.Dir -Filter "*AddIn-packed.xll" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "*AddIn64*" } | Select-Object -First 1
     if ($xll32) {
-        Copy-Item $xll32.FullName (Join-Path $app "ExcelPractice32.xll")
+        Copy-Item $xll32.FullName (Join-Path $app "MosPractice32.xll")
         Write-Host "Dung ca 2 ban dong goi: 64-bit + 32-bit ($($xll32.Name))"
     } else {
         Write-Host "Dung file add-in dong goi 64-bit: $($xll.Path)"
@@ -95,14 +95,14 @@ if ($xll.Packed) {
     $base = [IO.Path]::GetFileNameWithoutExtension($xll.Path)
     foreach ($ext in @("xll", "dna")) {
         $f = Join-Path $app "$base.$ext"
-        if (Test-Path $f) { Rename-Item $f "ExcelPractice.$ext" }
+        if (Test-Path $f) { Rename-Item $f "MosPractice.$ext" }
     }
     $deps = Join-Path $app "$base.deps.json"
-    if (Test-Path $deps) { Rename-Item $deps "ExcelPractice.deps.json" }
+    if (Test-Path $deps) { Rename-Item $deps "MosPractice.deps.json" }
 }
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
-Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
+Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-MosPractice.ps1", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-MosPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
 # Ghi dia chi may chu vao CA goi cai dat va thu muc app (add-in doc file nay canh file .xll)
 if (-not $Base) {
     Set-Content -Path (Join-Path $stu "lms-server.txt") -Value $ServerUrl -Encoding UTF8
@@ -114,7 +114,7 @@ Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
 Set-Content -Path (Join-Path $app "version.txt") -Value $ver -Encoding ASCII
 
 Write-Host "4/4 Nén..."
-$zipName = if ($Base) { "ExcelPractice-Student-base.zip" } else { "ExcelPractice-Student.zip" }
+$zipName = if ($Base) { "MosPractice-Student-base.zip" } else { "MosPractice-Student.zip" }
 Compress-Archive -Path "$stu\*" -DestinationPath "$out\$zipName" -Force
 Remove-Item "$out\_publish" -Recurse -Force
 $sha = (Get-FileHash "$out\$zipName" -Algorithm SHA256).Hash.ToLower()

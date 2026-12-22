@@ -88,7 +88,7 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
               </div>
             </div>
             <ol className="dl-steps">
-              <li><b>Tải về</b> file <span className="code">ExcelPractice-Student.zip</span> (nút bên trên).</li>
+              <li><b>Tải về</b> file <span className="code">MosPractice-Student.zip</span> (nút bên trên).</li>
               <li><b>Giải nén</b>: chuột phải vào file zip, chọn <i>Extract All</i> (Giải nén tất cả).</li>
               <li><b>Bấm đúp</b> <span className="code">Install.cmd</span>. Không cần gõ lệnh, không cần quyền quản trị.</li>
               <li>Mở <b>Excel</b>, thấy thẻ <b>Practice</b>. Vào phòng bằng mã PIN giáo viên đưa.</li>
@@ -110,15 +110,15 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         <section className="card">
           <h3>Gói này làm gì trên máy bạn?</h3>
           <ul className="plain-list">
-            <li>Chép add-in vào <span className="code">%LOCALAPPDATA%\ExcelPractice\App</span> (chỉ cho tài khoản Windows của bạn).</li>
+            <li>Chép add-in vào <span className="code">%LOCALAPPDATA%\MosPractice\App</span> (chỉ cho tài khoản Windows của bạn; tự chuyển dữ liệu từ bản ExcelPractice cũ nếu có).</li>
             <li>Đăng ký add-in cho Excel trong <span className="code">HKEY_CURRENT_USER</span>. Không cần quyền quản trị, không ghi vào phần của cả máy.</li>
             <li>Thêm <b>riêng thư mục add-in</b> vào “Trusted Locations” của Excel và bỏ dấu “tải từ Internet” của các file trong thư mục đó, để Excel nạp được add-in mà không chặn.</li>
-            <li>Đăng ký đuôi <span className="code">.expractice</span> và liên kết <span className="code">excelpractice://</span> cho tài khoản của bạn, để mở bài từ LMS bằng một cú bấm. Trình mở này <b>chỉ tải bài từ máy chủ LMS đã gắn sẵn trong gói</b> và từ chối địa chỉ khác.</li>
+            <li>Đăng ký đuôi <span className="code">.mospractice</span> (tương thích ngược <span className="code">.expractice</span>) và liên kết <span className="code">mospractice://</span> cho tài khoản của bạn, để mở bài từ LMS bằng một cú bấm. Trình mở này <b>chỉ tải bài từ máy chủ LMS đã gắn sẵn trong gói</b> và từ chối địa chỉ khác.</li>
             <li>Tạo thư mục <span className="code">Inbox</span> chứa các gói bài đã tải, và ghi địa chỉ máy chủ lớp vào <span className="code">lms-server.txt</span>.</li>
             <li>Không cài dịch vụ nền, không tự chạy cùng Windows.</li>
             <li>Add-in kết nối tới máy chủ LMS của lớp để vào phòng, nhận đề và gửi bài khi bạn nộp.</li>
-            <li>Gỡ cài: chạy <span className="code">Uninstall-ExcelPractice.ps1</span> trong cùng thư mục.</li>
-            <li>Mọi tập lệnh cài đặt là văn bản thường: mở <span className="code">Install-ExcelPractice.ps1</span> bằng Notepad để xem trước khi chạy.</li>
+            <li>Gỡ cài: chạy <span className="code">Uninstall-MosPractice.ps1</span> trong cùng thư mục.</li>
+            <li>Mọi tập lệnh cài đặt là văn bản thường: mở <span className="code">Install-MosPractice.ps1</span> bằng Notepad để xem trước khi chạy.</li>
           </ul>
         </section>
 
@@ -157,7 +157,7 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
           <h3>Dành cho giáo viên: gói gốc</h3>
           <p className="muted" style={{ marginTop: 0 }}>
             Build gói gốc một lần bằng <span className="code">Installer\Build-Release.ps1 -Base</span> (hoặc để GitHub Actions tự build),
-            rồi tải file <span className="code">ExcelPractice-Student-base.zip</span> lên đây. Mỗi học viên tải sẽ nhận gói đã gắn đúng địa chỉ máy chủ này,
+            rồi tải file <span className="code">MosPractice-Student-base.zip</span> lên đây. Mỗi học viên tải sẽ nhận gói đã gắn đúng địa chỉ máy chủ này,
             nên không phải build lại hay gửi file riêng.
           </p>
           <div className="row">

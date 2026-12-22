@@ -3,9 +3,38 @@ namespace ExamEngine;
 /// <summary>Đường dẫn dùng chung giữa đề, session và checker.</summary>
 public static class ExamPaths
 {
-    /// <summary>Thư mục mặc định (Documents\ExcelPracticeFiles) nếu người dùng không chọn thư mục khác.</summary>
-    public static string DefaultFilesDir =>
+    static bool _migratedLegacyFilesDir;
+
+    /// <summary>Thư mục cũ trước khi đổi tên (Documents\ExcelPracticeFiles).</summary>
+    public static string LegacyDefaultFilesDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ExcelPracticeFiles");
+
+    /// <summary>Thư mục mặc định (Documents\MosPracticeFiles) nếu người dùng không chọn thư mục khác; tự chép từ ExcelPracticeFiles cũ nếu có.</summary>
+    public static string DefaultFilesDir
+    {
+        get
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MosPracticeFiles");
+            if (!_migratedLegacyFilesDir)
+            {
+                _migratedLegacyFilesDir = true;
+                try
+                {
+                    if (!Directory.Exists(dir) && Directory.Exists(LegacyDefaultFilesDir))
+                    {
+                        Directory.CreateDirectory(dir);
+                        foreach (var f in Directory.GetFiles(LegacyDefaultFilesDir, "*", SearchOption.TopDirectoryOnly))
+                        {
+                            var dst = Path.Combine(dir, Path.GetFileName(f));
+                            if (!File.Exists(dst)) File.Copy(f, dst, overwrite: false);
+                        }
+                    }
+                }
+                catch { }
+            }
+            return dir;
+        }
+    }
 
     /// <summary>Thư mục do người dùng chọn để lưu file CSV/dữ liệu đính kèm (null = dùng mặc định).</summary>
     public static string? CustomFilesDir { get; set; }

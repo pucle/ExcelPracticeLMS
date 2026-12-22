@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Trình soạn dữ liệu workbook dạng lưới (giống bảng tính): thêm/đổi tên/xóa sheet, gõ giá trị và công thức (=...), dán từ Excel.</summary>
 sealed class WorkbookGridForm : Form

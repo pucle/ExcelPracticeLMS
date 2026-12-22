@@ -313,9 +313,9 @@ def _resolve_room_type(questions: list[dict[str, Any]], requested_type: str = ""
         return "live_quiz"
     if rt == "practice_live":
         if os.environ.get("ENABLE_PRACTICE_LIVE", "true").lower() != "true":
-            raise HTTPException(403, "Tính năng Excel Practice Live đang tắt trên server.")
+            raise HTTPException(403, "Tính năng MOS Practice Live đang tắt trên server.")
         if has_quiz or not has_practice:
-            raise HTTPException(400, "Phòng Excel Practice Live chỉ nhận câu hỏi thực hành Excel (excel_task).")
+            raise HTTPException(400, "Phòng MOS Practice Live chỉ nhận câu hỏi thực hành Excel (excel_task).")
         return "practice_live"
     if rt:
         raise HTTPException(400, "roomType phải là live_quiz hoặc practice_live")
@@ -442,9 +442,9 @@ def join_room_by_pin(
 
     r_type = room.get("room_type") or "live_quiz"
     if expected_room_type == "practice_live" and r_type != "practice_live":
-        raise HTTPException(400, "Mã PIN này thuộc phòng Live Quiz (chơi trên Web), không phải phòng Excel Practice Live.")
+        raise HTTPException(400, "Mã PIN này thuộc phòng Live Quiz (chơi trên Web), không phải phòng MOS Practice Live.")
     if expected_room_type == "live_quiz" and r_type == "practice_live":
-        raise HTTPException(400, "Đây là phòng Excel Practice Live — vui lòng mở Microsoft Excel → Add-in ExcelPractice để tham gia bằng mã PIN này!")
+        raise HTTPException(400, "Đây là phòng MOS Practice Live — vui lòng mở Microsoft Excel → Add-in MosPractice để tham gia bằng mã PIN này!")
 
     if room["status"] != "lobby" and not room["allow_late_join"]:
         raise HTTPException(403, "Trận đấu đã bắt đầu và không cho phép vào muộn")

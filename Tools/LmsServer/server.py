@@ -59,7 +59,7 @@ _v2_db = init_runtime()
 # used a separate SQLite file even when production was configured for PostgreSQL.
 db = _v2_db
 
-app = FastAPI(title="Excel Practice LMS")
+app = FastAPI(title="MosPractice LMS")
 
 # Bỏ khoảng trắng và dấu "/" cuối (lỗi hay gặp khi dán địa chỉ: "https://app.vercel.app/" không khớp với "https://app.vercel.app").
 cors_origins = [
@@ -161,9 +161,12 @@ def ensure_exam_cache(assignment: dict):
     target = DATA / "exams" / f"{exam_id.replace('/', '_')}.json"
     if target.exists():
         return
-    key = f"packages/{assignment['id']}.expractice"
+    storage = get_storage(DATA)
+    key = f"packages/{assignment['id']}.mospractice"
+    if not storage.exists(key):
+        key = f"packages/{assignment['id']}.expractice"
     try:
-        raw = get_storage(DATA).get_bytes(key)
+        raw = storage.get_bytes(key)
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             exam = archive.read("exam.json")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -216,11 +219,13 @@ def list_assignments(studentId: str = "", code: str = "", authorization: str = H
 @app.get("/api/assignments/{aid}/package")
 def package(aid: str, authorization: str = Header(None)):
     need_student(authorization)
-    key = f"packages/{aid}.expractice"
     storage = get_storage(DATA)
+    key = f"packages/{aid}.mospractice"
+    if not storage.exists(key):
+        key = f"packages/{aid}.expractice"
     if not storage.exists(key):
         raise HTTPException(404, "Không có bài này")
-    return Response(storage.get_bytes(key), media_type="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{aid}.expractice"'})
+    return Response(storage.get_bytes(key), media_type="application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{aid}.mospractice"'})
 
 
 @app.get("/api/publickey")
@@ -243,7 +248,7 @@ async def create_assignment(id: str = Form(...), title: str = Form(...), descrip
                 continue
             target = (man["examId"].replace("/", "_") + ".json") if n == "exam.json" else Path(n).name
             (DATA / "exams" / target).write_bytes(z.read(n))
-    get_storage(DATA).put_bytes(f"packages/{id}.expractice", raw, "application/octet-stream")
+    get_storage(DATA).put_bytes(f"packages/{id}.mospractice", raw, "application/octet-stream")
     db.execute("""INSERT INTO assignments(id,title,description,due_at,version,exam_id,signed,max_attempts,created)
                   VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, description=excluded.description,
                   due_at=excluded.due_at, version=excluded.version, exam_id=excluded.exam_id, signed=excluded.signed,

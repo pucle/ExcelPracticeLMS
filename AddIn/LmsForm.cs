@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>
 /// Học viên: nhập MSSV, xem danh sách bài được giao, bấm "Tải và làm bài".

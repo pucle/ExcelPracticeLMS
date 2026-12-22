@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Công cụ tạo/sửa đề: cây Exam > Project > Task > Check, lưu dạng Save As kèm file mẫu .xlsx.</summary>
 public sealed class BuilderForm : Form
@@ -187,7 +187,7 @@ public sealed class BuilderForm : Form
         ts.Items.Add(new ToolStripSeparator());
         ts.Items.Add(B("Kiểm tra đề", ValidateExam));
         ts.Items.Add(B("Kiểm định đề…", AuditProject));
-        ts.Items.Add(B("Xuất gói giao bài (.expractice)…", ExportPackage));
+        ts.Items.Add(B("Xuất gói giao bài (.mospractice)…", ExportPackage));
         ts.Items.Add(B("Nhập đề từ CSV/Excel…", ImportCsv));
         ts.Items.Add(B("Xuất đề ra CSV…", ExportCsv));
         ts.Items.Add(B("In đề (HTML)…", ExportPrint));
@@ -990,7 +990,7 @@ public sealed class BuilderForm : Form
         if (!Save()) return;
         using var f = new PackageForm(_exam.Id, _exam.Title);
         if (f.ShowDialog(this) != DialogResult.OK) return;
-        using var sd = new SaveFileDialog { Title = "Lưu gói giao bài", Filter = "Gói giao bài (*.expractice)|*.expractice", DefaultExt = "expractice", AddExtension = true, FileName = ExamLibrary.Sanitize(_exam.Id) + ".expractice" };
+        using var sd = new SaveFileDialog { Title = "Lưu gói giao bài", Filter = "Gói giao bài (*.mospractice)|*.mospractice|Gói cũ (*.expractice)|*.expractice", DefaultExt = "mospractice", AddExtension = true, FileName = ExamLibrary.Sanitize(_exam.Id) + ".mospractice" };
         if (sd.ShowDialog(this) != DialogResult.OK) return;
         try
         {

@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using ExamEngine;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>
 /// Hộp hỏi địa chỉ máy chủ khi máy này chưa được cấu hình (hoặc địa chỉ đang dùng không kết nối được).

@@ -32,9 +32,11 @@ from storage import get_storage
 log = logging.getLogger("addin")
 router = APIRouter()
 
-BASE_KEY = "addin/ExcelPractice-Student-base.zip"
+BASE_KEY = "addin/MosPractice-Student-base.zip"
+LEGACY_BASE_KEY = "addin/ExcelPractice-Student-base.zip"
 META_KEY = "addin/meta.json"
-ASSET_NAME = "ExcelPractice-Student-base.zip"
+ASSET_NAME = "MosPractice-Student-base.zip"
+LEGACY_ASSET_NAME = "ExcelPractice-Student-base.zip"
 MAX_BYTES = 120 * 1024 * 1024
 SYNC_INTERVAL_SEC = 600
 
@@ -45,10 +47,18 @@ def _storage():
     return get_storage(Path(os.environ.get("LMS_DATA", "data")))
 
 
+def _active_base_key(st) -> str | None:
+    if st.exists(BASE_KEY):
+        return BASE_KEY
+    if st.exists(LEGACY_BASE_KEY):
+        return LEGACY_BASE_KEY
+    return None
+
+
 def _read_meta() -> dict[str, Any] | None:
     st = _storage()
     try:
-        if st.exists(META_KEY) and st.exists(BASE_KEY):
+        if st.exists(META_KEY) and _active_base_key(st):
             return json.loads(st.get_bytes(META_KEY).decode("utf-8"))
     except Exception:
         log.exception("Không đọc được meta add-in")
@@ -107,20 +117,20 @@ def personalize(base: bytes, server_url: str, base_sha: str, version: str) -> by
         zout.writestr(f"app{sep}lms-server.txt", server_url + "\r\n")
         zout.writestr(
             "THONG-TIN-GOI-CAI.txt",
-            "Goi cai dat ExcelPractice (tai tu LMS)\r\n"
+            "Goi cai dat MosPractice - Excel Add-in (tai tu LMS)\r\n"
             f"Phien ban goc : {version}\r\n"
             f"SHA-256 goi goc: {base_sha}\r\n"
             f"May chu LMS   : {server_url}\r\n"
             f"Tao luc       : {datetime.now(timezone.utc).isoformat()}\r\n\r\n"
             "Goi nay chi cai cho NGUOI DUNG HIEN TAI (khong can quyen quan tri), chi ghi vao HKEY_CURRENT_USER:\r\n"
-            "- Chep add-in vao %LOCALAPPDATA%\\ExcelPractice\\App\r\n"
-            "- Dang ky add-in cho Excel (khoa OPEN cua Excel)\r\n"
-            "- Them RIENG thu muc add-in vao Trusted Locations cua Excel va go dau 'tai tu Internet' cua file trong thu muc do\r\n"
-            "- Dang ky duoi .expractice va lien ket excelpractice:// (chi tai bai tu may chu LMS ghi trong lms-server.txt)\r\n"
+            "- Tu chuyen du lieu tu ExcelPractice cu (neu co) sang %LOCALAPPDATA%\\MosPractice\r\n"
+            "- Chep add-in vao %LOCALAPPDATA%\\MosPractice\\App va dang ky MosPractice.xll cho Excel\r\n"
+            "- Them RIENG thu muc add-in vao Trusted Locations cua Excel va go dau 'tai tu Internet'\r\n"
+            "- Dang ky duoi .mospractice/.expractice va lien ket mospractice:// (tuong thich nguoc excelpractice://)\r\n"
             "- Tao thu muc Inbox; ghi dia chi may chu o tren vao lms-server.txt\r\n"
             "Khong cai dich vu nen, khong tu chay cung Windows.\r\n"
-            "Go cai dat: chay Uninstall-ExcelPractice.ps1 trong cung thu muc.\r\n"
-            "Xem ma nguon cac tap lenh cai dat: mo Install-ExcelPractice.ps1 bang Notepad.\r\n",
+            "Go cai dat: chay Uninstall-MosPractice.ps1 trong cung thu muc.\r\n"
+            "Xem ma nguon cac tap lenh cai dat: mo Install-MosPractice.ps1 bang Notepad.\r\n",
         )
     return out.getvalue()
 
@@ -153,14 +163,15 @@ def sync_from_github(force: bool = False) -> dict[str, Any] | None:
         return None
     tag = (os.environ.get("ADDIN_RELEASE_TAG") or "addin-latest").strip()
     token = (os.environ.get("GITHUB_TOKEN") or "").strip()
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "excelpractice-lms"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "mospractice-lms"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     with httpx.Client(timeout=60, follow_redirects=True) as c:
         r = c.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=headers)
         if r.status_code != 200:
             raise RuntimeError(f"GitHub trả về {r.status_code} cho release '{tag}' của {repo}" + (" (repo riêng tư cần GITHUB_TOKEN)" if r.status_code == 404 and not token else ""))
-        asset = next((a for a in r.json().get("assets", []) if a.get("name") == ASSET_NAME), None)
+        assets = r.json().get("assets", [])
+        asset = next((a for a in assets if a.get("name") == ASSET_NAME), None) or next((a for a in assets if a.get("name") == LEGACY_ASSET_NAME), None)
         if not asset:
             raise RuntimeError(f"Release '{tag}' chưa có file {ASSET_NAME}")
         cur = _read_meta() or {}
@@ -198,7 +209,11 @@ def _personalized(request: Request) -> tuple[bytes, dict[str, Any], str]:
     cached = _state["personalized"].get(key)
     if cached:
         return cached, meta, url
-    base = _storage().get_bytes(BASE_KEY)
+    st = _storage()
+    bkey = _active_base_key(st)
+    if not bkey:
+        raise HTTPException(503, "Chưa có gói cài add-in trên LMS.")
+    base = st.get_bytes(bkey)
     data = personalize(base, url, meta["sha256"], meta.get("version", ""))
     _state["personalized"].clear()
     _state["personalized"][key] = data
@@ -236,7 +251,7 @@ async def addin_download(request: Request):
         data,
         media_type="application/zip",
         headers={
-            "Content-Disposition": 'attachment; filename="ExcelPractice-Student.zip"',
+            "Content-Disposition": 'attachment; filename="MosPractice-Student.zip"',
             "X-Content-SHA256": hashlib.sha256(data).hexdigest(),
             "Cache-Control": "no-store",
         },

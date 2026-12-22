@@ -1122,7 +1122,7 @@ export function SelfStudyPage({
 
           <section className="card flush">
             <div className="card-head">
-              <h2>Thư viện đề Add-in mẫu (Excel Practice Live)</h2>
+              <h2>Thư viện đề Add-in mẫu (MOS Practice Live)</h2>
               <span className="muted small">3 đề · 23 câu thực hành chuẩn MOS</span>
             </div>
             {!templates && !err ? (

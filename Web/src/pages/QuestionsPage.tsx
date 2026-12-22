@@ -367,7 +367,7 @@ export function QuestionsPage() {
             <div className="drawer-head">
               <div>
                 <h2>{editingId ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</h2>
-                <span className="muted small">Câu thực hành Excel chỉ dùng được trong Excel Practice Live và bài tập; câu quiz dùng cho Live Quiz.</span>
+                <span className="muted small">Câu thực hành Excel chỉ dùng được trong MOS Practice Live và bài tập; câu quiz dùng cho Live Quiz.</span>
               </div>
               <button type="button" className="btn ghost sm" onClick={closeForm} aria-label="Đóng"><Icon name="x" size={16} /></button>
             </div>

@@ -1,0 +1,269 @@
+﻿<# Cài MosPractice (Excel Add-in) cho học viên: KHÔNG cần quyền admin, KHÔNG cần terminal (bấm đúp Install.cmd).
+   - Tự di chuyển dữ liệu cũ từ %LOCALAPPDATA%\ExcelPractice và Documents\ExcelPracticeFiles sang MosPractice (không mất bài/cấu hình).
+   - Chép add-in vào %LOCALAPPDATA%\MosPractice\App và gỡ đăng ký ExcelPractice cũ sạch sẽ.
+   - Đăng ký để Excel tự nạp MosPractice.xll + Trusted Locations + tự cài .NET 8 Desktop Runtime nếu máy chưa có.
+   - Gắn đuôi .mospractice (và .expractice cũ) + liên kết mospractice:// (và excelpractice:// cũ). #>
+param([switch]$Quiet)
+$ErrorActionPreference = "Stop"
+$src = Join-Path $PSScriptRoot "app"
+if (-not (Test-Path $src)) { throw "Không thấy thư mục 'app' cạnh file cài đặt." }
+if (Get-Process excel -ErrorAction SilentlyContinue) {
+    if ($Quiet) {
+        for ($i = 0; $i -lt 20; $i++) {
+            if (-not (Get-Process excel -ErrorAction SilentlyContinue)) { break }
+            Start-Sleep -Milliseconds 500
+        }
+    } else {
+        Write-Host "Hãy đóng Excel trước khi cài (đang mở)." -ForegroundColor Yellow
+        Read-Host "Đóng Excel xong bấm Enter"
+    }
+}
+
+# --- Di chuyen du lieu tu ban cu ExcelPractice -> MosPractice (khong mat cau hinh / lich su / bai tap) ---
+$legacyRoot = Join-Path $env:LOCALAPPDATA "ExcelPractice"
+$newRoot = Join-Path $env:LOCALAPPDATA "MosPractice"
+$dest = Join-Path $newRoot "App"
+New-Item -ItemType Directory -Force $dest | Out-Null
+
+if (Test-Path $legacyRoot) {
+    foreach ($fName in @("settings.json", "lms-server.txt", "history.json")) {
+        $s = Join-Path $legacyRoot $fName
+        $d = Join-Path $newRoot $fName
+        if ((Test-Path $s) -and -not (Test-Path $d)) { Copy-Item $s $d -Force -ErrorAction SilentlyContinue }
+    }
+    $oldAppSrv = Join-Path $legacyRoot "App\lms-server.txt"
+    $newAppSrv = Join-Path $dest "lms-server.txt"
+    if ((Test-Path $oldAppSrv) -and -not (Test-Path $newAppSrv)) { Copy-Item $oldAppSrv $newAppSrv -Force -ErrorAction SilentlyContinue }
+    foreach ($sub in @("Exams", "Inbox", "History")) {
+        $sSub = Join-Path $legacyRoot $sub
+        $dSub = Join-Path $newRoot $sub
+        if (Test-Path $sSub) {
+            New-Item -ItemType Directory -Force $dSub | Out-Null
+            Get-ChildItem $sSub -File -ErrorAction SilentlyContinue | ForEach-Object {
+                $dstFile = Join-Path $dSub $_.Name
+                if (-not (Test-Path $dstFile)) { Copy-Item $_.FullName $dstFile -Force -ErrorAction SilentlyContinue }
+            }
+        }
+    }
+}
+$docs = [Environment]::GetFolderPath("MyDocuments")
+$oldFilesDir = Join-Path $docs "ExcelPracticeFiles"
+$newFilesDir = Join-Path $docs "MosPracticeFiles"
+if ((Test-Path $oldFilesDir) -and -not (Test-Path $newFilesDir)) {
+    New-Item -ItemType Directory -Force $newFilesDir | Out-Null
+    Copy-Item "$oldFilesDir\*" $newFilesDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Copy-Item "$src\*" $dest -Recurse -Force
+Get-ChildItem $dest -Recurse -File | Unblock-File
+
+# --- Tu dong nhan dien Excel 32-bit hay 64-bit de nap dung file .xll ---
+function Get-ExcelBitness {
+    $candidates = @()
+    foreach ($rp in @(
+        "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\excel.exe",
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\excel.exe",
+        "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\excel.exe"
+    )) {
+        try {
+            $p = (Get-ItemProperty $rp -ErrorAction SilentlyContinue).'(default)'
+            if ($p -and (Test-Path $p)) { $candidates += $p }
+        } catch { }
+    }
+    $candidates += @(
+        "$env:ProgramFiles\Microsoft Office\root\Office16\EXCEL.EXE",
+        "${env:ProgramFiles(x86)}\Microsoft Office\root\Office16\EXCEL.EXE",
+        "$env:ProgramFiles\Microsoft Office\Office16\EXCEL.EXE",
+        "${env:ProgramFiles(x86)}\Microsoft Office\Office16\EXCEL.EXE"
+    )
+    foreach ($exe in ($candidates | Select-Object -Unique)) {
+        if (-not $exe -or -not (Test-Path $exe)) { continue }
+        try {
+            $fs = [IO.File]::OpenRead($exe)
+            $br = New-Object IO.BinaryReader($fs)
+            $fs.Position = 0x3C
+            $peOffset = $br.ReadInt32()
+            $fs.Position = $peOffset + 4
+            $machine = $br.ReadUInt16()
+            $br.Close(); $fs.Close()
+            if ($machine -eq 0x8664) { return "x64" }
+            if ($machine -eq 0x014C) { return "x86" }
+        } catch { }
+    }
+    foreach ($rk in @(
+        "HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration",
+        "HKLM:\SOFTWARE\Microsoft\Office\16.0\Outlook",
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Office\16.0\Outlook"
+    )) {
+        try {
+            $b = (Get-ItemProperty $rk -ErrorAction SilentlyContinue).Platform
+            if (-not $b) { $b = (Get-ItemProperty $rk -ErrorAction SilentlyContinue).Bitness }
+            if ($b -match '64') { return "x64" }
+            if ($b -match '86|32') { return "x86" }
+        } catch { }
+    }
+    return "x64"
+}
+
+$excelBits = Get-ExcelBitness
+$xll64 = Join-Path $dest "MosPractice64.xll"
+$xll32 = Join-Path $dest "MosPractice32.xll"
+$xll = Join-Path $dest "MosPractice.xll"
+if ($excelBits -eq "x86" -and (Test-Path $xll32)) {
+    Copy-Item $xll32 $xll -Force
+    Write-Host "Phat hien Excel 32-bit -> chon add-in 32-bit." -ForegroundColor Cyan
+} elseif (Test-Path $xll64) {
+    Copy-Item $xll64 $xll -Force
+    Write-Host "Phat hien Excel 64-bit -> chon add-in 64-bit." -ForegroundColor Cyan
+}
+Unblock-File $xll -ErrorAction SilentlyContinue
+
+# --- Kiem tra & TU DONG CAI .NET 8 Desktop Runtime khop bitness Excel (x64 / x86) ---
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+
+function Test-Net8DesktopRuntime([string]$Bits) {
+    $dirs = if ($Bits -eq "x86") {
+        @("${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+    } else {
+        @("$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+    }
+    foreach ($d in $dirs) {
+        if ((Test-Path $d) -and (@(Get-ChildItem $d -Directory -Filter "8.*" -ErrorAction SilentlyContinue).Count -gt 0)) {
+            return $true
+        }
+    }
+    return $false
+}
+
+if (-not (Test-Net8DesktopRuntime $excelBits)) {
+    Write-Host "May chua co .NET 8 Desktop Runtime ($excelBits). Dang tu dong tai va cai dat..." -ForegroundColor Yellow
+    $installedNet8 = $false
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+        try {
+            $arch = if ($excelBits -eq "x86") { "x86" } else { "x64" }
+            & winget install --id Microsoft.DotNet.DesktopRuntime.8 --architecture $arch --silent --accept-package-agreements --accept-source-agreements 2>$null | Out-Null
+            if (Test-Net8DesktopRuntime $excelBits) { $installedNet8 = $true }
+        } catch { }
+    }
+    if (-not $installedNet8) {
+        try {
+            $meta = Invoke-RestMethod -Uri "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/8.0/releases.json" -TimeoutSec 30
+            $latest = $meta.releases[0].windowsdesktop.files | Where-Object { $_.rid -eq "win-$excelBits" -and $_.name -like "*.exe" } | Select-Object -First 1
+            if ($latest -and $latest.url) {
+                $tmpExe = Join-Path $env:TEMP ("windowsdesktop-runtime-8-win-" + $excelBits + ".exe")
+                Write-Host "Dang tai bo cai .NET 8 Desktop Runtime ($excelBits)..." -ForegroundColor Cyan
+                Invoke-WebRequest -Uri $latest.url -OutFile $tmpExe -UseBasicParsing -TimeoutSec 180
+                Write-Host "Dang cai dat .NET 8 Desktop Runtime (vui long cho 15-30 giay)..." -ForegroundColor Cyan
+                $p = Start-Process -FilePath $tmpExe -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
+                Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
+                if ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3010 -or (Test-Net8DesktopRuntime $excelBits)) { $installedNet8 = $true }
+            }
+        } catch {
+            Write-Host "Loi khi tu cai .NET 8: $($_.Exception.Message)" -ForegroundColor Red
+        }
+    }
+    if ($installedNet8) {
+        Write-Host "Da cai xong .NET 8 Desktop Runtime ($excelBits)!" -ForegroundColor Green
+    } else {
+        Write-Host "Chua tu cai duoc .NET 8 Desktop Runtime ($excelBits). Vui long tai thu cong tai: https://dotnet.microsoft.com/en-us/download/dotnet/8.0" -ForegroundColor Yellow
+    }
+}
+
+$launcher = Join-Path $dest "launcher.ps1"
+
+# --- Excel tu nap MosPractice.xll & go dang ky ExcelPractice.xll cu ---
+$registered = $false
+foreach ($ver in "16.0", "15.0", "14.0") {
+    $opt = "HKCU:\Software\Microsoft\Office\$ver\Excel\Options"
+    if (-not (Test-Path $opt)) { continue }
+    $props = @((Get-ItemProperty $opt).PSObject.Properties | Where-Object { $_.Name -match '^OPEN\d*$' })
+    # Go ban cu ExcelPractice.xll neu co
+    foreach ($oldP in ($props | Where-Object { "$($_.Value)" -like "*ExcelPractice.xll*" })) {
+        Remove-ItemProperty $opt $oldP.Name -ErrorAction SilentlyContinue
+    }
+    $props = @((Get-ItemProperty $opt).PSObject.Properties | Where-Object { $_.Name -match '^OPEN\d*$' })
+    $existing = $props | Where-Object { "$($_.Value)" -like "*MosPractice.xll*" } | Select-Object -First 1
+    if ($existing) { Set-ItemProperty $opt $existing.Name "/R `"$xll`"" }
+    else {
+        $n = 0; while ($props.Name -contains $(if ($n -eq 0) { "OPEN" } else { "OPEN$n" })) { $n++ }
+        New-ItemProperty $opt $(if ($n -eq 0) { "OPEN" } else { "OPEN$n" }) -Value "/R `"$xll`"" -PropertyType String -Force | Out-Null
+    }
+    # Trusted Location moi + don Trusted Location cu
+    Remove-Item "HKCU:\Software\Microsoft\Office\$ver\Excel\Security\Trusted Locations\LocationExcelPractice" -Recurse -ErrorAction SilentlyContinue
+    $tl = "HKCU:\Software\Microsoft\Office\$ver\Excel\Security\Trusted Locations\LocationMosPractice"
+    New-Item -Path $tl -Force | Out-Null
+    New-ItemProperty $tl "Path" -Value ($dest + "\") -PropertyType String -Force | Out-Null
+    New-ItemProperty $tl "AllowSubFolders" -Value 1 -PropertyType DWord -Force | Out-Null
+    New-ItemProperty $tl "Description" -Value "MosPractice" -PropertyType String -Force | Out-Null
+    # Go khoi DisabledItems cho ca MosPractice va ExcelPractice
+    $dis = "HKCU:\Software\Microsoft\Office\$ver\Excel\Resiliency\DisabledItems"
+    if (Test-Path $dis) {
+        try {
+            $dProps = (Get-ItemProperty $dis).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' }
+            foreach ($dp in $dProps) {
+                if ($dp.Value -is [byte[]]) {
+                    $txt = [Text.Encoding]::Unicode.GetString($dp.Value)
+                    if ($txt -like "*MosPractice*" -or $txt -like "*ExcelPractice*") {
+                        Remove-ItemProperty -Path $dis -Name $dp.Name -ErrorAction SilentlyContinue
+                    }
+                }
+            }
+        } catch { }
+    }
+    $registered = $true
+}
+if (-not $registered) { Write-Host "Không tìm thấy khoá cấu hình Excel (hãy mở Excel một lần rồi chạy lại)." -ForegroundColor Yellow }
+
+# --- Dang ky .mospractice + .expractice (tuong thich nguoc) va mospractice:// + excelpractice:// ---
+$cmd = "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" `"%1`""
+$cls = "HKCU:\Software\Classes"
+New-Item "$cls\.mospractice" -Force | Out-Null; Set-ItemProperty "$cls\.mospractice" "(default)" "MosPractice.Package"
+New-Item "$cls\.expractice" -Force | Out-Null; Set-ItemProperty "$cls\.expractice" "(default)" "MosPractice.Package"
+New-Item "$cls\MosPractice.Package\shell\open\command" -Force | Out-Null
+Set-ItemProperty "$cls\MosPractice.Package" "(default)" "Bài tập MosPractice"
+Set-ItemProperty "$cls\MosPractice.Package\shell\open\command" "(default)" $cmd
+foreach ($scheme in @("mospractice", "excelpractice")) {
+    New-Item "$cls\$scheme\shell\open\command" -Force | Out-Null
+    Set-ItemProperty "$cls\$scheme" "(default)" "URL:MosPractice"
+    New-ItemProperty "$cls\$scheme" "URL Protocol" -Value "" -PropertyType String -Force | Out-Null
+    Set-ItemProperty "$cls\$scheme\shell\open\command" "(default)" $cmd
+}
+
+# --- Dia chi may chu ---
+function Normalize-ServerUrl([string]$u) {
+    $u = "$u".Trim().Trim('"').TrimEnd('/')
+    if ($u -match '/api$') { $u = $u.Substring(0, $u.Length - 4).TrimEnd('/') }
+    if ($u -and $u -notmatch '^https?://') { $u = "https://$u" }
+    return $u
+}
+$url = ""
+$srvFile = Join-Path $PSScriptRoot "lms-server.txt"
+if (Test-Path $srvFile) { $url = Normalize-ServerUrl (Get-Content $srvFile -Raw) }
+if (-not $url) {
+    $appFile = Join-Path $dest "lms-server.txt"
+    if (Test-Path $appFile) { $url = Normalize-ServerUrl (Get-Content $appFile -Raw) }
+}
+if (-not $url -or $url -match '://(localhost|127\.)') {
+    if (-not $Quiet) {
+        $url = Normalize-ServerUrl (Read-Host "Nhap dia chi may chu (giao vien cung cap), vi du https://ten-dich-vu.onrender.com")
+    }
+}
+$verSrc = Join-Path $PSScriptRoot "version.txt"
+if (Test-Path $verSrc) { Copy-Item $verSrc (Join-Path $dest "version.txt") -Force }
+if ($url) {
+    Set-Content -Path (Join-Path $dest "lms-server.txt") -Value $url -Encoding UTF8
+    $healthy = $false
+    try { $r = Invoke-RestMethod -Uri "$url/healthz" -TimeoutSec 45; $healthy = [bool]$r.ok } catch { }
+    if ($healthy) { Write-Host "Da ket noi may chu: $url" -ForegroundColor Green }
+    else { Write-Host "Chua ket noi duoc $url (may chu co the dang ngu, thu mo lai sau 1 phut)." -ForegroundColor Yellow }
+} else {
+    Write-Host "Chua co dia chi may chu. Hay chay lai Install.cmd va nhap dia chi do giao vien cung cap." -ForegroundColor Yellow
+}
+New-Item -ItemType Directory -Force (Join-Path $newRoot "Inbox") | Out-Null
+# Don thu muc App cu cua ExcelPractice (giu lai du lieu cu phong du phong)
+$oldAppDir = Join-Path $legacyRoot "App"
+if (Test-Path $oldAppDir) { Remove-Item $oldAppDir -Recurse -Force -ErrorAction SilentlyContinue }
+Write-Host ""
+Write-Host "Cài đặt MosPractice xong." -ForegroundColor Green
+Write-Host "Mở Excel: tab 'Practice' sẽ xuất hiện. Bấm đúp file .mospractice/.expractice hoặc dùng nút 'Bài tập từ LMS...' để vào làm bài."

@@ -36,13 +36,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $zip = "Release/ExcelPractice-Student-base.zip"
+          $zip = "Release/MosPractice-Student-base.zip"
+          $legacyZip = "Release/ExcelPractice-Student-base.zip"
+          Copy-Item $zip $legacyZip -Force
+          Copy-Item "$zip.sha256" "$legacyZip.sha256" -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          $notes = "Commit $env:GITHUB_SHA`nSHA-256: $sha"
+          $notes = "MosPractice Add-in (Commit $env:GITHUB_SHA)`nSHA-256: $sha"
           gh release view addin-latest *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create addin-latest $zip "$zip.sha256" --target $env:GITHUB_SHA --title "Add-in (bản mới nhất)" --notes $notes --prerelease
+            gh release create addin-latest $zip "$zip.sha256" $legacyZip "$legacyZip.sha256" --target $env:GITHUB_SHA --title "MosPractice Add-in (bản mới nhất)" --notes $notes --prerelease
           } else {
-            gh release upload addin-latest $zip "$zip.sha256" --clobber
-            gh release edit addin-latest --notes $notes
+            gh release upload addin-latest $zip "$zip.sha256" $legacyZip "$legacyZip.sha256" --clobber
+            gh release edit addin-latest --title "MosPractice Add-in (bản mới nhất)" --notes $notes
           }

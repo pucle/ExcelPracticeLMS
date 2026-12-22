@@ -1,4 +1,4 @@
-"""Bridge to excelpractice-cli for cross-platform OOXML grading and package building."""
+"""Bridge to mospractice-cli (fallback excelpractice-cli) for cross-platform OOXML grading and package building."""
 import json
 import os
 import shlex
@@ -8,7 +8,7 @@ from typing import Any
 
 
 def get_cli_cmd() -> list[str]:
-    raw = os.environ.get("EXPRACTICE_CLI", "").strip()
+    raw = (os.environ.get("MOSPRACTICE_CLI") or os.environ.get("EXPRACTICE_CLI") or "").strip()
     if not raw:
         return []
     return shlex.split(raw, posix=os.name != "nt")

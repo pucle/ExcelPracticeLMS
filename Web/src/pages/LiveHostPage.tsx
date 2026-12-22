@@ -11,6 +11,7 @@ import { QrCodeBox } from '../components/quiz/QrCodeBox';
 import { RevealPanel } from '../components/quiz/RevealPanel';
 import { ScoreDecayBar } from '../components/quiz/ScoreDecayBar';
 import { playVictoryFanfare, startLobbyMusic, stopLobbyMusic } from '../utils/sound';
+import { ssDel, ssGet, ssSet } from '../utils/storage';
 
 export function LiveHostPage() {
   const [examSets, setExamSets] = useState<any[]>([]);
@@ -30,8 +31,8 @@ export function LiveHostPage() {
   const [officialMode, setOfficialMode] = useState(false);
   const [allowLateJoin, setAllowLateJoin] = useState(true);
 
-  const [roomId, setRoomId] = useState(() => sessionStorage.getItem('ep_host_room_id') || '');
-  const [hostToken, setHostToken] = useState(() => sessionStorage.getItem('ep_host_token') || '');
+  const [roomId, setRoomId] = useState(() => ssGet('mp_host_room_id', 'ep_host_room_id') || '');
+  const [hostToken, setHostToken] = useState(() => ssGet('mp_host_token', 'ep_host_token') || '');
   const [state, setState] = useState<any | null>(null);
   const [wsStatus, setWsStatus] = useState('closed');
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
@@ -65,16 +66,16 @@ export function LiveHostPage() {
     ])
       .then(([es, pr, rms]) => {
         setExamSets(es);
-        const pre = sessionStorage.getItem('ep_host_selected_set');
+        const pre = ssGet('mp_host_selected_set', 'ep_host_selected_set');
         const preSet = pre ? es.find((x) => x.id === pre) : null;
         if (preSet) {
           // Coming from the exam-set list: open the room type that matches the set's content.
           if (preSet.contentKind === 'practice') {
             setRoomType('practice_live');
-            setTitle('Excel Practice Live — Thực hành Add-in');
+            setTitle('MOS Practice Live — Thực hành Add-in');
           }
           setExamSetId(preSet.id);
-          sessionStorage.removeItem('ep_host_selected_set');
+          ssDel('mp_host_selected_set', 'ep_host_selected_set');
         }
         setPresets(pr.presets || {});
         setModes(pr.modes || []);
@@ -266,8 +267,8 @@ export function LiveHostPage() {
       });
       setRoomId(res.roomId);
       setHostToken(res.hostToken);
-      sessionStorage.setItem('ep_host_room_id', res.roomId);
-      sessionStorage.setItem('ep_host_token', res.hostToken);
+      ssSet('mp_host_room_id', res.roomId);
+      ssSet('mp_host_token', res.hostToken);
     } catch (e: any) {
       setErr(e.message);
     }
@@ -367,12 +368,12 @@ export function LiveHostPage() {
                 }}
                 onClick={() => {
                   setRoomType('practice_live');
-                  setTitle('Excel Practice Live — Thực hành Add-in');
+                  setTitle('MOS Practice Live — Thực hành Add-in');
                   const first = examSets.find((es) => es.contentKind === 'practice');
                   setExamSetId(first ? first.id : '');
                 }}
               >
-                📊 Excel Practice Live (Thực hành trên Add-in)
+                📊 MOS Practice Live (Thực hành trên Add-in)
               </button>
             </div>
             <label className="field">
@@ -512,8 +513,8 @@ export function LiveHostPage() {
                     onClick={() => {
                       setRoomId(r.id);
                       setHostToken('');
-                      sessionStorage.setItem('ep_host_room_id', r.id);
-                      sessionStorage.removeItem('ep_host_token');
+                      ssSet('mp_host_room_id', r.id);
+                      ssDel('mp_host_token', 'ep_host_token');
                     }}
                   >
                     Vào điều khiển
@@ -592,8 +593,8 @@ export function LiveHostPage() {
               className="ads-btn-3d ghost"
               style={{ padding: '7px 12px', fontSize: 13 }}
               onClick={() => {
-                sessionStorage.removeItem('ep_host_room_id');
-                sessionStorage.removeItem('ep_host_token');
+                ssDel('mp_host_room_id', 'ep_host_room_id');
+                ssDel('mp_host_token', 'ep_host_token');
                 setRoomId('');
                 setState(null);
                 setReport(null);

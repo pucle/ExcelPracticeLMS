@@ -1,9 +1,9 @@
-# Multi-stage Dockerfile for Render (Python FastAPI + WebSocket + .NET 8 excelpractice-cli)
+# Multi-stage Dockerfile for Render (Python FastAPI + WebSocket + .NET 8 mospractice-cli)
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS cli-build
 WORKDIR /src
 COPY Core/ Core/
 COPY Tools/GradeCli/ Tools/GradeCli/
-RUN dotnet publish Tools/GradeCli/ExcelPractice.Cli.csproj -c Release -o /cli
+RUN dotnet publish Tools/GradeCli/MosPractice.Cli.csproj -c Release -o /cli
 
 FROM mcr.microsoft.com/dotnet/runtime:8.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv \
@@ -16,7 +16,8 @@ RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -r /ap
 
 COPY Tools/LmsServer/ /app/
 ENV PATH="/opt/venv/bin:$PATH" \
-    EXPRACTICE_CLI="dotnet /app/cli/excelpractice-cli.dll" \
+    MOSPRACTICE_CLI="dotnet /app/cli/mospractice-cli.dll" \
+    EXPRACTICE_CLI="dotnet /app/cli/mospractice-cli.dll" \
     LMS_DATA="/app/data" \
     PYTHONUNBUFFERED=1
 

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>
 /// Kiểm tra và cập nhật Add-in trực tiếp trong Excel (đồng bộ bản mới nhất từ LMS / GitHub Release).
@@ -87,7 +87,7 @@ static class Updater
             try { await CheckAndUpdateCoreAsync(); }
             catch (Exception ex)
             {
-                MessageBox.Show("Không thể kiểm tra cập nhật lúc này.\n" + ex.Message, "Cập nhật Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Không thể kiểm tra cập nhật lúc này.\n" + ex.Message, "Cập nhật MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { _running = false; }
         });
@@ -100,7 +100,7 @@ static class Updater
         var (srv, problem) = await ExamLibrary.FindWorkingServerAsync(appDir, ExamLibrary.ResolveServerUrl(appDir));
         if (string.IsNullOrWhiteSpace(srv))
         {
-            MessageBox.Show(problem ?? "Không kết nối được máy chủ để kiểm tra cập nhật. Vui lòng kiểm tra mạng và thử lại.", "Cập nhật Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(problem ?? "Không kết nối được máy chủ để kiểm tra cập nhật. Vui lòng kiểm tra mạng và thử lại.", "Cập nhật MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -109,7 +109,7 @@ static class Updater
         var info = JsonSerializer.Deserialize<AddinInfoDto>(infoJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         if (info == null || !info.Available)
         {
-            MessageBox.Show($"Hiện chưa có gói cập nhật trên máy chủ.\nPhiên bản hiện tại: v{curVer}", "Cập nhật Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"Hiện chưa có gói cập nhật trên máy chủ.\nPhiên bản hiện tại: v{curVer}", "Cập nhật MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -117,7 +117,7 @@ static class Updater
         var newer = IsRemoteNewer(curVer, remoteVer);
         if (!newer)
         {
-            MessageBox.Show($"Bạn đang dùng phiên bản mới nhất (v{curVer}).", "Cập nhật Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"Bạn đang dùng phiên bản mới nhất (v{curVer}).", "Cập nhật MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
@@ -126,7 +126,7 @@ static class Updater
             $"• Phiên bản hiện tại: v{curVer}\n" +
             $"• Phiên bản mới nhất: v{remoteVer}\n\n" +
             $"Bấm Yes để tải và cài đặt tự động. Excel sẽ đóng trong vài giây rồi tự mở lại.",
-            "Cập nhật Excel Practice",
+            "Cập nhật MosPractice",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
         if (ask != DialogResult.Yes) return;
@@ -141,16 +141,17 @@ static class Updater
                 throw new InvalidOperationException("Gói tải về không khớp mã kiểm tra toàn vẹn SHA-256.");
         }
 
-        var tmpRoot = Path.Combine(Path.GetTempPath(), "ExcelPractice-Update-" + Guid.NewGuid().ToString("N")[..8]);
+        var tmpRoot = Path.Combine(Path.GetTempPath(), "MosPractice-Update-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(tmpRoot);
         var zipFile = Path.Combine(tmpRoot, "update.zip");
         var extractDir = Path.Combine(tmpRoot, "pkg");
         File.WriteAllBytes(zipFile, bytes);
         ZipFile.ExtractToDirectory(zipFile, extractDir, overwriteFiles: true);
 
-        var installPs1 = Path.Combine(extractDir, "Install-ExcelPractice.ps1");
+        var installPs1 = Path.Combine(extractDir, "Install-MosPractice.ps1");
+        if (!File.Exists(installPs1)) installPs1 = Path.Combine(extractDir, "Install-ExcelPractice.ps1");
         if (!File.Exists(installPs1))
-            throw new InvalidOperationException("Gói cập nhật thiếu Install-ExcelPractice.ps1.");
+            throw new InvalidOperationException("Gói cập nhật thiếu Install-MosPractice.ps1.");
 
         var excelPid = Process.GetCurrentProcess().Id;
         var scriptPath = Path.Combine(tmpRoot, "apply-update.ps1");

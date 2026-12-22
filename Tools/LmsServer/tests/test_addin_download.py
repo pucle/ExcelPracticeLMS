@@ -66,17 +66,19 @@ def test_upload_personalize_and_download():
         # Học viên tải qua địa chỉ Render (có X-Forwarded-*): gói tự mang địa chỉ đó
         hdr = {"host": "excelpractice-lms-api.onrender.com", "x-forwarded-proto": "https"}
         info = c.get("/api/addin/info", headers=hdr).json()
-        assert info["available"] and info["serverUrl"] == "https://excelpractice-lms-api.onrender.com"
+        assert info["available"] and "serverUrl" not in info
         d = c.get("/api/addin/download", headers=hdr)
         assert d.status_code == 200 and d.headers["content-type"] == "application/zip"
+        assert "MosPractice-Student.zip" in d.headers.get("content-disposition", "")
         assert d.headers["x-content-sha256"] == info["sha256"]       # hash hiển thị trên web khớp file thật
         z = zipfile.ZipFile(io.BytesIO(d.content))
         names = z.namelist()
         assert z.read("lms-server.txt").decode().strip() == "https://excelpractice-lms-api.onrender.com"
-        assert z.read("app\\lms-server.txt").decode().strip() == "https://excelpractice-lms-api.onrender.com"
+        app_srv = "app\\lms-server.txt" if "app\\lms-server.txt" in names else "app/lms-server.txt"
+        assert z.read(app_srv).decode().strip() == "https://excelpractice-lms-api.onrender.com"
         assert "http://localhost:8000" not in "".join(z.read(n).decode("utf-8", "ignore") for n in names if n.endswith("lms-server.txt"))
-        assert names.count("lms-server.txt") == 1 and names.count("app\\lms-server.txt") == 1      # không bị trùng với bản cũ
-        assert "Install.cmd" in names and "app\\ExcelPractice.xll" in names
+        assert names.count("lms-server.txt") == 1 and names.count(app_srv) == 1      # không bị trùng với bản cũ
+        assert "Install.cmd" in names and any(n.endswith("ExcelPractice.xll") for n in names)
         assert b"excelpractice-lms-api.onrender.com" in z.read("THONG-TIN-GOI-CAI.txt")
 
         # PUBLIC_API_URL (nếu đặt) thắng

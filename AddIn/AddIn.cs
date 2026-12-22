@@ -3,7 +3,7 @@ using System.Windows.Forms;
 using ExcelDna.Integration;
 using ExcelDna.Integration.CustomUI;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 [ComVisible(true)]
 public class PracticeRibbon : ExcelRibbon
@@ -61,8 +61,8 @@ static class PaneHost
             dynamic? activeWin = null;
             try { activeWin = app.ActiveWindow; } catch { }
             _pane = activeWin != null
-                ? CustomTaskPaneFactory.CreateCustomTaskPane(typeof(ExamPane), "Excel Practice", activeWin)
-                : CustomTaskPaneFactory.CreateCustomTaskPane(typeof(ExamPane), "Excel Practice");
+                ? CustomTaskPaneFactory.CreateCustomTaskPane(typeof(ExamPane), "MosPractice", activeWin)
+                : CustomTaskPaneFactory.CreateCustomTaskPane(typeof(ExamPane), "MosPractice");
             try { _paneHwnd = activeWin != null ? Convert.ToInt32(activeWin.Hwnd) : 0; } catch { _paneHwnd = 0; }
             if (LiveSession.Active != null)
             {
@@ -78,7 +78,7 @@ static class PaneHost
         }
         catch (Exception)
         {
-            MessageBox.Show("Không thể mở khung bài tập lúc này. Vui lòng thử lại hoặc khởi động lại Excel.", "Excel Practice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Không thể mở khung bài tập lúc này. Vui lòng thử lại hoặc khởi động lại Excel.", "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

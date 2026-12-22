@@ -4,7 +4,7 @@ using System.Text.Json;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 sealed class ReportTask { public int Index; public string Text = ""; public bool Correct; public double Earned, Max, Seconds; public string Objective = ""; public int Hints; }
 sealed class ReportProject { public string Title = ""; public double Earned, Max; public bool Graded = true; public List<ReportTask> Tasks = new(); }

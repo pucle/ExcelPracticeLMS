@@ -1,14 +1,16 @@
 /** Original procedural Web Audio API synthesizer (zero external copyrighted audio). */
 
+import { lsGet, lsSet } from './storage';
+
 let audioCtx: AudioContext | null = null;
 let lobbyTimer: number | null = null;
 
 export function isSoundEnabled(): boolean {
-  return localStorage.getItem('ep_sound') !== 'off';
+  return lsGet('mp_sound', 'ep_sound') !== 'off';
 }
 
 export function setSoundEnabled(on: boolean): void {
-  localStorage.setItem('ep_sound', on ? 'on' : 'off');
+  lsSet('mp_sound', on ? 'on' : 'off');
   if (!on) stopLobbyMusic();
 }
 

@@ -43,11 +43,15 @@ public sealed class OpenedPackage
 }
 
 /// <summary>
-/// Gói giao bài (.expractice): đề + file mẫu + thông tin LMS, có mã băm từng file và chữ ký ECDSA P-256 (tuỳ chọn) để học viên không sửa được đề.
+/// Gói giao bài (.mospractice, tương thích ngược .expractice): đề + file mẫu + thông tin LMS, có mã băm từng file và chữ ký ECDSA P-256 (tuỳ chọn) để học viên không sửa được đề.
 /// </summary>
 public static class AssignmentPackage
 {
-    public const string Ext = ".expractice";
+    public const string Ext = ".mospractice";
+    public const string LegacyExt = ".expractice";
+    public static bool IsPackageFile(string? path) =>
+        !string.IsNullOrWhiteSpace(path) &&
+        (path.EndsWith(Ext, StringComparison.OrdinalIgnoreCase) || path.EndsWith(LegacyExt, StringComparison.OrdinalIgnoreCase));
     const string ManifestName = "manifest.json";
 
     public static (string privatePem, string publicPem) GenerateKeyPair()

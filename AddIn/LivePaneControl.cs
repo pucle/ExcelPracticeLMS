@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using ExamEngine;
 using ExcelDna.Integration;
 
-namespace ExcelPractice;
+namespace MosPractice;
 
 /// <summary>Khung Thi đấu Live Quiz phong cách Kahoot (tự động lấy Server URL, layout FlowLayoutPanel sạch, chọn nhân vật trực quan).</summary>
 public sealed class LivePaneControl : UserControl
@@ -296,7 +296,7 @@ public sealed class LivePaneControl : UserControl
         _topBar.Controls.Add(_headerLabel);
         _topBar.Controls.Add(_timerBadge);
         _topBar.Controls.Add(_backBtn);
-        _headerLabel.Text = "ExcelPractice Live";
+        _headerLabel.Text = "MOS Practice Live";
 
         BuildJoinUi();
         BuildArenaUi();
@@ -460,7 +460,7 @@ public sealed class LivePaneControl : UserControl
         var formCard = MakeCard();
         var formFlow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.White };
 
-        formFlow.Controls.Add(FieldLabel("Mã PIN phòng Excel Practice Live (6 số):"));
+        formFlow.Controls.Add(FieldLabel("Mã PIN phòng MOS Practice Live (6 số):"));
         _pinBox.Margin = new Padding(0, 0, 0, 6);
         formFlow.Controls.Add(_pinBox);
 
@@ -899,7 +899,7 @@ public sealed class LivePaneControl : UserControl
         {
             _scoreDecayBar.Visible = false;
             _qHeader.Text = $"{st.Title}  ·  PIN {st.Pin}";
-            _qPrompt.Text = $"Bạn đã vào phòng Excel Practice Live! ({st.PlayerCount} người chơi). Chờ giáo viên bấm Bắt đầu...";
+            _qPrompt.Text = $"Bạn đã vào phòng MOS Practice Live! ({st.PlayerCount} người chơi). Chờ giáo viên bấm Bắt đầu...";
             _inputsHost.Controls.Clear();
             _feedbackLabel.ForeColor = KahootPurple;
             _feedbackLabel.Text = (st.HasWorkbook ? "Workbook thực hành đã sẵn sàng tải xuống.\n" : "")
