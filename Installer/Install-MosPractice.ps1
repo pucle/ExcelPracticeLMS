@@ -122,10 +122,11 @@ Unblock-File $xll -ErrorAction SilentlyContinue
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
 function Test-Net8DesktopRuntime([string]$Bits) {
+    $localDotnet = Join-Path $env:LOCALAPPDATA "MosPractice\dotnet\shared\Microsoft.WindowsDesktop.App"
     $dirs = if ($Bits -eq "x86") {
-        @("${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+        @("${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App", $localDotnet)
     } else {
-        @("$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App")
+        @("$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App", "$env:LOCALAPPDATA\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App", $localDotnet)
     }
     foreach ($d in $dirs) {
         if ((Test-Path $d) -and (@(Get-ChildItem $d -Directory -Filter "8.*" -ErrorAction SilentlyContinue).Count -gt 0)) {
@@ -160,14 +161,53 @@ if (-not (Test-Net8DesktopRuntime $excelBits)) {
                 if ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3010 -or (Test-Net8DesktopRuntime $excelBits)) { $installedNet8 = $true }
             }
         } catch {
-            Write-Host "Loi khi tu cai .NET 8: $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host "Khong cai duoc ban .exe (co the khong co quyen Admin), chuyen sang ban portable khong can quyen Admin..." -ForegroundColor Yellow
+        }
+    }
+    # Fallback 100% KHONG CAN QUYEN ADMIN: tai goi .zip portable (.NET 8 Runtime + WindowsDesktop) vao %LOCALAPPDATA%\MosPractice\dotnet
+    if (-not $installedNet8) {
+        try {
+            $meta = Invoke-RestMethod -Uri "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/8.0/releases.json" -TimeoutSec 30
+            $dotnetLocal = Join-Path $newRoot "dotnet"
+            New-Item -ItemType Directory -Force $dotnetLocal | Out-Null
+            $rtZip = $meta.releases[0].runtime.files | Where-Object { $_.rid -eq "win-$excelBits" -and $_.name -like "*.zip" } | Select-Object -First 1
+            $wdZip = $meta.releases[0].windowsdesktop.files | Where-Object { $_.rid -eq "win-$excelBits" -and $_.name -like "*.zip" } | Select-Object -First 1
+            foreach ($pkg in @($rtZip, $wdZip)) {
+                if ($pkg -and $pkg.url) {
+                    $tmpZ = Join-Path $env:TEMP $pkg.name
+                    Write-Host "Dang tai goi portable $($pkg.name) (khong can Admin)..." -ForegroundColor Cyan
+                    Invoke-WebRequest -Uri $pkg.url -OutFile $tmpZ -UseBasicParsing -TimeoutSec 180
+                    Expand-Archive -Path $tmpZ -DestinationPath $dotnetLocal -Force
+                    Remove-Item $tmpZ -Force -ErrorAction SilentlyContinue
+                }
+            }
+            $envName = if ($excelBits -eq "x86") { "DOTNET_ROOT(x86)" } else { "DOTNET_ROOT" }
+            [Environment]::SetEnvironmentVariable($envName, $dotnetLocal, "User")
+            if (Test-Net8DesktopRuntime $excelBits) { $installedNet8 = $true }
+        } catch {
+            Write-Host "Loi khi tai ban portable .NET 8: $($_.Exception.Message)" -ForegroundColor Red
         }
     }
     if ($installedNet8) {
         Write-Host "Da cai xong .NET 8 Desktop Runtime ($excelBits)!" -ForegroundColor Green
     } else {
-        Write-Host "Chua tu cai duoc .NET 8 Desktop Runtime ($excelBits). Vui long tai thu cong tai: https://dotnet.microsoft.com/en-us/download/dotnet/8.0" -ForegroundColor Yellow
+        Write-Host "Chua tu cai duoc .NET 8 Desktop Runtime ($excelBits). Ban van co the dung MosPractice Desktop (tu dong goi san runtime, khong can .NET)." -ForegroundColor Yellow
     }
+}
+
+# --- Tao shortcut Desktop cho MosPractice Desktop (tu dong goi san runtime cho ca 3 mon Excel/Word/PowerPoint) ---
+$desktopExe = Join-Path $dest "MosPractice.Desktop.exe"
+if (Test-Path $desktopExe) {
+    Unblock-File $desktopExe -ErrorAction SilentlyContinue
+    try {
+        $ws = New-Object -ComObject WScript.Shell
+        $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "MosPractice Desktop.lnk"))
+        $lnk.TargetPath = $desktopExe
+        $lnk.WorkingDirectory = $dest
+        $lnk.Description = "MosPractice — Luyen thi MOS Excel, Word, PowerPoint"
+        $lnk.Save()
+        Write-Host "Da tao shortcut 'MosPractice Desktop' tren man hinh Desktop (chay ca 3 mon khong can cai them gi)." -ForegroundColor Green
+    } catch { }
 }
 
 $launcher = Join-Path $dest "launcher.ps1"

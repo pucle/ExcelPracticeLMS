@@ -69,10 +69,11 @@ $ver = "$baseVer.$buildNum"
 Write-Host "Phien ban build: v$ver" -ForegroundColor Cyan
 
 $buildStarted = (Get-Date).AddSeconds(-5)
-Invoke-DotnetLogged "1/4 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
-Invoke-DotnetLogged "2/4 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
+Invoke-DotnetLogged "1/5 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
+Invoke-DotnetLogged "2/5 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
+Invoke-DotnetLogged "3/5 Build MosPractice Desktop self-contained (khong can cai .NET)..." @("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_desktop") (Join-Path $logDir "desktop.log")
 
-Write-Host "3/4 Gom gói học viên..."
+Write-Host "4/5 Gom gói học viên..."
 $stu = Join-Path $out "MosPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
@@ -101,6 +102,9 @@ if ($xll.Packed) {
     if (Test-Path $deps) { Rename-Item $deps "MosPractice.deps.json" }
 }
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
+if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {
+    Copy-Item "$out\_desktop\MosPractice.Desktop.exe" (Join-Path $app "MosPractice.Desktop.exe") -Force
+}
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-MosPractice.ps1", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-MosPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
 # Ghi dia chi may chu vao CA goi cai dat va thu muc app (add-in doc file nay canh file .xll)
@@ -113,10 +117,10 @@ if (-not $Base) {
 Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
 Set-Content -Path (Join-Path $app "version.txt") -Value $ver -Encoding ASCII
 
-Write-Host "4/4 Nén..."
+Write-Host "5/5 Nén..."
 $zipName = if ($Base) { "MosPractice-Student-base.zip" } else { "MosPractice-Student.zip" }
 Compress-Archive -Path "$stu\*" -DestinationPath "$out\$zipName" -Force
-Remove-Item "$out\_publish" -Recurse -Force
+Remove-Item "$out\_publish", "$out\_desktop" -Recurse -Force -ErrorAction SilentlyContinue
 $sha = (Get-FileHash "$out\$zipName" -Algorithm SHA256).Hash.ToLower()
 Set-Content -Path "$out\$zipName.sha256" -Value "$sha  $zipName" -Encoding ASCII
 Write-Host "XONG: $out\$zipName  (SHA-256: $sha)"

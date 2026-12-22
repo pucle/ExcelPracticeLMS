@@ -9,6 +9,7 @@ on:
       - "VERSION"
       - "AddIn/**"
       - "Core/**"
+      - "Desktop/**"
       - "Installer/**"
       - "Tools/GradeCli/**"
       - ".github/workflows/build-addin.yml"
@@ -27,11 +28,28 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      - name: Build gói gốc (không nhúng địa chỉ máy chủ)
+      - name: Build gói Windows gốc (Excel Add-in + MosPractice Desktop self-contained)
         shell: pwsh
         run: ./Installer/Build-Release.ps1 -Base
 
-      - name: Đăng lên Release addin-latest
+      - name: Build gói macOS (Apple Silicon & Intel) và Linux self-contained (zero-dependency)
+        shell: pwsh
+        run: |
+          $targets = @(
+            @{ rid = "osx-arm64"; pkg = "MosPractice-macOS-arm64.tar.gz"; script = "Installer/Install-Mac.command" },
+            @{ rid = "osx-x64";   pkg = "MosPractice-macOS-x64.tar.gz";   script = "Installer/Install-Mac.command" },
+            @{ rid = "linux-x64"; pkg = "MosPractice-Linux-x64.tar.gz";   script = "Installer/install-linux.sh" }
+          )
+          foreach ($t in $targets) {
+            $stage = "Release/_stage_$($t.rid)"
+            dotnet publish Desktop/MosPractice.CrossPlatform/MosPractice.CrossPlatform.csproj -c Release -r $t.rid --self-contained true -p:PublishSingleFile=true -p:EnableSourceControlManagerQueries=false -o $stage
+            Copy-Item $t.script $stage -Force
+            New-Item -ItemType Directory -Force "$stage/Exams" | Out-Null
+            Copy-Item "AddIn/Exams/Samples" "$stage/Exams/Samples" -Recurse -Force
+            tar -czf "Release/$($t.pkg)" -C $stage .
+          }
+
+      - name: Đăng lên Release addin-latest (Windows + macOS + Linux)
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,11 +59,17 @@ jobs:
           Copy-Item $zip $legacyZip -Force
           Copy-Item "$zip.sha256" "$legacyZip.sha256" -Force
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          $notes = "MosPractice Add-in (Commit $env:GITHUB_SHA)`nSHA-256: $sha"
+          $notes = "MosPractice Cross-Platform Release (Commit $env:GITHUB_SHA)`n- Windows (Add-in + Desktop self-contained): MosPractice-Student-base.zip`n- macOS Apple Silicon: MosPractice-macOS-arm64.tar.gz`n- macOS Intel: MosPractice-macOS-x64.tar.gz`n- Linux x64: MosPractice-Linux-x64.tar.gz`nWindows SHA-256: $sha"
+          $assets = @(
+            $zip, "$zip.sha256", $legacyZip, "$legacyZip.sha256",
+            "Release/MosPractice-macOS-arm64.tar.gz",
+            "Release/MosPractice-macOS-x64.tar.gz",
+            "Release/MosPractice-Linux-x64.tar.gz"
+          )
           gh release view addin-latest *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create addin-latest $zip "$zip.sha256" $legacyZip "$legacyZip.sha256" --target $env:GITHUB_SHA --title "MosPractice Add-in (bản mới nhất)" --notes $notes --prerelease
+            gh release create addin-latest @assets --target $env:GITHUB_SHA --title "MosPractice (Windows · macOS · Linux)" --notes $notes --prerelease
           } else {
-            gh release upload addin-latest $zip "$zip.sha256" $legacyZip "$legacyZip.sha256" --clobber
-            gh release edit addin-latest --title "MosPractice Add-in (bản mới nhất)" --notes $notes
+            gh release upload addin-latest @assets --clobber
+            gh release edit addin-latest --title "MosPractice (Windows · macOS · Linux)" --notes $notes
           }

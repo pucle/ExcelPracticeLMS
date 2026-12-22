@@ -22,6 +22,12 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
   const [info, setInfo] = useState<AddinInfo | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [osTab, setOsTab] = useState<'windows' | 'macos' | 'linux'>(() => {
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
+    if (ua.includes('mac')) return 'macos';
+    if (ua.includes('linux')) return 'linux';
+    return 'windows';
+  });
   const fileRef = useRef<HTMLInputElement>(null);
   const isStaff = Boolean(user && (user.role === 'admin' || user.role === 'teacher'));
 
@@ -69,11 +75,46 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
   return (
     <div>
       <PageHeader
-        title="Tải add-in Excel"
-        sub="Dùng khi muốn làm bài thực hành ngay trong Excel trên máy tính Windows. Không muốn cài gì cả thì làm trực tiếp trên web (mục bên dưới)."
+        title="Tải MosPractice (Windows · macOS · Linux)"
+        sub="Đóng gói sẵn runtime — không cần cài trước .NET hay quyền quản trị trên Windows; hỗ trợ riêng cho macOS (Office for Mac) và Linux (LibreOffice)."
       />
       {err && <div className="alert err" role="alert">{err}</div>}
 
+      <div className="row" style={{ gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        <button className={`btn sm ${osTab === 'windows' ? '' : 'ghost'}`} onClick={() => setOsTab('windows')}>Windows (Add-in + Desktop 3 môn)</button>
+        <button className={`btn sm ${osTab === 'macos' ? '' : 'ghost'}`} onClick={() => setOsTab('macos')}>macOS (Apple Silicon & Intel)</button>
+        <button className={`btn sm ${osTab === 'linux' ? '' : 'ghost'}`} onClick={() => setOsTab('linux')}>Linux (Ubuntu / Fedora / Arch)</button>
+      </div>
+
+      {osTab === 'macos' && (
+        <section className="card" style={{ display: 'grid', gap: 12, marginBottom: 18 }}>
+          <h3 style={{ margin: 0 }}>MosPractice Companion cho macOS (Không cần cài .NET)</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Do Microsoft Excel for Mac không hỗ trợ add-in <code>.xll</code>/COM của Windows, MosPractice cung cấp bản <b>MosPractice Companion</b> chạy native (đóng gói sẵn toàn bộ runtime): tự mở file bài tập bằng <b>Excel / Word / PowerPoint for Mac</b>, tự động chấm điểm ngay mỗi khi bạn bấm <b>Cmd + S</b>.
+          </p>
+          <ol className="dl-steps">
+            <li>Tải gói tương ứng từ mục Releases của trường/GitHub: <code>MosPractice-macOS-arm64.tar.gz</code> (chip Apple M1/M2/M3/M4) hoặc <code>MosPractice-macOS-x64.tar.gz</code> (chip Intel).</li>
+            <li>Giải nén rồi bấm đúp <code>Install-Mac.command</code> (tự gỡ chặn Gatekeeper và tạo biểu tượng <b>MosPractice.command</b> trên Desktop).</li>
+            <li>Chọn đề Excel / Word / PowerPoint, bấm <b>Mở trong Office</b>, làm bài rồi nhấn <b>Cmd + S</b> để xem điểm chấm tức thì.</li>
+          </ol>
+        </section>
+      )}
+
+      {osTab === 'linux' && (
+        <section className="card" style={{ display: 'grid', gap: 12, marginBottom: 18 }}>
+          <h3 style={{ margin: 0 }}>MosPractice Companion cho Linux (Không cần cài .NET)</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Bản <b>MosPractice Companion (linux-x64)</b> đóng gói thành 1 file nhị phân duy nhất, tích hợp với <b>LibreOffice Calc / Writer / Impress</b> (đọc/ghi chuẩn OOXML <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>) và tự động chấm mỗi khi bạn nhấn <b>Ctrl + S</b>.
+          </p>
+          <ol className="dl-steps">
+            <li>Tải <code>MosPractice-Linux-x64.tar.gz</code> và giải nén.</li>
+            <li>Chạy <code>./install-linux.sh</code> (cài vào <code>~/.local/bin/mospractice-runner</code> và tạo lối tắt menu ứng dụng, không cần <code>sudo</code>).</li>
+            <li>Mở <b>MosPractice Companion</b> từ menu ứng dụng, chọn đề và nhấn <b>Ctrl + S</b> trong LibreOffice để chấm điểm trực tiếp.</li>
+          </ol>
+        </section>
+      )}
+
+      {osTab === 'windows' && (
       <section className="card dl-hero">
         {info === null && !err ? (
           <Skeleton h={64} />
@@ -105,6 +146,7 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
           />
         ) : null}
       </section>
+      )}
 
       <div className="grid-2">
         <section className="card">
