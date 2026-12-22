@@ -311,14 +311,22 @@
 
 /* ---------- Login ---------- */
 .login { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: calc(100vh - var(--appbar-h)); }
-.login-aside { position: relative; background: #0f3d26; color: #eaf6ef; overflow: hidden; display: flex; align-items: center; }
-.login-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 64px 28px; mask-image: linear-gradient(120deg, #000 10%, transparent 75%); }
+.login-aside { position: relative; background: linear-gradient(145deg, #0b2545 0%, #0f3b6e 55%, #123055 100%); color: #eef5fc; overflow: hidden; display: flex; align-items: center; }
+.login-grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px); background-size: 26px 26px; mask-image: linear-gradient(135deg, #000 15%, transparent 80%); }
 .login-aside-body { position: relative; padding: 56px clamp(28px, 6vw, 80px); max-width: 640px; }
-.login-aside h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; margin: 0 0 30px; letter-spacing: -0.02em; font-weight: 800; }
+.login-subjects { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.login-subj-pill { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.login-subj-pill.excel { background: #107C41; }
+.login-subj-pill.word { background: #185ABD; }
+.login-subj-pill.ppt { background: #C43E1C; }
+.login-aside h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.22; margin: 0 0 28px; letter-spacing: -0.02em; font-weight: 800; }
 .login-aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.login-aside li { padding-left: 16px; border-left: 3px solid #4cc58a; }
-.login-aside li b { display: block; font-size: 1rem; }
-.login-aside li span { color: #b9d8c6; font-size: 0.9rem; }
+.login-aside li { padding-left: 16px; border-left: 3px solid #38bdf8; }
+.login-aside li:nth-child(2) { border-left-color: #34d399; }
+.login-aside li:nth-child(3) { border-left-color: #60a5fa; }
+.login-aside li:nth-child(4) { border-left-color: #fb923c; }
+.login-aside li b { display: block; font-size: 1rem; color: #ffffff; }
+.login-aside li span { color: #c7d9ee; font-size: 0.9rem; }
 .login-main { display: flex; align-items: center; justify-content: center; padding: 32px 22px; }
 .login-card { width: 100%; max-width: 410px; }
 .login-card h1 { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; }

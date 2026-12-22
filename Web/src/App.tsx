@@ -188,8 +188,30 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-subject', subject);
-  }, [subject]);
+    const effective = (tab === 'login' || tab === 'onboarding') ? 'neutral' : subject;
+    document.documentElement.setAttribute('data-subject', effective);
+  }, [subject, tab]);
+
+  // Prefetch the most likely next route chunk during browser idle so tab navigation feels instant
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const ric = (window as any).requestIdleCallback || ((fn: () => void) => window.setTimeout(fn, 1200));
+    const id = ric(() => {
+      if (!user) {
+        import('./pages/LoginPage').catch(() => {});
+      } else if (user.role === 'student') {
+        import('./pages/StudentPortalPage').catch(() => {});
+        import('./pages/CommunityPage').catch(() => {});
+      } else {
+        import('./pages/ReportsPage').catch(() => {});
+        import('./pages/ClassesPage').catch(() => {});
+      }
+    });
+    return () => {
+      if ((window as any).cancelIdleCallback) (window as any).cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, [user]);
 
   useEffect(() => {
     setStoredLang(lang);

@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/tokens.css';
 import './styles.css';
-import './styles/arena.css';
 import './styles/lms.css';
 import './styles/fluent-subjects.css';
 

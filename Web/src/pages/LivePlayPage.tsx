@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import '../styles/arena.css';
 import { API_BASE, apiFetch } from '../api/client';
 import { LiveWsClient } from '../api/ws';
 import { AvatarBadge, AvatarConfig, AvatarPicker } from '../components/AvatarPicker';

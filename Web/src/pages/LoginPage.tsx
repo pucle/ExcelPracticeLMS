@@ -89,7 +89,12 @@ export function LoginPage({
       <aside className="login-aside">
         <div className="login-grid" aria-hidden="true" />
         <div className="login-aside-body">
-          <h2>Luyện thi MOS Excel,<br />chấm điểm ngay trên bảng tính.</h2>
+          <div className="login-subjects" aria-label="3 môn MOS hỗ trợ">
+            <span className="login-subj-pill excel">Excel · MO-210</span>
+            <span className="login-subj-pill word">Word · MO-110</span>
+            <span className="login-subj-pill ppt">PowerPoint · MO-310</span>
+          </div>
+          <h2>Luyện thi MOS 3 môn,<br />chấm điểm ngay trên Office thật.</h2>
           <ul>
             {MODES.map(([t, d]) => (
               <li key={t}><b>{t}</b><span>{d}</span></li>

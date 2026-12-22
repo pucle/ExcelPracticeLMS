@@ -20,6 +20,7 @@ export function getStoredToken(): string {
 }
 
 export function setStoredAuth(token: string, user: UserInfo | null) {
+  invalidateApiCache();
   if (token && user) {
     lsSet('mp_lms_token', token);
     lsSet('mp_lms_user', JSON.stringify(user));
@@ -74,6 +75,15 @@ function sanitizeErrorText(raw: unknown, status: number): string {
 // Chỉ tự thử lại các lệnh an toàn: đọc dữ liệu, và vài lệnh đăng nhập/vào phòng (nếu lặp lại cũng không gây hại).
 const RETRY_POST_PATHS = ['/api/lms/auth/login', '/api/live/rooms/join'];
 
+// Lightweight in-memory GET cache (20s TTL) + in-flight deduplication to avoid redundant Render round-trips on tab switches.
+const GET_CACHE_TTL_MS = 20_000;
+const getCache = new Map<string, { ts: number; data: any }>();
+const inflightGets = new Map<string, Promise<any>>();
+
+export function invalidateApiCache() {
+  getCache.clear();
+}
+
 export async function apiFetch<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init.headers || {});
@@ -85,40 +95,66 @@ export async function apiFetch<T = any>(path: string, init: RequestInit = {}): P
   }
 
   const method = (init.method || 'GET').toUpperCase();
+  const cacheable = method === 'GET' && init.cache !== 'no-store' && !path.startsWith('/healthz');
+  const cacheKey = `${token || ''}|${path}`;
+
+  if (method !== 'GET' && method !== 'HEAD') {
+    getCache.clear();
+  } else if (cacheable) {
+    const hit = getCache.get(cacheKey);
+    if (hit && Date.now() - hit.ts < GET_CACHE_TTL_MS) {
+      return hit.data as T;
+    }
+    const existing = inflightGets.get(cacheKey);
+    if (existing) return existing as Promise<T>;
+  }
+
   const canRetry = method === 'GET' || method === 'HEAD' || RETRY_POST_PATHS.some((p) => path.startsWith(p));
   const maxTries = canRetry ? 4 : 1;
   const waits = [1500, 3000, 6000];
 
-  let res: Response | null = null;
-  let lastNetworkError = false;
-  for (let attempt = 0; attempt < maxTries; attempt++) {
-    try {
-      res = await fetch(`${API_BASE}${path}`, { ...init, headers });
-      lastNetworkError = false;
-      // Proxy của Render trả 502/503/504 khi máy chủ đang thức dậy: yêu cầu chưa tới ứng dụng nên thử lại là an toàn.
-      if ([502, 503, 504].includes(res.status) && attempt < maxTries - 1) {
-        await sleep(waits[attempt] ?? 6000);
-        continue;
+  const exec = (async (): Promise<T> => {
+    let res: Response | null = null;
+    let lastNetworkError = false;
+    for (let attempt = 0; attempt < maxTries; attempt++) {
+      try {
+        res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+        lastNetworkError = false;
+        // Proxy của Render trả 502/503/504 khi máy chủ đang thức dậy: yêu cầu chưa tới ứng dụng nên thử lại là an toàn.
+        if ([502, 503, 504].includes(res.status) && attempt < maxTries - 1) {
+          await sleep(waits[attempt] ?? 6000);
+          continue;
+        }
+        break;
+      } catch {
+        lastNetworkError = true;
+        if (attempt < maxTries - 1) await sleep(waits[attempt] ?? 6000);
       }
-      break;
-    } catch {
-      lastNetworkError = true;
-      if (attempt < maxTries - 1) await sleep(waits[attempt] ?? 6000);
     }
-  }
-  if (!res || lastNetworkError) throw new Error(explainNetworkError());
+    if (!res || lastNetworkError) throw new Error(explainNetworkError());
 
-  const text = await res.text();
-  let data: any = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = text;
+    const text = await res.text();
+    let data: any = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = text;
+    }
+    if (!res.ok) {
+      throw new Error(sanitizeErrorText(data, res.status));
+    }
+    if (cacheable) {
+      if (getCache.size > 80) getCache.clear();
+      getCache.set(cacheKey, { ts: Date.now(), data });
+    }
+    return data as T;
+  })();
+
+  if (cacheable) {
+    inflightGets.set(cacheKey, exec);
+    exec.finally(() => inflightGets.delete(cacheKey));
   }
-  if (!res.ok) {
-    throw new Error(sanitizeErrorText(data, res.status));
-  }
-  return data as T;
+  return exec;
 }
 
 export async function wakeServer(): Promise<boolean> {
