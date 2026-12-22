@@ -211,10 +211,10 @@ JSON Schema chuẩn: `docs/exam.schema.json`. Mọi đề Excel cũ (không có 
 }
 ```
 
-### Kiểu check mới bổ sung (Phase 7)
-- **Excel MO-210 mở rộng:** `chartStyle` (đọc `xl/charts/style*.xml` + `<c:style>`), `quickLayout` (`expected: "title,legend,dataLabels"`), `accessibility` (`property: "chartAltText" | "sheetNames"`).
-- **Word MO-110 (`.docx`):** `wordTextContains`, `wordParagraphStyle`, `wordPageSetup`, `wordHeaderFooter`, `wordTableExists`, `wordTocExists`, `wordFootnoteExists`, `wordTrackChanges`, `wordDocumentProperty`, `wordAccessibility`, cùng `anyOf` / `allOf`.
-- **PowerPoint MO-310 (`.pptx`):** `pptSlideCount`, `pptSlideText`, `pptSlideHidden`, `pptTransition`, `pptAnimation`, `pptNotesContains`, `pptSectionExists`, `pptSmartArtExists`, `pptSlideSize`, `pptAccessibility`, cùng `anyOf` / `allOf`.
+### Kiểu check đầy đủ cho 3 môn (Phase 7 Full MOS Associate Suite)
+- **Excel MO-210 mở rộng:** `chartStyle` (`xl/charts/style*.xml` + `<c:style>`), `quickLayout`, `accessibility`, `sheetOrder`, `chartSheet`, `printTitles` (`rows`, `columns`, `gridlines`, `headings`, `fitToWidth`, `fitToHeight`), `pageBreaks`, `workbookInspect` (`noPersonalInfo`, `noComments`, `noHiddenSheets`).
+- **Word MO-110 (`.docx`, 21 kiểu check):** `wordTextContains`, `wordParagraphStyle`, `wordPageSetup`, `wordHeaderFooter`, `wordTableExists`, `wordTocExists`, `wordFootnoteExists`, `wordTrackChanges`, `wordDocumentProperty`, `wordAccessibility`, `wordFontFormat`, `wordParagraphFormat`, `wordList`, `wordBreak`, `wordBookmark`, `wordHyperlink`, `wordPageDesign`, `wordTableAdvanced`, `wordReference`, `wordGraphic`, `wordComment`, cùng `anyOf` / `allOf`.
+- **PowerPoint MO-310 (`.pptx`, 21 kiểu check):** `pptSlideCount`, `pptSlideText`, `pptSlideHidden`, `pptTransition`, `pptAnimation`, `pptNotesContains`, `pptSectionExists`, `pptSmartArtExists`, `pptSlideSize`, `pptAccessibility`, `pptSlideLayout`, `pptMasterTheme`, `pptSlideBackground`, `pptTextFormat`, `pptTable`, `pptChart`, `pptShape`, `pptTransitionAdvanced`, `pptAnimationAdvanced`, `pptMedia`, `pptPresentationProperty`, cùng `anyOf` / `allOf`.
 
 ### Kiểm định đề bằng CLI
 ```bash

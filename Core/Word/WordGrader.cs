@@ -59,7 +59,7 @@ public static class WordGrader
             "wordTrackChanges" => CheckTrackChanges(zip, c),
             "wordDocumentProperty" => CheckDocProperty(zip, c),
             "wordAccessibility" => CheckAccessibility(zip, c),
-            _ => new CheckResult(c, false, $"Unsupported Word check type '{c.Type}'")
+            _ => WordExtendedChecks.TryRun(zip, c) ?? new CheckResult(c, false, $"Unsupported Word check type '{c.Type}'")
         };
     }
 

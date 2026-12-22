@@ -61,7 +61,7 @@ public static class PptGrader
             "pptSmartArtExists" => CheckSmartArtExists(zip, c),
             "pptSlideSize" => CheckSlideSize(zip, c),
             "pptAccessibility" => CheckAccessibility(zip, c),
-            _ => new CheckResult(c, false, $"Unsupported PowerPoint check type '{c.Type}'")
+            _ => PptExtendedChecks.TryRun(zip, c) ?? new CheckResult(c, false, $"Unsupported PowerPoint check type '{c.Type}'")
         };
     }
 
