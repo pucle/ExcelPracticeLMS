@@ -31,6 +31,10 @@ client = TestClient(server.app)
 
 @pytest.fixture(scope="module", autouse=True)
 def cleanup():
+    os.environ["LMS_DATA"] = str(_TMP / "data")
+    os.environ["JWT_SECRET"] = "test-secret-key-32-chars-minimum!!"
+    os.environ["ADMIN_TOKEN"] = "adm-secret-token"
+    server.init_runtime()
     yield
     shutil.rmtree(_TMP, ignore_errors=True)
 

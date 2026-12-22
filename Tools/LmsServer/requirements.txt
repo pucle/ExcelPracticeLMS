@@ -6,3 +6,4 @@ PyJWT
 websockets
 boto3
 psycopg[binary]
+psycopg-pool
