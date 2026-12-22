@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { API_BASE, apiFetch, getStoredToken } from '../api/client';
 import { Avatar, EmptyState, Icon, PageHeader, Skeleton, Tabs } from '../components/ui/ui';
+import { TeacherMosAnalytics } from '../components/TeacherMosAnalytics';
 
 export function ReportsPage() {
   const [rows, setRows] = useState<any[]>([]);
@@ -17,7 +18,7 @@ export function ReportsPage() {
   const [student, setStudent] = useState('');
   const [anomalyOnly, setAnomalyOnly] = useState(false);
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState<'exams' | 'assignments' | 'live'>('exams');
+  const [tab, setTab] = useState<'mos' | 'exams' | 'assignments' | 'live'>('mos');
 
   async function load() {
     setErr('');
@@ -125,7 +126,7 @@ export function ReportsPage() {
           <div className="kpi-card warn"><div className="kpi-label">Chưa làm</div><div className="kpi-value">{assignmentPending}</div></div>
           <div className="kpi-card"><div className="kpi-label">Điểm trung bình</div><div className="kpi-value">{assignmentAvg ?? '—'}</div></div>
         </div>
-      ) : tab !== 'assignments' && (
+      ) : tab !== 'assignments' && tab !== 'mos' && (
         <div className="kpi-grid">
           <div className="kpi-card"><div className="kpi-label">Bài đã nộp</div><div className="kpi-value">{rows.length}</div></div>
           <div className="kpi-card"><div className="kpi-label">Điểm trung bình</div><div className="kpi-value">{avg ?? '—'}</div></div>
@@ -137,8 +138,15 @@ export function ReportsPage() {
       <Tabs
         value={tab}
         onChange={setTab}
-        items={[{ id: 'exams', label: 'Bài thi', count: rows.length }, { id: 'assignments', label: 'Bài tập', count: assignmentReports.length }, { id: 'live', label: 'Trận thi đấu live', count: liveRooms.length }]}
+        items={[
+          { id: 'mos', label: 'Phân tích MOS 3 môn' },
+          { id: 'exams', label: 'Bài thi', count: rows.length },
+          { id: 'assignments', label: 'Bài tập', count: assignmentReports.length },
+          { id: 'live', label: 'Trận thi đấu live', count: liveRooms.length },
+        ]}
       />
+
+      {tab === 'mos' && <TeacherMosAnalytics />}
 
       {tab === 'assignments' && (
         <section className="card flush" style={{ marginTop: 16 }}>

@@ -117,10 +117,12 @@ import addin_routes
 import attempts_routes
 import auth_oauth_routes
 import ops_routes
+import teacher_analytics_routes
 app.include_router(addin_routes.router)
 app.include_router(attempts_routes.router)
 app.include_router(auth_oauth_routes.router)
 app.include_router(ops_routes.router)
+app.include_router(teacher_analytics_routes.router)
 
 
 @app.get("/healthz")
