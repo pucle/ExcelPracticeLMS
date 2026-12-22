@@ -89,9 +89,11 @@ function makeEmptyQuestion(qType: QType = 'mcq_single'): QuestionDraft {
 export function SelfStudyPage({
   user,
   onHostExamSet,
+  onOpenAddin,
 }: {
   user: UserInfo;
   onHostExamSet?: (examSetId: string) => void;
+  onOpenAddin?: () => void;
 }) {
   const toast = useToast();
   const isStaff = user.role === 'admin' || user.role === 'teacher';
@@ -128,6 +130,7 @@ export function SelfStudyPage({
 
   // Take-exam state
   const [activeAttempt, setActiveAttempt] = useState<any | null>(null);
+  const [addinOnlyModal, setAddinOnlyModal] = useState<{ examSetId: string; title: string; count: number } | null>(null);
   const [curIdx, setCurIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -396,6 +399,12 @@ export function SelfStudyPage({
         method: 'POST',
         body: JSON.stringify({ examSetId, wrongOnlyFromAttemptId }),
       });
+      const qs: any[] = data.questions || [];
+      if (qs.length > 0 && qs.every((q) => q.qType === 'excel_task')) {
+        // Practical Add-in / Office MOS exam must be done in real Office (Add-in / Desktop / Companion), NOT in Web MCQ runner!
+        setAddinOnlyModal({ examSetId, title: data.title || 'Bộ đề thực hành MOS', count: qs.length });
+        return;
+      }
       setActiveAttempt(data);
       setCurIdx(0);
       setAnswers({});
@@ -561,8 +570,17 @@ export function SelfStudyPage({
               })()}
 
               {curQ.qType === 'excel_task' && (
-                <div className="alert ok">
-                  <b>Sheet thực hành:</b> {curQ.payload?.sheet || 'Sheet1'}. Làm bài trên Excel của bạn hoặc bằng Excel Add-in, sau đó tải file kết quả lên để chấm tự động.
+                <div className="alert warn" style={{ display: 'grid', gap: 10 }}>
+                  <div>
+                    <b>Câu thực hành Office ({curQ.payload?.sheet || 'Sheet1'}):</b> Câu dạng Add-in không làm trực tiếp trên trình duyệt — hãy mở bằng <b>MosPractice Add-in / Desktop</b> (Windows) hoặc <b>Companion</b> (macOS/Linux) để làm trên Office thật và chấm tự động.
+                  </div>
+                  {onOpenAddin && (
+                    <div>
+                      <button type="button" className="btn sm" onClick={onOpenAddin}>
+                        <Icon name="download" size={14} /> Tải / Hướng dẫn mở Add-in
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1156,6 +1174,44 @@ export function SelfStudyPage({
             )}
           </section>
         </>
+      )}
+
+      {addinOnlyModal && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Mở bài thực hành trong Office" onClick={() => setAddinOnlyModal(null)}>
+          <div className="modal-card" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>Bài thực hành MOS làm trực tiếp trên Office thật</h3>
+            <p className="muted" style={{ lineHeight: 1.5 }}>
+              Bộ đề <b>{addinOnlyModal.title}</b> ({addinOnlyModal.count} câu thực hành) chấm trực tiếp trên file Office thật bằng bộ chấm OOXML, <b>không làm dạng trắc nghiệm trên trình duyệt</b>.
+            </p>
+            <ul className="plain-list" style={{ fontSize: '0.88rem', marginBottom: 16 }}>
+              <li><b>Windows:</b> Mở bằng <b>MosPractice Add-in</b> hoặc <b>MosPractice Desktop</b> (Excel / Word / PowerPoint).</li>
+              <li><b>macOS / Linux:</b> Mở bằng <b>MosPractice Companion</b> (tự chấm khi nhấn Cmd+S / Ctrl+S).</li>
+            </ul>
+            <div className="row" style={{ gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+              <button type="button" className="btn ghost sm" onClick={() => setAddinOnlyModal(null)}>Đóng</button>
+              {onOpenAddin && (
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  onClick={() => { setAddinOnlyModal(null); onOpenAddin(); }}
+                >
+                  <Icon name="download" size={14} /> Tải MosPractice (Win · Mac · Linux)
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => {
+                  const srv = encodeURIComponent(API_BASE || window.location.origin);
+                  const tok = encodeURIComponent(getStoredToken());
+                  window.location.href = `mospractice://open?examSet=${encodeURIComponent(addinOnlyModal.examSetId)}&server=${srv}&token=${tok}`;
+                }}
+              >
+                Mở bằng Add-in / Desktop
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -102,8 +102,8 @@ export function StudentPortalPage({
 
       {onOpenAddin && (
         <div className="alert ok" style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <span>Làm bài thực hành Excel: dùng trực tiếp trên web (Chrome/Edge) hoặc cài add-in một lần.</span>
-          <button className="btn sm" onClick={onOpenAddin}><Icon name="download" size={14} /> Tải add-in Excel</button>
+          <span>Bài thực hành MOS (Excel, Word, PowerPoint) làm trực tiếp trên ứng dụng Office thật qua MosPractice Add-in / Desktop (Windows) hoặc Companion (macOS / Linux).</span>
+          <button className="btn sm" onClick={onOpenAddin}><Icon name="download" size={14} /> Tải MosPractice</button>
         </div>
       )}
       <div className="kpi-grid">

@@ -658,6 +658,7 @@ export default function App() {
             <div className="container">
               <SelfStudyPage
                 user={user}
+                onOpenAddin={() => go('addin')}
                 onHostExamSet={isStaff ? (id) => {
                   ssSet('mp_host_selected_set', id);
                   go('live-host');
