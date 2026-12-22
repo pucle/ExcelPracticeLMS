@@ -102,10 +102,15 @@ if ($xll.Packed) {
     if (Test-Path $deps) { Rename-Item $deps "MosPractice.deps.json" }
 }
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
-if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {
-    Copy-Item "$out\_desktop\MosPractice.Desktop.exe" (Join-Path $app "MosPractice.Desktop.exe") -Force
-}
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
+# Dong goi rieng MosPractice-Desktop-win-x64.zip (~65MB) de tai truc tiep tu GitHub CDN, giu goi Add-in (~4MB) sieu nhe cho Render!
+if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {
+    $deskStage = Join-Path $out "MosPractice-Desktop-win-x64"
+    New-Item -ItemType Directory -Force $deskStage | Out-Null
+    Copy-Item "$out\_desktop\MosPractice.Desktop.exe" $deskStage -Force
+    Copy-Item "$root\AddIn\Exams\Samples" (Join-Path $deskStage "Samples") -Recurse -Force
+    Compress-Archive -Path "$deskStage\*" -DestinationPath "$out\MosPractice-Desktop-win-x64.zip" -Force
+}
 Copy-Item "$PSScriptRoot\Install.cmd", "$PSScriptRoot\Install-MosPractice.ps1", "$PSScriptRoot\Install-ExcelPractice.ps1", "$PSScriptRoot\Uninstall-MosPractice.ps1", "$PSScriptRoot\Uninstall-ExcelPractice.ps1", "$PSScriptRoot\README-HocVien.txt" $stu
 # Ghi dia chi may chu vao CA goi cai dat va thu muc app (add-in doc file nay canh file .xll)
 if (-not $Base) {

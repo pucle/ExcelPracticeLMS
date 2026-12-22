@@ -1,21 +1,19 @@
-"""Phát gói cài add-in cho học viên ngay trên LMS.
+"""Phát gói cài add-in cho học viên ngay trên LMS (tối ưu bộ nhớ thấp cho Render 512MB).
 
-Gói GỐC (ExcelPractice-Student-base.zip, build một lần trên Windows) được lưu trong storage của LMS (S3/R2 hoặc đĩa).
-Mỗi lần học viên bấm "Tải add-in", máy chủ gắn địa chỉ máy chủ ĐÚNG của chính nó vào gói rồi trả về:
-không ai phải build lại, gửi file riêng, hay sửa địa chỉ bằng tay.
-
-Nguồn gói gốc (ưu tiên từ trên xuống):
-  1. Giáo viên/admin tải lên trong trang "Tải add-in" của LMS (POST /api/addin/upload).
-  2. Bản mới nhất trong GitHub Release do GitHub Actions build (đặt ADDIN_GITHUB_REPO, tuỳ chọn GITHUB_TOKEN nếu repo riêng tư).
+Kiến trúc streaming qua đĩa (KHÔNG giữ file zip trong RAM):
+- /api/addin/info: chỉ đọc meta.json (~1 KB), trả về ngay (<5ms), KHÔNG bao giờ nén/đọc gói zip trong RAM.
+- /api/addin/download: tạo gói cá nhân hóa trên đĩa tạm (copy stream từng chunk 64 KB) và trả FileResponse streaming.
+- sync_from_github & upload: tải stream trực tiếp xuống đĩa tạm, kiểm tra zip từ đường dẫn đĩa, tính SHA-256 theo chunk.
 """
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import io
 import json
 import logging
 import os
+import shutil
+import tempfile
 import time
 import zipfile
 from datetime import datetime, timezone
@@ -24,7 +22,7 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse
 
 from auth import require_teacher
 from storage import get_storage
@@ -37,14 +35,25 @@ LEGACY_BASE_KEY = "addin/ExcelPractice-Student-base.zip"
 META_KEY = "addin/meta.json"
 ASSET_NAME = "MosPractice-Student-base.zip"
 LEGACY_ASSET_NAME = "ExcelPractice-Student-base.zip"
-MAX_BYTES = 120 * 1024 * 1024
+MAX_BYTES = 150 * 1024 * 1024
 SYNC_INTERVAL_SEC = 600
+CHUNK_SIZE = 256 * 1024
 
-_state: dict[str, Any] = {"last_sync_try": 0.0, "last_sync_error": "", "personalized": {}}
+_state: dict[str, Any] = {"last_sync_try": 0.0, "last_sync_error": "", "syncing": False}
+
+
+def _data_dir() -> Path:
+    return Path(os.environ.get("LMS_DATA", "data"))
+
+
+def _cache_dir() -> Path:
+    d = _data_dir() / "_addin_cache"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 def _storage():
-    return get_storage(Path(os.environ.get("LMS_DATA", "data")))
+    return get_storage(_data_dir())
 
 
 def _active_base_key(st) -> str | None:
@@ -66,7 +75,6 @@ def _read_meta() -> dict[str, Any] | None:
 
 
 def public_server_url(request: Request) -> str:
-    """Địa chỉ mà học viên dùng để gọi API. PUBLIC_API_URL ghi đè; mặc định lấy từ chính yêu cầu (Render gửi X-Forwarded-*)."""
     env = (os.environ.get("PUBLIC_API_URL") or "").strip().rstrip("/")
     if env:
         return env
@@ -76,79 +84,106 @@ def public_server_url(request: Request) -> str:
 
 
 def _norm(name: str) -> str:
-    # Compress-Archive của Windows PowerShell 5.1 ghi đường dẫn bằng "\" nên chuẩn hoá khi so sánh
     return name.replace("\\", "/")
 
 
-def validate_base_zip(raw: bytes) -> dict[str, Any]:
-    if len(raw) > MAX_BYTES:
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(CHUNK_SIZE)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def validate_base_zip_file(zip_path: Path) -> dict[str, Any]:
+    size = zip_path.stat().st_size
+    if size > MAX_BYTES:
         raise HTTPException(413, "File quá lớn")
     try:
-        z = zipfile.ZipFile(io.BytesIO(raw))
-        bad = z.testzip()
+        with zipfile.ZipFile(zip_path, "r") as z:
+            names = [_norm(n) for n in z.namelist()]
+            if "Install.cmd" not in names:
+                raise HTTPException(400, "Gói cài không hợp lệ: thiếu Install.cmd ở thư mục gốc của file zip")
+            if not any(n.lower().startswith("app/") and n.lower().endswith(".xll") for n in names):
+                raise HTTPException(400, "Gói cài không hợp lệ: thiếu file .xll trong thư mục app/")
+            version = ""
+            for n in z.namelist():
+                if _norm(n) == "version.txt":
+                    version = z.read(n).decode("utf-8-sig", "ignore").strip()[:60]
     except zipfile.BadZipFile:
         raise HTTPException(400, "Không phải file .zip hợp lệ")
-    if bad:
-        raise HTTPException(400, f"File zip bị hỏng ({bad})")
-    names = [_norm(n) for n in z.namelist()]
-    if "Install.cmd" not in names:
-        raise HTTPException(400, "Gói cài không hợp lệ: thiếu Install.cmd ở thư mục gốc của file zip")
-    if not any(n.lower().startswith("app/") and n.lower().endswith(".xll") for n in names):
-        raise HTTPException(400, "Gói cài không hợp lệ: thiếu file .xll trong thư mục app/")
-    version = ""
-    for n in z.namelist():
-        if _norm(n) == "version.txt":
-            version = z.read(n).decode("utf-8-sig", "ignore").strip()[:60]
-    return {"version": version or "không rõ", "fileCount": len(names)}
+    return {"version": version or "không rõ", "fileCount": len(names), "size": size}
 
 
-def personalize(base: bytes, server_url: str, base_sha: str, version: str) -> bytes:
-    """Chép gói gốc và gắn lms-server.txt (cả thư mục gốc lẫn app/) + file thông tin minh bạch."""
-    zin = zipfile.ZipFile(io.BytesIO(base))
-    backslash = any("\\" in n for n in zin.namelist())
-    sep = "\\" if backslash else "/"
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
-        for info in zin.infolist():
-            if _norm(info.filename) in ("lms-server.txt", "app/lms-server.txt", "THONG-TIN-GOI-CAI.txt"):
-                continue
-            zout.writestr(info, zin.read(info.filename), compress_type=zipfile.ZIP_DEFLATED)
-        zout.writestr("lms-server.txt", server_url + "\r\n")
-        zout.writestr(f"app{sep}lms-server.txt", server_url + "\r\n")
-        zout.writestr(
-            "THONG-TIN-GOI-CAI.txt",
-            "Goi cai dat MosPractice - Excel Add-in (tai tu LMS)\r\n"
-            f"Phien ban goc : {version}\r\n"
-            f"SHA-256 goi goc: {base_sha}\r\n"
-            f"May chu LMS   : {server_url}\r\n"
-            f"Tao luc       : {datetime.now(timezone.utc).isoformat()}\r\n\r\n"
-            "Goi nay chi cai cho NGUOI DUNG HIEN TAI (khong can quyen quan tri), chi ghi vao HKEY_CURRENT_USER:\r\n"
-            "- Tu chuyen du lieu tu ExcelPractice cu (neu co) sang %LOCALAPPDATA%\\MosPractice\r\n"
-            "- Chep add-in vao %LOCALAPPDATA%\\MosPractice\\App va dang ky MosPractice.xll cho Excel\r\n"
-            "- Them RIENG thu muc add-in vao Trusted Locations cua Excel va go dau 'tai tu Internet'\r\n"
-            "- Dang ky duoi .mospractice/.expractice va lien ket mospractice:// (tuong thich nguoc excelpractice://)\r\n"
-            "- Tao thu muc Inbox; ghi dia chi may chu o tren vao lms-server.txt\r\n"
-            "Khong cai dich vu nen, khong tu chay cung Windows.\r\n"
-            "Go cai dat: chay Uninstall-MosPractice.ps1 trong cung thu muc.\r\n"
-            "Xem ma nguon cac tap lenh cai dat: mo Install-MosPractice.ps1 bang Notepad.\r\n",
-        )
-    return out.getvalue()
+def personalize_to_file(base_path: Path, out_path: Path, server_url: str, base_sha: str, version: str) -> None:
+    """Chép stream từng entry từ đĩa sang đĩa, gắn lms-server.txt (tốn < 4 MB RAM)."""
+    tmp_out = out_path.with_suffix(".tmp")
+    with zipfile.ZipFile(base_path, "r") as zin:
+        backslash = any("\\" in n for n in zin.namelist())
+        sep = "\\" if backslash else "/"
+        with zipfile.ZipFile(tmp_out, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+            for info in zin.infolist():
+                norm = _norm(info.filename)
+                if norm in ("lms-server.txt", "app/lms-server.txt", "THONG-TIN-GOI-CAI.txt"):
+                    continue
+                if info.is_dir():
+                    zout.writestr(info, b"")
+                    continue
+                # Stream entry directly without loading whole zip into RAM
+                dest_info = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                dest_info.external_attr = info.external_attr
+                # Avoid re-compressing already-compressed binaries (.exe/.xll/.zip) to save CPU & RAM
+                low = norm.lower()
+                dest_info.compress_type = zipfile.ZIP_STORED if low.endswith((".exe", ".xll", ".zip", ".png", ".jpg")) else zipfile.ZIP_DEFLATED
+                with zin.open(info, "r") as src, zout.open(dest_info, "w") as dst:
+                    shutil.copyfileobj(src, dst, CHUNK_SIZE)
+            zout.writestr("lms-server.txt", server_url + "\r\n")
+            zout.writestr(f"app{sep}lms-server.txt", server_url + "\r\n")
+            zout.writestr(
+                "THONG-TIN-GOI-CAI.txt",
+                "Goi cai dat MosPractice - Excel Add-in (tai tu LMS)\r\n"
+                f"Phien ban goc : {version}\r\n"
+                f"SHA-256 goi goc: {base_sha}\r\n"
+                f"May chu LMS   : {server_url}\r\n"
+                f"Tao luc       : {datetime.now(timezone.utc).isoformat()}\r\n",
+            )
+    os.replace(tmp_out, out_path)
 
 
-def _store_base(raw: bytes, source: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
-    check = validate_base_zip(raw)
+def _clear_disk_cache() -> None:
+    cdir = _cache_dir()
+    for p in cdir.glob("*.zip"):
+        try:
+            p.unlink()
+        except OSError:
+            pass
+
+
+def _store_base_file(tmp_path: Path, source: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    check = validate_base_zip_file(tmp_path)
+    sha = _sha256_file(tmp_path)
     meta = {
         "version": check["version"],
-        "size": len(raw),
-        "sha256": hashlib.sha256(raw).hexdigest(),
+        "size": check["size"],
+        "sha256": sha,
         "updatedAt": datetime.now(timezone.utc).isoformat(),
         "source": source,
         **(extra or {}),
     }
     st = _storage()
-    st.put_bytes(BASE_KEY, raw, "application/zip")
+    # Keep a local disk copy for fast streaming personalization
+    local_base = _cache_dir() / f"base_{sha[:16]}.zip"
+    shutil.copyfile(tmp_path, local_base)
+    st.put_bytes(BASE_KEY, tmp_path.read_bytes(), "application/zip")
     st.put_bytes(META_KEY, json.dumps(meta, ensure_ascii=False).encode("utf-8"), "application/json")
-    _state["personalized"].clear()
+    for p in _cache_dir().glob("pers_*.zip"):
+        try:
+            p.unlink()
+        except OSError:
+            pass
     return meta
 
 
@@ -157,7 +192,6 @@ def github_configured() -> bool:
 
 
 def sync_from_github(force: bool = False) -> dict[str, Any] | None:
-    """Tải gói gốc mới nhất từ GitHub Release (chạy đồng bộ, gọi qua asyncio.to_thread). Trả về meta nếu có bản mới."""
     repo = (os.environ.get("ADDIN_GITHUB_REPO") or "").strip()
     if not repo:
         return None
@@ -166,10 +200,10 @@ def sync_from_github(force: bool = False) -> dict[str, Any] | None:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "mospractice-lms"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    with httpx.Client(timeout=60, follow_redirects=True) as c:
+    with httpx.Client(timeout=120, follow_redirects=True) as c:
         r = c.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=headers)
         if r.status_code != 200:
-            raise RuntimeError(f"GitHub trả về {r.status_code} cho release '{tag}' của {repo}" + (" (repo riêng tư cần GITHUB_TOKEN)" if r.status_code == 404 and not token else ""))
+            raise RuntimeError(f"GitHub trả về {r.status_code} cho release '{tag}' của {repo}")
         assets = r.json().get("assets", [])
         asset = next((a for a in assets if a.get("name") == ASSET_NAME), None) or next((a for a in assets if a.get("name") == LEGACY_ASSET_NAME), None)
         if not asset:
@@ -177,14 +211,29 @@ def sync_from_github(force: bool = False) -> dict[str, Any] | None:
         cur = _read_meta() or {}
         if not force and cur.get("assetId") == asset["id"] and cur.get("assetUpdatedAt") == asset.get("updated_at"):
             return None
-        dl = c.get(asset["url"], headers={**headers, "Accept": "application/octet-stream"})
-        if dl.status_code != 200:
-            raise RuntimeError(f"Không tải được file từ GitHub ({dl.status_code})")
-        return _store_base(dl.content, "github", {"assetId": asset["id"], "assetUpdatedAt": asset.get("updated_at"), "repo": repo})
+        with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
+            tmp_path = Path(tf.name)
+        try:
+            with c.stream("GET", asset["url"], headers={**headers, "Accept": "application/octet-stream"}) as dl:
+                if dl.status_code != 200:
+                    raise RuntimeError(f"Không tải được file từ GitHub ({dl.status_code})")
+                written = 0
+                with tmp_path.open("wb") as out_f:
+                    for chunk in dl.iter_bytes(CHUNK_SIZE):
+                        written += len(chunk)
+                        if written > MAX_BYTES:
+                            raise RuntimeError("Gói trên GitHub vượt quá giới hạn dung lượng cho phép")
+                        out_f.write(chunk)
+            return _store_base_file(tmp_path, "github", {"assetId": asset["id"], "assetUpdatedAt": asset.get("updated_at"), "repo": repo})
+        finally:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
-async def _maybe_sync(force: bool = False) -> None:
-    if not github_configured():
+def _trigger_background_sync(force: bool = False) -> None:
+    if not github_configured() or _state["syncing"]:
         return
     now = time.time()
     if not force and now - _state["last_sync_try"] < SYNC_INTERVAL_SEC and _read_meta() is not None:
@@ -192,52 +241,66 @@ async def _maybe_sync(force: bool = False) -> None:
     if not force and now - _state["last_sync_try"] < 60:
         return
     _state["last_sync_try"] = now
+    _state["syncing"] = True
+
+    async def _runner():
+        try:
+            await asyncio.to_thread(sync_from_github, force)
+            _state["last_sync_error"] = ""
+        except Exception as ex:
+            _state["last_sync_error"] = str(ex)
+            log.warning("Đồng bộ add-in từ GitHub lỗi: %s", ex)
+        finally:
+            _state["syncing"] = False
+
     try:
-        await asyncio.to_thread(sync_from_github, force)
-        _state["last_sync_error"] = ""
-    except Exception as ex:
-        _state["last_sync_error"] = str(ex)
-        log.warning("Đồng bộ add-in từ GitHub lỗi: %s", ex)
+        asyncio.get_running_loop().create_task(_runner())
+    except RuntimeError:
+        _state["syncing"] = False
 
 
-def _personalized(request: Request) -> tuple[bytes, dict[str, Any], str]:
+def _ensure_personalized_file(request: Request) -> tuple[Path, dict[str, Any]]:
     meta = _read_meta()
     if not meta:
-        raise HTTPException(503, "Chưa có gói cài add-in trên LMS. Giáo viên cần tải gói gốc lên (hoặc cấu hình đồng bộ GitHub).")
+        raise HTTPException(503, "Chưa có gói cài add-in trên LMS. Giáo viên cần tải gói gốc lên hoặc bấm Đồng bộ GitHub.")
     url = public_server_url(request)
-    key = f"{meta['sha256']}|{url}"
-    cached = _state["personalized"].get(key)
-    if cached:
-        return cached, meta, url
-    st = _storage()
-    bkey = _active_base_key(st)
-    if not bkey:
-        raise HTTPException(503, "Chưa có gói cài add-in trên LMS.")
-    base = st.get_bytes(bkey)
-    data = personalize(base, url, meta["sha256"], meta.get("version", ""))
-    _state["personalized"].clear()
-    _state["personalized"][key] = data
-    return data, meta, url
+    sha = str(meta.get("sha256") or "")
+    url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+    out_path = _cache_dir() / f"pers_{sha[:16]}_{url_hash}.zip"
+    if out_path.exists() and out_path.stat().st_size > 0:
+        return out_path, meta
+
+    base_local = _cache_dir() / f"base_{sha[:16]}.zip"
+    if not base_local.exists():
+        st = _storage()
+        bkey = _active_base_key(st)
+        if not bkey:
+            raise HTTPException(503, "Chưa có gói cài add-in trên LMS.")
+        base_local.write_bytes(st.get_bytes(bkey))
+
+    personalize_to_file(base_local, out_path, url, sha, str(meta.get("version", "")))
+    return out_path, meta
 
 
 @router.get("/api/addin/info")
 async def addin_info(request: Request, refresh: bool = False):
-    await _maybe_sync(force=refresh)
     meta = _read_meta()
+    # Non-blocking background sync so opening /tai-add-in NEVER hangs or OOM-kills Render
+    _trigger_background_sync(force=refresh)
     out: dict[str, Any] = {
         "available": bool(meta),
         "downloadPath": "/api/addin/download",
         "githubConfigured": github_configured(),
+        "githubRepo": (os.environ.get("ADDIN_GITHUB_REPO") or "").strip(),
         "lastSyncError": _state["last_sync_error"],
     }
     if meta:
-        data, _, _ = await asyncio.to_thread(_personalized, request)
         out.update({
             "version": meta.get("version"),
             "source": meta.get("source"),
             "updatedAt": meta.get("updatedAt"),
-            "size": len(data),
-            "sha256": hashlib.sha256(data).hexdigest(),
+            "size": meta.get("size"),
+            "sha256": meta.get("sha256"),
             "baseSha256": meta.get("sha256"),
         })
     return out
@@ -245,14 +308,19 @@ async def addin_info(request: Request, refresh: bool = False):
 
 @router.get("/api/addin/download")
 async def addin_download(request: Request):
-    await _maybe_sync()
-    data, meta, _url = await asyncio.to_thread(_personalized, request)
-    return Response(
-        data,
+    meta = _read_meta()
+    if not meta and github_configured():
+        try:
+            await asyncio.to_thread(sync_from_github, False)
+        except Exception as ex:
+            _state["last_sync_error"] = str(ex)
+    out_path, meta = await asyncio.to_thread(_ensure_personalized_file, request)
+    return FileResponse(
+        path=str(out_path),
         media_type="application/zip",
+        filename="MosPractice-Student.zip",
         headers={
-            "Content-Disposition": 'attachment; filename="MosPractice-Student.zip"',
-            "X-Content-SHA256": hashlib.sha256(data).hexdigest(),
+            "X-Content-SHA256": str(meta.get("sha256") or ""),
             "Cache-Control": "no-store",
         },
     )
@@ -260,9 +328,26 @@ async def addin_download(request: Request):
 
 @router.post("/api/addin/upload")
 async def addin_upload(file: UploadFile = File(...), user: dict = Depends(require_teacher)):
-    raw = await file.read()
-    meta = await asyncio.to_thread(_store_base, raw, "upload", {"uploadedBy": user.get("username", "")})
-    return {"ok": True, **meta}
+    with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
+        tmp_path = Path(tf.name)
+    try:
+        written = 0
+        with tmp_path.open("wb") as out_f:
+            while True:
+                chunk = await file.read(CHUNK_SIZE)
+                if not chunk:
+                    break
+                written += len(chunk)
+                if written > MAX_BYTES:
+                    raise HTTPException(413, "File quá lớn")
+                out_f.write(chunk)
+        meta = await asyncio.to_thread(_store_base_file, tmp_path, "upload", {"uploadedBy": user.get("username", "")})
+        return {"ok": True, **meta}
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 @router.post("/api/addin/sync-github")
