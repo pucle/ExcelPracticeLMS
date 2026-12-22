@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { API_BASE, apiFetch, getStoredToken, UserInfo } from '../api/client';
-import { Avatar, EmptyState, Icon, Skeleton } from '../components/ui/ui';
+import { Avatar, EmptyState, Icon, Skeleton, Tabs } from '../components/ui/ui';
+import { StudentMosDashboard } from '../components/StudentMosDashboard';
 
 const MODE_LABEL: Record<string, string> = { exam: 'Thi', practice: 'Luyện tập', assignment: 'Bài tập', live: 'Thi đấu live' };
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -20,6 +21,7 @@ export function StudentPortalPage({
   const [data, setData] = useState<any | null>(null);
   const [err, setErr] = useState('');
   const [quickPin, setQuickPin] = useState('');
+  const [portalTab, setPortalTab] = useState<'mos' | 'class'>('mos');
 
   useEffect(() => {
     const p = new URLSearchParams({ studentCode: user.studentCode || user.username });
@@ -47,6 +49,20 @@ export function StudentPortalPage({
 
       {err && <div className="alert err" role="alert">{err}</div>}
 
+      <Tabs
+        value={portalTab}
+        onChange={setPortalTab}
+        items={[
+          { id: 'mos', label: 'Lộ trình & Phân tích MOS 3 môn' },
+          { id: 'class', label: 'Bài tập lớp & Add-in', count: assignments.length },
+        ]}
+      />
+
+      {portalTab === 'mos' && (
+        <StudentMosDashboard onOpenSelfStudy={() => onOpenSelfStudy?.()} />
+      )}
+
+      {portalTab === 'class' && (<>
       <section aria-label="Hành động chính" className="hero-actions">
         <div className="hero-action-card primary">
           <h3>Làm tiếp &amp; Luyện tập</h3>
@@ -170,6 +186,7 @@ export function StudentPortalPage({
           </div>
         )}
       </section>
+      </>)}
     </div>
   );
 }
