@@ -18,6 +18,45 @@ public static class Grader
         return pr;
     }
 
+    /// <summary>Chấm đa ứng dụng (Excel MO-210, Word MO-110, PowerPoint MO-310) dựa theo app hoặc phần mở rộng file.</summary>
+    public static ProjectResult GradeProjectAuto(string? app, string path, ProjectDef project)
+    {
+        var kind = NormalizeApp(app, path);
+        return kind switch
+        {
+            "word" => WordGrader.GradeProject(path, project),
+            "powerpoint" => PptGrader.GradeProject(path, project),
+            _ => GradeProject(path, project)
+        };
+    }
+
+    /// <summary>Chấm 1 task đa ứng dụng (Excel / Word / PowerPoint).</summary>
+    public static TaskResult GradeTaskAuto(string? app, string path, TaskDef task)
+    {
+        var kind = NormalizeApp(app, path);
+        return kind switch
+        {
+            "word" => WordGrader.GradeTask(path, task),
+            "powerpoint" => PptGrader.GradeTask(path, task),
+            _ => GradeTask(path, task)
+        };
+    }
+
+    public static string NormalizeApp(string? app, string? path = null)
+    {
+        var a = (app ?? "").Trim().ToLowerInvariant();
+        if (a is "word" or "docx" or "mo-110" or "mo110") return "word";
+        if (a is "powerpoint" or "ppt" or "pptx" or "mo-310" or "mo310") return "powerpoint";
+        if (a is "excel" or "xlsx" or "mo-210" or "mo210") return "excel";
+        var ext = Path.GetExtension(path ?? "").ToLowerInvariant();
+        return ext switch
+        {
+            ".docx" or ".docm" => "word",
+            ".pptx" or ".pptm" => "powerpoint",
+            _ => "excel"
+        };
+    }
+
     /// <summary>Kết quả 0 điểm cho project chưa được chấm (để tính đúng tổng điểm tối đa).</summary>
     public static ProjectResult Ungraded(ProjectDef project, string reason = "Project not graded")
     {
@@ -85,7 +124,7 @@ public static class Grader
         bool legacy = (c.Type == "conditionalFormat" || c.Type == "dataValidation") && string.IsNullOrWhiteSpace(c.Property);
         if (!legacy)
         {
-            var adv = Adv.DispatchCells(book, path, c) ?? Adv.DispatchXml(path, c);
+            var adv = Adv.DispatchCells(book, path, c) ?? Adv.DispatchXml(path, c) ?? ExcelExtendedChecks.TryRun(book, path, c);
             if (adv != null) return adv;
         }
 

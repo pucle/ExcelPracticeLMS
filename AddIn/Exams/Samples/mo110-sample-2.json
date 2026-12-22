@@ -1,0 +1,898 @@
+{
+  "id": "mo110-sample-2",
+  "title": "Đề thi thử MOS Word MO-110 — Đề mẫu 2",
+  "app": "word",
+  "durationMinutes": 50,
+  "passingScore": 700,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Project 1: Báo cáo chuyển đổi số",
+      "template": "starters/mo110-s2-p1.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Báo cáo chuyển đổi số.",
+      "tasks": [
+        {
+          "id": "p1t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Báo cáo chuyển đổi số - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Báo cáo chuyển đổi số",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Project 2: Cẩm nang an toàn thông tin",
+      "template": "starters/mo110-s2-p2.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Cẩm nang an toàn thông tin.",
+      "tasks": [
+        {
+          "id": "p2t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Cẩm nang an toàn thông tin - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Cẩm nang an toàn thông tin",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Project 3: Kế hoạch truyền thông học đường",
+      "template": "starters/mo110-s2-p3.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Kế hoạch truyền thông học đường.",
+      "tasks": [
+        {
+          "id": "p3t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Kế hoạch truyền thông học đường - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Kế hoạch truyền thông học đường",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Project 4: Tài liệu hướng dẫn nghiên cứu",
+      "template": "starters/mo110-s2-p4.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Tài liệu hướng dẫn nghiên cứu.",
+      "tasks": [
+        {
+          "id": "p4t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Tài liệu hướng dẫn nghiên cứu - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Tài liệu hướng dẫn nghiên cứu",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Project 5: Hồ sơ đề xuất tài trợ",
+      "template": "starters/mo110-s2-p5.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Hồ sơ đề xuất tài trợ.",
+      "tasks": [
+        {
+          "id": "p5t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Hồ sơ đề xuất tài trợ - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Hồ sơ đề xuất tài trợ",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "title": "Project 6: Quy trình quản lý chất lượng",
+      "template": "starters/mo110-s2-p6.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Quy trình quản lý chất lượng.",
+      "tasks": [
+        {
+          "id": "p6t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Quy trình quản lý chất lượng - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Quy trình quản lý chất lượng",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "title": "Project 7: Bản tin câu lạc bộ tin học",
+      "template": "starters/mo110-s2-p7.docx",
+      "overview": "Hoàn thành 5 yêu cầu MOS Word MO-110 cho tài liệu Bản tin câu lạc bộ tin học.",
+      "tasks": [
+        {
+          "id": "p7t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Text, Paragraphs, Sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Bản tin câu lạc bộ tin học - Phiên bản 2'.",
+          "hints": [
+            "Chọn đoạn tiêu đề > Home > Styles > Heading 1."
+          ],
+          "checks": [
+            {
+              "type": "wordParagraphStyle",
+              "target": "Bản tin câu lạc bộ tin học",
+              "expected": "Heading1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t2",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "1. Manage Documents",
+            "objectiveId": "MO110.1.2",
+            "name": "Format documents"
+          },
+          "text": "Chuyển hướng trang của tài liệu sang ngang (Landscape).",
+          "hints": [
+            "Layout > Orientation > Landscape."
+          ],
+          "checks": [
+            {
+              "type": "wordPageSetup",
+              "property": "orientation",
+              "value": "landscape",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t3",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "3. Manage Tables and Lists",
+            "objectiveId": "MO110.3.1",
+            "name": "Create tables"
+          },
+          "text": "Chèn một bảng mới có tối thiểu 3 hàng và 3 cột vào cuối tài liệu.",
+          "hints": [
+            "Insert > Table > chọn kích thước 3x3."
+          ],
+          "checks": [
+            {
+              "type": "wordTableExists",
+              "property": "minRows",
+              "value": "3",
+              "points": 1
+            },
+            {
+              "type": "wordTableExists",
+              "property": "minCols",
+              "value": "3",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t4",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "4. Create and Manage References",
+            "objectiveId": "MO110.4.2",
+            "name": "Create and manage reference tables"
+          },
+          "text": "Chèn mục lục tự động (Table of Contents) vào đầu tài liệu.",
+          "hints": [
+            "References > Table of Contents > Automatic Table 1."
+          ],
+          "checks": [
+            {
+              "type": "wordTocExists",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t5",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "6. Manage Document Collaboration",
+            "objectiveId": "MO110.6.2",
+            "name": "Manage change tracking"
+          },
+          "text": "Bật tính năng theo dõi thay đổi (Track Changes) và cập nhật thuộc tính Subject thành 'MOS-Word'.",
+          "hints": [
+            "Review > Track Changes; File > Info > Properties > Subject."
+          ],
+          "checks": [
+            {
+              "type": "wordTrackChanges",
+              "value": "true",
+              "points": 1
+            },
+            {
+              "type": "wordDocumentProperty",
+              "property": "subject",
+              "expected": "MOS-Word",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

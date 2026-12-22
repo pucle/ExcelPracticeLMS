@@ -171,3 +171,53 @@ Loại: `@currency @accounting @percent @comma @number @date @time @text @scient
 { "examId": "my-exam", "projects": { "p1": { "sheets": [ ... workbook sau khi làm đúng mọi task ... ] } }, "manual": { "p1": ["p1t4"] } }
 ```
 `manual` liệt kê task không có đáp án tự động (vd tạo PivotTable). Dùng bởi Exam Builder > *Kiểm định TẤT CẢ đề (đáp án JSON)*.
+
+---
+
+## Định dạng đa ứng dụng (Phase 7: Excel MO-210, Word MO-110, PowerPoint MO-310)
+
+JSON Schema chuẩn: `docs/exam.schema.json`. Mọi đề Excel cũ (không có trường `app`) vẫn chạy bình thường.
+
+```json
+{
+  "id": "mo110-sample-1",
+  "title": "Đề thi thử MOS Word MO-110 — Đề 1",
+  "app": "word",
+  "durationMinutes": 50,
+  "passingScore": 700,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Project 1: Báo cáo dự án",
+      "template": "starters/mo110-s1-p1.docx",
+      "tasks": [
+        {
+          "id": "p1t1",
+          "objective": {
+            "app": "word",
+            "examCode": "MO-110",
+            "domain": "2. Insert and format text, paragraphs, and sections",
+            "objectiveId": "MO110.2.2",
+            "name": "Format text and paragraphs"
+          },
+          "text": "Áp dụng kiểu Heading 1 cho tiêu đề 'Tổng quan dự án'.",
+          "checks": [
+            { "type": "wordParagraphStyle", "target": "Tổng quan dự án", "expected": "Heading1", "points": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Kiểu check mới bổ sung (Phase 7)
+- **Excel MO-210 mở rộng:** `chartStyle` (đọc `xl/charts/style*.xml` + `<c:style>`), `quickLayout` (`expected: "title,legend,dataLabels"`), `accessibility` (`property: "chartAltText" | "sheetNames"`).
+- **Word MO-110 (`.docx`):** `wordTextContains`, `wordParagraphStyle`, `wordPageSetup`, `wordHeaderFooter`, `wordTableExists`, `wordTocExists`, `wordFootnoteExists`, `wordTrackChanges`, `wordDocumentProperty`, `wordAccessibility`, cùng `anyOf` / `allOf`.
+- **PowerPoint MO-310 (`.pptx`):** `pptSlideCount`, `pptSlideText`, `pptSlideHidden`, `pptTransition`, `pptAnimation`, `pptNotesContains`, `pptSectionExists`, `pptSmartArtExists`, `pptSlideSize`, `pptAccessibility`, cùng `anyOf` / `allOf`.
+
+### Kiểm định đề bằng CLI
+```bash
+mospractice-cli validate --exam AddIn/Exams/Samples --check-zero
+```
+Lệnh kiểm tra toàn bộ cấu trúc, tham số check, sự tồn tại của file mẫu và **chấm thử file gốc chưa làm để đảm bảo 0 điểm cho mọi task**.

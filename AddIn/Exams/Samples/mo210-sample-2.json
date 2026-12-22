@@ -1,0 +1,1430 @@
+{
+  "id": "mo210-sample-2",
+  "title": "Đề thi thử MOS Excel MO-210 — Đề mẫu 2",
+  "app": "excel",
+  "durationMinutes": 50,
+  "passingScore": 700,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Project 1: Báo cáo doanh số Quý 1",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính SalesQ1.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "SalesQ1",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Báo cáo doanh số Quý 1",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    140
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    185
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    230
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p1t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet SalesQ1, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô SalesQ1!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "SalesQ1",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "SalesQ1",
+              "cell": "D6",
+              "expected": "555",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet SalesQ1, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô SalesQ1!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "SalesQ1",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "SalesQ1",
+              "cell": "D7",
+              "expected": "185.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet SalesQ1, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "SalesQ1",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "SalesQ1",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet SalesQ1.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "SalesQ1",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet SalesQ1 thành Excel Table có tên Bang1.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang1"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "SalesQ1",
+              "expected": "Bang1",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Project 2: Quản lý tồn kho cửa hàng",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính Inventory.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Inventory",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Quản lý tồn kho cửa hàng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    105
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    135
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    165
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p2t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Inventory, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô Inventory!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Inventory",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Inventory",
+              "cell": "D6",
+              "expected": "405",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Inventory, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô Inventory!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Inventory",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Inventory",
+              "cell": "D7",
+              "expected": "135.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet Inventory, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Inventory",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "Inventory",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet Inventory.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Inventory",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet Inventory thành Excel Table có tên Bang2.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang2"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Inventory",
+              "expected": "Bang2",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Project 3: Ngân sách vận hành 2026",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính Budget2026.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Budget2026",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Ngân sách vận hành 2026",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    220
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    280
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    340
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p3t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Budget2026, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô Budget2026!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Budget2026",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Budget2026",
+              "cell": "D6",
+              "expected": "840",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Budget2026, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô Budget2026!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Budget2026",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Budget2026",
+              "cell": "D7",
+              "expected": "280.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet Budget2026, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Budget2026",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "Budget2026",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet Budget2026.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Budget2026",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet Budget2026 thành Excel Table có tên Bang3.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang3"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Budget2026",
+              "expected": "Bang3",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Project 4: Bảng lương nhân sự",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính HRPayroll.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "HRPayroll",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Bảng lương nhân sự",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    170
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    220
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    270
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p4t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet HRPayroll, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô HRPayroll!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "HRPayroll",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "HRPayroll",
+              "cell": "D6",
+              "expected": "660",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet HRPayroll, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô HRPayroll!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "HRPayroll",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "HRPayroll",
+              "cell": "D7",
+              "expected": "220.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet HRPayroll, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "HRPayroll",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "HRPayroll",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet HRPayroll.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "HRPayroll",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet HRPayroll thành Excel Table có tên Bang4.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang4"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "HRPayroll",
+              "expected": "Bang4",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Project 5: Điểm thi cuối kỳ",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính Students.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Students",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Điểm thi cuối kỳ",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    110
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    135
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    160
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p5t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Students, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô Students!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Students",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Students",
+              "cell": "D6",
+              "expected": "405",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Students, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô Students!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Students",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Students",
+              "cell": "D7",
+              "expected": "135.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet Students, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Students",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "Students",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet Students.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Students",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet Students thành Excel Table có tên Bang5.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang5"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Students",
+              "expected": "Bang5",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "title": "Project 6: Chi phí vận chuyển",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính Logistics.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Logistics",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Chi phí vận chuyển",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    130
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    170
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    210
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p6t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Logistics, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô Logistics!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Logistics",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Logistics",
+              "cell": "D6",
+              "expected": "510",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Logistics, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô Logistics!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Logistics",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Logistics",
+              "cell": "D7",
+              "expected": "170.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet Logistics, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Logistics",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "Logistics",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet Logistics.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Logistics",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet Logistics thành Excel Table có tên Bang6.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang6"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Logistics",
+              "expected": "Bang6",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "title": "Project 7: Hiệu quả chiến dịch",
+      "overview": "Hoàn thành 5 yêu cầu MOS Excel MO-210 cho bảng tính Marketing.",
+      "workbook": {
+        "sheets": [
+          {
+            "name": "Marketing",
+            "blocks": [
+              {
+                "at": "A1",
+                "rows": [
+                  [
+                    "Hiệu quả chiến dịch",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Mã mục",
+                    "Tên hạng mục",
+                    "Số lượng",
+                    "Thành tiền"
+                  ],
+                  [
+                    "M01",
+                    "Nhóm A",
+                    10,
+                    200
+                  ],
+                  [
+                    "M02",
+                    "Nhóm B",
+                    15,
+                    255
+                  ],
+                  [
+                    "M03",
+                    "Nhóm C",
+                    20,
+                    310
+                  ],
+                  [
+                    "Tổng cộng",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Trung bình",
+                    "",
+                    "",
+                    ""
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "p7t1",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Marketing, ô D6, viết công thức SUM tính tổng cột Thành tiền (D3:D5).",
+          "hints": [
+            "Dùng hàm =SUM(D3:D5)"
+          ],
+          "solution": "Chọn ô Marketing!D6 và nhập =SUM(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Marketing",
+              "cell": "D6",
+              "accept": [
+                "SUM("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Marketing",
+              "cell": "D6",
+              "expected": "765",
+              "tolerance": 0.01,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t2",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "4. Formulas and Functions",
+            "objectiveId": "MO210.4.2",
+            "name": "Calculate and transform data"
+          },
+          "text": "Tại sheet Marketing, ô D7, viết công thức AVERAGE tính giá trị trung bình của D3:D5.",
+          "hints": [
+            "Dùng hàm =AVERAGE(D3:D5)"
+          ],
+          "solution": "Chọn ô Marketing!D7 và nhập =AVERAGE(D3:D5).",
+          "checks": [
+            {
+              "type": "formulaUses",
+              "sheet": "Marketing",
+              "cell": "D7",
+              "accept": [
+                "AVERAGE("
+              ],
+              "points": 1
+            },
+            {
+              "type": "cellValue",
+              "sheet": "Marketing",
+              "cell": "D7",
+              "expected": "255.0",
+              "tolerance": 0.05,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t3",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "2. Manage Data Cells and Ranges",
+            "objectiveId": "MO210.2.2",
+            "name": "Format cells and ranges"
+          },
+          "text": "Gộp và căn giữa vùng A1:D1 trên sheet Marketing, đồng thời in đậm tiêu đề.",
+          "hints": [
+            "Chọn A1:D1 > Home > Merge & Center, sau đó bấm Bold."
+          ],
+          "checks": [
+            {
+              "type": "mergedRange",
+              "sheet": "Marketing",
+              "range": "A1:D1",
+              "points": 1
+            },
+            {
+              "type": "fontBold",
+              "sheet": "Marketing",
+              "cell": "A1",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t4",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "1. Manage Worksheets and Workbooks",
+            "objectiveId": "MO210.1.4",
+            "name": "Customize options and views"
+          },
+          "text": "Cố định (Freeze Panes) 2 hàng đầu tiên trên sheet Marketing.",
+          "hints": [
+            "Chọn ô A3 > View > Freeze Panes > Freeze Panes."
+          ],
+          "checks": [
+            {
+              "type": "freezeRows",
+              "sheet": "Marketing",
+              "expected": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t5",
+          "objective": {
+            "app": "excel",
+            "examCode": "MO-210",
+            "domain": "3. Manage Tables and Table Data",
+            "objectiveId": "MO210.3.1",
+            "name": "Create and format tables"
+          },
+          "text": "Chuyển vùng A2:D5 trên sheet Marketing thành Excel Table có tên Bang7.",
+          "hints": [
+            "Chọn A2:D5 > Insert > Table > đặt Table Name là Bang7"
+          ],
+          "checks": [
+            {
+              "type": "tableExists",
+              "sheet": "Marketing",
+              "expected": "Bang7",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

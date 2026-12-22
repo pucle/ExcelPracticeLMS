@@ -1,0 +1,898 @@
+{
+  "id": "mo310-sample-2",
+  "title": "Đề thi thử MOS PowerPoint MO-310 — Đề mẫu 2",
+  "app": "powerpoint",
+  "durationMinutes": 50,
+  "passingScore": 700,
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Project 1: Giới thiệu sản phẩm mới",
+      "template": "starters/mo310-s2-p1.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Giới thiệu sản phẩm mới.",
+      "tasks": [
+        {
+          "id": "p1t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p1t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Project 2: Tổng kết năm học",
+      "template": "starters/mo310-s2-p2.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Tổng kết năm học.",
+      "tasks": [
+        {
+          "id": "p2t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p2t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Project 3: Khởi nghiệp sáng tạo",
+      "template": "starters/mo310-s2-p3.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Khởi nghiệp sáng tạo.",
+      "tasks": [
+        {
+          "id": "p3t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p3t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "title": "Project 4: Du lịch xanh bền vững",
+      "template": "starters/mo310-s2-p4.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Du lịch xanh bền vững.",
+      "tasks": [
+        {
+          "id": "p4t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p4t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "title": "Project 5: An toàn giao thông",
+      "template": "starters/mo310-s2-p5.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu An toàn giao thông.",
+      "tasks": [
+        {
+          "id": "p5t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p5t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "title": "Project 6: Kỹ năng làm việc nhóm",
+      "template": "starters/mo310-s2-p6.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Kỹ năng làm việc nhóm.",
+      "tasks": [
+        {
+          "id": "p6t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p6t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "title": "Project 7: Ứng dụng AI trong giáo dục",
+      "template": "starters/mo310-s2-p7.pptx",
+      "overview": "Hoàn thành 5 yêu cầu MOS PowerPoint MO-310 cho bài trình chiếu Ứng dụng AI trong giáo dục.",
+      "tasks": [
+        {
+          "id": "p7t1",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.2",
+            "name": "Change presentation options and views"
+          },
+          "text": "Đổi kích thước trang chiếu (Slide Size) sang Widescreen (16:9).",
+          "hints": [
+            "Design > Slide Size > Widescreen (16:9)."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideSize",
+              "expected": "widescreen",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t2",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.1",
+            "name": "Insert slides"
+          },
+          "text": "Thêm 1 slide mới vào cuối bài trình chiếu (tổng cộng 4 slide) có chữ 'Kết luận'.",
+          "hints": [
+            "Home > New Slide > nhập 'Kết luận' vào tiêu đề slide 4."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideCount",
+              "expected": "4",
+              "points": 1
+            },
+            {
+              "type": "pptSlideText",
+              "target": "4",
+              "expected": "Kết luận",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t3",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "2. Manage Slides",
+            "objectiveId": "MO310.2.2",
+            "name": "Modify slides"
+          },
+          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "hints": [
+            "Chuột phải vào slide 3 > Hide Slide."
+          ],
+          "checks": [
+            {
+              "type": "pptSlideHidden",
+              "target": "3",
+              "value": "true",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t4",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "5. Transitions and Animations",
+            "objectiveId": "MO310.5.1",
+            "name": "Apply slide transitions"
+          },
+          "text": "Áp dụng hiệu ứng chuyển cảnh Fade cho slide 2 và thêm hiệu ứng động (Animation) cho tiêu đề slide 2.",
+          "hints": [
+            "Transitions > Fade; Animations > chọn hiệu ứng bất kỳ trên slide 2."
+          ],
+          "checks": [
+            {
+              "type": "pptTransition",
+              "target": "2",
+              "expected": "fade",
+              "points": 1
+            },
+            {
+              "type": "pptAnimation",
+              "target": "2",
+              "points": 1
+            }
+          ]
+        },
+        {
+          "id": "p7t5",
+          "objective": {
+            "app": "powerpoint",
+            "examCode": "MO-310",
+            "domain": "1. Manage Presentations",
+            "objectiveId": "MO310.1.3",
+            "name": "Configure speaker notes"
+          },
+          "text": "Thêm ghi chú diễn giả (Speaker Notes) cho slide 1 với nội dung chứa 'Chào mừng'.",
+          "hints": [
+            "Mở khung Notes ở dưới slide 1 và gõ 'Chào mừng quý vị'."
+          ],
+          "checks": [
+            {
+              "type": "pptNotesContains",
+              "target": "1",
+              "expected": "Chào mừng",
+              "points": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

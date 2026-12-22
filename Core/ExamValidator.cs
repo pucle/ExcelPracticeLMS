@@ -26,8 +26,9 @@ public static class ExamValidator
             if (string.IsNullOrWhiteSpace(p.Id)) errors.Add($"{pn}: thiếu Id.");
             else if (!projectIds.Add(p.Id)) errors.Add($"{pn}: Id '{p.Id}' bị trùng.");
             if (string.IsNullOrWhiteSpace(p.Title)) errors.Add($"{pn}: thiếu tiêu đề.");
+            var app = Grader.NormalizeApp(exam.App, p.Template);
             if (p.Workbook != null) ValidateWorkbook(p.Workbook, pn, errors);
-            else if (string.IsNullOrWhiteSpace(p.Template)) errors.Add($"{pn}: chưa có file mẫu (.xlsx) hoặc dữ liệu workbook.");
+            else if (string.IsNullOrWhiteSpace(p.Template)) errors.Add($"{pn}: chưa có file mẫu ({(app == "word" ? ".docx" : app == "powerpoint" ? ".pptx" : ".xlsx")}) hoặc dữ liệu workbook.");
             else if (baseDir != null && !File.Exists(Path.Combine(baseDir, p.Template)))
                 errors.Add($"{pn}: không thấy file mẫu '{p.Template}' trong thư mục đề.");
             if (p.Tasks.Count == 0) errors.Add($"{pn}: chưa có task nào.");
@@ -51,6 +52,56 @@ public static class ExamValidator
             }
         }
         return errors;
+    }
+
+    /// <summary>
+    /// Chấm thử trên file ban đầu (chưa làm gì) của từng project để phát hiện câu "tự đạt điểm khi chưa làm".
+    /// Trả về danh sách lỗi (rỗng = mọi task đều 0 điểm trên file gốc).
+    /// </summary>
+    public static List<string> ValidateStarterZeroScore(Exam exam, string? baseDir)
+    {
+        var issues = new List<string>();
+        var tmpDir = Path.Combine(Path.GetTempPath(), "mos_val_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmpDir);
+        try
+        {
+            foreach (var p in exam.Projects)
+            {
+                var app = Grader.NormalizeApp(exam.App, p.Template);
+                string? starterPath = null;
+                if (p.Workbook != null && app == "excel")
+                {
+                    starterPath = Path.Combine(tmpDir, $"{p.Id}.xlsx");
+                    WorkbookBuilder.Build(p.Workbook, starterPath, p.Files);
+                }
+                else if (!string.IsNullOrWhiteSpace(p.Template) && baseDir != null)
+                {
+                    var candidate = Path.Combine(baseDir, p.Template);
+                    if (File.Exists(candidate)) starterPath = candidate;
+                }
+
+                if (starterPath == null)
+                {
+                    issues.Add($"Project '{p.Id}': không tìm thấy file gốc để kiểm tra 0 điểm.");
+                    continue;
+                }
+
+                var pr = Grader.GradeProjectAuto(app, starterPath, p);
+                foreach (var tr in pr.Tasks)
+                {
+                    if (tr.Earned > 0)
+                    {
+                        var passedMsgs = string.Join("; ", tr.Checks.Where(c => c.Passed).Select(c => $"{c.Def.Type}: {c.Message}"));
+                        issues.Add($"Project '{p.Id}' / Task '{tr.Task.Id}' tự đạt {tr.Earned}/{tr.Max} điểm trên file gốc ({passedMsgs})");
+                    }
+                }
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(tmpDir, true); } catch { }
+        }
+        return issues;
     }
 
     static void ValidateWorkbook(WorkbookSpec wb, string pn, List<string> errors)

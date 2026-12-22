@@ -190,8 +190,60 @@ public static class CheckSpecs
         new("macroExists", "Macro (VBA) có trong workbook", new[] { "Expected" }, Array.Empty<string>(),
             "Cần file mẫu .xlsm. Expected (tuỳ chọn): tên macro/module phải xuất hiện trong dự án VBA."),
         new("fileExists", "Tệp đã được lưu/xuất ra", new[] { "Expected", "Property", "Value", "Accept" }, new[] { "Expected" },
-            "Expected: đường dẫn tệp; đường dẫn tương đối tính từ thư mục ExcelPracticeFiles (Documents), hỗ trợ {files} và biến môi trường. " +
+            "Expected: đường dẫn tệp; đường dẫn tương đối tính từ thư mục MosPracticeFiles (Documents), hỗ trợ {files} và biến môi trường. " +
             "Property: exists (mặc định; Value false = không được tồn tại), minSize (Value byte), contains (Accept = chữ phải có - dùng cho .csv/.txt).", FileProps),
+
+        // ---------- MO-210 mở rộng (Chart Style, Quick Layout, Accessibility) ----------
+        new("chartStyle", "Kiểu biểu đồ (Chart Style mở rộng)", new[] { "Expected", "Value", "Accept" }, Array.Empty<string>(),
+            "Đọc cả <c:style> lẫn xl/charts/style*.xml (cs:chartStyle id). Expected/Value: mã style (vd 251, 10, 42)."),
+        new("quickLayout", "Bố cục biểu đồ tổ hợp (Quick Layout)", new[] { "Expected", "Value" }, new[] { "Expected|Value" },
+            "Chấm tổ hợp thành phần biểu đồ ngăn cách bởi dấu phẩy: title, legend, dataLabels, gridlines, axes."),
+        new("accessibility", "Trợ năng workbook Excel (Accessibility)", new[] { "Property", "Value" }, Array.Empty<string>(),
+            "Property: chartAltText (mặc định - mọi chart có Alt Text), sheetNames (không còn tên mặc định Sheet1/Sheet2)."),
+
+        // ---------- MO-110 Microsoft Word (.docx) ----------
+        new("wordTextContains", "Word: Văn bản chứa nội dung", new[] { "Expected", "Value", "Accept" }, new[] { "Expected|Value|Accept" },
+            "Kiểm tra tài liệu Word chứa chuỗi Expected/Value (hoặc bất kỳ chuỗi nào trong Accept)."),
+        new("wordParagraphStyle", "Word: Kiểu đoạn văn (Paragraph Style)", new[] { "Target", "Expected", "Value" }, new[] { "Expected|Value" },
+            "Kiểm tra đoạn văn (chứa Target nếu có) áp đúng style Expected/Value (vd Heading1, Title, Quote)."),
+        new("wordPageSetup", "Word: Thiết lập trang (Page Setup)", new[] { "Property", "Value" }, new[] { "Property", "Value" },
+            "Property: orientation (landscape|portrait), columns (số cột), marginTop|marginBottom|marginLeft|marginRight (twips hoặc inch)."),
+        new("wordHeaderFooter", "Word: Đầu trang / Chân trang", new[] { "Property", "Expected", "Value" }, new[] { "Expected|Value" },
+            "Property: header | footer | any (mặc định). Expected/Value: chữ phải xuất hiện trong header/footer."),
+        new("wordTableExists", "Word: Bảng biểu (Table)", new[] { "Property", "Value", "Expected" }, Array.Empty<string>(),
+            "Property: minRows, minCols, style, textContains, hoặc kiểm tra có ít nhất 1 bảng."),
+        new("wordTocExists", "Word: Mục lục tự động (Table of Contents)", new[] { "Value" }, Array.Empty<string>(),
+            "Kiểm tra có trường TOC (w:instrText chứa TOC hoặc w:sdt gallery Table of Contents)."),
+        new("wordFootnoteExists", "Word: Chú thích chân trang (Footnote)", new[] { "Expected", "Value" }, Array.Empty<string>(),
+            "Kiểm tra có footnote trong word/footnotes.xml (tuỳ chọn chứa chữ Expected/Value)."),
+        new("wordTrackChanges", "Word: Theo dõi thay đổi (Track Changes)", new[] { "Value" }, Array.Empty<string>(),
+            "Kiểm tra bật/tắt Track Changes trong word/settings.xml (Value true|false, mặc định true)."),
+        new("wordDocumentProperty", "Word: Thuộc tính tài liệu (Document Properties)", new[] { "Property", "Expected", "Value" }, new[] { "Property", "Expected|Value" },
+            "Property: title, subject, creator, keywords, description, category trong docProps/core.xml."),
+        new("wordAccessibility", "Word: Trợ năng (Alt Text cho ảnh/bảng)", new[] { "Property", "Value" }, Array.Empty<string>(),
+            "Property: imageAltText (mặc định) — kiểm tra mọi hình ảnh/drawing có mô tả Alt Text."),
+
+        // ---------- MO-310 Microsoft PowerPoint (.pptx) ----------
+        new("pptSlideCount", "PowerPoint: Số lượng slide", new[] { "Expected", "Value" }, new[] { "Expected|Value" },
+            "Kiểm tra tổng số slide trong bài trình chiếu (Expected/Value = số nguyên, vd 6)."),
+        new("pptSlideText", "PowerPoint: Nội dung chữ trên slide", new[] { "Target", "Expected", "Value", "Accept" }, new[] { "Expected|Value|Accept" },
+            "Target: số thứ tự slide (1-based, bỏ trống = mọi slide). Expected/Value/Accept: văn bản phải xuất hiện."),
+        new("pptSlideHidden", "PowerPoint: Ẩn slide (Hide Slide)", new[] { "Target", "Value" }, new[] { "Target" },
+            "Target: số thứ tự slide (1-based). Value: true (đã ẩn, mặc định) hoặc false (hiện)."),
+        new("pptTransition", "PowerPoint: Hiệu ứng chuyển cảnh (Transition)", new[] { "Target", "Expected", "Value" }, Array.Empty<string>(),
+            "Target: số slide (bỏ trống = ít nhất 1 slide). Expected/Value: tên hiệu ứng (vd fade, push, wipe, split, any)."),
+        new("pptAnimation", "PowerPoint: Hiệu ứng động (Animation)", new[] { "Target", "Value" }, Array.Empty<string>(),
+            "Target: số slide (bỏ trống = mọi slide). Kiểm tra slide có <p:timing> chứa hiệu ứng animation."),
+        new("pptNotesContains", "PowerPoint: Ghi chú diễn giả (Speaker Notes)", new[] { "Target", "Expected", "Value" }, new[] { "Expected|Value" },
+            "Target: số slide (bỏ trống = mọi notesSlide). Expected/Value: chuỗi phải có trong ghi chú."),
+        new("pptSectionExists", "PowerPoint: Phân mục slide (Section)", new[] { "Expected", "Value" }, new[] { "Expected|Value" },
+            "Kiểm tra tên section trong presentation.xml (<p14:section name=\"...\">)."),
+        new("pptSmartArtExists", "PowerPoint: Sơ đồ SmartArt", new[] { "Target", "Value" }, Array.Empty<string>(),
+            "Kiểm tra có đối tượng SmartArt (ppt/diagrams/data*.xml hoặc dgm:relIds trên slide)."),
+        new("pptSlideSize", "PowerPoint: Kích thước trang chiếu (Slide Size)", new[] { "Expected", "Value" }, new[] { "Expected|Value" },
+            "Expected/Value: widescreen (16:9) | standard (4:3) | custom."),
+        new("pptAccessibility", "PowerPoint: Trợ năng (Alt Text hình ảnh)", new[] { "Property", "Value" }, Array.Empty<string>(),
+            "Kiểm tra hình ảnh/shape trong các slide có mô tả Alt Text (descr/title trên cNvPr)."),
     };
 
     public static CheckSpec? Find(string? type) => All.FirstOrDefault(s => s.Type == type);

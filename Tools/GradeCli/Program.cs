@@ -30,7 +30,8 @@ static void Usage()
   csv-import      --in exam.csv|exam.xlsx --out exam.json [--id ID --title T --minutes N]
   print           --exam exam.json --out exam.html [--solutions] [--lang vi|en]
   build-workbook  --exam exam.json --project p1 --out file.xlsx                   dựng file Excel ban đầu của project (cho học viên tải về)
-  build-spec      --spec workbook.json --out file.xlsx                            dựng file Excel từ một WorkbookSpec");
+  build-spec      --spec workbook.json --out file.xlsx                            dựng file Excel từ một WorkbookSpec
+  validate        --exam <exam.json|thư mục> [--check-zero] [--json]              kiểm tra cấu trúc đề & xác nhận 0 điểm trên file gốc");
 }
 
 try
@@ -56,6 +57,7 @@ try
         case "grade-task":
         {
             TaskDef task;
+            var appKind = Opt(args, "--app");
             if (Opt(args, "--spec") is { } specPath)
             {
                 task = JsonSerializer.Deserialize<TaskDef>(File.ReadAllText(specPath), ExamJson.Read)
@@ -64,12 +66,13 @@ try
             else
             {
                 var exam = Exam.Load(Need(args, "--exam"));
+                appKind ??= exam.App;
                 var pid = Need(args, "--project");
                 var tid = Need(args, "--task");
                 var proj = exam.Projects.FirstOrDefault(p => p.Id == pid) ?? throw new ArgumentException($"Không có project '{pid}'");
                 task = proj.Tasks.FirstOrDefault(t => t.Id == tid) ?? throw new ArgumentException($"Không có task '{tid}'");
             }
-            var tr = Grader.GradeTask(Need(args, "--file"), task);
+            var tr = Grader.GradeTaskAuto(appKind, Need(args, "--file"), task);
             int passed = tr.Checks.Count(c => c.Passed);
             int total = tr.Checks.Count;
             if (Flag(args, "--json"))
@@ -183,6 +186,44 @@ try
         case "build-spec":
             WorkbookBuilder.Build(WorkbookSpec.FromJson(File.ReadAllText(Need(args, "--spec"))), Need(args, "--out"));
             Console.WriteLine("Đã tạo " + Opt(args, "--out")); return 0;
+        case "validate":
+        {
+            var target = Need(args, "--exam");
+            var checkZero = Flag(args, "--check-zero");
+            var asJson = Flag(args, "--json");
+            var files = Directory.Exists(target)
+                ? Directory.GetFiles(target, "*.json", SearchOption.TopDirectoryOnly).OrderBy(x => x).ToList()
+                : new List<string> { target };
+            var reports = new List<object>();
+            int totalErrors = 0;
+            foreach (var f in files)
+            {
+                var exam = Exam.Load(f);
+                var baseDir = Path.GetDirectoryName(Path.GetFullPath(f));
+                var schemaErrs = ExamValidator.Validate(exam, baseDir);
+                var zeroErrs = checkZero ? ExamValidator.ValidateStarterZeroScore(exam, baseDir) : new List<string>();
+                var allErrs = schemaErrs.Concat(zeroErrs).ToList();
+                totalErrors += allErrs.Count;
+                reports.Add(new
+                {
+                    file = Path.GetFileName(f),
+                    examId = exam.Id,
+                    app = Grader.NormalizeApp(exam.App),
+                    projects = exam.Projects.Count,
+                    tasks = exam.Projects.Sum(p => p.Tasks.Count),
+                    valid = allErrs.Count == 0,
+                    errors = allErrs
+                });
+                if (!asJson)
+                {
+                    Console.WriteLine($"[{(allErrs.Count == 0 ? "PASS" : "FAIL")}] {exam.Id} ({Grader.NormalizeApp(exam.App)}, {exam.Projects.Count} project, {exam.Projects.Sum(p => p.Tasks.Count)} task)");
+                    foreach (var e in allErrs) Console.WriteLine("  ! " + e);
+                }
+            }
+            if (asJson)
+                Console.WriteLine(JsonSerializer.Serialize(new { ok = totalErrors == 0, count = files.Count, reports }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true }));
+            return totalErrors == 0 ? 0 : 2;
+        }
         default: Usage(); return 1;
     }
 }
