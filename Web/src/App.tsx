@@ -2,7 +2,10 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { apiConfigProblem, getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
 import { isSoundEnabled, setSoundEnabled, unlockAudio } from './utils/sound';
 import { Avatar, Icon, Skeleton, ToastProvider, useDismiss } from './components/ui/ui';
+import { SubjectSwitcher } from './components/SubjectSwitcher';
+import { getStoredLang, Lang, setStoredLang, SubjectId, SUBJECT_META } from './utils/i18n';
 
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const ClassesPage = lazy(() => import('./pages/ClassesPage').then((m) => ({ default: m.ClassesPage })));
@@ -32,8 +35,16 @@ function PageLoader() {
 }
 
 export type Tab =
-  | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
+  | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
   | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin';
+
+function subjectFromPath(pathname: string): SubjectId {
+  const p = pathname.toLowerCase().replace(/\/+$/, '');
+  if (p === '/excel') return 'excel';
+  if (p === '/word') return 'word';
+  if (p === '/powerpoint') return 'powerpoint';
+  return 'neutral';
+}
 
 const ROLE_LABEL = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học viên' } as const;
 
@@ -53,12 +64,17 @@ function BrandMark() {
 
 export default function App() {
   const [user, setUser] = useState<UserInfo | null>(() => getStoredUser());
+  const [subject, setSubject] = useState<SubjectId>(() =>
+    typeof window !== 'undefined' ? subjectFromPath(window.location.pathname) : 'neutral'
+  );
+  const [lang, setLang] = useState<Lang>(() => getStoredLang());
   const [tab, setTab] = useState<Tab>(() => {
-    if (typeof window !== 'undefined' && (window.location.pathname === '/design' || window.location.hash === '#/design')) {
-      return 'design';
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname === '/design' || window.location.hash === '#/design') return 'design';
+      if (new URLSearchParams(window.location.search).get('pin')) return 'live-play';
     }
     const u = getStoredUser();
-    if (!u) return 'live-play';
+    if (!u) return 'landing';
     return u.role === 'student' ? 'student' : 'home';
   });
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (localStorage.getItem('ep_theme') === 'dark' ? 'dark' : 'light'));
@@ -74,6 +90,36 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('ep_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-subject', subject);
+  }, [subject]);
+
+  useEffect(() => {
+    setStoredLang(lang);
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const nextSub = subjectFromPath(window.location.pathname);
+      setSubject(nextSub);
+      if (!getStoredUser()) setTab('landing');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  function selectSubject(next: SubjectId) {
+    setSubject(next);
+    if (typeof window !== 'undefined' && (!user || tab === 'landing')) {
+      const path = SUBJECT_META[next].path;
+      if (window.location.pathname !== path) {
+        window.history.pushState({}, '', path);
+      }
+      if (!user) setTab('landing');
+    }
+  }
 
   useEffect(() => {
     const px = fontScale === 'sm' ? '14px' : fontScale === 'lg' ? '18px' : '16px';
@@ -110,7 +156,11 @@ export default function App() {
     setStoredAuth('', null);
     setUser(null);
     setMenuOpen(false);
-    setTab('live-play');
+    setSubject('neutral');
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+    setTab('landing');
   }
 
   function go(t: Tab) {
@@ -154,13 +204,27 @@ export default function App() {
         <a className="skip-link" href="#main">Bỏ qua điều hướng</a>
         <header className="appbar">
           <div className="appbar-inner">
-            <button className="brand-btn" onClick={() => go(user ? (user.role === 'student' ? 'student' : 'home') : 'live-play')} aria-label="Trang chủ ExcelPractice">
-              <BrandMark />
-              <span className="brand-text">
-                <b>ExcelPractice</b>
-                <small>Luyện thi &amp; thi đấu MOS</small>
-              </span>
-            </button>
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                className="brand-btn"
+                onClick={() => {
+                  if (user) {
+                    go(user.role === 'student' ? 'student' : 'home');
+                  } else {
+                    selectSubject('neutral');
+                    go('landing');
+                  }
+                }}
+                aria-label="Trang chủ MOS Practice"
+              >
+                <BrandMark />
+                <span className="brand-text">
+                  <b>ExcelPractice</b>
+                  <small>{lang === 'vi' ? 'Nền tảng luyện thi MOS' : 'MOS Practice Platform'}</small>
+                </span>
+              </button>
+              <SubjectSwitcher subject={subject} lang={lang} onSelect={selectSubject} />
+            </div>
 
             <nav className="appnav" aria-label="Điều hướng chính">
               {visibleNav.map((i) => (
@@ -176,8 +240,18 @@ export default function App() {
                 <span className="status-label">{serverUp === true ? 'Trực tuyến' : serverUp === false ? 'Mất kết nối' : 'Đang kết nối'}</span>
               </span>
 
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
+                aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+                title={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+              >
+                {lang === 'vi' ? 'VI' : 'EN'}
+              </button>
+
               <button className={`btn ghost ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
-                <Icon name="grid" size={16} /> <span className="hide-sm">Nhập PIN</span>
+                <Icon name="grid" size={16} /> <span className="hide-sm">{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
               </button>
               {!user && (
                 <button className={`btn ghost ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
@@ -295,6 +369,16 @@ export default function App() {
 
         <main id="main" className={isPane360 ? 'ads-pane-360' : undefined}>
           <Suspense fallback={<PageLoader />}>
+          {tab === 'landing' && (
+            <LandingPage
+              subject={subject}
+              lang={lang}
+              onSelectSubject={selectSubject}
+              onLogin={() => go('login')}
+              onJoinPin={() => go('live-play')}
+              onOpenAddin={() => go('addin')}
+            />
+          )}
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}
           {tab === 'live-host' && isStaff && <LiveHostPage />}
           {tab === 'design' && <DesignSystemPage onBack={() => setTab('live-play')} />}

@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles.css';
 import './styles/arena.css';
 import './styles/lms.css';
+import './styles/fluent-subjects.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

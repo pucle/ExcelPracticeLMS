@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Phase 3: Microsoft Fluent 2 Inspired Multi-Subject Design System
+   Subjects: neutral (#0F6CBD) | excel (#107C41) | word (#185ABD) | powerpoint (#C43E1C)
+   Strict 4px spacing grid, Segoe UI Variable + Be Vietnam Pro fallback, WCAG AA (light & dark)
+   ========================================================================== */
+
+:root {
+  --fluent-font: 'Segoe UI Variable', 'Segoe UI', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --fluent-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+
+  /* Official Microsoft 365 Product Brand Colors */
+  --brand-neutral: #0f6cbd;
+  --brand-neutral-hover: #115ea3;
+  --brand-neutral-soft: #ebf3fc;
+
+  --brand-excel: #107c41;
+  --brand-excel-hover: #0c5e31;
+  --brand-excel-soft: #e6f4ec;
+
+  --brand-word: #185abd;
+  --brand-word-hover: #124594;
+  --brand-word-soft: #e8f0fc;
+
+  --brand-ppt: #c43e1c;
+  --brand-ppt-hover: #9e3115;
+  --brand-ppt-soft: #fcece8;
+}
+
+.lms-app {
+  font-family: var(--fluent-font);
+}
+
+/* Subject-scoped Alias Tokens (swap data-subject -> entire app theme changes) */
+[data-subject='neutral'] .lms-app {
+  --primary: var(--brand-neutral);
+  --primary-hover: var(--brand-neutral-hover);
+  --cell: var(--brand-neutral-soft);
+  --on-primary: #ffffff;
+}
+[data-subject='excel'] .lms-app {
+  --primary: var(--brand-excel);
+  --primary-hover: var(--brand-excel-hover);
+  --cell: var(--brand-excel-soft);
+  --on-primary: #ffffff;
+}
+[data-subject='word'] .lms-app {
+  --primary: var(--brand-word);
+  --primary-hover: var(--brand-word-hover);
+  --cell: var(--brand-word-soft);
+  --on-primary: #ffffff;
+}
+[data-subject='powerpoint'] .lms-app {
+  --primary: var(--brand-ppt);
+  --primary-hover: var(--brand-ppt-hover);
+  --cell: var(--brand-ppt-soft);
+  --on-primary: #ffffff;
+}
+
+/* Dark mode WCAG AA contrast variants */
+[data-theme='dark'][data-subject='neutral'] .lms-app {
+  --primary: #4ba0e8;
+  --primary-hover: #6cb3ee;
+  --cell: #13283d;
+  --on-primary: #061320;
+}
+[data-theme='dark'][data-subject='excel'] .lms-app {
+  --primary: #34c77b;
+  --primary-hover: #57d694;
+  --cell: #102d1e;
+  --on-primary: #04190e;
+}
+[data-theme='dark'][data-subject='word'] .lms-app {
+  --primary: #6ca6ff;
+  --primary-hover: #8cb9ff;
+  --cell: #132440;
+  --on-primary: #061326;
+}
+[data-theme='dark'][data-subject='powerpoint'] .lms-app {
+  --primary: #f27a59;
+  --primary-hover: #f6967a;
+  --cell: #3b1910;
+  --on-primary: #210903;
+}
+
+/* ---------- Office App Launcher (Subject Switcher) ---------- */
+.app-launcher { position: relative; }
+.launcher-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer;
+}
+.launcher-btn:hover { background: var(--surface-2); border-color: var(--primary); }
+.launcher-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.launcher-pop {
+  position: absolute; left: 0; top: calc(100% + 8px); width: 272px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow-lg); padding: 8px; z-index: 70;
+  display: grid; gap: 4px;
+}
+.launcher-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 10px; border-radius: 8px; border: 1.5px solid transparent;
+  background: transparent; color: var(--ink); text-align: left;
+  font: inherit; cursor: pointer;
+}
+.launcher-item:hover { background: var(--surface-2); }
+.launcher-item.active { background: var(--cell); border-color: var(--primary); }
+.launcher-badge {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+}
+
+/* ---------- Landing Page & Subject Visual Languages ---------- */
+.mos-landing { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 48px; }
+.mos-hero {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px; align-items: center; padding: 36px;
+  border-radius: 18px; background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+@media (max-width: 860px) { .mos-hero { grid-template-columns: 1fr; padding: 22px; } }
+.mos-hero h1 { margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; }
+.mos-hero p { margin: 0 0 20px; color: var(--muted); font-size: 1.02rem; line-height: 1.55; }
+
+.subject-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 820px) { .subject-grid { grid-template-columns: 1fr; } }
+.subject-card {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 22px; border-radius: 14px; background: var(--surface);
+  border: 1.5px solid var(--border); box-shadow: var(--shadow);
+  text-align: left; cursor: pointer; transition: transform .15s, border-color .15s;
+}
+.subject-card:hover { transform: translateY(-2px); border-color: var(--card-accent, var(--primary)); }
+.subject-card h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
+.subject-card p { margin: 0; font-size: 0.88rem; color: var(--muted); flex: 1; }
+
+/* Subject-specific interactive demo surfaces */
+.demo-excel {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.demo-excel-fx {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  font-family: var(--fluent-mono); font-size: 0.82rem;
+}
+.demo-excel-grid { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.demo-excel-grid th, .demo-excel-grid td {
+  border: 1px solid var(--border); padding: 6px 10px; background: var(--surface);
+}
+.demo-excel-grid th { background: var(--surface-2); color: var(--muted); font-weight: 700; text-align: center; }
+.demo-excel-grid td.active-cell { outline: 2px solid var(--brand-excel); outline-offset: -2px; font-weight: 700; }
+
+.demo-word {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+}
+.demo-word-ruler {
+  height: 18px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border);
+  margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; font-size: 0.68rem; color: var(--muted); font-family: var(--fluent-mono);
+}
+.demo-word-page {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 18px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.demo-ppt {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+}
+.demo-ppt-thumbs { display: grid; gap: 8px; align-content: start; }
+.demo-ppt-thumb {
+  aspect-ratio: 16 / 9; border-radius: 6px; border: 2px solid var(--border);
+  background: var(--surface); font-size: 0.72rem; font-weight: 700; color: var(--muted);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.demo-ppt-thumb.active { border-color: var(--brand-ppt); color: var(--brand-ppt); }
+.demo-ppt-stage {
+  aspect-ratio: 16 / 9; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); padding: 18px; display: flex; flex-direction: column; justify-content: center;
+}
+
+.faq-list { display: grid; gap: 10px; }
+.faq-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+}
+.faq-item summary { font-weight: 700; cursor: pointer; list-style: none; }
+.faq-item p { margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-card, .demo-ppt-stage { transition: none !important; animation: none !important; }
+}
