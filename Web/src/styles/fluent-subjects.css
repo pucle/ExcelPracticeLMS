@@ -5,20 +5,62 @@
 
 :root {
   --font-ui: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 1. Brand Chrome Token (Navigation & Primary UI Actions ONLY — not data) */
+  --brand-nav: #0F6CBD;
+  --brand-nav-hover: #115EA3;
+  --brand-nav-soft: #EBF3FC;
+
+  /* 2. Subject Color Tokens (Data, Badges, Charts, Card Accents, Objective Chips) */
   --brand-neutral: #0F6CBD;
   --brand-neutral-hover: #115EA3;
   --brand-neutral-soft: #EBF3FC;
   --brand-excel: #107C41;
   --brand-excel-hover: #0B5A2F;
   --brand-excel-soft: #E6F4EC;
+  --sub-excel: #107C41;
+  --sub-excel-soft: #E6F4EC;
+  --sub-excel-ink: #0B5A2F;
+
   --brand-word: #185ABD;
   --brand-word-hover: #124696;
   --brand-word-soft: #EBF2FC;
+  --sub-word: #185ABD;
+  --sub-word-soft: #EBF2FC;
+  --sub-word-ink: #124696;
+
   --brand-ppt: #C43E1C;
   --brand-ppt-hover: #9E3014;
   --brand-ppt-soft: #FDECE8;
+  --sub-ppt: #C43E1C;
+  --sub-ppt-soft: #FDECE8;
+  --sub-ppt-ink: #9E3014;
 
-  /* Fluent 2 Elevation Shadows */
+  /* 3. Status Tokens (Strictly separated from subject colors, WCAG AA & colorblind-safe) */
+  --st-ok: #15803D;
+  --st-ok-bg: #DCFCE7;
+  --st-ok-ink: #166534;
+  --st-warn: #B45309;
+  --st-warn-bg: #FEF3C7;
+  --st-warn-ink: #92400E;
+  --st-bad: #B91C1C;
+  --st-bad-bg: #FEE2E2;
+  --st-bad-ink: #991B1B;
+  --st-empty: #64748B;
+  --st-empty-bg: #F1F5F9;
+  --st-empty-hatch: repeating-linear-gradient(-45deg, #F8FAFC, #F8FAFC 4px, #E2E8F0 4px, #E2E8F0 8px);
+
+  /* 4. Heatmap Continuous Scale (Mastery 0..100%) */
+  --hm-1-bg: #FEE2E2; --hm-1-ink: #991B1B;   /* < 40% */
+  --hm-2-bg: #FFEDD5; --hm-2-ink: #9A3412;   /* 40 - 59% */
+  --hm-3-bg: #FEF3C7; --hm-3-ink: #92400E;   /* 60 - 74% */
+  --hm-4-bg: #DCFCE7; --hm-4-ink: #166534;   /* 75 - 89% */
+  --hm-5-bg: #15803D; --hm-5-ink: #FFFFFF;   /* 90 - 100% */
+
+  /* 5. Three-Tier Surfaces & Fluent 2 Elevation Shadows */
+  --bg-canvas: #F3F6FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8FAFD;
   --shadow-2: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 2px rgba(15, 23, 42, 0.04);
   --shadow-4: 0 2px 6px rgba(15, 23, 42, 0.08), 0 0 2px rgba(15, 23, 42, 0.05);
   --shadow-8: 0 6px 18px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -29,24 +71,150 @@
   --subject-soft: var(--brand-neutral-soft);
   --subject-ink: #0B4A84;
   --subject-ring: rgba(15, 108, 189, 0.22);
-  --surface-alt: #F4F7FB;
-  --surface-card: #FFFFFF;
-  --surface-subtle: #F8FAFC;
+  --surface-alt: var(--bg-canvas);
+  --surface-card: var(--bg-surface);
+  --surface-subtle: var(--bg-elevated);
   --border-subtle: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.16);
 }
 
 [data-theme='dark'] {
+  --brand-nav: #479EF5;
+  --brand-nav-hover: #62ABF5;
+  --brand-nav-soft: rgba(71, 158, 245, 0.16);
+
+  --sub-excel: #34C478; --sub-excel-soft: rgba(52, 196, 120, 0.16); --sub-excel-ink: #A7F0C9;
+  --sub-word: #5B9BF8;  --sub-word-soft: rgba(91, 155, 248, 0.16);  --sub-word-ink: #C2DCFE;
+  --sub-ppt: #F2795A;   --sub-ppt-soft: rgba(242, 121, 90, 0.16);   --sub-ppt-ink: #FCC7B9;
+
+  --st-ok: #4ADE80;   --st-ok-bg: rgba(74, 222, 128, 0.15);   --st-ok-ink: #BBF7D0;
+  --st-warn: #FBBF24; --st-warn-bg: rgba(251, 191, 36, 0.15); --st-warn-ink: #FDE68A;
+  --st-bad: #F87171;  --st-bad-bg: rgba(248, 113, 113, 0.16); --st-bad-ink: #FECACA;
+  --st-empty: #94A3B8; --st-empty-bg: rgba(148, 163, 184, 0.12);
+  --st-empty-hatch: repeating-linear-gradient(-45deg, #121A28, #121A28 4px, #1E293B 4px, #1E293B 8px);
+
+  --hm-1-bg: rgba(248, 113, 113, 0.28); --hm-1-ink: #FECACA;
+  --hm-2-bg: rgba(251, 146, 60, 0.25);  --hm-2-ink: #FED7AA;
+  --hm-3-bg: rgba(251, 191, 36, 0.22);  --hm-3-ink: #FDE68A;
+  --hm-4-bg: rgba(74, 222, 128, 0.22);  --hm-4-ink: #BBF7D0;
+  --hm-5-bg: #15803D;                   --hm-5-ink: #FFFFFF;
+
+  --bg-canvas: #0B111C;
+  --bg-surface: #121A28;
+  --bg-elevated: #182235;
   --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 2px rgba(0, 0, 0, 0.25);
   --shadow-4: 0 4px 12px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-8: 0 10px 26px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.32);
   --shadow-16: 0 18px 44px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.36);
 
-  --surface-alt: #0D1420;
-  --surface-card: #131C2B;
-  --surface-subtle: #182334;
+  --surface-alt: var(--bg-canvas);
+  --surface-card: var(--bg-surface);
+  --surface-subtle: var(--bg-elevated);
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
+}
+
+/* Harmonize legacy .lms-app chrome with the 3-tier MosPractice tokens */
+.lms-app {
+  --bg: var(--bg-canvas) !important;
+  --surface: var(--bg-surface) !important;
+  --surface-2: var(--bg-elevated) !important;
+  --border: var(--border-strong) !important;
+  --cell: var(--subject-soft) !important;
+  --primary: var(--subject-accent) !important;
+  --primary-hover: var(--subject-accent-hover) !important;
+}
+.lms-app .appbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-2);
+}
+.lms-app .appbar-inner {
+  max-width: 1380px;
+  gap: 12px;
+  padding: 0 20px;
+}
+.lms-app .appnav {
+  gap: 4px;
+  overflow-x: visible;
+  justify-content: center;
+}
+.lms-app .appnav button {
+  padding: 7px 11px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.lms-app .appnav button.active {
+  color: var(--subject-ink);
+  background: var(--subject-soft);
+  box-shadow: inset 0 0 0 1.5px var(--subject-accent);
+}
+.lms-app .appnav button.active::after {
+  display: none;
+}
+
+/* Sticky Analytics Filter Bar */
+.mp-filter-bar {
+  position: sticky;
+  top: var(--appbar-h, 60px);
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-4);
+}
+.mp-filter-bar select {
+  width: auto !important;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+.sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 140ms, background 140ms, color 140ms, box-shadow 140ms;
+}
+.sub-pill:hover {
+  border-color: var(--pill-color, var(--brand-nav));
+}
+.sub-pill.active {
+  background: var(--pill-soft, var(--brand-nav-soft));
+  border-color: var(--pill-color, var(--brand-nav));
+  color: var(--pill-ink, var(--brand-nav));
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
+}
+.sub-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--pill-color, var(--brand-nav));
+}
+
+@media (max-width: 1020px) {
+  .lms-app .appnav {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex !important;
+  }
 }
 
 /* Subject themes */

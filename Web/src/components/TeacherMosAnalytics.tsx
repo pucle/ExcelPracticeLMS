@@ -52,7 +52,13 @@ function DomainRadarSvg({ items }: { items: { domain: string; domainCode: string
 export function TeacherMosAnalytics() {
   const [app, setApp] = useState<AppFilter>('all');
   const [classId, setClassId] = useState('');
+  const [rangeDays, setRangeDays] = useState<'7' | '30' | 'all'>('30');
   const [subTab, setSubTab] = useState<'overview' | 'students' | 'heatmap'>('overview');
+
+  useEffect(() => {
+    const nextSubject = app === 'all' ? 'neutral' : app;
+    document.documentElement.setAttribute('data-subject', nextSubject);
+  }, [app]);
   const [overview, setOverview] = useState<any | null>(null);
   const [students, setStudents] = useState<any[]>([]);
   const [heatmap, setHeatmap] = useState<any | null>(null);
@@ -119,27 +125,39 @@ export function TeacherMosAnalytics() {
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
-      {/* Subject & Class Filter Bar */}
-      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* Sticky Subject, Class & Time Range Filter Bar */}
+      <div className="mp-filter-bar" role="region" aria-label="Bộ lọc phân tích MOS">
         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
           {([
-            ['all', 'Tất cả 3 môn'],
-            ['excel', 'Excel (MO-210)'],
-            ['word', 'Word (MO-110)'],
-            ['powerpoint', 'PowerPoint (MO-310)'],
-          ] as [AppFilter, string][]).map(([k, lbl]) => (
-            <button key={k} type="button" className={`btn sm ${app === k ? '' : 'ghost'}`} onClick={() => setApp(k)}>
-              {lbl}
+            ['all', 'Tất cả 3 môn', 'var(--brand-nav)', 'var(--brand-nav-soft)', 'var(--brand-nav)'],
+            ['excel', 'Excel · MO-210', 'var(--sub-excel)', 'var(--sub-excel-soft)', 'var(--sub-excel-ink)'],
+            ['word', 'Word · MO-110', 'var(--sub-word)', 'var(--sub-word-soft)', 'var(--sub-word-ink)'],
+            ['powerpoint', 'PowerPoint · MO-310', 'var(--sub-ppt)', 'var(--sub-ppt-soft)', 'var(--sub-ppt-ink)'],
+          ] as [AppFilter, string, string, string, string][]).map(([k, lbl, col, soft, ink]) => (
+            <button
+              key={k}
+              type="button"
+              className={`sub-pill ${app === k ? 'active' : ''}`}
+              style={{ '--pill-color': col, '--pill-soft': soft, '--pill-ink': ink } as React.CSSProperties}
+              onClick={() => setApp(k)}
+            >
+              <span className="sub-pill-dot" />
+              <span>{lbl}</span>
             </button>
           ))}
         </div>
 
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} aria-label="Chọn lớp học" style={{ minWidth: 180 }}>
+          <select value={classId} onChange={(e) => setClassId(e.target.value)} aria-label="Chọn lớp học" style={{ minWidth: 168 }}>
             <option value="">Tất cả lớp phụ trách</option>
             {(overview?.classes || []).map((c: any) => (
               <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
             ))}
+          </select>
+          <select value={rangeDays} onChange={(e) => setRangeDays(e.target.value as any)} aria-label="Khoảng thời gian">
+            <option value="7">7 ngày qua</option>
+            <option value="30">30 ngày qua</option>
+            <option value="all">Tất cả thời gian</option>
           </select>
           <button type="button" className="btn ghost sm" onClick={() => downloadExport('csv')}>Xuất CSV</button>
           <button type="button" className="btn ghost sm" onClick={() => downloadExport('html')}>Xuất PDF / In</button>

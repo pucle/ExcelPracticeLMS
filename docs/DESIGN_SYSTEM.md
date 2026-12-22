@@ -35,3 +35,31 @@
 - **Khuyến nghị giảm Cold Start (Render Free):**
   1. Thiết lập cron ping miễn phí (ví dụ UptimeRobot / Cron-job.org) gọi `GET /healthz` mỗi 10 phút trong khung giờ dạy học (7h–22h) để giữ Render ấm.
   2. Tách toàn bộ Landing Page, Demo tương tác và tài sản SVG tĩnh trên Vercel Edge CDN — người dùng xem và tương tác ngay lập tức (`0ms` chờ backend).
+
+---
+
+## 5. Quy tắc hệ màu có kỷ luật cho Dashboard & Báo cáo (WCAG AA & Thân thiện mù màu)
+
+### 5.1 Tách biệt 4 lớp màu — không trộn lẫn ngữ nghĩa
+1. **Màu Thương hiệu điều hướng (`--brand-nav: #0F6CBD` / Dark `#479EF5`):** Chỉ dùng cho chrome điều hướng & nút hành động chính khi ở chế độ tổng hợp 3 môn. **Không** dùng làm màu dữ liệu.
+2. **Màu theo Môn (dùng xuyên suốt cho dữ liệu, chip mục tiêu, biểu đồ, viền thẻ):**
+   - **Excel (MO-210):** `--sub-excel: #107C41` (Dark `#34C478`), soft `--sub-excel-soft`, ink `--sub-excel-ink`.
+   - **Word (MO-110):** `--sub-word: #185ABD` (Dark `#5B9BF8`), soft `--sub-word-soft`, ink `--sub-word-ink`.
+   - **PowerPoint (MO-310):** `--sub-ppt: #C43E1C` (Dark `#F2795A`), soft `--sub-ppt-soft`, ink `--sub-ppt-ink`.
+3. **Màu Trạng thái (luôn kèm biểu tượng hoặc chữ, không chỉ dựa vào màu):**
+   - **Đạt / Ổn định:** `--st-ok: #15803D` / nền `--st-ok-bg: #DCFCE7` (Dark `#4ADE80`).
+   - **Cần chú ý:** `--st-warn: #B45309` / nền `--st-warn-bg: #FEF3C7` (Dark `#FBBF24`).
+   - **Nguy cơ / Tụt điểm:** `--st-bad: #B91C1C` / nền `--st-bad-bg: #FEE2E2` (Dark `#F87171`).
+   - **Chưa có dữ liệu:** `--st-empty: #64748B` + họa tiết gạch chéo nhẹ `--st-empty-hatch` (tách biệt hẳn khỏi màu trạng thái).
+4. **Thang màu Heatmap liên tục (Mastery 0–100%, hiển thị số % trực tiếp trong ô):**
+   - Chưa có dữ liệu: `--st-empty-hatch`
+   - `< 40%`: `--hm-1-bg` (`#FEE2E2` / ink `#991B1B`)
+   - `40–59%`: `--hm-2-bg` (`#FFEDD5` / ink `#9A3412`)
+   - `60–74%`: `--hm-3-bg` (`#FEF3C7` / ink `#92400E`)
+   - `75–89%`: `--hm-4-bg` (`#DCFCE7` / ink `#166534`)
+   - `90–100%`: `--hm-5-bg` (`#15803D` / ink `#FFFFFF`)
+
+### 5.2 Ba tầng bề mặt (Surface Depth)
+- `--bg-canvas`: `#F3F6FA` (Dark `#0B111C`)
+- `--bg-surface`: `#FFFFFF` (Dark `#121A28`)
+- `--bg-elevated`: `#F8FAFD` (Dark `#182235`)

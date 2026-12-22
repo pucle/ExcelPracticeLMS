@@ -332,42 +332,42 @@ export default function App() {
             </nav>
 
             <div className="appbar-right">
-              <span
-                className="status-mini hide-md"
-                title={statusText}
-                aria-label={statusText}
-              >
-                <span className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} />
-                <span>{serverUp === true ? (lang === 'vi' ? 'Sẵn sàng' : 'Online') : serverUp === false ? (lang === 'vi' ? 'Ngoại tuyến' : 'Offline') : (lang === 'vi' ? 'Đang kết nối' : 'Connecting')}</span>
-              </span>
-
-              <button
-                type="button"
-                className="header-icon-btn hide-md"
-                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-                aria-label={theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'}
-                title={theme === 'light' ? 'Chế độ tối' : 'Chế độ sáng'}
-              >
-                <Icon name={theme === 'light' ? 'moon' : 'sun'} size={15} />
-              </button>
-
-              <button
-                type="button"
-                className="header-icon-btn hide-md"
-                style={{ width: 'auto', padding: '0 9px', fontSize: '0.78rem', fontWeight: 700 }}
-                onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-                aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
-                title={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
-              >
-                {lang === 'vi' ? 'VI' : 'EN'}
-              </button>
-
-              <button className={`btn ghost sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
-                <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
-              </button>
               {!user && (
-                <button className={`btn ghost sm hide-md ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
-                  <Icon name="download" size={15} /> <span>{lang === 'vi' ? 'Tải add-in' : 'Add-in'}</span>
+                <>
+                  <span className="status-mini hide-md" title={statusText} aria-label={statusText}>
+                    <span className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} />
+                    <span>{serverUp === true ? (lang === 'vi' ? 'Sẵn sàng' : 'Online') : serverUp === false ? (lang === 'vi' ? 'Ngoại tuyến' : 'Offline') : (lang === 'vi' ? 'Đang kết nối' : 'Connecting')}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="header-icon-btn hide-md"
+                    onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                    aria-label={theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'}
+                    title={theme === 'light' ? 'Chế độ tối' : 'Chế độ sáng'}
+                  >
+                    <Icon name={theme === 'light' ? 'moon' : 'sun'} size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="header-icon-btn hide-md"
+                    style={{ width: 'auto', padding: '0 9px', fontSize: '0.78rem', fontWeight: 700 }}
+                    onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
+                    aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+                  >
+                    {lang === 'vi' ? 'VI' : 'EN'}
+                  </button>
+                  <button className={`btn ghost sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
+                    <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
+                  </button>
+                  <button className={`btn ghost sm hide-md ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
+                    <Icon name="download" size={15} /> <span>{lang === 'vi' ? 'Tải add-in' : 'Add-in'}</span>
+                  </button>
+                </>
+              )}
+
+              {user && !isStaff && (
+                <button className={`btn sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
+                  <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
                 </button>
               )}
               {isStaff && (
@@ -378,13 +378,19 @@ export default function App() {
 
               {user ? (
                 <div className="usermenu" ref={menuRef}>
-                  <button className="user-btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-                    <Avatar name={user.displayName} size={34} />
-                    <span className="user-meta">
+                  <button className="user-btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} title={statusText}>
+                    <span style={{ position: 'relative', display: 'inline-flex' }}>
+                      <Avatar name={user.displayName} size={32} />
+                      <span
+                        className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`}
+                        style={{ position: 'absolute', right: -1, bottom: -1, border: '2px solid var(--bg-surface)' }}
+                      />
+                    </span>
+                    <span className="user-meta hide-md">
                       <b>{user.displayName}</b>
                       <small>{ROLE_LABEL[user.role]}{user.studentCode ? ` · ${user.studentCode}` : ''}</small>
                     </span>
-                    <Icon name="chevron" size={16} />
+                    <Icon name="chevron" size={15} />
                   </button>
                   {menuOpen && (
                     <div className="menu" role="menu">
@@ -392,9 +398,12 @@ export default function App() {
                         <Avatar name={user.displayName} size={40} />
                         <div>
                           <b>{user.displayName}</b>
-                          <small>{ROLE_LABEL[user.role]}</small>
+                          <small>{ROLE_LABEL[user.role]} · {serverUp === true ? 'Trực tuyến' : serverUp === false ? 'Ngoại tuyến' : 'Đang kết nối'}</small>
                         </div>
                       </div>
+                      <button role="menuitem" className="menu-item" onClick={() => go('live-play')}>
+                        <Icon name="grid" /> Nhập mã PIN thi đấu
+                      </button>
                       <button role="menuitem" className="menu-item" onClick={() => go('profile')}>
                         <Icon name="user" /> Hồ sơ cá nhân
                       </button>
@@ -407,6 +416,13 @@ export default function App() {
                         <div className="seg">
                           <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')} aria-label="Sáng"><Icon name="sun" size={15} /></button>
                           <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')} aria-label="Tối"><Icon name="moon" size={15} /></button>
+                        </div>
+                      </div>
+                      <div className="menu-row">
+                        <span>Ngôn ngữ</span>
+                        <div className="seg">
+                          <button className={lang === 'vi' ? 'on' : ''} onClick={() => setLang('vi')}>VI</button>
+                          <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
                         </div>
                       </div>
                       <div className="menu-row">
