@@ -32,9 +32,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Downloads\\ExcelPractice\\Tools\\GradeCli\\ExcelPractice.Cli.csproj",
-      "projectName": "excelpractice-cli",
-      "projectPath": "D:\\Downloads\\ExcelPractice\\Tools\\GradeCli\\ExcelPractice.Cli.csproj",
+      "projectUniqueName": "D:\\Downloads\\ExcelPractice\\Tools\\GradeCli\\MosPractice.Cli.csproj",
+      "projectName": "mospractice-cli",
+      "projectPath": "D:\\Downloads\\ExcelPractice\\Tools\\GradeCli\\MosPractice.Cli.csproj",
       "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
       "outputPath": "D:\\Downloads\\ExcelPractice\\Tools\\GradeCli\\obj\\",
       "projectStyle": "PackageReference",
