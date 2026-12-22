@@ -55,6 +55,21 @@ class StorageBackend:
     def list_prefix_stats(self, prefix: str = "") -> dict[str, int]:
         return {"objects": 0, "bytes": 0}
 
+    def delete_prefix(self, prefix: str) -> int:
+        return 0
+
+    def delete_keys(self, keys: list[str]) -> int:
+        deleted = 0
+        for k in keys:
+            if not k:
+                continue
+            try:
+                self.delete(k)
+                deleted += 1
+            except Exception:
+                pass
+        return deleted
+
 
 class LocalStorage(StorageBackend):
     def __init__(self, root: Path):
@@ -96,6 +111,31 @@ class LocalStorage(StorageBackend):
                 count += 1
                 total += p.stat().st_size
         return {"objects": count, "bytes": total}
+
+    def delete_prefix(self, prefix: str) -> int:
+        if not prefix or not prefix.strip("/"):
+            return 0
+        base = self._path(prefix)
+        if not base.exists():
+            return 0
+        deleted = 0
+        if base.is_file():
+            base.unlink()
+            return 1
+        for p in sorted(base.rglob("*"), reverse=True):
+            if p.is_file():
+                p.unlink()
+                deleted += 1
+            elif p.is_dir():
+                try:
+                    p.rmdir()
+                except OSError:
+                    pass
+        try:
+            base.rmdir()
+        except OSError:
+            pass
+        return deleted
 
 
 class S3Storage(StorageBackend):
@@ -166,6 +206,19 @@ class S3Storage(StorageBackend):
                 count += 1
                 total += int(obj.get("Size") or 0)
         return {"objects": count, "bytes": total}
+
+    def delete_prefix(self, prefix: str) -> int:
+        clean = (prefix or "").lstrip("/")
+        if not clean:
+            return 0
+        deleted = 0
+        paginator = self.client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=self.bucket, Prefix=clean):
+            objs = [{"Key": o["Key"]} for o in (page.get("Contents") or []) if o.get("Key")]
+            if objs:
+                self.client.delete_objects(Bucket=self.bucket, Delete={"Objects": objs})
+                deleted += len(objs)
+        return deleted
 
 
 def get_storage(data_dir: Path | None = None) -> StorageBackend:

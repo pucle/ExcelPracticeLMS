@@ -22,6 +22,7 @@ const LivePlayPage = lazy(() => import('./pages/LivePlayPage').then((m) => ({ de
 const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage').then((m) => ({ default: m.DesignSystemPage })));
 const SelfStudyPage = lazy(() => import('./pages/SelfStudyPage').then((m) => ({ default: m.SelfStudyPage })));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
+const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
 
 function PageLoader() {
   return (
@@ -37,7 +38,7 @@ function PageLoader() {
 
 export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community';
 
 const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   home: '/tong-quan',
@@ -54,6 +55,7 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   login: '/dang-nhap',
   onboarding: '/bat-dau',
   design: '/design',
+  community: '/cong-dong',
 };
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -72,6 +74,7 @@ const TAB_TITLE: Record<Tab, string> = {
   login: 'Đăng nhập — MosPractice',
   onboarding: 'Thiết lập tài khoản — MosPractice',
   design: 'Design System — MosPractice',
+  community: 'Cộng đồng MOS — MosPractice',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -101,10 +104,11 @@ function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab 
     '/ho-so': 'profile', '/profile': 'profile',
     '/dang-nhap': 'login', '/login': 'login',
     '/bat-dau': 'onboarding', '/onboarding': 'onboarding',
+    '/cong-dong': 'community', '/community': 'community',
   };
   const matched = slugMap[p];
   if (matched) {
-    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design'];
+    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design', 'community'];
     if (!u && !publicTabs.includes(matched)) return 'login';
     if (u && matched === 'login') return u.role === 'student' ? 'student' : 'home';
     return matched;
@@ -404,6 +408,9 @@ export default function App() {
                       <button role="menuitem" className="menu-item" onClick={() => go('live-play')}>
                         <Icon name="grid" /> Nhập mã PIN thi đấu
                       </button>
+                      <button role="menuitem" className="menu-item" onClick={() => go('community')}>
+                        <Icon name="grid" /> Cộng đồng & Bảng xếp hạng
+                      </button>
                       <button role="menuitem" className="menu-item" onClick={() => go('profile')}>
                         <Icon name="user" /> Hồ sơ cá nhân
                       </button>
@@ -578,6 +585,11 @@ export default function App() {
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}
           {tab === 'live-host' && isStaff && <LiveHostPage />}
           {tab === 'design' && <DesignSystemPage onBack={() => setTab('live-play')} />}
+          {tab === 'community' && (
+            <div className="container">
+              <CommunityPage user={user} onAccountDeleted={logout} onLogin={() => go('login')} />
+            </div>
+          )}
           {tab === 'login' && !user && <LoginPage onLoggedIn={onLoggedIn} onJoinPin={() => go('live-play')} />}
           {user && tab === 'onboarding' && (
             <div className="container"><OnboardingPage user={user} onCompleted={(u) => onLoggedIn(u, false)} /></div>
