@@ -24,6 +24,7 @@ from auth import decode_token, ensure_bootstrap_admin
 from db import get_db
 from grader_bridge import regrade_submission_detailed
 from migrate import upgrade
+from mos_objectives import seed_mos_objectives
 from storage import get_storage
 
 DATA = Path(os.environ.get("LMS_DATA", "data"))
@@ -32,7 +33,8 @@ DATA = Path(os.environ.get("LMS_DATA", "data"))
 (DATA / "submissions").mkdir(exist_ok=True)
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 STUDENT_TOKENS = {t for t in os.environ.get("STUDENT_TOKENS", "").split(",") if t}   # trống = ai có link cũng dùng được (chỉ nên dùng khi thử)
-CLI = shlex.split(os.environ.get("EXPRACTICE_CLI", ""), posix=os.name != "nt") if os.environ.get("EXPRACTICE_CLI") else []
+_cli_raw = (os.environ.get("MOSPRACTICE_CLI") or os.environ.get("EXPRACTICE_CLI") or "").strip()
+CLI = shlex.split(_cli_raw, posix=os.name != "nt") if _cli_raw else []
 
 # Khởi tạo schema mở rộng (có thể rollback qua migrate.py)
 def init_runtime():
@@ -50,6 +52,7 @@ def init_runtime():
         """)
         v2_db.commit()
     upgrade(v2_db)
+    seed_mos_objectives(v2_db)
     ensure_bootstrap_admin(v2_db)
     return v2_db
 
@@ -111,9 +114,11 @@ if _flag_on("ENABLE_LIVE_GAME", "true"):
 
 
 import addin_routes
+import attempts_routes
 import auth_oauth_routes
 import ops_routes
 app.include_router(addin_routes.router)
+app.include_router(attempts_routes.router)
 app.include_router(auth_oauth_routes.router)
 app.include_router(ops_routes.router)
 

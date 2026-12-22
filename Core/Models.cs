@@ -8,7 +8,11 @@ public class Exam
 {
     public string Id { get; set; } = "";
     public string Title { get; set; } = "";
+    /// <summary>excel | word | powerpoint (mặc định excel để tương thích đề cũ).</summary>
+    public string App { get; set; } = "excel";
     public int DurationMinutes { get; set; } = 50;
+    /// <summary>Mức đạt trên thang 1000 (mặc định 700 chuẩn MOS/GMetrix).</summary>
+    public int PassingScore { get; set; } = 700;
     public List<ProjectDef> Projects { get; set; } = new();
     /// <summary>Bản dịch tiêu đề theo ngôn ngữ ("en", "vi"...).</summary>
     public Dictionary<string, ExamText>? I18n { get; set; }
@@ -239,13 +243,53 @@ public class ProjectDef
     public List<TaskDef> Tasks { get; set; } = new();
 }
 
+/// <summary>Mã mục tiêu chuẩn hóa theo Microsoft Skills Measured (MO-210 / MO-110 / MO-310).</summary>
+public class ObjectiveSpec
+{
+    public string App { get; set; } = "excel";
+    public string ExamCode { get; set; } = "MO-210";
+    public string Domain { get; set; } = "";
+    public string ObjectiveId { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
+/// <summary>Đọc được cả "objective" dạng chuỗi cũ lẫn object chuẩn hóa mới mà không làm hỏng đề cũ.</summary>
+public sealed class FlexibleObjectiveConverter : JsonConverter<string?>
+{
+    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Null) return null;
+        if (reader.TokenType == JsonTokenType.String) return reader.GetString();
+        if (reader.TokenType == JsonTokenType.StartObject)
+        {
+            using var doc = JsonDocument.ParseValue(ref reader);
+            var root = doc.RootElement;
+            var id = root.TryGetProperty("objectiveId", out var pId) ? pId.GetString() : null;
+            var name = root.TryGetProperty("name", out var pName) ? pName.GetString() : null;
+            var domain = root.TryGetProperty("domain", out var pDom) ? pDom.GetString() : null;
+            if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(name)) return $"{id} | {name}";
+            return id ?? name ?? domain;
+        }
+        return null;
+    }
+
+    public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
+    {
+        if (value == null) writer.WriteNullValue();
+        else writer.WriteStringValue(value);
+    }
+}
+
 public class TaskDef
 {
     public string Id { get; set; } = "";
     public string Text { get; set; } = "";
-    public string? Solution { get; set; }               // lời giải từng bước (chỉ hiện ở chế độ Practice)
-    /// <summary>Nhóm kỹ năng (vd "MO-210 | Manage tables and table data") - dùng cho báo cáo điểm theo nhóm và ôn theo chủ đề.</summary>
+    public string? Solution { get; set; }               // lời giải từng bước (chỉ hiện ở chế độ Practice/Training)
+    /// <summary>Nhóm kỹ năng: đọc được cả chuỗi cũ ("MO-210 | ...") lẫn object chuẩn hóa {app, domain, objectiveId, name}.</summary>
+    [JsonConverter(typeof(FlexibleObjectiveConverter))]
     public string? Objective { get; set; }
+    /// <summary>Thông tin mục tiêu chuẩn hóa tùy chọn (nếu đề ghi tách trường).</summary>
+    public ObjectiveSpec? ObjectiveSpec { get; set; }
     /// <summary>Gợi ý nhiều mức: [0] nhắc nhẹ, [1] chỉ đường (mức 3 là lời giải).</summary>
     public List<string>? Hints { get; set; }
     /// <summary>Tên các tệp ảnh/GIF (trong tệp đính kèm của project) cho nút "Show me how".</summary>
