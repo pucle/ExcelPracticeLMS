@@ -4,6 +4,31 @@ import { EmptyState, Skeleton } from './ui/ui';
 
 type AppFilter = 'all' | 'excel' | 'word' | 'powerpoint';
 
+function MiniSparkline({ values, color }: { values: number[]; color: string }) {
+  if (values.length < 2) {
+    return (
+      <svg width="72" height="26" viewBox="0 0 72 26" aria-hidden="true">
+        <line x1="4" y1="13" x2="68" y2="13" stroke="var(--border-strong)" strokeWidth="2" strokeDasharray="3 3" />
+      </svg>
+    );
+  }
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(1, max - min);
+  const pts = values.map((v, i) => {
+    const x = 4 + (i / (values.length - 1)) * 64;
+    const y = 22 - ((v - min) / span) * 18;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const last = pts[pts.length - 1].split(',');
+  return (
+    <svg width="72" height="26" viewBox="0 0 72 26" aria-hidden="true">
+      <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r="3" fill={color} />
+    </svg>
+  );
+}
+
 function DomainRadarSvg({ items }: { items: { domain: string; domainCode: string; masteryPct: number }[] }) {
   if (!items.length) return null;
   const cx = 110;
@@ -122,6 +147,25 @@ export function TeacherMosAnalytics() {
   const sum = overview?.summary;
   const dist = overview?.distribution || {};
   const distMax = Math.max(1, ...Object.values(dist).map((v: any) => Number(v || 0)));
+  const trendArr: { date: string; attempts: number; avgScore: number }[] = overview?.trend || [];
+  const scoreSeries = trendArr.map((t) => Number(t.avgScore || 0));
+  const attSeries = trendArr.map((t) => Number(t.attempts || 0));
+
+  // Period-over-period delta computed from real trend halves (first half vs second half)
+  const scoreDelta = (() => {
+    if (scoreSeries.length < 2) return null;
+    const mid = Math.floor(scoreSeries.length / 2);
+    const prev = scoreSeries.slice(0, mid).reduce((a, b) => a + b, 0) / mid;
+    const curr = scoreSeries.slice(mid).reduce((a, b) => a + b, 0) / (scoreSeries.length - mid);
+    return Math.round(curr - prev);
+  })();
+
+  const usage = overview?.usageByApp || { excel: 0, word: 0, powerpoint: 0 };
+  const usageTotal = Math.max(1, Number(usage.excel || 0) + Number(usage.word || 0) + Number(usage.powerpoint || 0));
+  const avgScoreVal = Number(sum?.avgScore1000 ?? 0);
+  const passRateVal = Number(sum?.passRatePct ?? 0);
+  const accVal = Number(sum?.accuracyPct ?? 0);
+  const avgGaugePct = Math.min(100, Math.max(0, avgScoreVal / 10));
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -170,12 +214,128 @@ export function TeacherMosAnalytics() {
         <div className="card" style={{ display: 'grid', gap: 10 }}><Skeleton h={24} w="40%" /><Skeleton h={90} /></div>
       ) : (
         <>
-          {/* KPI Summary */}
-          <div className="grid4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
-            <div className="card"><small className="muted">Điểm TB (thang 1000)</small><h2 style={{ margin: '4px 0 0' }}>{sum?.avgScore1000 ?? 0}</h2></div>
-            <div className="card"><small className="muted">Tỷ lệ đạt (≥ 700)</small><h2 style={{ margin: '4px 0 0' }}>{sum?.passRatePct ?? 0}%</h2></div>
-            <div className="card"><small className="muted">Độ chính xác</small><h2 style={{ margin: '4px 0 0' }}>{sum?.accuracyPct ?? 0}%</h2></div>
-            <div className="card"><small className="muted">Bài đã nộp / HS hoạt động</small><h2 style={{ margin: '4px 0 0' }}>{sum?.submittedAttempts ?? 0} / {sum?.activeStudents ?? 0}</h2></div>
+          {/* Context-Rich KPI Strip */}
+          <div className="mp-kpi-grid" role="region" aria-label="Chỉ số tổng quan lớp học">
+            {/* KPI 1: Avg Score with 700 Passing Threshold Gauge */}
+            <div className="mp-kpi-card">
+              <div className="mp-kpi-top">
+                <span className="mp-kpi-label">Điểm TB (thang 1000)</span>
+                <span className="mp-kpi-icon" style={{ background: avgScoreVal >= 700 ? 'var(--st-ok-bg)' : 'var(--st-warn-bg)', color: avgScoreVal >= 700 ? 'var(--st-ok-ink)' : 'var(--st-warn-ink)' }} aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 2l3 6 6 .9-4.5 4.4 1.1 6.2L12 16.5 6.4 19.5l1.1-6.2L3 8.9 9 8z" /></svg>
+                </span>
+              </div>
+              <div className="mp-kpi-mid">
+                <div>
+                  <div className="mp-kpi-val">{avgScoreVal}</div>
+                  <div style={{ marginTop: 6 }}>
+                    {scoreDelta === null ? (
+                      <span className="mp-kpi-delta flat">— Chưa đủ kỳ so sánh</span>
+                    ) : scoreDelta >= 0 ? (
+                      <span className="mp-kpi-delta up">▲ +{scoreDelta} điểm</span>
+                    ) : (
+                      <span className="mp-kpi-delta down">▼ {scoreDelta} điểm</span>
+                    )}
+                  </div>
+                </div>
+                <MiniSparkline values={scoreSeries} color={avgScoreVal >= 700 ? 'var(--st-ok)' : 'var(--st-warn)'} />
+              </div>
+              <div style={{ display: 'grid', gap: 4 }}>
+                <div className="mp-kpi-gauge" title="Mốc đạt chuẩn MOS: 700 / 1000">
+                  <div className="mp-kpi-gauge-fill" style={{ width: `${avgGaugePct}%`, background: avgScoreVal >= 700 ? 'var(--st-ok)' : 'var(--st-warn)' }} />
+                  <div className="mp-kpi-gauge-mark" style={{ left: '70%' }} />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--muted)' }}>
+                  <span>0</span>
+                  <span style={{ fontWeight: 700, color: avgScoreVal >= 700 ? 'var(--st-ok-ink)' : 'var(--st-warn-ink)' }}>
+                    Mốc đạt: 700 ({avgScoreVal >= 700 ? `+${Math.round(avgScoreVal - 700)}` : `${Math.round(avgScoreVal - 700)}`})
+                  </span>
+                  <span>1000</span>
+                </div>
+              </div>
+            </div>
+
+            {/* KPI 2: Pass Rate (>= 700) */}
+            <div className="mp-kpi-card">
+              <div className="mp-kpi-top">
+                <span className="mp-kpi-label">Tỷ lệ đạt (≥ 700)</span>
+                <span className="mp-kpi-icon" style={{ background: passRateVal >= 70 ? 'var(--st-ok-bg)' : passRateVal >= 50 ? 'var(--st-warn-bg)' : 'var(--st-bad-bg)', color: passRateVal >= 70 ? 'var(--st-ok-ink)' : passRateVal >= 50 ? 'var(--st-warn-ink)' : 'var(--st-bad-ink)' }} aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M20 6L9 17l-5-5" /></svg>
+                </span>
+              </div>
+              <div className="mp-kpi-mid">
+                <div>
+                  <div className="mp-kpi-val">{passRateVal}%</div>
+                  <div style={{ marginTop: 6 }}>
+                    <span className={`mp-kpi-delta ${passRateVal >= 70 ? 'up' : passRateVal >= 50 ? 'flat' : 'down'}`}>
+                      {passRateVal >= 70 ? '✓ Đạt mục tiêu lớp' : passRateVal >= 50 ? '• Cần củng cố thêm' : '⚠ Dưới 50% đạt'}
+                    </span>
+                  </div>
+                </div>
+                <MiniSparkline values={scoreSeries} color={passRateVal >= 70 ? 'var(--st-ok)' : 'var(--st-warn)'} />
+              </div>
+              <div className="muted" style={{ fontSize: '0.73rem' }}>
+                Hoàn thành: <b>{sum?.completionRatePct ?? 0}%</b> số lượt bắt đầu
+              </div>
+            </div>
+
+            {/* KPI 3: Accuracy */}
+            <div className="mp-kpi-card">
+              <div className="mp-kpi-top">
+                <span className="mp-kpi-label">Độ chính xác tiêu chí</span>
+                <span className="mp-kpi-icon" style={{ background: 'var(--subject-soft)', color: 'var(--subject-ink)' }} aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></svg>
+                </span>
+              </div>
+              <div className="mp-kpi-mid">
+                <div>
+                  <div className="mp-kpi-val">{accVal}%</div>
+                  <div style={{ marginTop: 6 }}>
+                    <span className={`mp-kpi-delta ${accVal >= 75 ? 'up' : accVal >= 60 ? 'flat' : 'down'}`}>
+                      {accVal >= 75 ? '✓ Chính xác cao' : accVal >= 60 ? '• Mức trung bình' : '⚠ Nhiều tiêu chí trượt'}
+                    </span>
+                  </div>
+                </div>
+                <MiniSparkline values={scoreSeries} color="var(--subject-accent)" />
+              </div>
+              <div className="muted" style={{ fontSize: '0.73rem' }}>
+                Tổng điểm đạt / tổng điểm tối đa
+              </div>
+            </div>
+
+            {/* KPI 4: Submitted Attempts & Active Students + 3-Subject Color Bar */}
+            <div className="mp-kpi-card">
+              <div className="mp-kpi-top">
+                <span className="mp-kpi-label">Bài đã nộp / HS hoạt động</span>
+                <span className="mp-kpi-icon" style={{ background: 'var(--brand-nav-soft)', color: 'var(--brand-nav)' }} aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                </span>
+              </div>
+              <div className="mp-kpi-mid">
+                <div className="mp-kpi-val">
+                  {sum?.submittedAttempts ?? 0}
+                  <span style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--muted)' }}> / {sum?.activeStudents ?? 0} HS</span>
+                </div>
+                <MiniSparkline values={attSeries} color="var(--brand-nav)" />
+              </div>
+              {app === 'all' ? (
+                <div style={{ display: 'grid', gap: 5 }}>
+                  <div className="mp-kpi-tribar" aria-label="Tỷ lệ bài nộp theo 3 môn">
+                    <div style={{ width: `${(Number(usage.excel || 0) / usageTotal) * 100}%`, background: 'var(--sub-excel)' }} />
+                    <div style={{ width: `${(Number(usage.word || 0) / usageTotal) * 100}%`, background: 'var(--sub-word)' }} />
+                    <div style={{ width: `${(Number(usage.powerpoint || 0) / usageTotal) * 100}%`, background: 'var(--sub-ppt)' }} />
+                  </div>
+                  <div className="mp-kpi-trilegend">
+                    <span><i style={{ background: 'var(--sub-excel)' }} />Excel {usage.excel || 0}</span>
+                    <span><i style={{ background: 'var(--sub-word)' }} />Word {usage.word || 0}</span>
+                    <span><i style={{ background: 'var(--sub-ppt)' }} />PPT {usage.powerpoint || 0}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="muted" style={{ fontSize: '0.73rem' }}>
+                  Đang lọc môn <b>{app.toUpperCase()}</b> · {sum?.inProgressAttempts ?? 0} bài đang làm dở
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Sub-navigation */}
