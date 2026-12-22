@@ -224,6 +224,23 @@ try
                 Console.WriteLine(JsonSerializer.Serialize(new { ok = totalErrors == 0, count = files.Count, reports }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true }));
             return totalErrors == 0 ? 0 : 2;
         }
+        case "diff-suggest":
+        {
+            var checks = SolutionRecorder.SuggestChecks(Need(args, "--before"), Need(args, "--after"), Opt(args, "--app"));
+            Console.WriteLine(JsonSerializer.Serialize(new { count = checks.Count, checks }, ExamJson.Write));
+            return 0;
+        }
+        case "seed-variant":
+        {
+            var exam = Exam.Load(Need(args, "--exam"));
+            var seed = Need(args, "--seed");
+            var variant = SeedVariant.ApplyToExam(exam, seed);
+            var outPath = Opt(args, "--out");
+            var json = JsonSerializer.Serialize(variant, ExamJson.Write);
+            if (!string.IsNullOrEmpty(outPath)) File.WriteAllText(outPath, json, new UTF8Encoding(false));
+            else Console.WriteLine(json);
+            return 0;
+        }
         default: Usage(); return 1;
     }
 }

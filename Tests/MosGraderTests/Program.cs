@@ -363,6 +363,34 @@ try
             errs.Count == 0 && zeroErrs.Count == 0,
             string.Join(" | ", errs.Concat(zeroErrs)));
     }
+
+    Console.WriteLine("\n=== 5. Phase 9: SolutionRecorder (OOXML Diff) & SeedVariant ===");
+    var wordDiff = SolutionRecorder.SuggestChecks(docxFail, docxPass, "word");
+    Assert("SolutionRecorder Word detects landscape + Heading1 + table + TOC + TrackChanges",
+        wordDiff.Any(c => c.Type == "wordPageSetup") &&
+        wordDiff.Any(c => c.Type == "wordParagraphStyle") &&
+        wordDiff.Any(c => c.Type == "wordTableExists") &&
+        wordDiff.Any(c => c.Type == "wordTocExists") &&
+        wordDiff.Any(c => c.Type == "wordTrackChanges"));
+
+    var pptDiff = SolutionRecorder.SuggestChecks(pptFail, pptPass, "powerpoint");
+    Assert("SolutionRecorder PowerPoint detects slideCount + widescreen + hidden + transition + animation",
+        pptDiff.Any(c => c.Type == "pptSlideCount") &&
+        pptDiff.Any(c => c.Type == "pptSlideSize") &&
+        pptDiff.Any(c => c.Type == "pptSlideHidden") &&
+        pptDiff.Any(c => c.Type == "pptTransition") &&
+        pptDiff.Any(c => c.Type == "pptAnimation"));
+
+    var anyOfCheck = SolutionRecorder.WrapAnyOf(wordDiff.Take(2), 2);
+    Assert("SolutionRecorder WrapAnyOf builds valid anyOf check", anyOfCheck.Type == "anyOf" && anyOfCheck.Checks?.Count == 2);
+
+    var baseExcel = Exam.Load(Path.Combine(samplesDir, "mo210-sample-1.json"));
+    var v1 = SeedVariant.ApplyToExam(baseExcel, "SV2026001");
+    var v2 = SeedVariant.ApplyToExam(baseExcel, "SV2026001");
+    Assert("SeedVariant is deterministic for same student seed",
+        v1.Id == v2.Id && v1.Projects[0].Tasks[0].Checks[1].Expected == v2.Projects[0].Tasks[0].Checks[1].Expected);
+    Assert("SeedVariant scales expected numeric value cleanly",
+        v1.Projects[0].Tasks[0].Checks[1].Expected != baseExcel.Projects[0].Tasks[0].Checks[1].Expected);
 }
 finally
 {

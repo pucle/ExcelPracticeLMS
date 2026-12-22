@@ -116,6 +116,7 @@ if _flag_on("ENABLE_LIVE_GAME", "true"):
 import addin_routes
 import attempts_routes
 import auth_oauth_routes
+import authoring_routes
 import community_routes
 import ops_routes
 import student_analytics_routes
@@ -123,6 +124,7 @@ import teacher_analytics_routes
 app.include_router(addin_routes.router)
 app.include_router(attempts_routes.router)
 app.include_router(auth_oauth_routes.router)
+app.include_router(authoring_routes.router)
 app.include_router(community_routes.router)
 app.include_router(ops_routes.router)
 app.include_router(student_analytics_routes.router)

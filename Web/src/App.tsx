@@ -23,6 +23,7 @@ const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage').then((m) 
 const SelfStudyPage = lazy(() => import('./pages/SelfStudyPage').then((m) => ({ default: m.SelfStudyPage })));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const AuthoringStudioPage = lazy(() => import('./pages/AuthoringStudioPage').then((m) => ({ default: m.AuthoringStudioPage })));
 
 function PageLoader() {
   return (
@@ -38,7 +39,7 @@ function PageLoader() {
 
 export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring';
 
 const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   home: '/tong-quan',
@@ -56,6 +57,7 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   onboarding: '/bat-dau',
   design: '/design',
   community: '/cong-dong',
+  authoring: '/soan-de',
 };
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -75,6 +77,7 @@ const TAB_TITLE: Record<Tab, string> = {
   onboarding: 'Thiết lập tài khoản — MosPractice',
   design: 'Design System — MosPractice',
   community: 'Cộng đồng MOS — MosPractice',
+  authoring: 'Authoring Studio — MosPractice',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -105,6 +108,7 @@ function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab 
     '/dang-nhap': 'login', '/login': 'login',
     '/bat-dau': 'onboarding', '/onboarding': 'onboarding',
     '/cong-dong': 'community', '/community': 'community',
+    '/soan-de': 'authoring', '/authoring': 'authoring',
   };
   const matched = slugMap[p];
   if (matched) {
@@ -411,6 +415,9 @@ export default function App() {
                       <button role="menuitem" className="menu-item" onClick={() => go('community')}>
                         <Icon name="grid" /> Cộng đồng & Bảng xếp hạng
                       </button>
+                      <button role="menuitem" className="menu-item" onClick={() => go('authoring')}>
+                        <Icon name="grid" /> Authoring Studio (Soạn đề)
+                      </button>
                       <button role="menuitem" className="menu-item" onClick={() => go('profile')}>
                         <Icon name="user" /> Hồ sơ cá nhân
                       </button>
@@ -588,6 +595,11 @@ export default function App() {
           {tab === 'community' && (
             <div className="container">
               <CommunityPage user={user} onAccountDeleted={logout} onLogin={() => go('login')} />
+            </div>
+          )}
+          {user && tab === 'authoring' && (
+            <div className="container">
+              <AuthoringStudioPage user={user} />
             </div>
           )}
           {tab === 'login' && !user && <LoginPage onLoggedIn={onLoggedIn} onJoinPin={() => go('live-play')} />}
