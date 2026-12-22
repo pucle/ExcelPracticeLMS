@@ -28,7 +28,7 @@ export function SubjectSwitcher({
         onClick={() => setOpen(!open)}
       >
         <span className="launcher-dot" style={{ background: cur.color }} />
-        <span>{cur.code}</span>
+        <span>{subject === 'neutral' ? (lang === 'vi' ? '3 môn MOS' : 'All MOS') : cur.code}</span>
         <span style={{ opacity: 0.65, fontSize: 11 }}>▾</span>
       </button>
 

@@ -143,14 +143,36 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(() =>
     typeof window !== 'undefined' ? tabFromPath(window.location.pathname, window.location.search, getStoredUser()) : 'landing'
   );
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => (lsGet('mp_theme', 'ep_theme') === 'dark' ? 'dark' : 'light'));
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('theme');
+      if (q === 'dark' || q === 'light') return q;
+    }
+    return lsGet('mp_theme', 'ep_theme') === 'dark' ? 'dark' : 'light';
+  });
   const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>(() => (lsGet('mp_font', 'ep_font') as any) || 'md');
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [serverUp, setServerUp] = useState<boolean | null>(null);
   const [wakeAttempt, setWakeAttempt] = useState(0);
+  const [showWakeToast, setShowWakeToast] = useState(false);
+  const [toastDismissed, setToastDismissed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [diagOpen, setDiagOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('diag') === '1');
   const menuRef = useDismiss(menuOpen, () => setMenuOpen(false));
+
+  useEffect(() => {
+    if (serverUp === true) {
+      setShowWakeToast(false);
+      return;
+    }
+    if (serverUp === false) {
+      setShowWakeToast(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowWakeToast(true), 3200);
+    return () => window.clearTimeout(timer);
+  }, [serverUp]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -241,6 +263,7 @@ export default function App() {
   function go(t: Tab) {
     setTab(t);
     setMenuOpen(false);
+    setMobileOpen(false);
     pushSlug(t);
     window.scrollTo({ top: 0 });
   }
@@ -309,14 +332,29 @@ export default function App() {
             </nav>
 
             <div className="appbar-right">
-              <span className={`status-chip ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} title={statusText}>
+              <span
+                className="status-mini hide-md"
+                title={statusText}
+                aria-label={statusText}
+              >
                 <span className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} />
-                <span className="status-label">{serverUp === true ? 'Trực tuyến' : serverUp === false ? 'Mất kết nối' : 'Đang kết nối'}</span>
+                <span>{serverUp === true ? (lang === 'vi' ? 'Sẵn sàng' : 'Online') : serverUp === false ? (lang === 'vi' ? 'Ngoại tuyến' : 'Offline') : (lang === 'vi' ? 'Đang kết nối' : 'Connecting')}</span>
               </span>
 
               <button
                 type="button"
-                className="btn ghost sm"
+                className="header-icon-btn hide-md"
+                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                aria-label={theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'}
+                title={theme === 'light' ? 'Chế độ tối' : 'Chế độ sáng'}
+              >
+                <Icon name={theme === 'light' ? 'moon' : 'sun'} size={15} />
+              </button>
+
+              <button
+                type="button"
+                className="header-icon-btn hide-md"
+                style={{ width: 'auto', padding: '0 9px', fontSize: '0.78rem', fontWeight: 700 }}
                 onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
                 aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
                 title={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
@@ -324,17 +362,17 @@ export default function App() {
                 {lang === 'vi' ? 'VI' : 'EN'}
               </button>
 
-              <button className={`btn ghost ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
-                <Icon name="grid" size={16} /> <span className="hide-sm">{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
+              <button className={`btn ghost sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
+                <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
               </button>
               {!user && (
-                <button className={`btn ghost ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
-                  <Icon name="download" size={16} /> <span className="hide-sm">Tải add-in</span>
+                <button className={`btn ghost sm hide-md ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
+                  <Icon name="download" size={15} /> <span>{lang === 'vi' ? 'Tải add-in' : 'Add-in'}</span>
                 </button>
               )}
               {isStaff && (
-                <button className={`btn live ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
-                  <Icon name="bolt" size={16} /> <span className="hide-sm">Tổ chức thi đấu</span>
+                <button className={`btn live sm hide-md ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
+                  <Icon name="bolt" size={15} /> <span>{lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}</span>
                 </button>
               )}
 
@@ -397,40 +435,108 @@ export default function App() {
                   )}
                 </div>
               ) : (
-                <button className="btn" onClick={() => go('login')}>Đăng nhập</button>
+                <button className="btn" onClick={() => go('login')}>{lang === 'vi' ? 'Đăng nhập' : 'Sign in'}</button>
               )}
+
+              <button
+                type="button"
+                className="header-icon-btn mobile-menu-btn"
+                onClick={() => setMobileOpen(!mobileOpen)}
+                aria-label="Mở menu điều hướng"
+                aria-expanded={mobileOpen}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  {mobileOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+                </svg>
+              </button>
             </div>
           </div>
-        </header>
-
-        {serverUp !== true && (() => {
-          const problem = apiConfigProblem();
-          const failed = serverUp === false || Boolean(problem);
-          const pct = failed ? 100 : Math.min(92, Math.max(15, wakeAttempt * 16));
-          return (
-            <div className={`banner ${failed ? 'bad' : 'warn'}`} role="status" style={{ flexWrap: 'wrap', gap: 10 }}>
-              <Icon name={failed ? 'alert' : 'clock'} size={16} />
-              <div style={{ flex: 1, minWidth: 220 }}>
-                <div>
-                  {problem
-                    ? problem
-                    : serverUp === false
-                    ? 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng hoặc bấm thử lại.'
-                    : wakeAttempt > 1
-                    ? `Đang đánh thức máy chủ (lần thử ${wakeAttempt}/6)… Vui lòng đợi trong giây lát.`
-                    : 'Đang kết nối tới máy chủ…'}
+          {mobileOpen && (
+            <div className="mobile-drawer" role="region" aria-label="Menu di động">
+              {visibleNav.length > 0 && (
+                <div className="mobile-drawer-row">
+                  {visibleNav.map((i) => (
+                    <button key={i.id} className={`btn sm ${tab === i.id ? '' : 'ghost'}`} onClick={() => go(i.id)}>
+                      {i.label}
+                    </button>
+                  ))}
                 </div>
-                {!failed && (
-                  <div style={{ marginTop: 6, height: 5, borderRadius: 99, background: 'rgba(0,0,0,0.12)', overflow: 'hidden', maxWidth: 340 }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: 'currentColor', transition: 'width 0.4s ease' }} />
-                  </div>
+              )}
+              <div className="mobile-drawer-row">
+                <button className="btn ghost sm" onClick={() => go('live-play')}>
+                  <Icon name="grid" size={14} /> {lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}
+                </button>
+                <button className="btn ghost sm" onClick={() => go('addin')}>
+                  <Icon name="download" size={14} /> {lang === 'vi' ? 'Tải add-in' : 'Add-in'}
+                </button>
+                {isStaff && (
+                  <button className="btn live sm" onClick={() => go('live-host')}>
+                    <Icon name="bolt" size={14} /> {lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}
+                  </button>
                 )}
               </div>
-              {failed && !problem && (
-                <button className="btn sm" onClick={retryWake}>Thử lại ngay</button>
+              <div className="mobile-drawer-row" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="status-mini">
+                  <span className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} />
+                  <span>{serverUp === true ? 'Sẵn sàng' : serverUp === false ? 'Ngoại tuyến' : 'Đang kết nối'}</span>
+                </span>
+                <div className="row" style={{ gap: 6 }}>
+                  <button type="button" className="btn ghost sm" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+                    {theme === 'light' ? 'Tối' : 'Sáng'}
+                  </button>
+                  <button type="button" className="btn ghost sm" onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}>
+                    {lang === 'vi' ? 'VI → EN' : 'EN → VI'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </header>
+
+        {serverUp !== true && showWakeToast && !toastDismissed && (() => {
+          const problem = apiConfigProblem();
+          const failed = serverUp === false || Boolean(problem);
+          const pct = failed ? 100 : Math.min(92, Math.max(18, wakeAttempt * 16));
+          return (
+            <div className="server-toast" role="status" aria-live="polite">
+              <div className="server-toast-head">
+                <span className={`status-dot ${failed ? 'bad' : 'warn'}`} />
+                <span style={{ flex: 1 }}>
+                  {problem
+                    ? problem
+                    : failed
+                    ? (lang === 'vi' ? 'Chưa kết nối được máy chủ' : 'Server unreachable')
+                    : (lang === 'vi' ? `Đang khởi động máy chủ (${Math.min(wakeAttempt || 1, 6)}/6)…` : `Waking server (${Math.min(wakeAttempt || 1, 6)}/6)…`)}
+                </span>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  style={{ padding: '2px 6px', fontSize: '0.75rem' }}
+                  onClick={() => setToastDismissed(true)}
+                  aria-label="Ẩn thông báo"
+                >
+                  ✕
+                </button>
+              </div>
+              {!failed && (
+                <>
+                  <div className="server-toast-bar">
+                    <div className="server-toast-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="muted" style={{ fontSize: '0.76rem' }}>
+                    {lang === 'vi' ? 'Bạn vẫn có thể xem trang và thử demo ngay bây giờ.' : 'You can browse and try interactive demos right away.'}
+                  </div>
+                </>
               )}
-              {user?.role === 'admin' && (
-                <button className="btn sm ghost" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button>
+              {failed && !problem && (
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn sm" onClick={() => { setToastDismissed(false); retryWake(); }}>
+                    {lang === 'vi' ? 'Thử lại' : 'Retry'}
+                  </button>
+                  {user?.role === 'admin' && (
+                    <button className="btn sm ghost" onClick={() => setDiagOpen(true)}>Chẩn đoán</button>
+                  )}
+                </div>
               )}
             </div>
           );
@@ -506,7 +612,7 @@ export default function App() {
           </Suspense>
         </main>
 
-        {!isArena && (
+        {!isArena && tab !== 'landing' && (
           <footer className="appfoot">
             <span>MosPractice · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
