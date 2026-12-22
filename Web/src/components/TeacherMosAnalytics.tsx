@@ -4,6 +4,137 @@ import { EmptyState, Skeleton } from './ui/ui';
 
 type AppFilter = 'all' | 'excel' | 'word' | 'powerpoint';
 
+function formatDurationVi(sec: number): string {
+  const s = Math.max(0, Math.round(sec || 0));
+  if (s < 60) return `${s} giây`;
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return r > 0 ? `${m} phút ${r} giây` : `${m} phút`;
+}
+
+function subjectStyleForId(objectiveId: string): { color: string; soft: string; ink: string } {
+  const id = (objectiveId || '').toUpperCase();
+  if (id.startsWith('MO110')) return { color: 'var(--sub-word)', soft: 'var(--sub-word-soft)', ink: 'var(--sub-word-ink)' };
+  if (id.startsWith('MO310')) return { color: 'var(--sub-ppt)', soft: 'var(--sub-ppt-soft)', ink: 'var(--sub-ppt-ink)' };
+  return { color: 'var(--sub-excel)', soft: 'var(--sub-excel-soft)', ink: 'var(--sub-excel-ink)' };
+}
+
+function ScoreHistogramSvg({
+  dist,
+  passColor,
+}: {
+  dist: Record<string, number>;
+  passColor: string;
+}) {
+  const cols = [
+    { key: '<500', label: '< 500', below: true },
+    { key: '500-699', label: '500–699', below: true },
+    { key: '700-849', label: '700–849', below: false },
+    { key: '850-1000', label: '850–1000', below: false },
+  ];
+  const vals = cols.map((c) => Number(dist[c.key] || 0));
+  const maxV = Math.max(1, ...vals);
+  const w = 440;
+  const h = 195;
+  const padL = 26;
+  const padB = 34;
+  const padT = 24;
+  const chartH = h - padB - padT;
+  const colW = 72;
+  const gap = 28;
+  const passLineX = padL + colW * 2 + gap * 1.5;
+
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Biểu đồ cột phân bố điểm theo thang 1000 với mốc đạt 700">
+        {[0, 0.5, 1].map((f) => {
+          const y = padT + chartH * (1 - f);
+          return <line key={f} x1={padL} y1={y} x2={w - 12} y2={y} stroke="var(--border-subtle)" strokeWidth="1" />;
+        })}
+        {/* Passing threshold line at 700 */}
+        <line x1={passLineX} y1={padT - 8} x2={passLineX} y2={h - padB + 4} stroke="var(--st-ok)" strokeWidth="2" strokeDasharray="5 4" />
+        <rect x={passLineX - 36} y={4} width="72" height="17" rx="8" fill="var(--st-ok-bg)" />
+        <text x={passLineX} y={16} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--st-ok-ink)">Mốc đạt 700</text>
+
+        {cols.map((c, i) => {
+          const v = vals[i];
+          const barH = v === 0 ? 4 : Math.max(10, (v / maxV) * chartH);
+          const x = padL + i * (colW + gap) + 6;
+          const y = padT + chartH - barH;
+          const fill = c.below ? (c.key === '<500' ? 'var(--st-bad)' : 'var(--st-warn)') : passColor;
+          return (
+            <g key={c.key}>
+              <title>{`${c.label}: ${v} bài`}</title>
+              <rect x={x} y={y} width={colW - 12} height={barH} rx="7" fill={fill} fillOpacity={v === 0 ? 0.25 : 0.9} />
+              <text x={x + (colW - 12) / 2} y={y - 6} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--ink)">
+                {v}
+              </text>
+              <text x={x + (colW - 12) / 2} y={h - 12} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--muted)">
+                {c.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div className="mp-kpi-trilegend" style={{ justifyContent: 'space-between' }}>
+        <div className="row" style={{ gap: 12 }}>
+          <span><i style={{ background: 'var(--st-bad)' }} />&lt;500 (Cần hỗ trợ gấp)</span>
+          <span><i style={{ background: 'var(--st-warn)' }} />500–699 (Chưa đạt)</span>
+          <span><i style={{ background: passColor }} />≥700 (Đạt chuẩn MOS)</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AccuracyTimeScatterSvg({ students }: { students: any[] }) {
+  const w = 420;
+  const h = 195;
+  const padL = 38;
+  const padR = 16;
+  const padT = 16;
+  const padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const maxMin = Math.max(40, ...students.map((s) => Math.ceil((Number(s.avgSeconds || 0) / 60) / 10) * 10));
+  const y60 = padT + plotH * (1 - 0.6);
+
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Biểu đồ phân tán Độ chính xác theo Thời gian làm bài">
+      {/* Attention zone (< 60% accuracy) */}
+      <rect x={padL} y={y60} width={plotW} height={padT + plotH - y60} fill="var(--st-bad-bg)" fillOpacity="0.45" />
+      <text x={padL + 6} y={padT + plotH - 6} fontSize="9.5" fontWeight="700" fill="var(--st-bad-ink)">Vùng cần chú ý (&lt; 60%)</text>
+
+      {/* Grid lines */}
+      {[0, 50, 60, 100].map((pct) => {
+        const y = padT + plotH * (1 - pct / 100);
+        return (
+          <g key={pct}>
+            <line x1={padL} y1={y} x2={w - padR} y2={y} stroke={pct === 60 ? 'var(--st-bad)' : 'var(--border-subtle)'} strokeDasharray={pct === 60 ? '4 3' : undefined} strokeWidth="1" />
+            <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9.5" fill="var(--muted)">{pct}%</text>
+          </g>
+        );
+      })}
+      <line x1={padL} y1={padT + plotH} x2={w - padR} y2={padT + plotH} stroke="var(--border-strong)" strokeWidth="1" />
+      <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--muted)">Thời gian TB (0 – {maxMin} phút)</text>
+
+      {students.map((s) => {
+        const mins = Number(s.avgSeconds || 0) / 60;
+        const acc = Math.max(0, Math.min(100, Number(s.accuracyPct || 0)));
+        const cx = padL + (Math.min(mins, maxMin) / maxMin) * plotW;
+        const cy = padT + plotH * (1 - acc / 100);
+        const isRisk = acc < 60 || (s.alerts || []).includes('score_drop');
+        return (
+          <g key={s.userId}>
+            <title>{`${s.displayName}: Chính xác ${acc}% · TB ${formatDurationVi(s.avgSeconds)} · Điểm TB ${s.avgScore}`}</title>
+            <circle cx={cx} cy={cy} r="6.5" fill={isRisk ? 'var(--st-bad)' : 'var(--subject-accent)'} fillOpacity="0.88" stroke="var(--bg-surface)" strokeWidth="2" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function MiniSparkline({ values, color }: { values: number[]; color: string }) {
   if (values.length < 2) {
     return (
@@ -88,6 +219,8 @@ export function TeacherMosAnalytics() {
   const [students, setStudents] = useState<any[]>([]);
   const [heatmap, setHeatmap] = useState<any | null>(null);
   const [profile, setProfile] = useState<any | null>(null);
+  const [showAllRemedial, setShowAllRemedial] = useState(false);
+  const [remedialMsg, setRemedialMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
@@ -345,41 +478,130 @@ export function TeacherMosAnalytics() {
             <button type="button" className={`btn sm ${subTab === 'heatmap' ? '' : 'ghost'}`} onClick={() => setSubTab('heatmap')}>Heatmap Lớp × Mục tiêu MOS</button>
           </div>
 
-          {/* SUBTAB 1: Overview, Score Distribution, Remedial Suggestions */}
+          {/* SUBTAB 1: Histogram + 3-Subject Avg + Scatter + Remedial Cards */}
           {subTab === 'overview' && (
-            <div className="two-col">
-              <div className="card" style={{ display: 'grid', gap: 10 }}>
-                <h3 style={{ margin: 0 }}>Phân bố điểm (thang 1000)</h3>
-                {['<500', '500-699', '700-849', '850-1000'].map((b) => {
-                  const val = Number(dist[b] || 0);
-                  const w = Math.round((val / distMax) * 100);
-                  return (
-                    <div key={b} className="obj-bar-row">
-                      <div className="row" style={{ justifyContent: 'space-between', fontSize: '0.84rem' }}>
-                        <span>{b}</span><b>{val} bài</b>
-                      </div>
-                      <div className="obj-bar-track">
-                        <div className="obj-bar-fill" style={{ width: `${w}%`, background: b.startsWith('<') || b.startsWith('500') ? '#dc2626' : 'var(--subject-accent)' }} />
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="mp-chart-grid">
+              {/* 1. Histogram with 700-pt threshold */}
+              <div className="mp-panel mp-col-7">
+                <div className="mp-panel-head">
+                  <div>
+                    <h3>Phân bố điểm theo thang 1000</h3>
+                    <p className="mp-panel-sub">So sánh số bài đạt và chưa đạt quanh mốc chuẩn MOS 700</p>
+                  </div>
+                  <span className="pill">{sum?.submittedAttempts ?? 0} bài</span>
+                </div>
+                <ScoreHistogramSvg
+                  dist={dist}
+                  passColor={app === 'word' ? 'var(--sub-word)' : app === 'powerpoint' ? 'var(--sub-ppt)' : 'var(--sub-excel)'}
+                />
               </div>
 
-              <div className="card" style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-                <h3 style={{ margin: 0 }}>Gợi ý bài củng cố cho cả lớp</h3>
-                {(heatmap?.remedialSuggestions || []).length === 0 ? (
-                  <p className="muted" style={{ margin: 0 }}>Chưa phát hiện mục tiêu yếu chung (&lt; 60%) trong lớp.</p>
-                ) : (
-                  (heatmap.remedialSuggestions as any[]).map((r) => (
-                    <div key={r.objectiveId} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)', background: 'var(--surface-subtle)' }}>
-                      <div className="row" style={{ justifyContent: 'space-between' }}>
-                        <b>{r.objectiveId} — {r.titleVi}</b>
-                        <span className="pill bad">{r.avgMasteryPct}%</span>
+              {/* 2. Avg Score by 3 Subjects */}
+              <div className="mp-panel mp-col-5">
+                <div className="mp-panel-head">
+                  <div>
+                    <h3>Điểm trung bình theo môn</h3>
+                    <p className="mp-panel-sub">Phân tách rõ 3 môn Microsoft 365 Apps</p>
+                  </div>
+                </div>
+                <div style={{ display: 'grid', gap: 14 }}>
+                  {([
+                    ['excel', 'Excel · MO-210', 'var(--sub-excel)', 'var(--sub-excel-soft)', 'var(--sub-excel-ink)'],
+                    ['word', 'Word · MO-110', 'var(--sub-word)', 'var(--sub-word-soft)', 'var(--sub-word-ink)'],
+                    ['powerpoint', 'PowerPoint · MO-310', 'var(--sub-ppt)', 'var(--sub-ppt-soft)', 'var(--sub-ppt-ink)'],
+                  ] as const).map(([k, lbl, col, soft, ink]) => {
+                    const avgS = Number(overview?.avgScoreByApp?.[k] || 0);
+                    const cnt = Number(usage[k] || 0);
+                    return (
+                      <div key={k} style={{ display: 'grid', gap: 6 }}>
+                        <div className="row" style={{ justifyContent: 'space-between', fontSize: '0.84rem' }}>
+                          <span className="mp-obj-chip" style={{ background: soft, color: ink }}>
+                            <span className="sub-pill-dot" style={{ background: col }} /> {lbl}
+                          </span>
+                          <span><b>{avgS > 0 ? avgS : '—'}</b> <small className="muted">({cnt} bài)</small></span>
+                        </div>
+                        <div className="mp-kpi-gauge">
+                          <div className="mp-kpi-gauge-fill" style={{ width: `${Math.min(100, avgS / 10)}%`, background: col }} />
+                          <div className="mp-kpi-gauge-mark" style={{ left: '70%' }} />
+                        </div>
                       </div>
-                      <small className="muted">{r.reason} · Gợi ý giao {r.recommendedTasks} câu ôn tập.</small>
-                    </div>
-                  ))
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Accuracy vs Time Scatter Plot */}
+              <div className="mp-panel mp-col-6">
+                <div className="mp-panel-head">
+                  <div>
+                    <h3>Độ chính xác vs Thời gian làm bài</h3>
+                    <p className="mp-panel-sub">Mỗi chấm là một học sinh · Vùng đỏ cần hỗ trợ sớm (&lt; 60%)</p>
+                  </div>
+                  <span className="pill">{students.length} HS</span>
+                </div>
+                {students.length === 0 ? (
+                  <EmptyState title="Chưa có dữ liệu phân tán" hint="Cần ít nhất 1 học sinh hoàn thành bài để vẽ biểu đồ." />
+                ) : (
+                  <AccuracyTimeScatterSvg students={students} />
+                )}
+              </div>
+
+              {/* 4. Remedial Suggestions Cards */}
+              <div className="mp-panel mp-col-6">
+                <div className="mp-panel-head">
+                  <div>
+                    <h3>Gợi ý củng cố &amp; chủ đề yếu</h3>
+                    <p className="mp-panel-sub">Sắp xếp theo mức nắm vững thấp nhất (&lt; 60%)</p>
+                  </div>
+                  {(heatmap?.remedialSuggestions || []).length > 3 && (
+                    <button type="button" className="btn ghost sm" onClick={() => setShowAllRemedial(!showAllRemedial)}>
+                      {showAllRemedial ? 'Thu gọn' : `Xem tất cả (${heatmap.remedialSuggestions.length})`}
+                    </button>
+                  )}
+                </div>
+                {remedialMsg && <div className="banner ok" style={{ padding: '8px 12px', fontSize: '0.82rem' }}>{remedialMsg}</div>}
+                {(heatmap?.remedialSuggestions || []).length === 0 ? (
+                  <EmptyState
+                    title="Chưa phát hiện mục tiêu yếu chung"
+                    hint="Tất cả mục tiêu đã làm đều đạt từ 60% trở lên, hoặc lớp chưa có bài nộp mới."
+                  />
+                ) : (
+                  <div style={{ display: 'grid', gap: 10 }}>
+                    {(heatmap.remedialSuggestions as any[]).slice(0, showAllRemedial ? 10 : 3).map((r) => {
+                      const st = subjectStyleForId(r.objectiveId);
+                      const pct = Math.max(0, Math.min(100, Math.round(Number(r.avgMasteryPct || 0))));
+                      const dash = 100.5 - (100.5 * pct) / 100;
+                      return (
+                        <div key={r.objectiveId} className="mp-remedial-item">
+                          <svg width="42" height="42" viewBox="0 0 42 42" style={{ flexShrink: 0 }} aria-label={`Mức nắm vững ${pct}%`}>
+                            <circle cx="21" cy="21" r="16" fill="none" stroke="var(--border-subtle)" strokeWidth="4" />
+                            <circle cx="21" cy="21" r="16" fill="none" stroke={pct < 45 ? 'var(--st-bad)' : 'var(--st-warn)'} strokeWidth="4" strokeDasharray="100.5" strokeDashoffset={dash} strokeLinecap="round" transform="rotate(-90 21 21)" />
+                            <text x="21" y="24.5" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--ink)">{pct}%</text>
+                          </svg>
+                          <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 4 }}>
+                            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                              <span className="mp-obj-chip" style={{ background: st.soft, color: st.ink }}>
+                                <span className="sub-pill-dot" style={{ background: st.color }} /> {r.objectiveId}
+                              </span>
+                              <b style={{ fontSize: '0.86rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.titleVi}</b>
+                            </div>
+                            <div className="obj-bar-track" style={{ height: 6 }}>
+                              <div className="obj-bar-fill" style={{ width: `${pct}%`, background: pct < 45 ? 'var(--st-bad)' : 'var(--st-warn)' }} />
+                            </div>
+                            <small className="muted">{r.reason}</small>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn sm"
+                            style={{ flexShrink: 0 }}
+                            onClick={() => setRemedialMsg(`Đã tạo bản nháp bài củng cố ${r.recommendedTasks} câu cho mục tiêu ${r.objectiveId}.`)}
+                          >
+                            Giao bài củng cố
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             </div>

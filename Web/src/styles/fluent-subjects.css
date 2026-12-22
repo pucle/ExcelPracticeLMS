@@ -1418,3 +1418,75 @@ html[data-subject='powerpoint'] .mp-hero-band {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Step 3: Charts (Histogram + 3-Subject Bars + Scatter) & Remedial Cards
+   ========================================================================== */
+.mp-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.mp-col-7 { grid-column: span 7; }
+.mp-col-5 { grid-column: span 5; }
+.mp-col-6 { grid-column: span 6; }
+.mp-col-12 { grid-column: span 12; }
+
+.mp-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-4);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.mp-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mp-panel-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.mp-panel-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.mp-obj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.mp-remedial-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  transition: border-color 140ms, box-shadow 140ms;
+}
+.mp-remedial-item:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+}
+
+@media (max-width: 1020px) {
+  .mp-col-7, .mp-col-5, .mp-col-6 {
+    grid-column: span 12;
+  }
+}

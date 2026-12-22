@@ -110,6 +110,7 @@ def teacher_overview(
     buckets = {"<500": 0, "500-699": 0, "700-849": 0, "850-1000": 0}
     by_day: dict[str, list[int]] = {}
     by_app: dict[str, int] = {"excel": 0, "word": 0, "powerpoint": 0}
+    by_app_scores: dict[str, list[int]] = {"excel": [], "word": [], "powerpoint": []}
     active_users: set[str] = set()
     for a in attempts:
         sc = int(a["score_1000"] or 0)
@@ -127,7 +128,13 @@ def teacher_overview(
         ap = str(a["app"] or "excel")
         if ap in by_app:
             by_app[ap] += 1
+            by_app_scores[ap].append(sc)
         active_users.add(str(a["user_id"]))
+
+    avg_by_app = {
+        k: (round(sum(v) / len(v), 1) if v else 0.0)
+        for k, v in by_app_scores.items()
+    }
 
     trend = [
         {"date": d, "attempts": len(vals), "avgScore": round(sum(vals) / len(vals), 1)}
@@ -157,6 +164,7 @@ def teacher_overview(
         "distribution": buckets,
         "trend": trend,
         "usageByApp": by_app,
+        "avgScoreByApp": avg_by_app,
         "metrics": METRIC_DEFINITIONS,
     }
 
