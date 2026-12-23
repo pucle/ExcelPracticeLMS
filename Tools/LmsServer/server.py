@@ -177,7 +177,13 @@ app.include_router(student_analytics_routes.router)
 app.include_router(teacher_analytics_routes.router)
 
 
-@app.get("/healthz")
+@app.api_route("/", methods=["GET", "HEAD"])
+def root_probe():
+    return {"ok": True, "service": "mospractice-lms"}
+
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz():
     return {"ok": True, "serverNow": datetime.now(timezone.utc).isoformat()}
 

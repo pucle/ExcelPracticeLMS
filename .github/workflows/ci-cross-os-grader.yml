@@ -23,7 +23,7 @@ jobs:
       - name: Run 83 OOXML Unit Tests (Excel + Word + PowerPoint)
         run: dotnet run --project Tests/MosGraderTests/MosGraderTests.csproj -p:EnableSourceControlManagerQueries=false
       - name: Validate all 6 Sample Exams (0 points untouched)
-        run: dotnet run --project Tools/GradeCli/GradeCli.csproj -p:EnableSourceControlManagerQueries=false -- validate --exam AddIn/Exams/Samples --check-zero
+        run: dotnet run --project Tools/GradeCli/MosPractice.Cli.csproj -p:EnableSourceControlManagerQueries=false -- validate --exam AddIn/Exams/Samples --check-zero
 
   web-subject-unit-tests:
     name: Web Build & Subject Detection Unit Tests
