@@ -28,8 +28,36 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
     if (ua.includes('linux')) return 'linux';
     return 'windows';
   });
+  const [diagBusy, setDiagBusy] = useState(false);
+  const [diagResult, setDiagResult] = useState<{ ok: boolean; latencyMs: number; detail: string } | null>(null);
+  const detectedOs = typeof navigator !== 'undefined'
+    ? (navigator.userAgent.toLowerCase().includes('mac') ? 'macOS' : navigator.userAgent.toLowerCase().includes('linux') ? 'Linux' : 'Windows')
+    : 'Windows';
   const fileRef = useRef<HTMLInputElement>(null);
   const isStaff = Boolean(user && (user.role === 'admin' || user.role === 'teacher'));
+
+  async function runDiagnostics() {
+    setDiagBusy(true);
+    const t0 = performance.now();
+    try {
+      const r = await apiFetch<any>('/health');
+      const ms = Math.round(performance.now() - t0);
+      setDiagResult({
+        ok: true,
+        latencyMs: ms,
+        detail: `Máy chủ sẵn sàng (${ms} ms) · Trình duyệt: ${detectedOs} · Gói cài: ${info?.available ? `v${info.version || 'mới nhất'}` : 'chưa đồng bộ gói gốc'}.`,
+      });
+    } catch {
+      const ms = Math.round(performance.now() - t0);
+      setDiagResult({
+        ok: false,
+        latencyMs: ms,
+        detail: `Không kết nối được tới máy chủ sau ${ms} ms (có thể máy chủ đang khởi động lại — hãy thử lại sau 15 giây).`,
+      });
+    } finally {
+      setDiagBusy(false);
+    }
+  }
 
   async function load() {
     try {
@@ -75,9 +103,19 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
   return (
     <div>
       <PageHeader
-        title="Tải MosPractice (Windows · macOS · Linux)"
-        sub="Đóng gói sẵn runtime — không cần cài trước .NET hay quyền quản trị trên Windows; hỗ trợ riêng cho macOS (Office for Mac) và Linux (LibreOffice)."
+        title="Tải add-in & Ứng dụng làm bài (Windows · macOS · Linux)"
+        sub={`Hệ điều hành phát hiện: ${detectedOs}. Hỗ trợ cả 3 môn MOS: Excel (MO-210), Word (MO-110), PowerPoint (MO-310).`}
+        actions={
+          <button type="button" className="btn ghost sm" disabled={diagBusy} onClick={runDiagnostics}>
+            <Icon name="bolt" size={15} /> {diagBusy ? 'Đang kiểm tra...' : 'Chẩn đoán kết nối'}
+          </button>
+        }
       />
+      {diagResult && (
+        <div className={`alert ${diagResult.ok ? 'ok' : 'err'}`} role="status" style={{ marginBottom: 12 }}>
+          <b>{diagResult.ok ? '✓ Kết nối ổn định' : '✗ Chưa kết nối được máy chủ'}:</b> {diagResult.detail}
+        </div>
+      )}
       {err && <div className="alert err" role="alert">{err}</div>}
 
       <div className="row" style={{ gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
@@ -185,13 +223,52 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         </section>
       </div>
 
-      <section className="card">
-        <h3>Không muốn cài gì? Làm ngay trên web</h3>
-        <p className="muted" style={{ marginTop: 0 }}>
-          Dùng trình duyệt <b>Chrome</b> hoặc <b>Edge</b> trên máy tính: vào phòng bằng mã PIN, bấm “Tạo file bài làm”, làm bài trong Excel của bạn rồi nộp.
-          Trang web chỉ đọc đúng file bạn chọn, khi bạn bấm Nộp. Không cần cài thêm gì.
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h3>Khác biệt bố cục & Giới hạn thật theo nền tảng</h3>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nền tảng</th>
+                <th>Trải nghiệm mặc định</th>
+                <th>Bố cục bảng thi</th>
+                <th>Giới hạn thật cần biết</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Windows 10/11</b></td>
+                <td>Ứng dụng Desktop (.NET 8 + COM)</td>
+                <td><b>Thanh ngang dính đáy</b> (mặc định)</td>
+                <td>Cần Microsoft Office (Excel/Word/PowerPoint) cài trên máy. Hỗ trợ đầy đủ cả 3 môn.</td>
+              </tr>
+              <tr>
+                <td><b>macOS</b></td>
+                <td>Companion Bar / Office.js Add-in (`wef`)</td>
+                <td>Companion: <b>Thanh đáy</b> · Office.js: <b>Khung bên phải</b> (320–420 px)</td>
+                <td>Office.js Task Pane không dính đáy được do giới hạn của Microsoft; Companion yêu cầu bấm Cmd+S trước khi chấm.</td>
+              </tr>
+              <tr>
+                <td><b>Linux / Office trên web</b></td>
+                <td>Companion Bar / Office trên web</td>
+                <td>Companion: <b>Thanh đáy</b> · Office Web: <b>Khung bên phải</b></td>
+                <td>Microsoft không có bản Office desktop cho Linux; chạy qua trình duyệt Office trên web hoặc LibreOffice.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small" style={{ marginTop: 10, marginBottom: 0 }}>
+          <b>Tương thích ngược Excel-DNA (`.xll`):</b> Học viên đang dùng bản add-in Excel-DNA cũ trên Windows vẫn tiếp tục dùng bình thường trong giai đoạn chuyển tiếp; khuyến nghị nâng cấp lên bản Desktop 3 môn (thanh dính đáy) khi học Word/PowerPoint.
         </p>
-        <button className="btn ghost" onClick={onGoLive}><Icon name="grid" size={16} /> Vào phòng bằng mã PIN</button>
+      </section>
+
+      <section className="card">
+        <h3>Không muốn cài ứng dụng? Dùng Office trên web hoặc Thi đấu Live</h3>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Trên <b>Office trên web</b> (Chrome, Edge, Firefox, Safari): mở <i>Home &gt; Add-ins &gt; Upload My Add-in</i> và nạp tệp <code>manifest.xml</code>.
+          Hoặc vào phòng thi đấu trực tuyến bằng mã PIN 6 số ngay trên trình duyệt.
+        </p>
+        <button className="btn ghost" onClick={onGoLive}><Icon name="pin" size={16} /> Vào phòng bằng mã PIN</button>
       </section>
 
       {isStaff && (

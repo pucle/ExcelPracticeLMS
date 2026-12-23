@@ -1,0 +1,42 @@
+name: Cross-OS OOXML Grader & Subject Detection CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ooxml-grader-matrix:
+    name: OOXML Grader (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, macos-latest, ubuntu-latest ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run 83 OOXML Unit Tests (Excel + Word + PowerPoint)
+        run: dotnet run --project Tests/MosGraderTests/MosGraderTests.csproj -p:EnableSourceControlManagerQueries=false
+      - name: Validate all 6 Sample Exams (0 points untouched)
+        run: dotnet run --project Tools/GradeCli/GradeCli.csproj -p:EnableSourceControlManagerQueries=false -- validate --exam AddIn/Exams/Samples --check-zero
+
+  web-subject-unit-tests:
+    name: Web Build & Subject Detection Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install & Build Web
+        working-directory: Web
+        run: |
+          npm ci
+          npm run build
+      - name: Run Subject Detection & Theme Unit Tests
+        run: node --test Web/src/utils/__tests__/officeHost.test.mjs
