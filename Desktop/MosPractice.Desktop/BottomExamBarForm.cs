@@ -1,0 +1,640 @@
+using ExamEngine;
+using Timer = System.Windows.Forms.Timer;
+
+namespace MosPractice.Desktop;
+
+/// <summary>
+/// Phase 2 Spike: Bottom-docked horizontal exam bar for Windows Desktop (Excel / Word / PowerPoint).
+/// Fixes old right-pane flaws:
+/// - Slim 34px subject-colored title bar ONLY (no large color blocks)
+/// - Training mode shows elapsed time (NEVER countdown)
+/// - Mode locked at launch (no mid-exam Training/Testing switcher)
+/// - "Đổi đề" moved into "..." menu
+/// - Compact desktop-sized buttons (32-34px), tab strip (Tổng quan + Câu 1..N with flag & tick), zero wasted whitespace
+/// - Resizable height (160-260px), collapsible to 34px, supports SHAppBarMessage (ABE_BOTTOM) and SetWindowPos
+/// </summary>
+public sealed class BottomExamBarForm : Form
+{
+    private readonly OfficeComHost _office = new();
+    private readonly AppBarHelper _appBar = new();
+    private readonly Timer _clock = new() { Interval = 1000 };
+    private readonly ToolTip _tip = new();
+    private readonly string _workRoot;
+    private readonly string? _lockedHost;
+    private readonly string _mode; // locked at start: training | testing
+    private readonly string _dockMethod; // appbar | setwindowpos
+    private readonly Size? _simViewport;
+    private readonly float _dpiScale;
+
+    private Exam? _exam;
+    private string _examBaseDir = "";
+    private string _appKind = "excel";
+    private bool _isDark;
+    private bool _collapsed;
+    private int _expandedHeight = 204;
+    private float _contentFontPt = 10.5f;
+    private int _projIdx;
+    private int _activeTab = 1; // 0 = Tổng quan, 1..N = Câu 1..N
+    private int _remainingSec = 50 * 60;
+    private int _elapsedSec;
+    private bool _hintOpen;
+
+    private readonly Dictionary<string, string> _projectWorkFiles = new();
+    private readonly HashSet<string> _flaggedTasks = new();
+    private readonly HashSet<string> _doneTasks = new();
+    private readonly Dictionary<string, TaskResult> _lastResults = new();
+
+    // Panels
+    private Panel _resizeGrip = null!;
+    private Panel _titleBar = null!;
+    private Panel _tabBar = null!;
+    private FlowLayoutPanel _tabFlow = null!;
+    private Panel _contentPanel = null!;
+    private Panel _hintPanel = null!;
+    private Panel _actionBar = null!;
+
+    // Title bar controls
+    private Label _lblSubject = null!;
+    private Label _lblProject = null!;
+    private Label _lblMode = null!;
+    private Label _lblClock = null!;
+    private Button _btnFontDec = null!;
+    private Button _btnFontReset = null!;
+    private Button _btnFontInc = null!;
+    private Button _btnResetProject = null!;
+    private Button _btnSubmitProject = null!;
+    private Button _btnCollapse = null!;
+    private Button _btnMenu = null!;
+    private ContextMenuStrip _moreMenu = null!;
+
+    // Content controls
+    private Label _lblObjective = null!;
+    private Label _lblBodyText = null!;
+    private Label _lblHintText = null!;
+
+    // Bottom action controls
+    private Button _btnPrev = null!;
+    private Button _btnFlag = null!;
+    private Button _btnDone = null!;
+    private Button _btnCheck = null!;
+    private Button _btnHint = null!;
+    private Button _btnSolution = null!;
+    private Label _lblInlineFeedback = null!;
+    private Button _btnNext = null!;
+
+    // Resize drag state
+    private bool _draggingResize;
+    private int _dragStartY;
+    private int _dragStartH;
+
+    public BottomExamBarForm(
+        string? initialExamPath,
+        string initialMode,
+        string? lockedHost = null,
+        bool? forceDark = null,
+        string dockMethod = "appbar",
+        Size? simViewport = null,
+        int simDpiPercent = 100)
+    {
+        _mode = initialMode == "testing" ? "testing" : "training";
+        _lockedHost = string.IsNullOrWhiteSpace(lockedHost) ? null : SubjectTheme.NormalizeApp(lockedHost);
+        _appKind = _lockedHost ?? SubjectTheme.DetectRunningOfficeHost() ?? "excel";
+        _isDark = forceDark ?? SubjectTheme.DetectOfficeDarkTheme();
+        _dockMethod = dockMethod == "setwindowpos" ? "setwindowpos" : "appbar";
+        _simViewport = simViewport;
+        _dpiScale = Math.Clamp(simDpiPercent / 100f, 1.0f, 2.0f);
+        _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 170, 290);
+        _contentFontPt = 10.5f * (_dpiScale > 1.2f ? 1.15f : 1.0f);
+
+        _workRoot = Path.Combine(Path.GetTempPath(), "MosPracticeDesktop", Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(_workRoot);
+
+        Text = "MosPractice — Bảng thi dính đáy";
+        FormBorderStyle = FormBorderStyle.None;
+        ShowInTaskbar = true;
+        TopMost = true;
+        KeyPreview = true;
+        Font = new Font("Segoe UI", 9f * (_dpiScale > 1.2f ? 1.1f : 1f));
+        StartPosition = FormStartPosition.Manual;
+
+        BuildLayout();
+        ApplyTheme();
+
+        _clock.Tick += (_, _) => OnClockTick();
+        KeyDown += OnKeyShortcut;
+        Shown += (_, _) =>
+        {
+            ApplyBottomDock();
+            if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
+                BeginInvoke(() => LoadExam(initialExamPath));
+        };
+        FormClosing += (_, _) =>
+        {
+            _clock.Stop();
+            _appBar.Unregister();
+            _office.Dispose();
+        };
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => _appBar.Unregister();
+    }
+
+    private int S(int px) => (int)Math.Round(px * _dpiScale);
+
+    private void BuildLayout()
+    {
+        // 1. Top resize grip (4px)
+        _resizeGrip = new Panel { Dock = DockStyle.Top, Height = 4, Cursor = Cursors.SizeNS };
+        _resizeGrip.MouseDown += (_, e) => { _draggingResize = true; _dragStartY = Cursor.Position.Y; _dragStartH = Height; };
+        _resizeGrip.MouseMove += (_, _) =>
+        {
+            if (!_draggingResize) return;
+            int delta = _dragStartY - Cursor.Position.Y;
+            _expandedHeight = Math.Clamp(_dragStartH + delta, 156, 320);
+            _collapsed = false;
+            ApplyBottomDock();
+        };
+        _resizeGrip.MouseUp += (_, _) => { _draggingResize = false; };
+
+        // 2. Slim Title Bar (34px, subject color ONLY here)
+        _titleBar = new Panel { Dock = DockStyle.Top, Height = S(34), Padding = new Padding(8, 0, 8, 0) };
+
+        var titleLeft = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Left, AutoSize = true, WrapContents = false,
+            BackColor = Color.Transparent, Padding = new Padding(0, S(5), 0, 0)
+        };
+        _lblSubject = new Label { Text = "EXCEL · MO-210", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 3, 10, 0) };
+        _lblProject = new Label { Text = "Dự án 1/7", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9f), Margin = new Padding(0, 3, 10, 0) };
+        _lblMode = new Label { Text = _mode == "testing" ? "Testing" : "Training", AutoSize = true, ForeColor = Color.FromArgb(230, 245, 235), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 3, 12, 0) };
+        _lblClock = new Label { Text = _mode == "testing" ? "50:00" : "00:00", AutoSize = true, ForeColor = Color.White, Font = new Font("Consolas", 9.5f, FontStyle.Bold), Margin = new Padding(0, 2, 12, 0) };
+        _tip.SetToolTip(_lblClock, _mode == "testing" ? "Thời gian còn lại (Testing Mode)" : "Thời gian đã dùng (Training không giới hạn)");
+
+        _btnFontDec = MakeHeaderBtn("A-", S(28), (_, _) => AdjustFont(-1f));
+        _btnFontReset = MakeHeaderBtn("A", S(24), (_, _) => { _contentFontPt = 10.5f; RefreshContent(); });
+        _btnFontInc = MakeHeaderBtn("A+", S(30), (_, _) => AdjustFont(1f));
+        _tip.SetToolTip(_btnFontDec, "Thu nhỏ chữ");
+        _tip.SetToolTip(_btnFontInc, "Phóng to chữ");
+
+        titleLeft.Controls.AddRange(new Control[] { _lblSubject, _lblProject, _lblMode, _lblClock, _btnFontDec, _btnFontReset, _btnFontInc });
+
+        var titleRight = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right, AutoSize = true, WrapContents = false,
+            BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
+        };
+        _btnResetProject = MakeHeaderBtn("Làm lại project", S(104), (_, _) => ResetCurrentProject());
+        _btnSubmitProject = MakeHeaderBtn("Nộp project", S(94), (_, _) => SubmitProject());
+        _btnSubmitProject.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        _btnCollapse = MakeHeaderBtn("▾", S(28), (_, _) => ToggleCollapse());
+        _tip.SetToolTip(_btnCollapse, "Thu gọn / Mở rộng thanh thi (Alt+M)");
+        _btnMenu = MakeHeaderBtn("⋯", S(30), (_, _) => _moreMenu.Show(_btnMenu, new Point(0, _btnMenu.Height)));
+        _tip.SetToolTip(_btnMenu, "Menu khác (Đổi đề, Sáng/Tối, Phím tắt)");
+
+        _moreMenu = new ContextMenuStrip();
+        _moreMenu.Items.Add("Đổi đề thi...", null, (_, _) => PromptOpenExam());
+        _moreMenu.Items.Add("Chuyển giao diện Sáng / Tối", null, (_, _) => { _isDark = !_isDark; ApplyTheme(); });
+        _moreMenu.Items.Add("Phím tắt: Alt+←/→ chuyển câu, Alt+F đánh dấu, Alt+D hoàn thành, Alt+M thu gọn", null, null).Enabled = false;
+        _moreMenu.Items.Add(new ToolStripSeparator());
+        _moreMenu.Items.Add("Thoát bài thi", null, (_, _) => Close());
+
+        titleRight.Controls.AddRange(new Control[] { _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu });
+        _titleBar.Controls.Add(titleRight);
+        _titleBar.Controls.Add(titleLeft);
+
+        // 3. Tab Row (30px: Tổng quan + Câu 1..N)
+        _tabBar = new Panel { Dock = DockStyle.Top, Height = S(30), Padding = new Padding(6, 2, 6, 0) };
+        _tabFlow = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true,
+            BackColor = Color.Transparent, Margin = new Padding(0)
+        };
+        _tabBar.Controls.Add(_tabFlow);
+
+        // 4. Bottom Action Bar (34px, desktop-sized controls)
+        _actionBar = new Panel { Dock = DockStyle.Bottom, Height = S(34), Padding = new Padding(8, S(3), 8, S(3)) };
+
+        var actLeft = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
+        _btnPrev = MakeActionBtn("← Câu trước", S(94), (_, _) => MoveTask(-1));
+        _tip.SetToolTip(_btnPrev, "Câu trước (Alt+Left)");
+        actLeft.Controls.Add(_btnPrev);
+
+        var actRight = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
+        _btnNext = MakeActionBtn("Câu sau →", S(90), (_, _) => MoveTask(1));
+        _tip.SetToolTip(_btnNext, "Câu sau (Alt+Right)");
+        actRight.Controls.Add(_btnNext);
+
+        var actCenter = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Color.Transparent, Padding = new Padding(8, 0, 8, 0) };
+        _btnFlag = MakeActionBtn("⚑ Đánh dấu xem lại", S(136), (_, _) => ToggleFlag());
+        _tip.SetToolTip(_btnFlag, "Đánh dấu xem lại (Alt+F)");
+        _btnDone = MakeActionBtn("✓ Đánh dấu hoàn thành", S(152), (_, _) => ToggleDone());
+        _tip.SetToolTip(_btnDone, "Đánh dấu hoàn thành (Alt+D)");
+        _btnCheck = MakeActionBtn("Kiểm tra câu này", S(116), (_, _) => GradeCurrentTask());
+        _btnHint = MakeActionBtn("Gợi ý", S(58), (_, _) => { _hintOpen = !_hintOpen; RefreshContent(); });
+        _btnSolution = MakeActionBtn("Xem cách làm", S(96), (_, _) => ShowSolutionDialog());
+        _lblInlineFeedback = new Label { AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(8, 6, 0, 0), Text = "" };
+
+        bool isTraining = _mode == "training";
+        _btnCheck.Visible = isTraining;
+        _btnHint.Visible = isTraining;
+        _btnSolution.Visible = isTraining;
+
+        actCenter.Controls.AddRange(new Control[] { _btnFlag, _btnDone, _btnCheck, _btnHint, _btnSolution, _lblInlineFeedback });
+        _actionBar.Controls.Add(actCenter);
+        _actionBar.Controls.Add(actRight);
+        _actionBar.Controls.Add(actLeft);
+
+        // 5. Content Area (fills remaining height, high contrast, zero wasted space)
+        _contentPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 6, 12, 4), AutoScroll = true };
+        _lblObjective = new Label
+        {
+            Dock = DockStyle.Top, Height = S(18), TextAlign = ContentAlignment.MiddleRight,
+            Font = new Font("Consolas", 8f), Text = ""
+        };
+        _lblBodyText = new Label
+        {
+            Dock = DockStyle.Top, AutoSize = true, MaximumSize = new Size(1800, 0),
+            Font = new Font("Segoe UI", _contentFontPt), Text = "Chưa mở đề thi. Bấm menu ⋯ > Đổi đề thi..."
+        };
+        _hintPanel = new Panel { Dock = DockStyle.Top, AutoSize = true, Visible = false, Padding = new Padding(8, 4, 8, 4), Margin = new Padding(0, 4, 0, 0) };
+        _lblHintText = new Label { AutoSize = true, Font = new Font("Segoe UI", 9f), Text = "" };
+        _hintPanel.Controls.Add(_lblHintText);
+
+        _contentPanel.Controls.Add(_hintPanel);
+        _contentPanel.Controls.Add(_lblBodyText);
+        _contentPanel.Controls.Add(_lblObjective);
+
+        Controls.Add(_contentPanel);
+        Controls.Add(_actionBar);
+        Controls.Add(_tabBar);
+        Controls.Add(_titleBar);
+        Controls.Add(_resizeGrip);
+    }
+
+    private Button MakeHeaderBtn(string text, int width, EventHandler onClick)
+    {
+        var b = new Button
+        {
+            Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(Math.Max(26, width), S(24)), Height = S(24),
+            Padding = new Padding(6, 0, 6, 0), FlatStyle = FlatStyle.Flat,
+            ForeColor = Color.White, BackColor = Color.FromArgb(44, 255, 255, 255),
+            Font = new Font("Segoe UI", 8.2f), Margin = new Padding(2, 0, 2, 0), TabStop = true
+        };
+        b.FlatAppearance.BorderSize = 0;
+        b.Click += onClick;
+        return b;
+    }
+
+    private Button MakeActionBtn(string text, int width, EventHandler onClick)
+    {
+        var b = new Button
+        {
+            Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(Math.Max(56, width), S(26)), Height = S(26),
+            Padding = new Padding(8, 0, 8, 0), FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 8.5f), Margin = new Padding(2, 0, 2, 0), TabStop = true
+        };
+        b.FlatAppearance.BorderSize = 1;
+        b.Click += onClick;
+        return b;
+    }
+
+    private void ApplyBottomDock()
+    {
+        int targetH = _collapsed ? S(38) : _expandedHeight;
+        _tabBar.Visible = !_collapsed;
+        _contentPanel.Visible = !_collapsed;
+        _actionBar.Visible = !_collapsed;
+        _btnCollapse.Text = _collapsed ? "▴" : "▾";
+
+        var screen = Screen.FromControl(this);
+        if (_simViewport.HasValue)
+        {
+            var bounds = new Rectangle(0, 0, _simViewport.Value.Width, _simViewport.Value.Height);
+            AppBarHelper.ApplySetWindowPosBottom(this, bounds, targetH);
+        }
+        else if (_dockMethod == "appbar")
+        {
+            if (!_appBar.IsRegistered) _appBar.RegisterBottom(this, screen, targetH);
+            else _appBar.UpdateBottomPosition(this, screen, targetH);
+        }
+        else
+        {
+            AppBarHelper.ApplySetWindowPosBottom(this, screen.WorkingArea, targetH);
+        }
+
+        _lblBodyText.MaximumSize = new Size(Math.Max(400, Width - 36), 0);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == _appBar.CallbackMessageId && m.WParam.ToInt32() == AppBarHelper.ABN_POSCHANGED)
+            ApplyBottomDock();
+        base.WndProc(ref m);
+    }
+
+    private void ToggleCollapse()
+    {
+        _collapsed = !_collapsed;
+        ApplyBottomDock();
+    }
+
+    private void AdjustFont(float delta)
+    {
+        _contentFontPt = Math.Clamp(_contentFontPt + delta, 8.5f, 16f);
+        RefreshContent();
+    }
+
+    private void OnKeyShortcut(object? sender, KeyEventArgs e)
+    {
+        if (!e.Alt) return;
+        if (e.KeyCode == Keys.Left) { MoveTask(-1); e.Handled = true; }
+        else if (e.KeyCode == Keys.Right) { MoveTask(1); e.Handled = true; }
+        else if (e.KeyCode == Keys.F) { ToggleFlag(); e.Handled = true; }
+        else if (e.KeyCode == Keys.D) { ToggleDone(); e.Handled = true; }
+        else if (e.KeyCode == Keys.M) { ToggleCollapse(); e.Handled = true; }
+    }
+
+    private void PromptOpenExam()
+    {
+        using var ofd = new OpenFileDialog { Filter = "MOS Exam JSON (*.json)|*.json", Title = "Chọn đề thi MOS" };
+        if (ofd.ShowDialog(this) == DialogResult.OK) LoadExam(ofd.FileName);
+    }
+
+    public void LoadExam(string examPath)
+    {
+        var candidate = Exam.Load(examPath);
+        var candidateApp = Grader.NormalizeApp(candidate.App, candidate.Projects.FirstOrDefault()?.Template);
+        var match = SubjectTheme.CheckHostExamMatch(_lockedHost, candidateApp);
+        if (!match.Allowed)
+        {
+            MessageBox.Show(this, $"{match.Reason}\n\n{match.Hint}", "Không thể mở đề khác môn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        _exam = candidate;
+        _examBaseDir = Path.GetDirectoryName(Path.GetFullPath(examPath)) ?? "";
+        _appKind = candidateApp;
+        _remainingSec = Math.Max(60, _exam.DurationMinutes * 60);
+        _elapsedSec = 0;
+        _projIdx = 0;
+        _activeTab = 1;
+        _hintOpen = false;
+        _flaggedTasks.Clear();
+        _doneTasks.Clear();
+        _lastResults.Clear();
+        _projectWorkFiles.Clear();
+
+        ApplyTheme();
+        BuildTabs();
+        _clock.Start();
+        OpenProjectInOffice(0, resetStarter: true);
+        RefreshContent();
+    }
+
+    private void ApplyTheme()
+    {
+        var t = SubjectTheme.GetTokens(_appKind, _isDark);
+        var subj = SubjectTheme.GetSubject(_appKind);
+
+        BackColor = t.Bg;
+        _resizeGrip.BackColor = t.Border;
+        _titleBar.BackColor = t.HeaderBg;
+        _tabBar.BackColor = t.SurfaceAlt;
+        _contentPanel.BackColor = t.Surface;
+        _actionBar.BackColor = t.SurfaceAlt;
+        _hintPanel.BackColor = t.Bg;
+
+        _lblSubject.Text = $"{subj.Name.Replace("Microsoft ", "").ToUpperInvariant()} · {subj.ExamCode}";
+        _lblObjective.ForeColor = t.Muted;
+        _lblBodyText.ForeColor = t.Text;
+        _lblHintText.ForeColor = t.Text;
+
+        foreach (var b in new[] { _btnPrev, _btnNext, _btnFlag, _btnDone, _btnHint, _btnSolution })
+        {
+            b.BackColor = t.Surface;
+            b.ForeColor = t.Text;
+            b.FlatAppearance.BorderColor = t.Border;
+        }
+        _btnCheck.BackColor = t.Accent;
+        _btnCheck.ForeColor = Color.White;
+        _btnCheck.FlatAppearance.BorderColor = t.Accent;
+        BuildTabs();
+    }
+
+    private void BuildTabs()
+    {
+        _tabFlow.Controls.Clear();
+        if (_exam == null || _exam.Projects.Count == 0) return;
+        var proj = _exam.Projects[_projIdx];
+        var t = SubjectTheme.GetTokens(_appKind, _isDark);
+
+        AddTabButton(0, "Tổng quan", t);
+        for (int i = 0; i < proj.Tasks.Count; i++)
+        {
+            var key = $"{proj.Id}:{proj.Tasks[i].Id}";
+            var prefix = "";
+            if (_doneTasks.Contains(key)) prefix += "✓ ";
+            if (_flaggedTasks.Contains(key)) prefix += "⚑ ";
+            AddTabButton(i + 1, $"{prefix}Câu {i + 1}", t);
+        }
+    }
+
+    private void AddTabButton(int tabIndex, string text, SurfaceTokens t)
+    {
+        bool active = tabIndex == _activeTab;
+        var b = new Button
+        {
+            Text = text, AutoSize = true, Height = S(24), FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 8.5f, active ? FontStyle.Bold : FontStyle.Regular),
+            BackColor = active ? t.Surface : Color.Transparent,
+            ForeColor = active ? t.Accent : t.Muted,
+            Padding = new Padding(6, 0, 6, 0), Margin = new Padding(2, 0, 2, 0)
+        };
+        b.FlatAppearance.BorderSize = active ? 1 : 0;
+        b.FlatAppearance.BorderColor = active ? t.Accent : t.Border;
+        b.Click += (_, _) => { _activeTab = tabIndex; _hintOpen = false; BuildTabs(); RefreshContent(); };
+        _tabFlow.Controls.Add(b);
+    }
+
+    private void RefreshContent()
+    {
+        if (_exam == null || _exam.Projects.Count == 0) return;
+        var proj = _exam.Projects[_projIdx];
+        _lblProject.Text = $"Dự án {_projIdx + 1}/{_exam.Projects.Count}";
+        _lblBodyText.Font = new Font("Segoe UI", _contentFontPt);
+
+        if (_activeTab == 0)
+        {
+            _lblObjective.Text = $"Tổng quan · {proj.Tasks.Count} câu";
+            _lblBodyText.Text = $"{proj.Title}\n{(string.IsNullOrWhiteSpace(proj.Overview) ? "Hoàn thành các yêu cầu trong từng câu của dự án này." : proj.Overview)}";
+            _hintPanel.Visible = false;
+            _btnFlag.Enabled = false;
+            _btnDone.Enabled = false;
+            _btnCheck.Enabled = false;
+        }
+        else
+        {
+            int idx = Math.Clamp(_activeTab - 1, 0, proj.Tasks.Count - 1);
+            var task = proj.Tasks[idx];
+            var key = $"{proj.Id}:{task.Id}";
+            _lblObjective.Text = string.IsNullOrWhiteSpace(task.Objective) ? "" : task.Objective;
+            _lblBodyText.Text = $"Câu {idx + 1}: {task.Text}";
+
+            _btnFlag.Enabled = true;
+            _btnDone.Enabled = true;
+            _btnCheck.Enabled = _mode == "training";
+            _btnFlag.Text = _flaggedTasks.Contains(key) ? "⚑ Bỏ đánh dấu" : "⚑ Đánh dấu xem lại";
+            _btnDone.Text = _doneTasks.Contains(key) ? "✓ Bỏ hoàn thành" : "✓ Đánh dấu hoàn thành";
+
+            if (_mode == "training" && _hintOpen)
+            {
+                _lblHintText.Text = task.Hints is { Count: > 0 } ? "Gợi ý: " + string.Join(" · ", task.Hints) : "Câu này chưa có gợi ý.";
+                _hintPanel.Visible = true;
+            }
+            else
+            {
+                _hintPanel.Visible = false;
+            }
+
+            if (_lastResults.TryGetValue(key, out var lr))
+            {
+                var t = SubjectTheme.GetTokens(_appKind, _isDark);
+                _lblInlineFeedback.Text = lr.FullyCorrect ? $"✓ Đạt ({lr.Earned:0.##}/{lr.Max:0.##})" : $"✗ Chưa đạt ({lr.Earned:0.##}/{lr.Max:0.##})";
+                _lblInlineFeedback.ForeColor = lr.FullyCorrect ? t.StatusOk : t.StatusErr;
+            }
+            else _lblInlineFeedback.Text = "";
+        }
+
+        _btnPrev.Enabled = _activeTab > 0;
+        _btnNext.Enabled = _activeTab < proj.Tasks.Count;
+    }
+
+    private void MoveTask(int delta)
+    {
+        if (_exam == null) return;
+        int maxTab = _exam.Projects[_projIdx].Tasks.Count;
+        _activeTab = Math.Clamp(_activeTab + delta, 0, maxTab);
+        _hintOpen = false;
+        BuildTabs();
+        RefreshContent();
+    }
+
+    private void ToggleFlag()
+    {
+        if (_exam == null || _activeTab == 0) return;
+        var proj = _exam.Projects[_projIdx];
+        var key = $"{proj.Id}:{proj.Tasks[_activeTab - 1].Id}";
+        if (!_flaggedTasks.Add(key)) _flaggedTasks.Remove(key);
+        BuildTabs();
+        RefreshContent();
+    }
+
+    private void ToggleDone()
+    {
+        if (_exam == null || _activeTab == 0) return;
+        var proj = _exam.Projects[_projIdx];
+        var key = $"{proj.Id}:{proj.Tasks[_activeTab - 1].Id}";
+        if (!_doneTasks.Add(key)) _doneTasks.Remove(key);
+        BuildTabs();
+        RefreshContent();
+    }
+
+    private void ShowSolutionDialog()
+    {
+        if (_exam == null || _activeTab == 0) return;
+        var task = _exam.Projects[_projIdx].Tasks[_activeTab - 1];
+        MessageBox.Show(this, string.IsNullOrWhiteSpace(task.Solution) ? "Chưa có hướng dẫn chi tiết." : task.Solution, "Cách làm (Training Mode)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void OpenProjectInOffice(int index, bool resetStarter)
+    {
+        if (_exam == null || index < 0 || index >= _exam.Projects.Count) return;
+        var proj = _exam.Projects[index];
+        var ext = _appKind == "word" ? ".docx" : _appKind == "powerpoint" ? ".pptx" : ".xlsx";
+        var dest = Path.Combine(_workRoot, $"{proj.Id}{ext}");
+        if (resetStarter || !File.Exists(dest))
+        {
+            if (proj.Workbook != null && _appKind == "excel") WorkbookBuilder.Build(proj.Workbook, dest, proj.Files);
+            else if (!string.IsNullOrWhiteSpace(proj.Template)) File.Copy(Path.Combine(_examBaseDir, proj.Template), dest, true);
+        }
+        _projectWorkFiles[proj.Id] = dest;
+        try
+        {
+            if (OfficeComHost.IsOfficeInstalled(_appKind))
+            {
+                // If AppBar wasn't registered (e.g. SetWindowPos fallback), explicitly size Office above the bar!
+                Size? effectiveViewport = _simViewport ?? (!_appBar.IsRegistered ? Screen.FromControl(this).WorkingArea.Size : null);
+                _office.OpenDocumentBottomDocked(_appKind, dest, effectiveViewport, Height);
+            }
+        }
+        catch { }
+    }
+
+    private void ResetCurrentProject()
+    {
+        if (_exam == null) return;
+        if (MessageBox.Show(this, "Khôi phục file của project hiện tại về trạng thái ban đầu?", "Làm lại project", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        OpenProjectInOffice(_projIdx, resetStarter: true);
+    }
+
+    private void SubmitProject()
+    {
+        if (_exam == null) return;
+        var proj = _exam.Projects[_projIdx];
+        int done = proj.Tasks.Count(t => _doneTasks.Contains($"{proj.Id}:{t.Id}"));
+        int flagged = proj.Tasks.Count(t => _flaggedTasks.Contains($"{proj.Id}:{t.Id}"));
+        string msg = $"Dự án {_projIdx + 1}/{_exam.Projects.Count}: Đã đánh dấu hoàn thành {done}/{proj.Tasks.Count}, đánh dấu xem lại {flagged}.\n\nXác nhận nộp project này?";
+        if (MessageBox.Show(this, msg, "Nộp project", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+        if (_projIdx + 1 < _exam.Projects.Count)
+        {
+            _projIdx++;
+            _activeTab = 1;
+            _hintOpen = false;
+            BuildTabs();
+            OpenProjectInOffice(_projIdx, resetStarter: true);
+            RefreshContent();
+        }
+        else
+        {
+            MessageBox.Show(this, "Bạn đã hoàn thành project cuối cùng!", "Kết thúc bài thi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    private void GradeCurrentTask()
+    {
+        if (_exam == null || _activeTab == 0) return;
+        var proj = _exam.Projects[_projIdx];
+        var task = proj.Tasks[_activeTab - 1];
+        try
+        {
+            var snap = Path.Combine(_workRoot, $"snap_{proj.Id}_{DateTime.UtcNow.Ticks}{Path.GetExtension(_projectWorkFiles[proj.Id])}");
+            if (_office.IsOpen) _office.SaveSnapshot(snap);
+            else File.Copy(_projectWorkFiles[proj.Id], snap, true);
+            var res = Grader.GradeTaskAuto(_appKind, snap, task);
+            _lastResults[$"{proj.Id}:{task.Id}"] = res;
+            if (res.FullyCorrect) _doneTasks.Add($"{proj.Id}:{task.Id}");
+            try { File.Delete(snap); } catch { }
+            BuildTabs();
+            RefreshContent();
+        }
+        catch (Exception ex)
+        {
+            _lblInlineFeedback.Text = "Lỗi chấm: " + ex.Message;
+        }
+    }
+
+    private void OnClockTick()
+    {
+        _elapsedSec++;
+        if (_mode == "testing")
+        {
+            if (_remainingSec > 0) _remainingSec--;
+            _lblClock.Text = $"{_remainingSec / 60:00}:{_remainingSec % 60:00}";
+        }
+        else
+        {
+            _lblClock.Text = $"{_elapsedSec / 60:00}:{_elapsedSec % 60:00}";
+        }
+    }
+}

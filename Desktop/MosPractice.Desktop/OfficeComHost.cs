@@ -41,27 +41,41 @@ public sealed class OfficeComHost : IDisposable
         var type = Type.GetTypeFromProgID(progId)
             ?? throw new InvalidOperationException($"Không tìm thấy {progId} trên máy tính này. Vui lòng cài đặt Microsoft Office.");
 
-        _app = Activator.CreateInstance(type)
-            ?? throw new InvalidOperationException($"Không thể khởi chạy {progId}.");
+        try
+        {
+            _app = Activator.CreateInstance(type)
+                ?? throw new InvalidOperationException($"Không thể khởi chạy {progId}.");
 
-        try { _app.Visible = true; } catch { }
+            try { _app.Visible = true; } catch { }
 
-        if (_appKind == "excel")
-        {
-            try { _app.DisplayAlerts = false; } catch { }
-            _doc = _app.Workbooks.Open(_currentPath);
-            TryPositionOfficeWindow(sidePaneWidthPx);
+            if (_appKind == "excel")
+            {
+                try { _app.DisplayAlerts = false; } catch { }
+                _doc = _app.Workbooks.Open(_currentPath);
+                TryPositionOfficeWindow(sidePaneWidthPx);
+            }
+            else if (_appKind == "word")
+            {
+                _doc = _app.Documents.Open(_currentPath);
+                TryPositionOfficeWindow(sidePaneWidthPx);
+            }
+            else if (_appKind == "powerpoint")
+            {
+                // msoTrue = -1
+                _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
+                TryPositionOfficeWindow(sidePaneWidthPx);
+            }
         }
-        else if (_appKind == "word")
+        catch (COMException)
         {
-            _doc = _app.Documents.Open(_currentPath);
-            TryPositionOfficeWindow(sidePaneWidthPx);
-        }
-        else if (_appKind == "powerpoint")
-        {
-            // msoTrue = -1
-            _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
-            TryPositionOfficeWindow(sidePaneWidthPx);
+            // Graceful fallback: open the file directly with the OS-registered Office app
+            CloseDocument();
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = _currentPath,
+                UseShellExecute = true
+            });
+            throw;
         }
     }
 
@@ -151,6 +165,75 @@ public sealed class OfficeComHost : IDisposable
             }
         }
         catch { /* non-fatal if Office refuses window resize */ }
+    }
+
+    public void OpenDocumentBottomDocked(string appKind, string filePath, Size? simViewport, int bottomBarHeightPx)
+    {
+        CloseDocument();
+        _appKind = appKind.ToLowerInvariant();
+        _currentPath = Path.GetFullPath(filePath);
+
+        var progId = ProgIdFor(_appKind);
+        var type = Type.GetTypeFromProgID(progId)
+            ?? throw new InvalidOperationException($"Không tìm thấy {progId} trên máy tính này.");
+
+        _app = Activator.CreateInstance(type)
+            ?? throw new InvalidOperationException($"Không thể khởi chạy {progId}.");
+
+        try { _app.Visible = true; } catch { }
+
+        if (_appKind == "excel")
+        {
+            try { _app.DisplayAlerts = false; } catch { }
+            _doc = _app.Workbooks.Open(_currentPath);
+        }
+        else if (_appKind == "word")
+        {
+            _doc = _app.Documents.Open(_currentPath);
+        }
+        else if (_appKind == "powerpoint")
+        {
+            _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
+        }
+
+        TryPositionOfficeAboveBottomBar(simViewport, bottomBarHeightPx);
+    }
+
+    private void TryPositionOfficeAboveBottomBar(Size? simViewport, int bottomBarHeightPx)
+    {
+        try
+        {
+            if (!simViewport.HasValue)
+            {
+                // When AppBar is registered (ABE_BOTTOM), maximizing Office automatically fills
+                // the remaining WorkingArea right above the bottom bar!
+                if (_appKind == "excel") _app!.WindowState = -4137; // xlMaximized
+                else if (_appKind == "word") _app!.WindowState = 1; // wdWindowStateMaximize
+                else if (_appKind == "powerpoint") _app!.WindowState = 3; // ppWindowMaximized
+                return;
+            }
+
+            // Simulated viewport (e.g. 1366x768) for Phase 2 spike verification
+            double ptScale = 72.0 / 96.0;
+            double widthPt = simViewport.Value.Width * ptScale;
+            double heightPt = Math.Max(360, simViewport.Value.Height - bottomBarHeightPx) * ptScale;
+            if (_appKind == "excel")
+            {
+                _app!.WindowState = -4143;
+                _app.Left = 0; _app.Top = 0; _app.Width = widthPt; _app.Height = heightPt;
+            }
+            else if (_appKind == "word")
+            {
+                _app!.WindowState = 0;
+                _app.Left = 0; _app.Top = 0; _app.Width = (int)widthPt; _app.Height = (int)heightPt;
+            }
+            else if (_appKind == "powerpoint")
+            {
+                _app!.WindowState = 1;
+                _app.Left = 0; _app.Top = 0; _app.Width = (float)widthPt; _app.Height = (float)heightPt;
+            }
+        }
+        catch { }
     }
 
     public void Dispose() => CloseDocument();

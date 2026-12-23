@@ -88,7 +88,7 @@ public sealed class ExamRunnerForm : Form
         };
 
         if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
-            LoadExam(initialExamPath);
+            Shown += (_, _) => BeginInvoke(() => LoadExam(initialExamPath));
     }
 
     private void DockRight()
