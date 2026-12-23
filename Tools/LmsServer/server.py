@@ -5,6 +5,7 @@ Chạy:
 Giữ nguyên toàn bộ hợp đồng HTTP cũ với add-in (/api/assignments, /api/submissions, /api/leaderboard, /api/publickey, /api/admin/assignments...)
 và mở rộng thêm LMS v2 (/api/lms/*) + Live Game (/api/live/*, /ws/live/*) theo feature flags.
 """
+import asyncio
 import csv
 import io
 import json
@@ -12,7 +13,11 @@ import logging
 import os
 import re
 import shlex
+import threading
+import time
+import uuid
 import zipfile
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -83,6 +88,45 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=512)
 
+# Lightweight bounded per-IP rate limiter & structured request observability (Render Free safe)
+_RATE_LIMIT_PER_MIN = max(30, int(os.environ.get("RATE_LIMIT_PER_MIN", "240")))
+_SLOW_REQ_MS = max(100.0, float(os.environ.get("SLOW_REQUEST_MS", "500")))
+_rate_buckets: dict[str, deque[float]] = {}
+_rate_lock = threading.Lock()
+_perf_log = logging.getLogger("mospractice.perf")
+
+
+@app.middleware("http")
+async def _observability_and_rate_limit(request: Request, call_next):
+    path = request.url.path
+    req_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+    if path not in ("/healthz", "/readyz") and request.method != "OPTIONS":
+        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")).split(",")[0].strip()
+        now = time.monotonic()
+        with _rate_lock:
+            if len(_rate_buckets) > 2000:
+                _rate_buckets.clear()
+            dq = _rate_buckets.setdefault(ip, deque())
+            cutoff = now - 60.0
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= _RATE_LIMIT_PER_MIN:
+                return JSONResponse(
+                    {"detail": "Bạn thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại."},
+                    status_code=429,
+                    headers={"Retry-After": "10", "X-Request-ID": req_id},
+                )
+            dq.append(now)
+
+    t0 = time.perf_counter()
+    response = await call_next(request)
+    dur_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    response.headers["X-Request-ID"] = req_id
+    response.headers["X-Response-Time-Ms"] = str(dur_ms)
+    if dur_ms >= _SLOW_REQ_MS:
+        _perf_log.warning("slow_request req_id=%s method=%s path=%s status=%d duration_ms=%.1f", req_id, request.method, path, response.status_code, dur_ms)
+    return response
+
 
 @app.exception_handler(Exception)
 async def _unhandled_error(request: Request, exc: Exception):
@@ -136,6 +180,15 @@ app.include_router(teacher_analytics_routes.router)
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "serverNow": datetime.now(timezone.utc).isoformat()}
+
+
+@app.get("/readyz")
+def readyz():
+    try:
+        _v2_db.fetchone("SELECT 1 AS ok")
+        return {"ok": True, "db": _v2_db.backend}
+    except Exception:
+        return JSONResponse({"ok": False, "detail": "Database temporarily unavailable"}, status_code=503)
 
 
 def need_admin(authorization):
@@ -212,22 +265,48 @@ def _student_class_ids(student_id: str) -> set[str]:
 
 @app.get("/api/assignments")
 def list_assignments(studentId: str = "", code: str = "", authorization: str = Header(None)):
-    """Danh sách bài được giao. `code` (mã lớp) chỉ còn để tương thích bản add-in cũ, không còn dùng.
-    Bài gán cho một lớp chỉ hiện với học viên có tên trong lớp đó; bài không gán lớp thì ai cũng thấy."""
+    """Danh sách bài được giao (batched 2 queries — không còn N+1 query)."""
     need_student(authorization)
     my_classes = _student_class_ids(studentId)
-    staff = _is_staff(authorization)          # giáo viên/admin cần thấy mọi bài để gán lớp
+    staff = _is_staff(authorization)
+
+    rows = _v2_db.fetchall(
+        """SELECT a.id, a.title, a.description, a.due_at, a.version, a.signed, a.max_attempts,
+                  c.class_id, c.scoring_policy, c.exam_mode, c.duration_minutes
+           FROM assignments a
+           LEFT JOIN assignment_configs c ON c.assignment_id = a.id
+           ORDER BY a.created DESC"""
+    )
+    sub_map: dict[str, dict] = {}
+    if studentId:
+        for s in _v2_db.fetchall(
+            "SELECT assignment_id, COUNT(*) AS n, MAX(score) AS best FROM submissions WHERE student_id = ? GROUP BY assignment_id",
+            (studentId,),
+        ):
+            sub_map[str(s["assignment_id"])] = s
+
     out = []
-    for a in db.execute("select * from assignments order by created desc"):
-        cfg = _v2_db.fetchone("SELECT * FROM assignment_configs WHERE assignment_id = ?", (a["id"],))
-        class_id = (cfg["class_id"] if cfg else "") or ""
+    for a in rows:
+        class_id = a.get("class_id") or ""
         if class_id and class_id not in my_classes and not staff:
             continue
-        mine = db.execute("select count(*) n, max(score) best from submissions where assignment_id=? and student_id=?", (a["id"], studentId)).fetchone() if studentId else None
-        out.append({"id": a["id"], "title": a["title"], "description": a["description"], "dueAt": a["due_at"], "version": a["version"], "signed": bool(a["signed"]), "maxAttempts": a["max_attempts"],
-                    "packageUrl": f"/api/assignments/{a['id']}/package", "myAttempts": mine["n"] if mine else 0, "myBestScore": mine["best"] if mine else None,
-                    "classId": class_id, "scoringPolicy": cfg["scoring_policy"] if cfg else "highest",
-                    "examMode": cfg["exam_mode"] if cfg else "assignment", "durationMinutes": cfg["duration_minutes"] if cfg else 30})
+        mine = sub_map.get(str(a["id"]))
+        out.append({
+            "id": a["id"],
+            "title": a["title"],
+            "description": a["description"],
+            "dueAt": a["due_at"],
+            "version": a["version"],
+            "signed": bool(a["signed"]),
+            "maxAttempts": a["max_attempts"],
+            "packageUrl": f"/api/assignments/{a['id']}/package",
+            "myAttempts": int(mine["n"]) if mine else 0,
+            "myBestScore": mine["best"] if mine else None,
+            "classId": class_id,
+            "scoringPolicy": a.get("scoring_policy") or "highest",
+            "examMode": a.get("exam_mode") or "assignment",
+            "durationMinutes": a.get("duration_minutes") or 30,
+        })
     return out
 
 
@@ -251,11 +330,31 @@ def publickey():
     return PlainTextResponse(p.read_text())
 
 
+MAX_PACKAGE_BYTES = 50 * 1024 * 1024
+MAX_SUBMISSION_BYTES = 25 * 1024 * 1024
+_inflight_submits: set[str] = set()
+_inflight_submits_lock = threading.Lock()
+
+
+async def _read_upload_limited(upload: UploadFile, max_bytes: int) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(256 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(413, f"Tệp tải lên vượt quá giới hạn {max_bytes // (1024 * 1024)} MB.")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 @app.post("/api/admin/assignments")
 async def create_assignment(id: str = Form(...), title: str = Form(...), description: str = Form(""), dueAt: str = Form(""), maxAttempts: int = Form(0), version: int = Form(1),
                             file: UploadFile = File(...), authorization: str = Header(None)):
     need_admin(authorization)
-    raw = await file.read()
+    raw = await _read_upload_limited(file, MAX_PACKAGE_BYTES)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         man = json.loads(z.read("manifest.json"))
         for n in z.namelist():                               # đưa đề + file mẫu ra thư mục đề dùng để chấm lại
@@ -276,26 +375,36 @@ async def create_assignment(id: str = Form(...), title: str = Form(...), descrip
 async def submit(assignmentId: str = Form(...), studentId: str = Form(...), studentName: str = Form(""), className: str = Form(""), score: int = Form(0),
                  file: UploadFile = File(...), authorization: str = Header(None)):
     need_student(authorization)
-    a = db.execute("select * from assignments where id=?", (assignmentId,)).fetchone()
-    if not a:
-        raise HTTPException(404, "Không có bài này")
-    if a["due_at"] and datetime.fromisoformat(a["due_at"].replace("Z", "")) < datetime.utcnow():
-        raise HTTPException(403, "Đã quá hạn nộp")
-    count_row = db.execute("select count(*) AS n from submissions where assignment_id=? and student_id=?", (assignmentId, studentId)).fetchone()
-    n = count_row["n"]
-    if a["max_attempts"] and n >= a["max_attempts"]:
-        raise HTTPException(403, f"Đã nộp đủ {a['max_attempts']} lần")
-    ensure_exam_cache({"id": a["id"], "exam_id": a["exam_id"]})
-    d = DATA / "submissions" / assignmentId / studentId
-    d.mkdir(parents=True, exist_ok=True)
-    path = d / f"{n + 1}.zip"
-    path.write_bytes(await file.read())
-    graded, note = regrade(path)
-    final = graded if graded is not None else score
-    db.execute("insert into submissions(assignment_id,student_id,student_name,class_name,claimed,score,verified,attempt,file,created,note) values(?,?,?,?,?,?,?,?,?,?,?)",
-               (assignmentId, studentId, studentName, className, score, final, 1 if graded is not None else 0, n + 1, str(path), datetime.utcnow().isoformat(), note))
-    db.commit()
-    return {"ok": True, "score": final, "attempt": n + 1, "message": ("Đã chấm lại trên server" if graded is not None else "Đã nhận bài (chưa chấm lại)") + (f". {note}" if note else "")}
+    sub_key = f"{assignmentId}|{studentId.strip().lower()}"
+    with _inflight_submits_lock:
+        if sub_key in _inflight_submits:
+            raise HTTPException(409, "Bài nộp của bạn đang được xử lý, vui lòng không bấm nộp hai lần.")
+        _inflight_submits.add(sub_key)
+    try:
+        a = db.execute("select * from assignments where id=?", (assignmentId,)).fetchone()
+        if not a:
+            raise HTTPException(404, "Không có bài này")
+        if a["due_at"] and datetime.fromisoformat(a["due_at"].replace("Z", "")) < datetime.utcnow():
+            raise HTTPException(403, "Đã quá hạn nộp")
+        count_row = db.execute("select count(*) AS n from submissions where assignment_id=? and student_id=?", (assignmentId, studentId)).fetchone()
+        n = count_row["n"]
+        if a["max_attempts"] and n >= a["max_attempts"]:
+            raise HTTPException(403, f"Đã nộp đủ {a['max_attempts']} lần")
+        raw = await _read_upload_limited(file, MAX_SUBMISSION_BYTES)
+        await asyncio.to_thread(ensure_exam_cache, {"id": a["id"], "exam_id": a["exam_id"]})
+        d = DATA / "submissions" / assignmentId / studentId
+        d.mkdir(parents=True, exist_ok=True)
+        path = d / f"{n + 1}.zip"
+        path.write_bytes(raw)
+        graded, note = await asyncio.to_thread(regrade, path)
+        final = graded if graded is not None else score
+        db.execute("insert into submissions(assignment_id,student_id,student_name,class_name,claimed,score,verified,attempt,file,created,note) values(?,?,?,?,?,?,?,?,?,?,?)",
+                   (assignmentId, studentId, studentName, className, score, final, 1 if graded is not None else 0, n + 1, str(path), datetime.utcnow().isoformat(), note))
+        db.commit()
+        return {"ok": True, "score": final, "attempt": n + 1, "message": ("Đã chấm lại trên server" if graded is not None else "Đã nhận bài (chưa chấm lại)") + (f". {note}" if note else "")}
+    finally:
+        with _inflight_submits_lock:
+            _inflight_submits.discard(sub_key)
 
 
 def rows_for(aid):

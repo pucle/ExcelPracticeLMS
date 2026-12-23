@@ -128,18 +128,21 @@ def _recompute_class_objective_stats(db: DbConn, class_id: str, app: str, object
 def _recompute_exam_stats(db: DbConn, exam_id: str, app: str) -> None:
     if not exam_id:
         return
-    rows = db.fetchall(
-        """SELECT score_1000, passed, elapsed_seconds
+    agg = db.fetchone(
+        """SELECT COUNT(*) AS n,
+                  COALESCE(SUM(CASE WHEN passed = 1 THEN 1 ELSE 0 END), 0) AS pass_count,
+                  COALESCE(AVG(score_1000), 0) AS avg_score,
+                  COALESCE(AVG(elapsed_seconds), 0) AS avg_sec
            FROM attempts
            WHERE exam_id = ? AND status = 'submitted'""",
         (exam_id,),
     )
-    if not rows:
+    if not agg or int(agg.get("n") or 0) == 0:
         return
-    n = len(rows)
-    pass_count = sum(1 for r in rows if int(r["passed"] or 0) == 1)
-    avg_score = round(sum(float(r["score_1000"] or 0) for r in rows) / n, 2)
-    avg_sec = round(sum(float(r["elapsed_seconds"] or 0) for r in rows) / n, 2)
+    n = int(agg["n"])
+    pass_count = int(agg["pass_count"])
+    avg_score = round(float(agg["avg_score"] or 0), 2)
+    avg_sec = round(float(agg["avg_sec"] or 0), 2)
     now = _now_iso()
     existing = db.fetchone("SELECT exam_id FROM exam_stats WHERE exam_id = ?", (exam_id,))
     if existing:

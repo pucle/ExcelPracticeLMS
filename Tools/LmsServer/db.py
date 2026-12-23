@@ -196,14 +196,21 @@ def create_connection(data_dir: Path | None = None, database_url: str | None = N
                 from psycopg_pool import ConnectionPool
 
                 min_sz = max(1, int(os.environ.get("DB_POOL_MIN", "1")))
-                max_sz = max(min_sz, int(os.environ.get("DB_POOL_MAX", "10")))
+                max_sz = max(min_sz, int(os.environ.get("DB_POOL_MAX", "5")))
+                stmt_timeout_ms = max(2000, int(os.environ.get("DB_STATEMENT_TIMEOUT_MS", "15000")))
                 pool = ConnectionPool(
                     conninfo=url,
                     min_size=min_sz,
                     max_size=max_sz,
-                    max_idle=240,
-                    timeout=25,
-                    kwargs={"row_factory": dict_row, "prepare_threshold": None},
+                    max_idle=180,
+                    max_lifetime=1800,
+                    timeout=15,
+                    kwargs={
+                        "row_factory": dict_row,
+                        "prepare_threshold": None,
+                        "connect_timeout": 10,
+                        "options": f"-c statement_timeout={stmt_timeout_ms}",
+                    },
                 )
                 return DbConn("postgres", pool=pool)
             except ImportError:

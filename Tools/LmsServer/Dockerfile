@@ -18,8 +18,13 @@ COPY Tools/LmsServer/ /app/
 ENV PATH="/opt/venv/bin:$PATH" \
     MOSPRACTICE_CLI="dotnet /app/cli/mospractice-cli.dll" \
     EXPRACTICE_CLI="dotnet /app/cli/mospractice-cli.dll" \
+    DOTNET_GCHeapHardLimit="0x8000000" \
+    DOTNET_EnableDiagnostics="0" \
+    GRADER_MAX_CONCURRENCY="2" \
+    DB_POOL_MIN="1" \
+    DB_POOL_MAX="5" \
     LMS_DATA="/app/data" \
     PYTHONUNBUFFERED=1
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency 64 --timeout-keep-alive 30 --backlog 128"]
