@@ -25,6 +25,10 @@ const PATHS: Record<string, React.ReactNode> = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   alert: <><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v5M12 18v.5" /></>,
   grid: <><rect x="3" y="3" width="18" height="18" rx="1.5" /><path d="M3 9h18M3 15h18M9 3v18M15 3v18" /></>,
+  pin: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 10h2M11 10h2M15 10h2M7 14h2M11 14h2M15 14h2" /></>,
+  trophy: <><path d="M6 4h12v4a6 6 0 01-12 0V4z" /><path d="M6 6H3v2a3 3 0 003 3M18 6h3v2a3 3 0 01-3 3M12 14v5M8 21h8" /></>,
+  pen: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" /></>,
+  book: <><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21V5.5z" /><path d="M4 18.5A2.5 2.5 0 016.5 16H20" /></>,
   eye: <><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="2.8" /></>,
   eyeoff: <><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.3 7.6A16 16 0 002 12s3.6 6 10 6c1.5 0 2.8-.3 4-.8" /></>,
 };

@@ -313,14 +313,23 @@ export default function App() {
   const isArena = tab === 'live-play' || tab === 'design';
   const isPane360 = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('pane') === '360';
 
-  const mainNav: { id: Tab; label: string; show: boolean }[] = [
-    { id: 'home', label: 'Trang chủ', show: isStaff },
-    { id: 'classes', label: 'Lớp học', show: isStaff },
-    { id: 'questions', label: 'Câu hỏi', show: isStaff },
-    { id: 'exams', label: 'Bộ đề', show: isStaff },
-    { id: 'reports', label: 'Báo cáo', show: isStaff },
-    { id: 'student', label: 'Bài của tôi', show: user?.role === 'student' },
-    { id: 'self-study', label: 'Tự ra đề', show: Boolean(user) },
+  const mainNav: { id: Tab; label: string; title: string; icon: string; group: string; show: boolean }[] = [
+    // Học & Quản lý
+    { id: 'home', label: 'Trang chủ', title: 'Trang chủ tổng quan', icon: 'home', group: 'Quản lý', show: isStaff },
+    { id: 'student', label: 'Trang chủ', title: 'Bài của tôi, Study Guide & Tiến độ', icon: 'home', group: 'Học tập', show: user?.role === 'student' },
+    { id: 'self-study', label: 'Luyện tập', title: 'Tự ra đề & Luyện tập', icon: 'book', group: 'Học tập', show: user?.role === 'student' },
+    { id: 'classes', label: 'Lớp học', title: 'Quản lý lớp học & bài giao', icon: 'users', group: 'Quản lý', show: isStaff },
+    // Soạn đề & Ngân hàng
+    { id: 'authoring', label: 'Soạn đề', title: 'Authoring Studio (Soạn đề 3 môn)', icon: 'pen', group: 'Soạn đề', show: isStaff },
+    { id: 'exams', label: 'Bộ đề', title: 'Ngân hàng bộ đề', icon: 'sets', group: 'Soạn đề', show: isStaff },
+    { id: 'questions', label: 'Câu hỏi', title: 'Ngân hàng câu hỏi', icon: 'bank', group: 'Soạn đề', show: isStaff },
+    { id: 'reports', label: 'Báo cáo', title: 'Phân tích MOS & Báo cáo lớp', icon: 'chart', group: 'Báo cáo', show: isStaff },
+    // Thi đấu & Cộng đồng (promoted from secondary dropdown -> Main Menu!)
+    { id: 'live-play', label: 'Nhập PIN', title: 'Nhập mã PIN thi đấu', icon: 'pin', group: 'Thi đấu', show: true },
+    { id: 'community', label: 'Cộng đồng', title: 'Cộng đồng & Bảng xếp hạng', icon: 'trophy', group: 'Cộng đồng', show: true },
+    // Công cụ & Hồ sơ (promoted from secondary dropdown -> Main Menu!)
+    { id: 'addin', label: 'Tải add-in', title: 'Tải add-in cho Excel, Word, PowerPoint', icon: 'download', group: 'Công cụ', show: true },
+    { id: 'profile', label: 'Hồ sơ', title: 'Hồ sơ cá nhân', icon: 'user', group: 'Tài khoản', show: Boolean(user) },
   ];
   const visibleNav = mainNav.filter((i) => i.show);
 
@@ -369,8 +378,15 @@ export default function App() {
 
             <nav className="appnav" aria-label="Điều hướng chính">
               {visibleNav.map((i) => (
-                <button key={i.id} className={tab === i.id ? 'active' : ''} aria-current={tab === i.id ? 'page' : undefined} onClick={() => go(i.id)}>
-                  {i.label}
+                <button
+                  key={i.id}
+                  className={tab === i.id ? 'active' : ''}
+                  aria-current={tab === i.id ? 'page' : undefined}
+                  title={i.title}
+                  onClick={() => go(i.id)}
+                >
+                  <Icon name={i.icon} size={15} />
+                  <span>{i.label}</span>
                 </button>
               ))}
             </nav>
@@ -380,7 +396,6 @@ export default function App() {
                 <>
                   <span className="status-mini hide-md" title={statusText} aria-label={statusText}>
                     <span className={`status-dot ${serverUp === true ? 'ok' : serverUp === false ? 'bad' : 'warn'}`} />
-                    <span>{serverUp === true ? (lang === 'vi' ? 'Sẵn sàng' : 'Online') : serverUp === false ? (lang === 'vi' ? 'Ngoại tuyến' : 'Offline') : (lang === 'vi' ? 'Đang kết nối' : 'Connecting')}</span>
                   </span>
                   <button
                     type="button"
@@ -394,26 +409,15 @@ export default function App() {
                   <button
                     type="button"
                     className="header-icon-btn hide-md"
-                    style={{ width: 'auto', padding: '0 9px', fontSize: '0.78rem', fontWeight: 700 }}
+                    style={{ width: 'auto', padding: '0 8px', fontSize: '0.76rem', fontWeight: 700 }}
                     onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
                     aria-label={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
                   >
                     {lang === 'vi' ? 'VI' : 'EN'}
                   </button>
-                  <button className={`btn ghost sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
-                    <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
-                  </button>
-                  <button className={`btn ghost sm hide-md ${tab === 'addin' ? 'is-on' : ''}`} onClick={() => go('addin')}>
-                    <Icon name="download" size={15} /> <span>{lang === 'vi' ? 'Tải add-in' : 'Add-in'}</span>
-                  </button>
                 </>
               )}
 
-              {user && !isStaff && (
-                <button className={`btn sm hide-md ${tab === 'live-play' ? 'is-on' : ''}`} onClick={() => go('live-play')}>
-                  <Icon name="grid" size={15} /> <span>{lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}</span>
-                </button>
-              )}
               {isStaff && (
                 <button className={`btn live sm hide-md ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
                   <Icon name="bolt" size={15} /> <span>{lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}</span>
@@ -445,22 +449,6 @@ export default function App() {
                           <small>{ROLE_LABEL[user.role]} · {serverUp === true ? 'Trực tuyến' : serverUp === false ? 'Ngoại tuyến' : 'Đang kết nối'}</small>
                         </div>
                       </div>
-                      <button role="menuitem" className="menu-item" onClick={() => go('live-play')}>
-                        <Icon name="grid" /> Nhập mã PIN thi đấu
-                      </button>
-                      <button role="menuitem" className="menu-item" onClick={() => go('community')}>
-                        <Icon name="grid" /> Cộng đồng & Bảng xếp hạng
-                      </button>
-                      <button role="menuitem" className="menu-item" onClick={() => go('authoring')}>
-                        <Icon name="grid" /> Authoring Studio (Soạn đề)
-                      </button>
-                      <button role="menuitem" className="menu-item" onClick={() => go('profile')}>
-                        <Icon name="user" /> Hồ sơ cá nhân
-                      </button>
-                      <button role="menuitem" className="menu-item" onClick={() => go('addin')}>
-                        <Icon name="download" /> Tải add-in Excel
-                      </button>
-                      <div className="menu-sep" />
                       <div className="menu-row">
                         <span>Giao diện</span>
                         <div className="seg">
@@ -519,22 +507,12 @@ export default function App() {
           </div>
           {mobileOpen && (
             <div className="mobile-drawer" role="region" aria-label="Menu di động">
-              {visibleNav.length > 0 && (
-                <div className="mobile-drawer-row">
-                  {visibleNav.map((i) => (
-                    <button key={i.id} className={`btn sm ${tab === i.id ? '' : 'ghost'}`} onClick={() => go(i.id)}>
-                      {i.label}
-                    </button>
-                  ))}
-                </div>
-              )}
               <div className="mobile-drawer-row">
-                <button className="btn ghost sm" onClick={() => go('live-play')}>
-                  <Icon name="grid" size={14} /> {lang === 'vi' ? 'Nhập PIN' : 'Join PIN'}
-                </button>
-                <button className="btn ghost sm" onClick={() => go('addin')}>
-                  <Icon name="download" size={14} /> {lang === 'vi' ? 'Tải add-in' : 'Add-in'}
-                </button>
+                {visibleNav.map((i) => (
+                  <button key={i.id} className={`btn sm ${tab === i.id ? '' : 'ghost'}`} onClick={() => go(i.id)}>
+                    <Icon name={i.icon} size={14} /> {i.label}
+                  </button>
+                ))}
                 {isStaff && (
                   <button className="btn live sm" onClick={() => go('live-host')}>
                     <Icon name="bolt" size={14} /> {lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}
@@ -691,7 +669,7 @@ export default function App() {
 
         {!isArena && tab !== 'landing' && (
           <footer className="appfoot">
-            <span>MosPractice · <button className="link" onClick={() => go('addin')}>Tải add-in Excel</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
+            <span>MosPractice · <button className="link" onClick={() => go('addin')}>Tải add-in</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
           </footer>
         )}

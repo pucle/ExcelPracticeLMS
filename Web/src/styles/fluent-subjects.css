@@ -130,18 +130,31 @@
   box-shadow: var(--shadow-2);
 }
 .lms-app .appbar-inner {
-  max-width: 1380px;
-  gap: 12px;
-  padding: 0 20px;
+  max-width: 1440px;
+  gap: 10px;
+  padding: 0 16px;
 }
 .lms-app .appnav {
-  gap: 4px;
-  overflow-x: visible;
-  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+.lms-app .appnav::-webkit-scrollbar {
+  display: none;
 }
 .lms-app .appnav button {
-  padding: 7px 11px;
-  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 6px 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
   white-space: nowrap;
   border-radius: 8px;
 }
