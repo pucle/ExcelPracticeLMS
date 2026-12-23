@@ -1,8 +1,8 @@
-# ExcelPractice - luyện thi Excel kiểu GMetrix, chạy ngay trong Excel
+# MosPractice — Nền tảng luyện thi MOS 3 môn (Excel MO-210, Word MO-110, PowerPoint MO-310)
 
-Add-in cho **Excel 365 (Windows)** giúp luyện thi MOS Excel (MO-210 Associate, MO-211 Expert): đề hiện ở khung ngang dưới cùng cửa sổ Excel,
-bạn làm bài **trực tiếp trong Excel**, bấm chấm điểm và nhận điểm trên thang 1000 như GMetrix. Có chế độ Practice và Test, công cụ tạo đề
-và hơn 20 loại phép chấm bao phủ hầu hết dạng bài của MOS Excel 365.
+> **Miễn trừ thương hiệu (Trademark Disclaimer):** MosPractice là nền tảng giáo dục độc lập, **không liên kết, không được tài trợ hay chứng nhận bởi Microsoft Corporation hoặc GMetrix**. Microsoft, Microsoft 365, Office, Excel, Word, PowerPoint và MOS là nhãn hiệu đã đăng ký của các chủ sở hữu tương ứng.
+
+Nền tảng hỗ trợ luyện thi thực hành trực tiếp trên **Excel, Word và PowerPoint**, chấm điểm OOXML tự động trên thang 1000, có hai chế độ Training và Testing (50 phút), công cụ soạn đề (Authoring Studio) và đấu trường MOS Practice Live.
 
 > **Mới (GĐ1 → GĐ6):** Dự án đã được mở rộng thành hệ thống **Web LMS + Thi đấu Realtime kiểu Kahoot/Quizizz/Blooket** (6 chế độ chơi, 5 loại Quiz + Thực hành Excel chấm trên server bằng `excelpractice-cli`, Avatar mở khóa, âm thanh Web Audio, pháo giấy Top 3, huy hiệu, báo cáo giáo viên, Docker Render + Vercel).
 > - Xem tổng quan tính năng, lệnh chạy local & hướng dẫn sử dụng: **[Mục 9: Hệ thống Web LMS & Thi đấu Realtime (GĐ1 → GĐ6)](#9-hệ-thống-web-lms--thi-đấu-realtime-gđ1--gđ6)**

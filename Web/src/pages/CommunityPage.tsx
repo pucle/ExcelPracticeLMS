@@ -367,6 +367,8 @@ export function CommunityPage({ user, onAccountDeleted, onLogin }: Props) {
               <li><b>Dữ liệu lưu trữ:</b> MosPractice chỉ lưu thông tin tài khoản, kết quả luyện tập và thống kê mục tiêu MOS trên cơ sở dữ liệu Neon; file bài làm (`.xlsx`/`.docx`/`.pptx`) lưu riêng tư trên Backblaze B2 và truy cập qua liên kết tạm có thời hạn.</li>
               <li><b>Ai xem được dữ liệu của bạn:</b> Chỉ bạn xem được lịch sử cá nhân. Nếu bạn tham gia lớp học bằng mã lớp, giáo viên phụ trách lớp đó mới xem được điểm và tiến độ mục tiêu MOS của bạn.</li>
               <li><b>Quyền kiểm soát:</b> Bạn có thể bật chế độ ẩn danh trên bảng xếp hạng hoặc xóa vĩnh viễn toàn bộ tài khoản và dữ liệu bất cứ lúc nào.</li>
+              <li><b>Dữ liệu học sinh dưới 16 tuổi (cần duyệt pháp lý):</b> Học sinh dưới 16 tuổi cần có sự đồng ý của phụ huynh/người giám hộ hoặc đăng ký thông qua lớp học của nhà trường theo quy định bảo vệ dữ liệu cá nhân.</li>
+              <li><b>Miễn trừ thương hiệu:</b> MosPractice là nền tảng luyện thi độc lập, <b>không liên kết, không được tài trợ hay chứng nhận bởi Microsoft Corporation hoặc GMetrix</b>. Microsoft, Office, Excel, Word, PowerPoint và MOS là nhãn hiệu đã đăng ký của các chủ sở hữu tương ứng.</li>
             </ul>
           </div>
 

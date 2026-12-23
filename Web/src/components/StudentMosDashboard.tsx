@@ -362,7 +362,7 @@ export function StudentMosDashboard({ onOpenSelfStudy }: { onOpenSelfStudy: () =
                   <div className="mp-panel-head">
                     <div>
                       <h3>{dom.domainTitle}</h3>
-                      <p className="mp-panel-sub">{dom.objectives.length} mục tiêu chính thức Microsoft</p>
+                      <p className="mp-panel-sub">{dom.objectives.length} mục tiêu kỹ năng MOS</p>
                     </div>
                   </div>
                   <div style={{ display: 'grid', gap: 8 }}>

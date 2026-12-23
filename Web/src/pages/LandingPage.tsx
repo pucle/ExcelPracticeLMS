@@ -334,8 +334,8 @@ export function LandingPage({
   const heroSub =
     subject === 'neutral'
       ? (vi
-          ? 'Chấm điểm OOXML tức thì từng tiêu chí. Hai chế độ Training & Testing 50 phút chuẩn GMetrix, phân tích mục tiêu MOS, Study Guide cá nhân hóa và thi đấu MOS Practice Live.'
-          : 'Instant OOXML grading per check. GMetrix-grade Training & 50-min Testing modes, MOS Objectives Breakdown, personalized Study Guide, and MOS Practice Live.')
+          ? 'Chấm điểm OOXML tức thì từng tiêu chí. Hai chế độ Training & Testing 50 phút, phân tích mục tiêu MOS, Study Guide cá nhân hóa và thi đấu MOS Practice Live.'
+          : 'Instant OOXML grading per check. Training & 50-min Testing modes, MOS Objectives Breakdown, personalized Study Guide, and MOS Practice Live.')
       : (vi ? subMeta.descVi : subMeta.descEn);
 
   const subjectCards: {
@@ -510,7 +510,7 @@ export function LandingPage({
       <section className="mp-band alt" aria-labelledby="mp-modes-heading">
         <div className="mp-inner">
           <div className="mp-sec-head">
-            <h2 id="mp-modes-heading">{vi ? 'Hai chế độ luyện & thi chuẩn GMetrix' : 'Two GMetrix-grade modes: Training & Testing'}</h2>
+            <h2 id="mp-modes-heading">{vi ? 'Hai chế độ luyện & thi thực hành MOS' : 'Two modes: Training & Testing'}</h2>
             <p>{vi ? 'Mọi bộ đề trên MosPractice đều chạy được ở cả chế độ học có hướng dẫn lẫn thi thử áp lực thời gian thật.' : 'Every exam supports both guided learning and timed exam simulation.'}</p>
           </div>
           <div className="two-col">
@@ -555,8 +555,8 @@ export function LandingPage({
             </h2>
             <p className="muted" style={{ lineHeight: 1.65, margin: '0 0 16px' }}>
               {vi
-                ? 'Mỗi câu thực hành được gắn mã mục tiêu chính thức của Microsoft. Sau khi nộp bài, hệ thống tự tổng hợp mức nắm vững theo từng domain và gợi ý Study Guide đúng phần còn hổng.'
-                : 'Every task is tagged with official Microsoft skills measured codes. After submission, your dashboard highlights weak objectives (< 60%) and generates a targeted Study Guide.'}
+                ? 'Mỗi câu thực hành được gắn mã mục tiêu kỹ năng MOS (MO-210 / MO-110 / MO-310). Sau khi nộp bài, hệ thống tự tổng hợp mức nắm vững theo từng domain và gợi ý Study Guide đúng phần còn hổng.'
+                : 'Every task is tagged with MOS skill objective codes (MO-210 / MO-110 / MO-310). After submission, your dashboard highlights weak objectives (< 60%) and generates a targeted Study Guide.'}
             </p>
             <ul className="check-list">
               <li>{vi ? 'Phân tích tỷ lệ đạt/trượt theo từng mục tiêu (Objectives Breakdown).' : 'Pass/fail breakdown by official MOS objective.'}</li>
