@@ -165,8 +165,18 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
           <p className="muted" style={{ margin: 0 }}>
             Do Microsoft Excel for Mac không hỗ trợ add-in <code>.xll</code>/COM của Windows, MosPractice cung cấp bản <b>MosPractice Companion</b> chạy native (đóng gói sẵn toàn bộ runtime): tự mở file bài tập bằng <b>Excel / Word / PowerPoint for Mac</b>, tự động chấm điểm ngay mỗi khi bạn bấm <b>Cmd + S</b>.
           </p>
+          {manifest?.macArm64Url && (
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <a className="btn" href={manifest.macArm64Url} download="MosPractice-macOS-arm64.tar.gz">
+                <Icon name="download" size={16} /> Tải macOS Apple Silicon (M1–M4)
+              </a>
+              <a className="btn ghost" href={manifest.macX64Url} download="MosPractice-macOS-x64.tar.gz">
+                <Icon name="download" size={16} /> Tải macOS Intel (x64)
+              </a>
+            </div>
+          )}
           <ol className="dl-steps">
-            <li>Tải gói tương ứng từ mục Releases của trường/GitHub: <code>MosPractice-macOS-arm64.tar.gz</code> (chip Apple M1/M2/M3/M4) hoặc <code>MosPractice-macOS-x64.tar.gz</code> (chip Intel).</li>
+            <li>Chọn bản đúng chip Mac ở trên (<code>arm64</code> cho Apple M1/M2/M3/M4 hoặc <code>x64</code> cho máy Intel).</li>
             <li>Giải nén rồi bấm đúp <code>Install-Mac.command</code> (tự gỡ chặn Gatekeeper và tạo biểu tượng <b>MosPractice.command</b> trên Desktop).</li>
             <li>Chọn đề Excel / Word / PowerPoint, bấm <b>Mở trong Office</b>, làm bài rồi nhấn <b>Cmd + S</b> để xem điểm chấm tức thì.</li>
           </ol>
@@ -179,6 +189,13 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
           <p className="muted" style={{ margin: 0 }}>
             Bản <b>MosPractice Companion (linux-x64)</b> đóng gói thành 1 file nhị phân duy nhất, tích hợp với <b>LibreOffice Calc / Writer / Impress</b> (đọc/ghi chuẩn OOXML <code>.xlsx</code>, <code>.docx</code>, <code>.pptx</code>) và tự động chấm mỗi khi bạn nhấn <b>Ctrl + S</b>.
           </p>
+          {manifest?.linuxX64Url && (
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <a className="btn" href={manifest.linuxX64Url} download="MosPractice-Linux-x64.tar.gz">
+                <Icon name="download" size={16} /> Tải MosPractice Linux (x64)
+              </a>
+            </div>
+          )}
           <ol className="dl-steps">
             <li>Tải <code>MosPractice-Linux-x64.tar.gz</code> và giải nén.</li>
             <li>Chạy <code>./install-linux.sh</code> (cài vào <code>~/.local/bin/mospractice-runner</code> và tạo lối tắt menu ứng dụng, không cần <code>sudo</code>).</li>

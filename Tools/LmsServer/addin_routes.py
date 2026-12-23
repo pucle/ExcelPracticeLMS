@@ -295,6 +295,9 @@ async def addin_update_manifest(request: Request):
         f"https://github.com/{repo}/releases/download/{tag}/MosPractice-Setup.exe"
         if repo else f"{public_server_url(request)}/api/addin/download"
     )
+    mac_arm64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-macOS-arm64.tar.gz" if repo else ""
+    mac_x64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-macOS-x64.tar.gz" if repo else ""
+    linux_x64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-Linux-x64.tar.gz" if repo else ""
     return {
         "latestVersion": latest,
         "minSupportedVersion": "1.0.0",
@@ -308,6 +311,9 @@ async def addin_update_manifest(request: Request):
         ],
         "downloadUrl": f"{public_server_url(request)}/api/addin/download",
         "setupExeUrl": setup_url,
+        "macArm64Url": mac_arm64_url,
+        "macX64Url": mac_x64_url,
+        "linuxX64Url": linux_x64_url,
         "sha256": str(meta.get("sha256") or ""),
         "size": int(meta.get("size") or 0),
         "required": False,
