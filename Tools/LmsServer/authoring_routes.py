@@ -461,3 +461,167 @@ def get_exam_item_analysis(exam_id: str, user=Depends(_require_staff)):
             "flags": flags,
         })
     return {"exam_id": exam_id, "task_count": len(items), "items": items}
+
+
+# ---------------------------------------------------------------------------
+# 6. Phase 5: Subject Classification Inbox, Batch Confirmation & Subject Validator
+# ---------------------------------------------------------------------------
+_EXAM_CODE_BY_APP = {"excel": "MO-210", "word": "MO-110", "powerpoint": "MO-310", "unclassified": ""}
+
+
+def _suggest_subject(title: str, topic_tag: str = "", raw_blob: str = "") -> tuple[str, str]:
+    text = f"{title} {topic_tag} {raw_blob}".lower()
+    if any(k in text for k in ("mo-110", "mo110", "wordparagraph", "wordtable", "wordpage", "wordtoc", "track changes", "heading 1", "microsoft word", "docx")):
+        return "word", "Phát hiện từ khóa/check đặc trưng của Word (MO-110)"
+    if any(k in text for k in ("mo-310", "mo310", "pptslide", "ppttransition", "pptanimation", "slide master", "powerpoint", "pptx", "widescreen")):
+        return "powerpoint", "Phát hiện từ khóa/check đặc trưng của PowerPoint (MO-310)"
+    if any(k in text for k in ("mo-210", "mo210", "formulauses", "cellvalue", "vlookup", "xlookup", "sumif", "pivot", "excel", "xlsx", "worksheet")):
+        return "excel", "Phát hiện từ khóa/check đặc trưng của Excel (MO-210)"
+    return "unclassified", "Chưa đủ dấu hiệu rõ ràng — đưa vào hộp 'Chưa phân loại' để xác nhận"
+
+
+@router.get("/classification/map")
+def get_subject_classification_map(user=Depends(_require_author)):
+    db = _db()
+    rows = db.fetchall("SELECT entity_type, entity_id, app, exam_code, status FROM subject_classifications")
+    out: dict[str, dict[str, dict[str, str]]] = {"question": {}, "exam_set": {}, "authoring_exam": {}}
+    for r in rows:
+        et = r["entity_type"]
+        if et in out:
+            out[et][r["entity_id"]] = {
+                "app": r["app"],
+                "exam_code": r["exam_code"],
+                "status": r["status"],
+            }
+    return out
+
+
+@router.get("/classification/inbox")
+def get_classification_inbox(user=Depends(_require_author)):
+    db = _db()
+    existing = {
+        (r["entity_type"], r["entity_id"]): r
+        for r in db.fetchall("SELECT entity_type, entity_id, app, status FROM subject_classifications")
+    }
+    inbox: list[dict[str, Any]] = []
+
+    for q in db.fetchall("SELECT id, title, topic_tag, q_type, payload_json FROM questions ORDER BY created_at DESC LIMIT 300"):
+        rec = existing.get(("question", q["id"]))
+        cur_app = rec["app"] if rec else "excel"
+        cur_status = rec["status"] if rec else "unconfirmed"
+        sug_app, reason = _suggest_subject(q["title"], q.get("topic_tag") or "", q.get("payload_json") or "")
+        if cur_app == "unclassified" or cur_status != "confirmed" or (sug_app != "unclassified" and sug_app != cur_app):
+            inbox.append({
+                "entity_type": "question",
+                "id": q["id"],
+                "title": q["title"],
+                "current_app": cur_app,
+                "suggested_app": sug_app if sug_app != "unclassified" else "excel",
+                "status": "unclassified" if sug_app == "unclassified" and cur_status != "confirmed" else "needs_review",
+                "reason": reason,
+            })
+
+    for s in db.fetchall("SELECT id, title, description, settings_json FROM exam_sets ORDER BY created_at DESC LIMIT 200"):
+        rec = existing.get(("exam_set", s["id"]))
+        cur_app = rec["app"] if rec else "excel"
+        cur_status = rec["status"] if rec else "unconfirmed"
+        sug_app, reason = _suggest_subject(s["title"], s.get("description") or "", s.get("settings_json") or "")
+        if cur_app == "unclassified" or cur_status != "confirmed" or (sug_app != "unclassified" and sug_app != cur_app):
+            inbox.append({
+                "entity_type": "exam_set",
+                "id": s["id"],
+                "title": s["title"],
+                "current_app": cur_app,
+                "suggested_app": sug_app if sug_app != "unclassified" else "excel",
+                "status": "unclassified" if sug_app == "unclassified" and cur_status != "confirmed" else "needs_review",
+                "reason": reason,
+            })
+
+    return {"count": len(inbox), "items": inbox}
+
+
+class ClassifyBatchItem(BaseModel):
+    entity_type: str
+    id: str
+    app: str
+    suggested_app: str = ""
+
+
+class ClassifyBatchReq(BaseModel):
+    items: list[ClassifyBatchItem]
+
+
+@router.post("/classification/confirm")
+def confirm_classification_batch(req: ClassifyBatchReq, user=Depends(_require_author)):
+    db = _db()
+    now = _utc()
+    confirmed = 0
+    for it in req.items:
+        et = it.entity_type if it.entity_type in ("question", "exam_set", "authoring_exam") else "question"
+        new_app = it.app.strip().lower()
+        if new_app not in ("excel", "word", "powerpoint", "unclassified"):
+            continue
+        code = _EXAM_CODE_BY_APP[new_app]
+        status = "unclassified" if new_app == "unclassified" else "confirmed"
+        prev = db.fetchone(
+            "SELECT app FROM subject_classifications WHERE entity_type = ? AND entity_id = ?",
+            (et, it.id),
+        )
+        old_app = prev["app"] if prev else "excel"
+        if prev:
+            db.execute(
+                """UPDATE subject_classifications
+                   SET app = ?, exam_code = ?, status = ?, suggested_app = ?, updated_by = ?, updated_at = ?
+                   WHERE entity_type = ? AND entity_id = ?""",
+                (new_app, code, status, it.suggested_app, user["id"], now, et, it.id),
+            )
+        else:
+            db.execute(
+                """INSERT INTO subject_classifications
+                   (entity_type, entity_id, app, exam_code, status, suggested_app, updated_by, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (et, it.id, new_app, code, status, it.suggested_app, user["id"], now),
+            )
+        db.execute(
+            """INSERT INTO subject_classification_log
+               (id, entity_type, entity_id, old_app, new_app, suggested_app, confirmed_by, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (f"scl_{uuid.uuid4().hex[:10]}", et, it.id, old_app, new_app, it.suggested_app, user["id"], now),
+        )
+        confirmed += 1
+    return {"confirmed": confirmed}
+
+
+class ValidateExamReq(BaseModel):
+    app: str
+    title: str = ""
+    exam: dict[str, Any] = {}
+
+
+@router.post("/validate")
+def validate_authoring_exam(req: ValidateExamReq, user=Depends(_require_author)):
+    app_norm = (req.app or "").strip().lower()
+    errors: list[str] = []
+    warnings: list[str] = []
+    if app_norm not in ("excel", "word", "powerpoint"):
+        errors.append("Môn thi (app) bắt buộc phải là excel, word hoặc powerpoint.")
+    if not (req.title or req.exam.get("title") or "").strip():
+        errors.append("Thiếu tiêu đề đề thi.")
+
+    projects = req.exam.get("projects") or []
+    if not projects:
+        warnings.append("Đề hiện chưa có project/câu hỏi nào (có thể ghép tự động hoặc ghi lời giải).")
+
+    for p_idx, proj in enumerate(projects, 1):
+        for t_idx, task in enumerate(proj.get("tasks") or [], 1):
+            for chk in task.get("checks") or []:
+                ctype = str(chk.get("type") or "")
+                low = ctype.lower()
+                if app_norm == "excel" and (low.startswith("word") or low.startswith("ppt")):
+                    errors.append(f"Project {p_idx} Câu {t_idx}: check '{ctype}' không thuộc môn Excel.")
+                elif app_norm == "word" and (low.startswith("ppt") or low in ("formulauses", "cellvalue", "tableexists", "chartproperty")):
+                    errors.append(f"Project {p_idx} Câu {t_idx}: check '{ctype}' không thuộc môn Word.")
+                elif app_norm == "powerpoint" and (low.startswith("word") or low in ("formulauses", "cellvalue", "tableexists", "chartproperty")):
+                    errors.append(f"Project {p_idx} Câu {t_idx}: check '{ctype}' không thuộc môn PowerPoint.")
+
+    return {"valid": len(errors) == 0, "app": app_norm, "errors": errors, "warnings": warnings}

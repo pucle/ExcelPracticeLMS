@@ -81,6 +81,9 @@ export function QuestionsPage() {
   const [correctText, setCorrectText] = useState('0');
   const [filterType, setFilterType] = useState('');
   const [filterTopic, setFilterTopic] = useState('');
+  const [filterApp, setFilterApp] = useState<string>('');
+  const [appMap, setAppMap] = useState<Record<string, { app: string; exam_code: string; status: string }>>({});
+  const [bulkMoveApp, setBulkMoveApp] = useState<'excel' | 'word' | 'powerpoint'>('excel');
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [importOpen, setImportOpen] = useState(false);
@@ -94,7 +97,38 @@ export function QuestionsPage() {
 
   async function load() {
     const qs = filterType ? `?qType=${encodeURIComponent(filterType)}` : '';
-    setItems(await apiFetch<Question[]>(`/api/lms/questions${qs}`));
+    const [list, cmap] = await Promise.all([
+      apiFetch<Question[]>(`/api/lms/questions${qs}`),
+      apiFetch<any>('/api/authoring/classification/map').catch(() => ({ question: {} })),
+    ]);
+    setItems(list);
+    setAppMap(cmap?.question || {});
+  }
+
+  function resolveQuestionApp(q: Question): string {
+    const rec = appMap[q.id];
+    if (rec?.app) return rec.app;
+    const t = `${q.title} ${q.topicTag}`.toLowerCase();
+    if (t.includes('mo-110') || t.includes('mo110') || t.includes('word')) return 'word';
+    if (t.includes('mo-310') || t.includes('mo310') || t.includes('powerpoint') || t.includes('slide')) return 'powerpoint';
+    return 'excel';
+  }
+
+  async function bulkMoveSubject() {
+    if (!selectedIds.length) return;
+    try {
+      const res = await apiFetch<any>('/api/authoring/classification/confirm', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: selectedIds.map((id) => ({ entity_type: 'question', id, app: bulkMoveApp })),
+        }),
+      });
+      setMsg(`Đã chuyển môn cho ${res.confirmed} câu hỏi sang ${bulkMoveApp.toUpperCase()}.`);
+      setSelectedIds([]);
+      await load();
+    } catch (e: any) {
+      setErr(e.message || 'Không thể chuyển môn.');
+    }
   }
 
   useEffect(() => {
@@ -253,6 +287,7 @@ export function QuestionsPage() {
   const allTopics = Array.from(new Set(items.map((q) => q.topicTag).filter(Boolean))).sort();
 
   const filteredItems = items.filter((q) => {
+    if (filterApp && resolveQuestionApp(q) !== filterApp) return false;
     if (filterTopic && q.topicTag !== filterTopic) return false;
     if (!search.trim()) return true;
     const s = search.trim().toLowerCase();
@@ -296,8 +331,29 @@ export function QuestionsPage() {
             {Object.entries(QTYPE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
           {selectedIds.length > 0 && (
-            <button type="button" className="btn danger sm" onClick={bulkDeleteSelected}>Xóa đã chọn ({selectedIds.length})</button>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <select style={{ width: 150 }} value={bulkMoveApp} onChange={(e) => setBulkMoveApp(e.target.value as any)} aria-label="Chọn môn chuyển hàng loạt">
+                <option value="excel">Excel (MO-210)</option>
+                <option value="word">Word (MO-110)</option>
+                <option value="powerpoint">PowerPoint (MO-310)</option>
+              </select>
+              <button type="button" className="btn sm" onClick={bulkMoveSubject}>Chuyển môn ({selectedIds.length})</button>
+              <button type="button" className="btn danger sm" onClick={bulkDeleteSelected}>Xóa đã chọn ({selectedIds.length})</button>
+            </div>
           )}
+        </div>
+        <div className="filters" style={{ paddingTop: 8, paddingBottom: 8 }}>
+          <div className="chips" role="group" aria-label="Lọc theo môn MOS">
+            {[
+              ['', 'Tất cả môn'],
+              ['excel', 'Excel · MO-210'],
+              ['word', 'Word · MO-110'],
+              ['powerpoint', 'PowerPoint · MO-310'],
+              ['unclassified', 'Chưa phân loại'],
+            ].map(([k, lbl]) => (
+              <button key={k} className={filterApp === k ? 'on' : ''} onClick={() => setFilterApp(k)}>{lbl}</button>
+            ))}
+          </div>
         </div>
         {allTopics.length > 0 && (
           <div className="filters" style={{ paddingTop: 10, paddingBottom: 10 }}>
@@ -328,6 +384,7 @@ export function QuestionsPage() {
                     <input type="checkbox" aria-label="Chọn tất cả đang lọc" checked={allFilteredSelected} onChange={toggleSelectAllFiltered} />
                   </th>
                   <th>Câu hỏi</th>
+                  <th>Môn</th>
                   <th>Loại</th>
                   <th>Chủ đề</th>
                   <th>Độ khó</th>
@@ -338,10 +395,19 @@ export function QuestionsPage() {
               <tbody>
                 {filteredItems.map((q) => {
                   const [dl, dc] = DIFF[q.difficulty] || [q.difficulty, ''];
+                  const qApp = resolveQuestionApp(q);
+                  const appStyle = qApp === 'word'
+                    ? { background: '#E8F0FC', color: '#185ABD', label: 'Word · MO-110' }
+                    : qApp === 'powerpoint'
+                      ? { background: '#FCECE7', color: '#C43E1C', label: 'PPT · MO-310' }
+                      : qApp === 'unclassified'
+                        ? { background: '#F1F5F9', color: '#475569', label: 'Chưa phân loại' }
+                        : { background: '#E6F4EC', color: '#107C41', label: 'Excel · MO-210' };
                   return (
                     <tr key={q.id} className={selectedIds.includes(q.id) ? 'sel' : ''}>
                       <td><input type="checkbox" aria-label={`Chọn ${q.title}`} checked={selectedIds.includes(q.id)} onChange={() => toggleSelect(q.id)} /></td>
                       <td style={{ maxWidth: 420 }}><b>{q.title}</b></td>
+                      <td><span className="pill" style={{ background: appStyle.background, color: appStyle.color, fontWeight: 700 }}>{appStyle.label}</span></td>
                       <td><span className={`pill ${q.qType === 'excel_task' ? 'ok' : ''}`}>{QTYPE_LABEL[q.qType] || q.qType}</span></td>
                       <td className="muted">{q.topicTag || '—'}</td>
                       <td><span className={`pill ${dc}`}>{dl}</span></td>
