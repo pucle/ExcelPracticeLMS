@@ -277,7 +277,8 @@ public sealed class SetupForm : Form
                 Log("4/5 Đăng ký Excel-DNA Add-in & Trusted Location (không đóng ép Office)...", 85);
                 RegisterExcelAddInIfPresent();
 
-                Log("5/5 Hoàn tất cấu hình phiên bản v" + AppVersion + "...", 100);
+                Log("5/5 Tạo lối tắt Desktop & hoàn tất phiên bản v" + AppVersion + "...", 100);
+                CreateDesktopShortcut();
                 File.WriteAllText(Path.Combine(_appDir, "version.txt"), AppVersion);
                 var srvFile = Path.Combine(_appDir, "lms-server.txt");
                 if (!File.Exists(srvFile))
@@ -318,6 +319,30 @@ public sealed class SetupForm : Form
 
     private void CopyPayloadFiles()
     {
+        // 1. Prefer embedded self-contained payload ZIP inside MosPractice-Setup.exe
+        var asm = Assembly.GetExecutingAssembly();
+        using (var resStream = asm.GetManifestResourceStream("MosPracticePayload.zip"))
+        {
+            if (resStream != null)
+            {
+                var tmpZip = Path.Combine(Path.GetTempPath(), $"mos_payload_{Guid.NewGuid():N}.zip");
+                var tmpDir = Path.Combine(Path.GetTempPath(), $"mos_payload_{Guid.NewGuid():N}");
+                try
+                {
+                    using (var fs = File.Create(tmpZip)) resStream.CopyTo(fs);
+                    System.IO.Compression.ZipFile.ExtractToDirectory(tmpZip, tmpDir, overwriteFiles: true);
+                    CopyDirectorySafe(tmpDir, _appDir);
+                    return;
+                }
+                finally
+                {
+                    try { File.Delete(tmpZip); } catch { }
+                    try { Directory.Delete(tmpDir, true); } catch { }
+                }
+            }
+        }
+
+        // 2. Fallback: sibling app/ folder or repo build output
         var candidates = new[]
         {
             _payloadOverride ?? "",
@@ -454,6 +479,27 @@ public sealed class SetupForm : Form
         new OfficeAppInfo("powerpoint", "Microsoft PowerPoint", "MO-310", Color.FromArgb(0xC4, 0x3E, 0x1C), FindAppPath("POWERPNT.EXE")),
     };
 
+    private void CreateDesktopShortcut()
+    {
+        if (!File.Exists(_desktopExePath)) return;
+        try
+        {
+            var t = Type.GetTypeFromProgID("WScript.Shell");
+            if (t == null) return;
+            dynamic? shell = Activator.CreateInstance(t);
+            if (shell == null) return;
+            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var lnkPath = Path.Combine(desktop, "MosPractice.lnk");
+            dynamic sc = shell.CreateShortcut(lnkPath);
+            sc.TargetPath = _desktopExePath;
+            sc.Arguments = "--pick-office";
+            sc.WorkingDirectory = _appDir;
+            sc.Description = "MosPractice — Luyện thi MOS Word, Excel, PowerPoint";
+            sc.Save();
+        }
+        catch { }
+    }
+
     private void LaunchOfficeAndMosPractice(OfficeAppInfo app)
     {
         if (!app.IsInstalled || string.IsNullOrWhiteSpace(app.ExePath))
@@ -467,19 +513,35 @@ public sealed class SetupForm : Form
             return;
         }
 
-        try { Process.Start(new ProcessStartInfo { FileName = app.ExePath, UseShellExecute = true }); } catch { }
-        TryStartDesktop($"--host {app.AppKey}");
+        // Launch MosPractice.Desktop directly with --host <app>: it auto-loads the subject sample exam,
+        // opens the real starter .docx/.pptx/.xlsx in Office, and docks the bottom exam bar cleanly!
+        if (!TryStartDesktop($"--host {app.AppKey}"))
+        {
+            MessageBox.Show(
+                this,
+                $"Không tìm thấy tệp ứng dụng MosPractice.Desktop.exe tại:\n{_desktopExePath}\n\nVui lòng tải bản cài đặt đầy đủ MosPractice-Setup.exe từ trang Tải add-in.",
+                "Thiếu tệp MosPractice.Desktop.exe",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
         Close();
     }
 
-    private void TryStartDesktop(string args)
+    private bool TryStartDesktop(string args)
     {
         var exe = File.Exists(_desktopExePath)
             ? _desktopExePath
             : Path.Combine(AppContext.BaseDirectory, "MosPractice.Desktop.exe");
         if (File.Exists(exe))
         {
-            try { Process.Start(new ProcessStartInfo { FileName = exe, Arguments = args, UseShellExecute = true }); } catch { }
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = exe, Arguments = args, WorkingDirectory = Path.GetDirectoryName(exe)!, UseShellExecute = true });
+                return true;
+            }
+            catch { }
         }
+        return false;
     }
 }

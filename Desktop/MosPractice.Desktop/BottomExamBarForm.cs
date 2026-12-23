@@ -156,6 +156,12 @@ public sealed class BottomExamBarForm : Form
                 BeginInvoke(async () => await HandleLaunchUriAsync(_launchUri));
             else if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
                 BeginInvoke(() => LoadExam(initialExamPath));
+            else
+            {
+                var bundled = FindBundledSampleForApp(_appKind);
+                if (!string.IsNullOrWhiteSpace(bundled))
+                    BeginInvoke(() => LoadExam(bundled));
+            }
         };
         FormClosing += (_, _) =>
         {
@@ -448,6 +454,35 @@ public sealed class BottomExamBarForm : Form
         else if (e.KeyCode == Keys.M) { ToggleCollapse(); e.Handled = true; }
     }
 
+    private static string? FindBundledSampleForApp(string appKind)
+    {
+        var fileName = appKind switch
+        {
+            "word" => "mo110-sample-1.json",
+            "powerpoint" => "mo310-sample-1.json",
+            _ => "mo210-sample-1.json"
+        };
+        var localApp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "App");
+        var roots = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "Exams", "Samples"),
+            Path.Combine(AppContext.BaseDirectory, "Samples"),
+            Path.Combine(localApp, "Exams", "Samples"),
+            Path.Combine(localApp, "Samples"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "AddIn", "Exams", "Samples")),
+        };
+        foreach (var dir in roots)
+        {
+            try
+            {
+                var p = Path.Combine(dir, fileName);
+                if (File.Exists(p)) return p;
+            }
+            catch { }
+        }
+        return null;
+    }
+
     private string GetAccountButtonLabel()
     {
         if (!_auth.IsSignedIn) return "👤 Đăng nhập";
@@ -718,9 +753,9 @@ public sealed class BottomExamBarForm : Form
 
         ApplyTheme();
         BuildTabs();
+        RefreshContent();
         _clock.Start();
         OpenProjectInOffice(0, resetStarter: true);
-        RefreshContent();
     }
 
     private void ApplyTheme()

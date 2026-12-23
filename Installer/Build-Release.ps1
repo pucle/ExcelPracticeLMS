@@ -72,7 +72,25 @@ $buildStarted = (Get-Date).AddSeconds(-5)
 Invoke-DotnetLogged "1/5 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
 Invoke-DotnetLogged "2/5 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
 Invoke-DotnetLogged "3/6 Build MosPractice Desktop self-contained (khong can cai .NET)..." @("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_desktop") (Join-Path $logDir "desktop.log")
+
+# Dong goi Payload (Desktop.exe + Samples + version) nhung thang vao MosPractice-Setup.exe (1 file duy nhat!)
+$payloadStage = Join-Path $out "_payload_stage"
+New-Item -ItemType Directory -Force "$payloadStage\Exams" | Out-Null
+if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {
+    Copy-Item "$out\_desktop\MosPractice.Desktop.exe" $payloadStage -Force
+}
+Copy-Item "$root\AddIn\Exams\Samples" "$payloadStage\Exams\Samples" -Recurse -Force
+Set-Content -Path "$payloadStage\version.txt" -Value $ver -Encoding ASCII
+if (-not $Base -and $ServerUrl) {
+    Set-Content -Path "$payloadStage\lms-server.txt" -Value $ServerUrl -Encoding UTF8
+}
+$embeddedZip = "$root\Desktop\MosPractice.Setup\MosPracticePayload.zip"
+if (Test-Path $embeddedZip) { Remove-Item $embeddedZip -Force }
+Compress-Archive -Path "$payloadStage\*" -DestinationPath $embeddedZip -Force
+
 Invoke-DotnetLogged "4/6 Build trinh cai dat 1-Click MosPractice-Setup.exe..." @("publish", "$root\Desktop\MosPractice.Setup\MosPractice.Setup.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_setup") (Join-Path $logDir "setup.log")
+if (Test-Path $embeddedZip) { Remove-Item $embeddedZip -Force }
+Remove-Item $payloadStage -Recurse -Force -ErrorAction SilentlyContinue
 if (Test-Path "$out\_setup\MosPractice-Setup.exe") {
     Copy-Item "$out\_setup\MosPractice-Setup.exe" "$out\MosPractice-Setup.exe" -Force
     $setupSha = (Get-FileHash "$out\MosPractice-Setup.exe" -Algorithm SHA256).Hash.ToLower()

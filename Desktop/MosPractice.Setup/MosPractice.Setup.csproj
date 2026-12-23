@@ -11,4 +11,7 @@
     <Product>MosPractice Installer</Product>
     <Description>1-Click Windows Installer for MosPractice (Word, Excel, PowerPoint)</Description>
   </PropertyGroup>
+  <ItemGroup Condition="Exists('MosPracticePayload.zip')">
+    <EmbeddedResource Include="MosPracticePayload.zip" LogicalName="MosPracticePayload.zip" />
+  </ItemGroup>
 </Project>

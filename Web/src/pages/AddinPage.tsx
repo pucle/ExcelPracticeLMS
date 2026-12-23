@@ -149,6 +149,9 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
               {manifest.releaseNotes.map((n: string, i: number) => <li key={i}>{n}</li>)}
             </ul>
           )}
+          <div className="muted small" style={{ marginTop: 2 }}>
+            Lưu ý lần cài đầu trên Windows: nếu thấy hộp thoại <b>Windows protected your PC</b> (do bộ cài cộng đồng chưa mua chứng chỉ số thương mại), bấm <b>More info (Thông tin thêm)</b> → <b>Run anyway (Vẫn chạy)</b>.
+          </div>
         </section>
       )}
       {err && <div className="alert err" role="alert">{err}</div>}

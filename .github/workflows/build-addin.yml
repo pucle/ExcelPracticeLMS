@@ -32,6 +32,23 @@ jobs:
         shell: pwsh
         run: ./Installer/Build-Release.ps1 -Base
 
+      - name: Ký số Authenticode cho MosPractice-Setup.exe (nếu đã cấu hình chứng chỉ)
+        if: env.WINDOWS_CERT_PFX_BASE64 != ''
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $pfx = "$env:TEMP\mospractice-sign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if ($signtool -and (Test-Path "Release/MosPractice-Setup.exe")) {
+            & $signtool.FullName sign /f $pfx /p $env:WINDOWS_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "Release/MosPractice-Setup.exe"
+            $sha = (Get-FileHash "Release/MosPractice-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+            Set-Content -Path "Release/MosPractice-Setup.exe.sha256" -Value "$sha  MosPractice-Setup.exe" -Encoding ASCII
+          }
+          Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+
       - name: Build gói macOS (Apple Silicon & Intel) và Linux self-contained (zero-dependency)
         shell: pwsh
         run: |

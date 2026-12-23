@@ -211,20 +211,45 @@ public sealed class OfficeComHost : IDisposable
         _app = Activator.CreateInstance(type)
             ?? throw new InvalidOperationException($"Không thể khởi chạy {progId}.");
 
-        try { _app.Visible = true; } catch { }
+        try
+        {
+            if (_appKind == "powerpoint")
+                _app.Visible = -1; // MsoTriState.msoTrue (required by PowerPoint COM)
+            else
+                _app.Visible = true;
+        }
+        catch { }
 
-        if (_appKind == "excel")
+        try
         {
-            try { _app.DisplayAlerts = false; } catch { }
-            _doc = _app.Workbooks.Open(_currentPath);
+            if (_appKind == "excel")
+            {
+                try { _app.DisplayAlerts = false; } catch { }
+                _doc = _app.Workbooks.Open(_currentPath);
+            }
+            else if (_appKind == "word")
+            {
+                _doc = _app.Documents.Open(_currentPath);
+                try { _app.Activate(); } catch { }
+            }
+            else if (_appKind == "powerpoint")
+            {
+                _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
+                try { _app.Activate(); } catch { }
+            }
         }
-        else if (_appKind == "word")
+        catch
         {
-            _doc = _app.Documents.Open(_currentPath);
-        }
-        else if (_appKind == "powerpoint")
-        {
-            _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
+            // Fallback: open starter file directly via OS shell so user NEVER sees an empty Office window
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = _currentPath,
+                    UseShellExecute = true
+                });
+            }
+            catch { }
         }
 
         RefitOfficeAboveBottomBar(simViewport, bottomBarHeightPx, targetWorkArea);
