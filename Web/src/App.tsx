@@ -24,6 +24,7 @@ const SelfStudyPage = lazy(() => import('./pages/SelfStudyPage').then((m) => ({ 
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
 const AuthoringStudioPage = lazy(() => import('./pages/AuthoringStudioPage').then((m) => ({ default: m.AuthoringStudioPage })));
+const OfficeAddinPane = lazy(() => import('./pages/OfficeAddinPane').then((m) => ({ default: m.OfficeAddinPane })));
 
 function PageLoader() {
   return (
@@ -39,7 +40,7 @@ function PageLoader() {
 
 export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring' | 'addin-pane';
 
 const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   home: '/tong-quan',
@@ -58,6 +59,7 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   design: '/design',
   community: '/cong-dong',
   authoring: '/soan-de',
+  'addin-pane': '/addin-pane',
 };
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -71,13 +73,14 @@ const TAB_TITLE: Record<Tab, string> = {
   'self-study': 'Tự ra đề & Luyện tập — MosPractice',
   'live-play': 'Thi đấu Live — MosPractice',
   'live-host': 'Tổ chức thi đấu — MosPractice',
-  addin: 'Tải Add-in Excel — MosPractice',
+  addin: 'Tải add-in — MosPractice',
   profile: 'Hồ sơ cá nhân — MosPractice',
   login: 'Đăng nhập — MosPractice',
   onboarding: 'Thiết lập tài khoản — MosPractice',
   design: 'Design System — MosPractice',
   community: 'Cộng đồng MOS — MosPractice',
   authoring: 'Authoring Studio — MosPractice',
+  'addin-pane': 'MosPractice Add-in Task Pane',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -109,10 +112,11 @@ function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab 
     '/bat-dau': 'onboarding', '/onboarding': 'onboarding',
     '/cong-dong': 'community', '/community': 'community',
     '/soan-de': 'authoring', '/authoring': 'authoring',
+    '/addin-pane': 'addin-pane',
   };
   const matched = slugMap[p];
   if (matched) {
-    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design', 'community'];
+    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design', 'community', 'addin-pane'];
     if (!u && !publicTabs.includes(matched)) return 'login';
     if (u && matched === 'login') return u.role === 'student' ? 'student' : 'home';
     return matched;
@@ -324,6 +328,16 @@ export default function App() {
     serverUp === true ? 'Máy chủ trực tuyến'
     : serverUp === false ? 'Mất kết nối máy chủ'
     : wakeAttempt > 1 ? `Đang đánh thức máy chủ (lần ${wakeAttempt})` : 'Đang kết nối máy chủ';
+
+  if (tab === 'addin-pane') {
+    return (
+      <ToastProvider>
+        <Suspense fallback={<PageLoader />}>
+          <OfficeAddinPane />
+        </Suspense>
+      </ToastProvider>
+    );
+  }
 
   return (
     <ToastProvider>

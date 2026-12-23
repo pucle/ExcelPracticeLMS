@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MosPractice Unified Office.js Task Pane Manifest (Excel MO-210, Word MO-110, PowerPoint MO-310)
+  Supports: Office on Windows, Office on macOS, and Office on the web (Linux via browser).
+  Replace https://mospractice.vercel.app with your production frontend domain if customized.
+-->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xsi:type="TaskPaneApp">
+  <Id>9c6b4d2e-7b1f-4e4b-9a21-6e3f81a20310</Id>
+  <Version>1.3.0.0</Version>
+  <ProviderName>MosPractice</ProviderName>
+  <DefaultLocale>vi-VN</DefaultLocale>
+  <DisplayName DefaultValue="MosPractice — Luyện thi MOS"/>
+  <Description DefaultValue="Luyện thi thực hành MOS (Excel MO-210, Word MO-110, PowerPoint MO-310) ngay trong Office."/>
+  <IconUrl DefaultValue="https://mospractice.vercel.app/favicon.svg"/>
+  <HighResolutionIconUrl DefaultValue="https://mospractice.vercel.app/favicon.svg"/>
+  <SupportUrl DefaultValue="https://mospractice.vercel.app/tai-add-in"/>
+
+  <AppDomains>
+    <AppDomain>https://mospractice.vercel.app</AppDomain>
+    <AppDomain>https://excel-practice-lms.vercel.app</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Workbook"/>
+    <Host Name="Document"/>
+    <Host Name="Presentation"/>
+  </Hosts>
+
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="CompressedFile" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://mospractice.vercel.app/addin-pane"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

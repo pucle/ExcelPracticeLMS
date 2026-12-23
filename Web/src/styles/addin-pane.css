@@ -1,0 +1,224 @@
+/* Phase 1: Subject-Aware Office.js Task Pane (320-400px) — Token-driven, zero CSS duplication, WCAG AA */
+
+.mp-pane {
+  --pane-accent: #107C41;
+  --pane-accent-hover: #0C6233;
+  --pane-accent-soft: #E6F4EC;
+  --pane-accent-ink: #0A4D28;
+  --pane-bg: #F5F7FA;
+  --pane-surface: #FFFFFF;
+  --pane-ink: #1B1F24;
+  --pane-muted: #57606A;
+  --pane-border: #D8DEE6;
+  --pane-ok: #107C41;
+  --pane-ok-bg: #E6F4EC;
+  --pane-err: #C42B1C;
+  --pane-err-bg: #FDE7E9;
+  --pane-warn: #9D5D00;
+  --pane-warn-bg: #FFF4CE;
+
+  min-height: 100vh;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--pane-bg);
+  color: var(--pane-ink);
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+}
+
+.mp-pane[data-pane-subject='word'] {
+  --pane-accent: #185ABD;
+  --pane-accent-hover: #124696;
+  --pane-accent-soft: #E8F0FC;
+  --pane-accent-ink: #103D82;
+}
+
+.mp-pane[data-pane-subject='powerpoint'] {
+  --pane-accent: #C43E1C;
+  --pane-accent-hover: #9E3115;
+  --pane-accent-soft: #FCECE8;
+  --pane-accent-ink: #8C2A12;
+}
+
+/* Dark theme tokens synchronized with Office Dark/Black theme (WCAG AA) */
+.mp-pane[data-pane-theme='dark'] {
+  --pane-bg: #14171D;
+  --pane-surface: #1E232C;
+  --pane-ink: #F3F6FA;
+  --pane-muted: #A6B0BE;
+  --pane-border: #2F3746;
+  --pane-ok: #4CC58A;
+  --pane-ok-bg: rgba(76, 197, 138, 0.16);
+  --pane-err: #F87171;
+  --pane-err-bg: rgba(248, 113, 113, 0.16);
+  --pane-warn: #FBBF24;
+  --pane-warn-bg: rgba(251, 191, 36, 0.16);
+}
+
+.mp-pane[data-pane-theme='dark'][data-pane-subject='excel'] {
+  --pane-accent: #2EA063;
+  --pane-accent-soft: rgba(46, 160, 99, 0.18);
+  --pane-accent-ink: #7CE0AA;
+}
+
+.mp-pane[data-pane-theme='dark'][data-pane-subject='word'] {
+  --pane-accent: #5B9BF3;
+  --pane-accent-soft: rgba(91, 155, 243, 0.18);
+  --pane-accent-ink: #A6CBFA;
+}
+
+.mp-pane[data-pane-theme='dark'][data-pane-subject='powerpoint'] {
+  --pane-accent: #F0714F;
+  --pane-accent-soft: rgba(240, 113, 79, 0.18);
+  --pane-accent-ink: #F9B19D;
+}
+
+.mp-pane-head {
+  background: var(--pane-accent);
+  color: #FFFFFF;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.mp-pane-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-pane-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.mp-pane-timer {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+
+.mp-pane-body {
+  flex: 1;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.mp-pane-card {
+  background: var(--pane-surface);
+  border: 1px solid var(--pane-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.mp-pane-exam-item {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--pane-border);
+  background: var(--pane-surface);
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.mp-pane-exam-item:hover:not(.locked) {
+  border-color: var(--pane-accent);
+}
+
+.mp-pane-exam-item.locked {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.mp-pane-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.mp-pane-chip.excel { background: #107C41; color: #fff; }
+.mp-pane-chip.word { background: #185ABD; color: #fff; }
+.mp-pane-chip.powerpoint { background: #C43E1C; color: #fff; }
+
+.mp-pane-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--pane-border);
+  background: var(--pane-surface);
+  color: var(--pane-ink);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp-pane-btn.primary {
+  background: var(--pane-accent);
+  border-color: var(--pane-accent);
+  color: #FFFFFF;
+}
+
+.mp-pane-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mp-pane-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.mp-pane-alert.warn { background: var(--pane-warn-bg); color: var(--pane-warn); border: 1px solid currentColor; }
+.mp-pane-alert.ok { background: var(--pane-ok-bg); color: var(--pane-ok); }
+.mp-pane-alert.err { background: var(--pane-err-bg); color: var(--pane-err); }
+
+.mp-pane-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+.mp-pane-progress > i {
+  display: block;
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.mp-pane-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--pane-surface);
+  border-top: 1px solid var(--pane-border);
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
