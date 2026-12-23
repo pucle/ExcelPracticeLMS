@@ -4,8 +4,8 @@ using Timer = System.Windows.Forms.Timer;
 namespace MosPractice.Desktop;
 
 /// <summary>
-/// Unified GMetrix-style docked side-pane for Excel (MO-210), Word (MO-110), and PowerPoint (MO-310).
-/// Docks to the right side of the primary display while the real Office app occupies the left side.
+/// Unified MosPractice Desktop exam pane for Excel (MO-210), Word (MO-110), and PowerPoint (MO-310).
+/// Phase 1: Auto-detects host/subject, syncs Office Light/Dark theme tokens (WCAG AA), and enforces subject mismatch guard.
 /// </summary>
 public sealed class ExamRunnerForm : Form
 {
@@ -14,11 +14,13 @@ public sealed class ExamRunnerForm : Form
     private readonly OfficeComHost _office = new();
     private readonly Timer _clock = new() { Interval = 1000 };
     private readonly string _workRoot;
+    private readonly string? _lockedHost;
 
     private Exam? _exam;
     private string _examBaseDir = "";
     private string _appKind = "excel";
     private string _mode = "training"; // training | testing
+    private bool _isDark;
     private int _projIdx;
     private int _taskIdx;
     private int _remainingSec;
@@ -31,12 +33,19 @@ public sealed class ExamRunnerForm : Form
 
     // UI controls
     private Panel _headerPanel = null!;
+    private Panel _projectBar = null!;
+    private Panel _bodyPanel = null!;
+    private Panel _footerPanel = null!;
+    private Panel _progressTrack = null!;
+    private Panel _progressFill = null!;
     private Label _lblBrand = null!;
     private Label _lblExamTitle = null!;
     private Label _lblTimer = null!;
+    private Label _lblProgress = null!;
     private ComboBox _cboMode = null!;
     private ComboBox _cboProject = null!;
     private Button _btnOpenExam = null!;
+    private Button _btnThemeToggle = null!;
     private Button _btnResetProject = null!;
     private Button _btnPin = null!;
     private Label _lblObjective = null!;
@@ -53,20 +62,24 @@ public sealed class ExamRunnerForm : Form
     private Button _btnOverview = null!;
     private Button _btnSubmit = null!;
 
-    public ExamRunnerForm(string? initialExamPath, string initialMode)
+    public ExamRunnerForm(string? initialExamPath, string initialMode, string? lockedHost = null, bool? forceDark = null)
     {
         _mode = initialMode == "testing" ? "testing" : "training";
+        _lockedHost = string.IsNullOrWhiteSpace(lockedHost) ? null : SubjectTheme.NormalizeApp(lockedHost);
+        _appKind = _lockedHost ?? SubjectTheme.DetectRunningOfficeHost() ?? "excel";
+        _isDark = forceDark ?? SubjectTheme.DetectOfficeDarkTheme();
+
         _workRoot = Path.Combine(Path.GetTempPath(), "MosPracticeDesktop", Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(_workRoot);
 
         Text = "MosPractice Desktop — Luyện thi MOS";
         Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
-        BackColor = Color.FromArgb(245, 247, 250);
         FormBorderStyle = FormBorderStyle.SizableToolWindow;
         StartPosition = FormStartPosition.Manual;
         DockRight();
 
         BuildLayout();
+        ApplyTheme();
         _clock.Tick += (_, _) => OnClockTick();
         FormClosing += (_, _) =>
         {
@@ -87,32 +100,26 @@ public sealed class ExamRunnerForm : Form
         Top = wa.Top;
     }
 
-    private Color SubjectAccent() => _appKind switch
-    {
-        "word" => Color.FromArgb(0x18, 0x5A, 0xBD),
-        "powerpoint" => Color.FromArgb(0xC4, 0x3E, 0x1C),
-        _ => Color.FromArgb(0x10, 0x7C, 0x41)
-    };
+    private Color SubjectAccent() => SubjectTheme.GetTokens(_appKind, _isDark).Accent;
 
-    private string SubjectLabel() => _appKind switch
+    private string SubjectLabel()
     {
-        "word" => "WORD · MO-110",
-        "powerpoint" => "POWERPOINT · MO-310",
-        _ => "EXCEL · MO-210"
-    };
+        var s = SubjectTheme.GetSubject(_appKind);
+        return $"{s.Name.Replace("Microsoft ", "").ToUpperInvariant()} · {s.ExamCode}";
+    }
 
     private void BuildLayout()
     {
-        _headerPanel = new Panel { Dock = DockStyle.Top, Height = 92, BackColor = SubjectAccent(), Padding = new Padding(12, 10, 12, 10) };
-        _lblBrand = new Label { Text = "MosPractice · EXCEL MO-210", ForeColor = Color.FromArgb(220, 240, 230), Font = new Font("Segoe UI Semibold", 8.5f), AutoSize = true, Location = new Point(12, 8) };
-        _lblExamTitle = new Label { Text = "Chưa mở đề thi", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11f), Location = new Point(12, 28), Size = new Size(PaneWidth - 135, 24), AutoEllipsis = true };
-        _lblTimer = new Label { Text = "50:00", ForeColor = Color.White, Font = new Font("Consolas", 13f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleRight, Location = new Point(PaneWidth - 115, 22), Size = new Size(92, 28) };
+        _headerPanel = new Panel { Dock = DockStyle.Top, Height = 112, BackColor = SubjectAccent(), Padding = new Padding(12, 8, 12, 8) };
+        _lblBrand = new Label { Text = "MosPractice · EXCEL · MO-210", ForeColor = Color.FromArgb(230, 244, 236), Font = new Font("Segoe UI Semibold", 8.5f), AutoSize = true, Location = new Point(12, 8) };
+        _lblExamTitle = new Label { Text = "Chưa mở đề thi", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10.5f), Location = new Point(12, 26), Size = new Size(PaneWidth - 135, 22), AutoEllipsis = true };
+        _lblTimer = new Label { Text = "50:00", ForeColor = Color.White, Font = new Font("Consolas", 12.5f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleRight, Location = new Point(PaneWidth - 115, 20), Size = new Size(92, 26) };
 
-        _btnOpenExam = new Button { Text = "Mở đề...", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(40, 255, 255, 255), Location = new Point(12, 58), Size = new Size(80, 26) };
+        _btnOpenExam = new Button { Text = "Mở đề...", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(40, 255, 255, 255), Location = new Point(12, 54), Size = new Size(74, 25) };
         _btnOpenExam.FlatAppearance.BorderSize = 0;
         _btnOpenExam.Click += (_, _) => PromptOpenExam();
 
-        _cboMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(98, 59), Size = new Size(118, 25) };
+        _cboMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(92, 55), Size = new Size(106, 24) };
         _cboMode.Items.AddRange(new object[] { "Training", "Testing (50p)" });
         _cboMode.SelectedIndex = _mode == "testing" ? 1 : 0;
         _cboMode.SelectedIndexChanged += (_, _) =>
@@ -121,20 +128,29 @@ public sealed class ExamRunnerForm : Form
             RefreshTaskView();
         };
 
-        _btnPin = new Button { Text = "Ghim trên cùng", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(40, 255, 255, 255), Location = new Point(PaneWidth - 122, 58), Size = new Size(102, 26) };
+        _btnThemeToggle = new Button { Text = _isDark ? "Sáng" : "Tối", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(40, 255, 255, 255), Location = new Point(204, 54), Size = new Size(56, 25) };
+        _btnThemeToggle.FlatAppearance.BorderSize = 0;
+        _btnThemeToggle.Click += (_, _) => { _isDark = !_isDark; ApplyTheme(); };
+
+        _btnPin = new Button { Text = "Ghim", FlatStyle = FlatStyle.Flat, ForeColor = Color.White, BackColor = Color.FromArgb(40, 255, 255, 255), Location = new Point(266, 54), Size = new Size(124, 25) };
         _btnPin.FlatAppearance.BorderSize = 0;
-        _btnPin.Click += (_, _) => { TopMost = !TopMost; _btnPin.Text = TopMost ? "Đang ghim" : "Ghim trên cùng"; };
+        _btnPin.Click += (_, _) => { TopMost = !TopMost; _btnPin.Text = TopMost ? "Đang ghim" : "Ghim"; };
 
-        _headerPanel.Controls.AddRange(new Control[] { _lblBrand, _lblExamTitle, _lblTimer, _btnOpenExam, _cboMode, _btnPin });
+        _lblProgress = new Label { Text = "Chế độ: Training · Tiến độ: 0/0", ForeColor = Color.FromArgb(230, 244, 236), Font = new Font("Segoe UI", 8f), AutoSize = true, Location = new Point(12, 84) };
+        _progressTrack = new Panel { Location = new Point(12, 101), Size = new Size(PaneWidth - 40, 5), BackColor = Color.FromArgb(70, 255, 255, 255) };
+        _progressFill = new Panel { Location = new Point(0, 0), Size = new Size(0, 5), BackColor = Color.White };
+        _progressTrack.Controls.Add(_progressFill);
 
-        var projectBar = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Color.White, Padding = new Padding(12, 8, 12, 8) };
+        _headerPanel.Controls.AddRange(new Control[] { _lblBrand, _lblExamTitle, _lblTimer, _btnOpenExam, _cboMode, _btnThemeToggle, _btnPin, _lblProgress, _progressTrack });
+
+        _projectBar = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Color.White, Padding = new Padding(12, 8, 12, 8) };
         _cboProject = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(12, 9), Size = new Size(268, 26) };
         _cboProject.SelectedIndexChanged += (_, _) => { if (_cboProject.SelectedIndex >= 0 && _cboProject.SelectedIndex != _projIdx) SwitchProject(_cboProject.SelectedIndex); };
         _btnResetProject = new Button { Text = "Reset Project", Location = new Point(288, 8), Size = new Size(108, 28), FlatStyle = FlatStyle.Flat };
         _btnResetProject.Click += (_, _) => ResetCurrentProject();
-        projectBar.Controls.AddRange(new Control[] { _cboProject, _btnResetProject });
+        _projectBar.Controls.AddRange(new Control[] { _cboProject, _btnResetProject });
 
-        var bodyPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12), BackColor = Color.FromArgb(245, 247, 250) };
+        _bodyPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12), BackColor = Color.FromArgb(245, 247, 250) };
         _lblTaskCounter = new Label { Text = "Câu 0 / 0", Font = new Font("Segoe UI Semibold", 10f), Location = new Point(12, 8), AutoSize = true };
         _lblObjective = new Label { Text = "", ForeColor = Color.DimGray, Font = new Font("Segoe UI", 8.5f), Location = new Point(12, 30), Size = new Size(PaneWidth - 36, 18), AutoEllipsis = true };
 
@@ -167,9 +183,9 @@ public sealed class ExamRunnerForm : Form
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
         };
 
-        bodyPanel.Controls.AddRange(new Control[] { _lblTaskCounter, _lblObjective, _rtbTaskText, navRow, trainingRow, _rtbFeedback });
+        _bodyPanel.Controls.AddRange(new Control[] { _lblTaskCounter, _lblObjective, _rtbTaskText, navRow, trainingRow, _rtbFeedback });
 
-        var footerPanel = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = Color.White, Padding = new Padding(12, 10, 12, 10) };
+        _footerPanel = new Panel { Dock = DockStyle.Bottom, Height = 56, BackColor = Color.White, Padding = new Padding(12, 10, 12, 10) };
         _btnOverview = MakeBtn("Tổng quan bài thi", 168, (_, _) => ShowOverviewDialog());
         _btnOverview.Location = new Point(12, 11);
         _btnOverview.Height = 34;
@@ -178,12 +194,12 @@ public sealed class ExamRunnerForm : Form
         _btnSubmit.Height = 34;
         _btnSubmit.BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD);
         _btnSubmit.ForeColor = Color.White;
-        footerPanel.Controls.AddRange(new Control[] { _btnOverview, _btnSubmit });
+        _footerPanel.Controls.AddRange(new Control[] { _btnOverview, _btnSubmit });
 
-        Controls.Add(bodyPanel);
-        Controls.Add(projectBar);
+        Controls.Add(_bodyPanel);
+        Controls.Add(_projectBar);
         Controls.Add(_headerPanel);
-        Controls.Add(footerPanel);
+        Controls.Add(_footerPanel);
     }
 
     private static Button MakeBtn(string text, int width, EventHandler onClick)
@@ -202,9 +218,19 @@ public sealed class ExamRunnerForm : Form
 
     public void LoadExam(string examPath)
     {
-        _exam = Exam.Load(examPath);
+        var candidate = Exam.Load(examPath);
+        var candidateApp = Grader.NormalizeApp(candidate.App, candidate.Projects.FirstOrDefault()?.Template);
+        var match = SubjectTheme.CheckHostExamMatch(_lockedHost, candidateApp);
+        if (!match.Allowed)
+        {
+            MessageBox.Show(this, $"{match.Reason}\n\n{match.Hint}", "Không thể mở đề khác môn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _rtbFeedback.Text = $"⚠ {match.Reason}\n{match.Hint}";
+            return;
+        }
+
+        _exam = candidate;
         _examBaseDir = Path.GetDirectoryName(Path.GetFullPath(examPath)) ?? "";
-        _appKind = Grader.NormalizeApp(_exam.App, _exam.Projects.FirstOrDefault()?.Template);
+        _appKind = candidateApp;
         _remainingSec = Math.Max(60, _exam.DurationMinutes * 60);
         _elapsedSec = 0;
         _flaggedTasks.Clear();
@@ -228,11 +254,39 @@ public sealed class ExamRunnerForm : Form
 
     private void ApplyTheme()
     {
-        var accent = SubjectAccent();
-        _headerPanel.BackColor = accent;
-        _btnCheckTask.BackColor = accent;
+        var t = SubjectTheme.GetTokens(_appKind, _isDark);
+        BackColor = t.Bg;
+        _headerPanel.BackColor = t.HeaderBg;
+        _projectBar.BackColor = t.Surface;
+        _bodyPanel.BackColor = t.Bg;
+        _footerPanel.BackColor = t.Surface;
+
         _lblBrand.Text = $"MosPractice · {SubjectLabel()}";
         Text = $"MosPractice Desktop — {SubjectLabel()}";
+        _btnThemeToggle.Text = _isDark ? "Sáng" : "Tối";
+
+        _lblTaskCounter.ForeColor = t.Text;
+        _lblObjective.ForeColor = t.Muted;
+        _rtbTaskText.BackColor = t.Surface;
+        _rtbTaskText.ForeColor = t.Text;
+        _rtbFeedback.BackColor = t.SurfaceAlt;
+        _rtbFeedback.ForeColor = t.Text;
+
+        _cboProject.BackColor = t.Surface;
+        _cboProject.ForeColor = t.Text;
+
+        foreach (var b in new[] { _btnResetProject, _btnPrev, _btnNext, _btnFlag, _btnSkip, _btnHint, _btnSolution, _btnOverview })
+        {
+            b.BackColor = t.Surface;
+            b.ForeColor = t.Text;
+            b.FlatAppearance.BorderColor = t.Border;
+        }
+        _btnCheckTask.BackColor = t.Accent;
+        _btnCheckTask.ForeColor = Color.White;
+        _btnCheckTask.FlatAppearance.BorderColor = t.Accent;
+        _btnSubmit.BackColor = t.HeaderBg;
+        _btnSubmit.ForeColor = Color.White;
+        _btnSubmit.FlatAppearance.BorderColor = t.HeaderBg;
     }
 
     private string PrepareProjectWorkingFile(ProjectDef proj, bool resetStarter)
@@ -347,6 +401,13 @@ public sealed class ExamRunnerForm : Form
         _btnSolution.Visible = isTraining;
         _btnPrev.Enabled = _taskIdx > 0;
         _btnNext.Enabled = _taskIdx < proj.Tasks.Count - 1;
+
+        int totalTasks = _exam.Projects.Sum(p => p.Tasks.Count);
+        int gradedTasks = _lastTaskResults.Count;
+        string modeLabel = isTraining ? "Training" : "Testing";
+        _lblProgress.Text = $"Chế độ: {modeLabel} · Dự án {_projIdx + 1}/{_exam.Projects.Count} · Tiến độ: {gradedTasks}/{totalTasks}";
+        double ratio = totalTasks > 0 ? Math.Clamp((double)gradedTasks / totalTasks, 0, 1) : 0;
+        _progressFill.Width = (int)Math.Round(_progressTrack.Width * ratio);
     }
 
     private void MoveTask(int delta)
