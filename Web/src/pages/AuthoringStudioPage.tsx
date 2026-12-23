@@ -330,13 +330,13 @@ export function AuthoringStudioPage({ user }: { user: UserInfo }) {
                       <button
                         key={tpl.title}
                         type="button"
-                        className="btn sm"
-                        style={{ textAlign: 'left', justifyContent: 'flex-start', padding: '7px 10px' }}
+                        className="btn ghost sm"
+                        style={{ textAlign: 'left', justifyContent: 'flex-start', padding: '8px 10px', height: 'auto', whiteSpace: 'normal', border: '1px solid var(--border-subtle)' }}
                         onClick={() => chooseSubject(app, tpl.title)}
                       >
                         <div>
                           <div style={{ fontWeight: 600 }}>{tpl.title}</div>
-                          <div className="muted" style={{ fontSize: 11.5 }}>{tpl.summary}</div>
+                          <div className="muted" style={{ fontSize: 11.5, marginTop: 2 }}>{tpl.summary}</div>
                         </div>
                       </button>
                     ))}
