@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { API_BASE, apiFetch, getStoredToken, UserInfo } from '../api/client';
 import { EmptyState, Icon, PageHeader, Skeleton, useToast } from '../components/ui/ui';
+import { HelpTip } from '../components/HelpTutorial';
 
 type QType = 'mcq_single' | 'mcq_multi' | 'short_text' | 'order' | 'excel_task';
 
@@ -101,6 +102,7 @@ export function SelfStudyPage({
   const [view, setView] = useState<'list' | 'wizard' | 'take' | 'result' | 'history'>('list');
   const [sets, setSets] = useState<any[] | null>(null);
   const [templates, setTemplates] = useState<{ sampleExams: any[]; starterTasks: any[] } | null>(null);
+  const [quizTemplates, setQuizTemplates] = useState<any[]>([]);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [err, setErr] = useState('');
 
@@ -143,14 +145,16 @@ export function SelfStudyPage({
 
   async function loadAll() {
     try {
-      const [es, tpl, att] = await Promise.all([
+      const [es, tpl, att, qt] = await Promise.all([
         apiFetch<any[]>('/api/lms/self/exam-sets'),
         apiFetch<any>('/api/lms/self/addin-templates'),
         apiFetch<any[]>('/api/lms/self/attempts'),
+        apiFetch<any>('/api/lms/self/quiz-templates').catch(() => ({ templates: [] })),
       ]);
       setSets(es);
       setTemplates(tpl);
       setAttempts(att);
+      setQuizTemplates(qt?.templates || []);
       setErr('');
     } catch (e: any) {
       setErr(e.message);
@@ -1138,10 +1142,60 @@ export function SelfStudyPage({
             )}
           </section>
 
+          <section className="card flush" style={{ marginBottom: 16 }}>
+            <div className="card-head">
+              <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                Thư viện đề Live Quiz mẫu 3 môn (Excel · Word · PowerPoint)
+                <HelpTip topic="live" label="Hướng dẫn tạo & tổ chức Live Quiz" />
+              </h2>
+              <span className="muted small">{quizTemplates.length} đề · 24 câu trắc nghiệm MOS</span>
+            </div>
+            <ul className="task-list">
+              {quizTemplates.map((qt) => (
+                <li key={qt.id}>
+                  <div className="task-main">
+                    <b>[{qt.examCode}] {qt.title}</b>
+                    <span className="muted small">{qt.description} ({qt.questionCount} câu · {qt.durationMinutes} phút)</span>
+                  </div>
+                  <div className="row" style={{ flexWrap: 'wrap' }}>
+                    <button
+                      className="btn sm ghost"
+                      onClick={async () => {
+                        try {
+                          const r = await apiFetch<any>(`/api/lms/self/quiz-templates/${qt.id}/clone`, { method: 'POST' });
+                          toast(`Đã thêm "${r.title}" vào bộ đề của bạn.`);
+                          await loadAll();
+                        } catch (e: any) { toast(e.message, 'err'); }
+                      }}
+                    >
+                      Dùng mẫu này
+                    </button>
+                    {onHostExamSet && (
+                      <button
+                        className="btn sm"
+                        onClick={async () => {
+                          try {
+                            const r = await apiFetch<any>(`/api/lms/self/quiz-templates/${qt.id}/clone`, { method: 'POST' });
+                            onHostExamSet(r.examSetId);
+                          } catch (e: any) { toast(e.message, 'err'); }
+                        }}
+                      >
+                        Tổ chức Live ngay
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section className="card flush">
             <div className="card-head">
-              <h2>Thư viện đề Add-in mẫu (MOS Practice Live)</h2>
-              <span className="muted small">3 đề · 23 câu thực hành chuẩn MOS</span>
+              <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                Thư viện đề Add-in mẫu 3 môn (MOS Practice Live)
+                <HelpTip topic="addin" label="Hướng dẫn làm bài thực hành Add-in 3 môn" />
+              </h2>
+              <span className="muted small">{templates?.sampleExams?.length || 0} đề thực hành Excel · Word · PowerPoint</span>
             </div>
             {!templates && !err ? (
               <div className="pad"><Skeleton h={64} /></div>

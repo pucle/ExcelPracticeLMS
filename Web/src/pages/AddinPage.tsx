@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { API_BASE, apiFetch, UserInfo } from '../api/client';
 import { EmptyState, Icon, PageHeader, Skeleton, useToast } from '../components/ui/ui';
+import { HelpTip } from '../components/HelpTutorial';
 
 interface AddinInfo {
   available: boolean;
@@ -106,9 +107,12 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         title="Tải add-in & Ứng dụng làm bài (Windows · macOS · Linux)"
         sub={`Hệ điều hành phát hiện: ${detectedOs}. Hỗ trợ cả 3 môn MOS: Excel (MO-210), Word (MO-110), PowerPoint (MO-310).`}
         actions={
-          <button type="button" className="btn ghost sm" disabled={diagBusy} onClick={runDiagnostics}>
-            <Icon name="bolt" size={15} /> {diagBusy ? 'Đang kiểm tra...' : 'Chẩn đoán kết nối'}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <HelpTip topic="install" label="Hướng dẫn cài đặt Add-in 3 hệ điều hành" />
+            <button type="button" className="btn ghost sm" disabled={diagBusy} onClick={runDiagnostics}>
+              <Icon name="bolt" size={15} /> {diagBusy ? 'Đang kiểm tra...' : 'Chẩn đoán kết nối'}
+            </button>
+          </div>
         }
       />
       {diagResult && (

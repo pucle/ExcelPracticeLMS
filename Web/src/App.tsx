@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { apiConfigProblem, getStoredUser, setStoredAuth, UserInfo, wakeServerWithRetry } from './api/client';
 import { isSoundEnabled, setSoundEnabled, unlockAudio } from './utils/sound';
 import { Avatar, Icon, Skeleton, ToastProvider, useDismiss } from './components/ui/ui';
+import { HelpTip } from './components/HelpTutorial';
 import { SubjectSwitcher } from './components/SubjectSwitcher';
 import { getStoredLang, Lang, setStoredLang, SubjectId, SUBJECT_META } from './utils/i18n';
 import { lsGet, lsSet, migrateLegacyStorage, ssSet } from './utils/storage';
@@ -320,7 +321,7 @@ export default function App() {
     { id: 'self-study', label: 'Luyện tập', title: 'Tự ra đề & Luyện tập', icon: 'book', group: 'Học tập', show: user?.role === 'student' },
     { id: 'classes', label: 'Lớp học', title: 'Quản lý lớp học & bài giao', icon: 'users', group: 'Quản lý', show: isStaff },
     // Soạn đề & Ngân hàng
-    { id: 'authoring', label: 'Soạn đề', title: 'Authoring Studio (Soạn đề 3 môn)', icon: 'pen', group: 'Soạn đề', show: isStaff },
+    { id: 'authoring', label: 'Soạn đề', title: 'Authoring Studio (Soạn đề 3 môn)', icon: 'pen', group: 'Soạn đề', show: Boolean(user) },
     { id: 'exams', label: 'Bộ đề', title: 'Ngân hàng bộ đề', icon: 'sets', group: 'Soạn đề', show: isStaff },
     { id: 'questions', label: 'Câu hỏi', title: 'Ngân hàng câu hỏi', icon: 'bank', group: 'Soạn đề', show: isStaff },
     { id: 'reports', label: 'Báo cáo', title: 'Phân tích MOS & Báo cáo lớp', icon: 'chart', group: 'Báo cáo', show: isStaff },
@@ -418,7 +419,9 @@ export default function App() {
                 </>
               )}
 
-              {isStaff && (
+              <HelpTip topic="overview" label="Mở hướng dẫn sử dụng MosPractice" />
+
+              {user && (
                 <button className={`btn live sm hide-md ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
                   <Icon name="bolt" size={15} /> <span>{lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}</span>
                 </button>
@@ -513,7 +516,7 @@ export default function App() {
                     <Icon name={i.icon} size={14} /> {i.label}
                   </button>
                 ))}
-                {isStaff && (
+                {user && (
                   <button className="btn live sm" onClick={() => go('live-host')}>
                     <Icon name="bolt" size={14} /> {lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}
                   </button>
@@ -604,7 +607,7 @@ export default function App() {
             />
           )}
           {tab === 'live-play' && <LivePlayPage compactPane={isPane360} />}
-          {tab === 'live-host' && isStaff && <LiveHostPage />}
+          {tab === 'live-host' && user && <LiveHostPage />}
           {tab === 'design' && <DesignSystemPage onBack={() => setTab('live-play')} />}
           {tab === 'community' && (
             <div className="container">
@@ -651,10 +654,10 @@ export default function App() {
               <SelfStudyPage
                 user={user}
                 onOpenAddin={() => go('addin')}
-                onHostExamSet={isStaff ? (id) => {
+                onHostExamSet={(id) => {
                   ssSet('mp_host_selected_set', id);
                   go('live-host');
-                } : undefined}
+                }}
               />
             </div>
           )}

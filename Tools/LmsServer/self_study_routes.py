@@ -176,8 +176,120 @@ STARTER_TASK_TEMPLATES: list[dict[str, Any]] = [
 ]
 
 
+MOS_SAMPLES_DIR = Path(__file__).resolve().parent.parent.parent / "AddIn" / "Exams" / "Samples"
+
+LIVE_QUIZ_SAMPLE_TEMPLATES: list[dict[str, Any]] = [
+    {
+        "id": "quiz-mo210-excel",
+        "app": "excel",
+        "examCode": "MO-210",
+        "title": "Đề Live Quiz mẫu — MOS Excel (MO-210)",
+        "description": "8 câu trắc nghiệm & điền hàm trọng tâm MO-210: công thức, tham chiếu tuyệt đối, Table, biểu đồ, in ấn.",
+        "durationMinutes": 15,
+        "questions": [
+            {"title": "Hàm nào dùng để tính tổng các ô thỏa mãn MỘT điều kiện trong Excel?", "qType": "mcq_single", "topicTag": "MO-210", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Hàm nào dùng để tính tổng các ô thỏa mãn MỘT điều kiện trong Excel?", "options": ["SUMIF", "COUNTIF", "AVERAGEIF", "IF"], "correctIndices": [0]}},
+            {"title": "Phím tắt nào chuyển đổi nhanh giữa tham chiếu tương đối và tuyệt đối ($A$1)?", "qType": "mcq_single", "topicTag": "MO-210", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Phím tắt nào chuyển đổi nhanh giữa tham chiếu tương đối và tuyệt đối ($A$1)?", "options": ["F2", "F4", "F9", "Ctrl + $"], "correctIndices": [1]}},
+            {"title": "Khi chuyển vùng dữ liệu sang Excel Table (Ctrl+T), dòng Total Row có thể tính tổng tự động bằng hàm SUBTOTAL.", "qType": "true_false", "topicTag": "MO-210", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Khi chuyển vùng dữ liệu sang Excel Table (Ctrl+T), dòng Total Row có thể tính tổng tự động bằng hàm SUBTOTAL.", "options": ["Đúng", "Sai"], "correctIndices": [0]}},
+            {"title": "Những hàm nào sau đây thuộc nhóm hàm xử lý văn bản (Text Functions)?", "qType": "mcq_multi", "topicTag": "MO-210", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Những hàm nào sau đây thuộc nhóm hàm xử lý văn bản (Text Functions)?", "options": ["LEFT", "TEXTJOIN", "SUMIFS", "UPPER"], "correctIndices": [0, 1, 3]}},
+            {"title": "Nhập tên hàm đếm các ô KHÔNG RỖNG trong một vùng dữ liệu Excel:", "qType": "short_text", "topicTag": "MO-210", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Nhập tên hàm đếm các ô KHÔNG RỖNG trong một vùng dữ liệu Excel:", "acceptedAnswers": ["COUNTA", "=COUNTA", "counta"]}},
+            {"title": "Để cố định dòng tiêu đề trên cùng khi cuộn trang tính, chọn lệnh nào trong thẻ View?", "qType": "mcq_single", "topicTag": "MO-210", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Để cố định dòng tiêu đề trên cùng khi cuộn trang tính, chọn lệnh nào trong thẻ View?", "options": ["Split", "Freeze Top Row", "Print Titles", "Page Break Preview"], "correctIndices": [1]}},
+            {"title": "Để lặp lại dòng tiêu đề ở mọi trang khi IN bảng tính dài, cấu hình ở mục nào?", "qType": "mcq_single", "topicTag": "MO-210", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Để lặp lại dòng tiêu đề ở mọi trang khi IN bảng tính dài, cấu hình ở mục nào?", "options": ["View > Freeze Panes", "Page Layout > Print Titles (Rows to repeat at top)", "Insert > Header & Footer", "Data > Outline"], "correctIndices": [1]}},
+            {"title": "Sắp xếp đúng thứ tự các bước tạo biểu đồ cột từ vùng dữ liệu A1:D6:", "qType": "order", "topicTag": "MO-210", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Sắp xếp đúng thứ tự các bước tạo biểu đồ cột từ vùng dữ liệu A1:D6:", "items": ["Bôi đen vùng dữ liệu A1:D6", "Mở thẻ Insert trên Ribbon", "Chọn nhóm Charts > Clustered Column", "Thêm Chart Title và Alt Text"], "correctOrder": ["Bôi đen vùng dữ liệu A1:D6", "Mở thẻ Insert trên Ribbon", "Chọn nhóm Charts > Clustered Column", "Thêm Chart Title và Alt Text"]}},
+        ],
+    },
+    {
+        "id": "quiz-mo110-word",
+        "app": "word",
+        "examCode": "MO-110",
+        "title": "Đề Live Quiz mẫu — MOS Word (MO-110)",
+        "description": "8 câu trắc nghiệm & điền từ trọng tâm MO-110: Styles, Section Break, Bảng, Mục lục (TOC), Đồ họa, Track Changes.",
+        "durationMinutes": 15,
+        "questions": [
+            {"title": "Để mục lục tự động (Table of Contents) nhận diện được các đề mục, cần áp dụng kiểu nào cho tiêu đề?", "qType": "mcq_single", "topicTag": "MO-110", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Để mục lục tự động (Table of Contents) nhận diện được các đề mục, cần áp dụng kiểu nào cho tiêu đề?", "options": ["Heading 1 / Heading 2", "Bold + Cỡ chữ 16", "Title + Underline", "Quote"], "correctIndices": [0]}},
+            {"title": "Để chỉ trang 3 xoay ngang (Landscape) còn các trang khác vẫn dọc (Portrait), cần chèn loại ngắt nào?", "qType": "mcq_single", "topicTag": "MO-110", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Để chỉ trang 3 xoay ngang (Landscape) còn các trang khác vẫn dọc (Portrait), cần chèn loại ngắt nào?", "options": ["Page Break", "Column Break", "Section Break (Next Page)", "Text Wrapping Break"], "correctIndices": [2]}},
+            {"title": "Tính năng Repeat Header Rows trong Table Layout giúp tự động lặp lại hàng tiêu đề bảng khi bảng tràn sang trang mới.", "qType": "true_false", "topicTag": "MO-110", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Tính năng Repeat Header Rows trong Table Layout giúp tự động lặp lại hàng tiêu đề bảng khi bảng tràn sang trang mới.", "options": ["Đúng", "Sai"], "correctIndices": [0]}},
+            {"title": "Những thao tác nào nằm trong thẻ References của Microsoft Word?", "qType": "mcq_multi", "topicTag": "MO-110", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Những thao tác nào nằm trong thẻ References của Microsoft Word?", "options": ["Insert Footnote", "Table of Contents", "Track Changes", "Insert Caption"], "correctIndices": [0, 1, 3]}},
+            {"title": "Tên tính năng trong thẻ Review giúp ghi nhận mọi chỉnh sửa thêm/xóa văn bản để cộng tác duyệt bài là gì?", "qType": "short_text", "topicTag": "MO-110", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Tên tính năng trong thẻ Review giúp ghi nhận mọi chỉnh sửa thêm/xóa văn bản để cộng tác duyệt bài là gì?", "acceptedAnswers": ["Track Changes", "track changes"]}},
+            {"title": "Kiểu bao chữ (Wrap Text) nào cho phép văn bản ôm sát đường viền xung quanh hình ảnh?", "qType": "mcq_single", "topicTag": "MO-110", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Kiểu bao chữ (Wrap Text) nào cho phép văn bản ôm sát đường viền xung quanh hình ảnh?", "options": ["In Line with Text", "Tight", "Behind Text", "Top and Bottom"], "correctIndices": [1]}},
+            {"title": "Để xóa toàn bộ thông tin cá nhân và thuộc tính ẩn trước khi chia sẻ tài liệu Word, dùng công cụ nào?", "qType": "mcq_single", "topicTag": "MO-110", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Để xóa toàn bộ thông tin cá nhân và thuộc tính ẩn trước khi chia sẻ tài liệu Word, dùng công cụ nào?", "options": ["File > Info > Check for Issues > Inspect Document", "Review > Restrict Editing", "Home > Clear All Formatting", "View > Draft"], "correctIndices": [0]}},
+            {"title": "Sắp xếp đúng thứ tự các bước chèn Mục lục tự động vào đầu tài liệu:", "qType": "order", "topicTag": "MO-110", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Sắp xếp đúng thứ tự các bước chèn Mục lục tự động vào đầu tài liệu:", "items": ["Áp dụng Heading 1/2 cho các tiêu đề", "Đặt con trỏ tại vị trí đầu tài liệu", "Mở thẻ References > Table of Contents", "Chọn Automatic Table 1"], "correctOrder": ["Áp dụng Heading 1/2 cho các tiêu đề", "Đặt con trỏ tại vị trí đầu tài liệu", "Mở thẻ References > Table of Contents", "Chọn Automatic Table 1"]}},
+        ],
+    },
+    {
+        "id": "quiz-mo310-ppt",
+        "app": "powerpoint",
+        "examCode": "MO-310",
+        "title": "Đề Live Quiz mẫu — MOS PowerPoint (MO-310)",
+        "description": "8 câu trắc nghiệm & sắp xếp trọng tâm MO-310: Slide Master, Section, SmartArt, Media, Transition & Animation.",
+        "durationMinutes": 15,
+        "questions": [
+            {"title": "Để chèn logo xuất hiện đồng bộ trên TẤT CẢ các slide dùng cùng bố cục, cần chỉnh sửa ở đâu?", "qType": "mcq_single", "topicTag": "MO-310", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Để chèn logo xuất hiện đồng bộ trên TẤT CẢ các slide dùng cùng bố cục, cần chỉnh sửa ở đâu?", "options": ["View > Slide Master", "Design > Format Background", "Slide Show > Set Up Slide Show", "Insert > Header & Footer"], "correctIndices": [0]}},
+            {"title": "Thẻ nào dùng để đổi kích thước bài trình chiếu từ Standard (4:3) sang Widescreen (16:9)?", "qType": "mcq_single", "topicTag": "MO-310", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Thẻ nào dùng để đổi kích thước bài trình chiếu từ Standard (4:3) sang Widescreen (16:9)?", "options": ["Home", "Design > Slide Size", "Transitions", "View > Slide Sorter"], "correctIndices": [1]}},
+            {"title": "Slide bị đánh dấu Hide Slide vẫn hiển thị trong chế độ chỉnh sửa (Normal View) nhưng sẽ bị bỏ qua khi trình chiếu.", "qType": "true_false", "topicTag": "MO-310", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Slide bị đánh dấu Hide Slide vẫn hiển thị trong chế độ chỉnh sửa (Normal View) nhưng sẽ bị bỏ qua khi trình chiếu.", "options": ["Đúng", "Sai"], "correctIndices": [0]}},
+            {"title": "Những tùy chọn nào dùng để cấu hình hiệu ứng chuyển cảnh (Transitions) trong PowerPoint?", "qType": "mcq_multi", "topicTag": "MO-310", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Những tùy chọn nào dùng để cấu hình hiệu ứng chuyển cảnh (Transitions) trong PowerPoint?", "options": ["Duration (Thời lượng)", "Effect Options (Hướng hiệu ứng)", "Apply To All", "Animation Painter"], "correctIndices": [0, 1, 2]}},
+            {"title": "Trong Animations, nhóm hiệu ứng giúp đối tượng di chuyển theo một quỹ đạo vẽ sẵn có tên tiếng Anh là gì?", "qType": "short_text", "topicTag": "MO-310", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Trong Animations, nhóm hiệu ứng giúp đối tượng di chuyển theo một quỹ đạo vẽ sẵn có tên tiếng Anh là gì?", "acceptedAnswers": ["Motion Paths", "Motion Path", "motion paths", "motion path"]}},
+            {"title": "Để chuyển nhanh một danh sách bullet trên slide thành sơ đồ SmartArt, chọn lệnh nào ở thẻ Home?", "qType": "mcq_single", "topicTag": "MO-310", "difficulty": "easy", "points": 1000, "payload": {"prompt": "Để chuyển nhanh một danh sách bullet trên slide thành sơ đồ SmartArt, chọn lệnh nào ở thẻ Home?", "options": ["Convert to SmartArt", "Arrange > Group", "Reset Slide", "Section > Add Section"], "correctIndices": [0]}},
+            {"title": "Tùy chọn nào trong Audio/Video Playback giúp ẩn biểu tượng loa khi đang trình chiếu?", "qType": "mcq_single", "topicTag": "MO-310", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Tùy chọn nào trong Audio/Video Playback giúp ẩn biểu tượng loa khi đang trình chiếu?", "options": ["Hide During Show", "Play Across Slides", "Loop until Stopped", "Rewind after Playing"], "correctIndices": [0]}},
+            {"title": "Sắp xếp đúng thứ tự tạo một Custom Slide Show chỉ trình chiếu các slide được chọn:", "qType": "order", "topicTag": "MO-310", "difficulty": "medium", "points": 1000, "payload": {"prompt": "Sắp xếp đúng thứ tự tạo một Custom Slide Show chỉ trình chiếu các slide được chọn:", "items": ["Mở thẻ Slide Show trên Ribbon", "Chọn Custom Slide Show > Custom Shows", "Bấm New và đặt tên nhóm trình chiếu", "Đánh dấu các slide cần chiếu rồi bấm Add > OK"], "correctOrder": ["Mở thẻ Slide Show trên Ribbon", "Chọn Custom Slide Show > Custom Shows", "Bấm New và đặt tên nhóm trình chiếu", "Đánh dấu các slide cần chiếu rồi bấm Add > OK"]}},
+        ],
+    },
+]
+
+
 def _load_bundled_sample_exams() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    # 1. Load 3-subject MOS full sample exams (Excel MO-210, Word MO-110, PowerPoint MO-310)
+    if MOS_SAMPLES_DIR.exists():
+        for p in sorted(MOS_SAMPLES_DIR.glob("*.json")):
+            try:
+                raw = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            exam_id = str(raw.get("id") or p.stem)
+            if exam_id in seen_ids:
+                continue
+            seen_ids.add(exam_id)
+            app = str(raw.get("app") or "excel").lower()
+            exam_code = "MO-110" if app == "word" else "MO-310" if app == "powerpoint" else "MO-210"
+            title = str(raw.get("title") or exam_id)
+            projects = raw.get("projects") or []
+            tasks = []
+            for proj in projects:
+                wb = proj.get("workbook") or {}
+                sheets_map = {str(s.get("name") or ""): s for s in (wb.get("sheets") or [])}
+                for t in (proj.get("tasks") or []):
+                    checks = list(t.get("checks") or [])
+                    sheet_name = str(t.get("sheet") or (checks[0].get("sheet") if checks else "") or "")
+                    sh_spec = sheets_map.get(sheet_name)
+                    tasks.append({
+                        "taskId": str(t.get("id") or f"t_{len(tasks)+1}"),
+                        "title": str(t.get("title") or f"{proj.get('id', 'p1')} · {t.get('id', f'Câu {len(tasks)+1}')}"),
+                        "prompt": str(t.get("text") or t.get("instruction") or t.get("prompt") or ""),
+                        "promptEn": str(t.get("text") or ""),
+                        "sheet": sheet_name,
+                        "points": int(t.get("points") or 100),
+                        "checks": checks,
+                        "workbookSpec": {"sheets": [sh_spec]} if sh_spec else None,
+                        "solution": str(t.get("solution") or ""),
+                    })
+            out.append({
+                "id": exam_id,
+                "kind": "sample_exam",
+                "app": app,
+                "examCode": exam_code,
+                "category": f"Đề Add-in {exam_code}",
+                "title": title,
+                "description": f"{len(projects)} project · {len(tasks)} câu thực hành MOS {app.upper()} ({exam_code}).",
+                "durationMinutes": int(raw.get("durationMinutes") or 50),
+                "taskCount": len(tasks),
+                "hasStarterXlsx": False,
+                "hasAnswerXlsx": False,
+                "tasks": tasks,
+            })
+
+    # 2. Keep legacy Excel Practice Live templates
     de_dir = TEMPLATES_DIR / "de-json"
     if not de_dir.exists():
         return out
@@ -187,6 +299,9 @@ def _load_bundled_sample_exams() -> list[dict[str, Any]]:
         except Exception:
             continue
         exam_id = str(raw.get("id") or p.stem)
+        if exam_id in seen_ids:
+            continue
+        seen_ids.add(exam_id)
         title = str((raw.get("i18n") or {}).get("vi", {}).get("title") or raw.get("title") or exam_id)
         projects = raw.get("projects") or []
         tasks = []
@@ -217,7 +332,9 @@ def _load_bundled_sample_exams() -> list[dict[str, Any]]:
         out.append({
             "id": exam_id,
             "kind": "sample_exam",
-            "category": "Đề Add-in mẫu",
+            "app": "excel",
+            "examCode": "MO-210",
+            "category": "Đề Add-in mẫu (Live nhanh)",
             "title": title,
             "description": overview,
             "durationMinutes": int(raw.get("durationMinutes") or 20),
@@ -227,6 +344,54 @@ def _load_bundled_sample_exams() -> list[dict[str, Any]]:
             "tasks": tasks,
         })
     return out
+
+
+@router.get("/quiz-templates")
+def list_quiz_templates(user: dict = Depends(require_user)):
+    return {
+        "templates": [
+            {
+                "id": t["id"],
+                "app": t["app"],
+                "examCode": t["examCode"],
+                "title": t["title"],
+                "description": t["description"],
+                "durationMinutes": t["durationMinutes"],
+                "questionCount": len(t["questions"]),
+            }
+            for t in LIVE_QUIZ_SAMPLE_TEMPLATES
+        ]
+    }
+
+
+@router.post("/quiz-templates/{tpl_id}/clone")
+def clone_quiz_template(tpl_id: str, user: dict = Depends(require_user)):
+    """Nhân bản 1 đề Live Quiz mẫu (Excel/Word/PowerPoint) về bộ đề cá nhân để tự luyện hoặc tổ chức Live Quiz."""
+    found = next((t for t in LIVE_QUIZ_SAMPLE_TEMPLATES if t["id"] == tpl_id), None)
+    if not found:
+        raise HTTPException(404, "Không tìm thấy đề Live Quiz mẫu này")
+    db = get_db()
+    now = _now_iso()
+    set_id = "es_" + uuid.uuid4().hex[:10]
+    settings = {"visibility": "private", "isDraft": False, "contentKind": "quiz", "app": found["app"], "sourceTemplate": tpl_id}
+    db.execute(
+        """INSERT INTO exam_sets(id, owner_id, title, description, mode, duration_minutes, max_attempts, scoring_policy, source_exam_id, exam_json_key, settings_json, created_at)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (set_id, user["id"], found["title"], found["description"], "live", found["durationMinutes"], 0, "highest", tpl_id, "", json.dumps(settings, ensure_ascii=False), now),
+    )
+    for idx, q in enumerate(found["questions"]):
+        qid = "q_" + uuid.uuid4().hex[:10]
+        db.execute(
+            """INSERT INTO questions(id, owner_id, title, q_type, topic_tag, difficulty, points, payload_json, grader_spec_json, template_key, created_at, updated_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (qid, user["id"], q["title"], q["qType"], q["topicTag"], q["difficulty"], q["points"], json.dumps(q["payload"], ensure_ascii=False), "{}", tpl_id, now, now),
+        )
+        db.execute(
+            "INSERT INTO exam_set_items(id, exam_set_id, question_id, order_index, points_override) VALUES(?,?,?,?,?)",
+            ("esi_" + uuid.uuid4().hex[:10], set_id, qid, idx, q["points"]),
+        )
+    db.commit()
+    return {"ok": True, "examSetId": set_id, "title": found["title"], "app": found["app"], "questionCount": len(found["questions"])}
 
 
 @router.get("/addin-templates")
@@ -283,7 +448,7 @@ def clone_sample_exam_template(tpl_id: str, user: dict = Depends(require_user)):
     db = get_db()
     now = _now_iso()
     set_id = "es_" + uuid.uuid4().hex[:10]
-    settings = {"visibility": "private", "isDraft": False, "contentKind": "practice", "sourceTemplate": tpl_id}
+    settings = {"visibility": "private", "isDraft": False, "contentKind": "practice", "app": found.get("app", "excel"), "sourceTemplate": tpl_id}
     db.execute(
         """INSERT INTO exam_sets(id, owner_id, title, description, mode, duration_minutes, max_attempts, scoring_policy, source_exam_id, exam_json_key, settings_json, created_at)
            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",

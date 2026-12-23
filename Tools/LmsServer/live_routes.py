@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
-from auth import decode_token, require_teacher, resolve_user
+from auth import decode_token, require_teacher, require_user, resolve_user
 from db import get_db
 from game_modes import list_modes
 from live_analytics import build_room_report, export_room_report_csv, export_room_report_xlsx, get_or_create_profile, update_avatar_profile
@@ -106,7 +106,7 @@ def live_presets():
 
 
 @router.get("/api/live/rooms")
-def list_rooms(roomType: str = "", user: dict = Depends(require_teacher)):
+def list_rooms(roomType: str = "", user: dict = Depends(require_user)):
     db = get_db()
     rows = (
         db.fetchall("SELECT id, pin, host_id, exam_set_id, title, mode, room_type, status, official_mode, current_index, created_at, started_at, ended_at FROM rooms ORDER BY created_at DESC LIMIT 50")
@@ -119,7 +119,7 @@ def list_rooms(roomType: str = "", user: dict = Depends(require_teacher)):
 
 
 @router.post("/api/live/rooms")
-def api_create_room(req: CreateRoomIn, user: dict = Depends(require_teacher)):
+def api_create_room(req: CreateRoomIn, user: dict = Depends(require_user)):
     return create_room(
         host_user=user,
         exam_set_id=req.examSetId,

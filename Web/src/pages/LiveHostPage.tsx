@@ -14,6 +14,7 @@ import { ScoreDecayBar } from '../components/quiz/ScoreDecayBar';
 import { playVictoryFanfare, startLobbyMusic, stopLobbyMusic } from '../utils/sound';
 import { ssDel, ssGet, ssSet } from '../utils/storage';
 import { EmptyState, PageHeader } from '../components/ui/ui';
+import { HelpTip } from '../components/HelpTutorial';
 
 type LiveSubject = 'neutral' | 'excel' | 'word' | 'powerpoint';
 
@@ -61,7 +62,50 @@ export function LiveHostPage() {
   const [activeRooms, setActiveRooms] = useState<any[]>([]);
   const [projectorScale, setProjectorScale] = useState(1);
   const [err, setErr] = useState('');
+  const [quizTemplates, setQuizTemplates] = useState<any[]>([]);
+  const [addinTemplates, setAddinTemplates] = useState<any[]>([]);
+  const [cloningTpl, setCloningTpl] = useState('');
   const wsRef = useRef<LiveWsClient | null>(null);
+
+  async function reloadExamSets() {
+    // Staff can access /api/lms/exam-sets; students (and staff) can access /api/lms/self/exam-sets
+    const [staffSets, selfSets] = await Promise.all([
+      apiFetch<any[]>('/api/lms/exam-sets').catch(() => []),
+      apiFetch<any[]>('/api/lms/self/exam-sets').catch(() => []),
+    ]);
+    const map = new Map<string, any>();
+    for (const s of [...(staffSets || []), ...(selfSets || [])]) {
+      const norm = {
+        ...s,
+        contentKind: s.contentKind || s.settings?.contentKind || (s.mode === 'practice' ? 'practice' : 'quiz'),
+      };
+      map.set(norm.id, norm);
+    }
+    const merged = Array.from(map.values());
+    setExamSets(merged);
+    return merged;
+  }
+
+  async function quickCloneTemplate(kind: 'quiz' | 'addin', tpl: any) {
+    setCloningTpl(tpl.id);
+    setErr('');
+    try {
+      const url = kind === 'quiz'
+        ? `/api/lms/self/quiz-templates/${encodeURIComponent(tpl.id)}/clone`
+        : `/api/lms/self/addin-templates/${encodeURIComponent(tpl.id)}/clone`;
+      const res = await apiFetch<any>(url, { method: 'POST' });
+      const merged = await reloadExamSets();
+      setRoomType(kind === 'addin' ? 'practice_live' : 'live_quiz');
+      if (tpl.app) setLiveSubject(tpl.app);
+      setTitle(res.title || tpl.title);
+      if (res.examSetId) setExamSetId(res.examSetId);
+      else if (merged.length > 0) setExamSetId(merged[0].id);
+    } catch (e: any) {
+      setErr(e.message || 'Không thể nhân bản đề mẫu.');
+    } finally {
+      setCloningTpl('');
+    }
+  }
 
   // Sets that match the chosen room type. The selected id must always be one of these,
   // otherwise the dropdown shows one set while a different (invalid) one is submitted.
@@ -80,12 +124,15 @@ export function LiveHostPage() {
     // Host chủ động đánh thức máy chủ ngay khi mở trang Tổ chức thi đấu
     wakeServer();
     Promise.all([
-      apiFetch<any[]>('/api/lms/exam-sets'),
+      reloadExamSets(),
       apiFetch<any>('/api/live/presets'),
       apiFetch<any[]>('/api/live/rooms').catch(() => []),
+      apiFetch<any>('/api/lms/self/quiz-templates').catch(() => ({ templates: [] })),
+      apiFetch<any>('/api/lms/self/addin-templates').catch(() => ({ sampleExams: [] })),
     ])
-      .then(([es, pr, rms]) => {
-        setExamSets(es);
+      .then(([es, pr, rms, qt, at]) => {
+        setQuizTemplates(qt?.templates || []);
+        setAddinTemplates(at?.sampleExams || []);
         const pre = ssGet('mp_host_selected_set', 'ep_host_selected_set');
         const preSet = pre ? es.find((x) => x.id === pre) : null;
         if (preSet) {
@@ -425,20 +472,45 @@ export function LiveHostPage() {
                   <input value={title} onChange={(e) => setTitle(e.target.value)} required />
                 </label>
                 <label className="field">
-                  <span>Bộ đề ({roomType === 'practice_live' ? 'Thực hành MOS' : 'Live Quiz'})</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    Bộ đề ({roomType === 'practice_live' ? 'Thực hành MOS' : 'Live Quiz'})
+                    <HelpTip topic="live" label="Hướng dẫn tạo phòng Live Quiz & Live Add-in" />
+                  </span>
                   <select value={examSetId} onChange={(e) => setExamSetId(e.target.value)} required>
                     {visibleSets.length === 0 && (
                       <option value="">
-                        {roomType === 'practice_live' ? 'Chưa có bộ đề thực hành nào' : 'Chưa có bộ đề quiz nào'}
+                        {roomType === 'practice_live' ? 'Chưa có bộ đề thực hành — bấm đề mẫu bên dưới' : 'Chưa có bộ đề quiz — bấm đề mẫu bên dưới'}
                       </option>
                     )}
                     {visibleSets.map((es) => (
                       <option key={es.id} value={es.id}>
-                        {es.title} ({es.items?.length ?? 0} câu)
+                        {es.title} ({es.items?.length ?? es.questionCount ?? 0} câu)
                       </option>
                     ))}
                   </select>
                 </label>
+              </div>
+
+              <div style={{ margin: '6px 0 12px', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span>⚡ Tạo nhanh từ Đề mẫu 3 môn ({roomType === 'practice_live' ? 'Add-in thực hành' : 'Live Quiz'}):</span>
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {(roomType === 'practice_live'
+                    ? addinTemplates.slice(0, 6)
+                    : quizTemplates
+                  ).map((tpl: any) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      className="btn ghost sm"
+                      disabled={cloningTpl === tpl.id}
+                      onClick={() => quickCloneTemplate(roomType === 'practice_live' ? 'addin' : 'quiz', tpl)}
+                    >
+                      {cloningTpl === tpl.id ? 'Đang tạo...' : `+ [${(tpl.examCode || tpl.app || 'MOS').toUpperCase()}] ${tpl.title}`}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div style={{ fontSize: 13, fontWeight: 700, margin: '8px 0' }}>3. Chế độ thi đấu</div>

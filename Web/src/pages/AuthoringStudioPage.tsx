@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiFetch, UserInfo } from '../api/client';
+import { HelpTip } from '../components/HelpTutorial';
 
 type SubjectApp = 'excel' | 'word' | 'powerpoint';
 type StudioTab = 'exams' | 'recorder' | 'compose' | 'analysis' | 'inbox';
@@ -293,7 +294,10 @@ export function AuthoringStudioPage({ user }: { user: UserInfo }) {
       <div className="page-wrap" style={{ maxWidth: 1120, margin: '0 auto', padding: '20px 16px' }}>
         <div style={{ marginBottom: 20 }}>
           <span className="pill" style={{ marginBottom: 8 }}>Bước 1 / 2 · Chọn môn thi</span>
-          <h1 style={{ margin: '4px 0 6px', fontSize: 26 }}>Authoring Studio — Chọn môn để bắt đầu soạn đề</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h1 style={{ margin: '4px 0 6px', fontSize: 26 }}>Authoring Studio — Chọn môn để bắt đầu soạn đề</h1>
+            <HelpTip topic="authoring" label="Hướng dẫn sử dụng Authoring Studio" />
+          </div>
           <p className="muted" style={{ margin: 0 }}>
             Mỗi đề thi chỉ thuộc 1 môn duy nhất. Sau khi chọn môn, giao diện, kiểu check OOXML, mẫu khởi đầu và cây mục tiêu MOS sẽ tự chuyển đúng theo môn đó.
           </p>
