@@ -259,6 +259,7 @@ public sealed class BottomExamBarForm : Form
 
         _moreMenu = new ContextMenuStrip();
         _moreMenu.Items.Add("Đổi đề thi...", null, (_, _) => PromptOpenExam());
+        _moreMenu.Items.Add("Mở thư mục file dự án", null, (_, _) => OpenProjectFolder());
         _moreMenu.Items.Add("Chuyển giao diện Sáng / Tối", null, (_, _) => { _isDark = !_isDark; ApplyTheme(); });
         _moreMenu.Items.Add("Phím tắt: Alt+←/→ chuyển câu, Alt+F đánh dấu, Alt+D hoàn thành, Alt+M thu gọn", null, null).Enabled = false;
         _moreMenu.Items.Add(new ToolStripSeparator());
@@ -428,6 +429,17 @@ public sealed class BottomExamBarForm : Form
     {
         using var ofd = new OpenFileDialog { Filter = "MOS Exam JSON (*.json)|*.json", Title = "Chọn đề thi MOS" };
         if (ofd.ShowDialog(this) == DialogResult.OK) LoadExam(ofd.FileName);
+    }
+
+    private void OpenProjectFolder()
+    {
+        try
+        {
+            var dir = Directory.Exists(_workRoot) ? _workRoot : _examBaseDir;
+            if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir))
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = dir, UseShellExecute = true });
+        }
+        catch { }
     }
 
     public void LoadExam(string examPath)
