@@ -11,7 +11,7 @@ internal static class Program
         string mode = "training";
         string? lockedHost = null;
         bool? forceDark = null;
-        string layout = "side"; // side | bottom
+        string layout = "bottom"; // bottom (default) | side (legacy fallback)
         string dock = "appbar"; // appbar | setwindowpos
         Size? simViewport = null;
         int simDpi = 100;

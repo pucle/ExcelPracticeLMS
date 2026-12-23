@@ -167,7 +167,38 @@ public sealed class OfficeComHost : IDisposable
         catch { /* non-fatal if Office refuses window resize */ }
     }
 
-    public void OpenDocumentBottomDocked(string appKind, string filePath, Size? simViewport, int bottomBarHeightPx)
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool MoveWindow(IntPtr hWnd, int x, int y, int width, int height, bool repaint);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    private const int SW_RESTORE = 9;
+
+    public bool IsAppResponsive()
+    {
+        if (_app == null || _doc == null) return false;
+        try { _ = (string)_doc!.Name; return true; }
+        catch { return false; }
+    }
+
+    public IntPtr GetOfficeHwnd()
+    {
+        if (_app == null) return IntPtr.Zero;
+        try
+        {
+            if (_appKind == "excel") return new IntPtr((int)_app.Hwnd);
+            if (_appKind == "powerpoint") return new IntPtr((int)_app.HWND);
+        }
+        catch { }
+
+        var procName = _appKind == "word" ? "WINWORD" : _appKind == "powerpoint" ? "POWERPNT" : "EXCEL";
+        var p = System.Diagnostics.Process.GetProcessesByName(procName)
+            .FirstOrDefault(x => x.MainWindowHandle != IntPtr.Zero);
+        return p?.MainWindowHandle ?? IntPtr.Zero;
+    }
+
+    public void OpenDocumentBottomDocked(string appKind, string filePath, Size? simViewport, int bottomBarHeightPx, Rectangle? targetWorkArea = null)
     {
         CloseDocument();
         _appKind = appKind.ToLowerInvariant();
@@ -196,41 +227,51 @@ public sealed class OfficeComHost : IDisposable
             _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
         }
 
-        TryPositionOfficeAboveBottomBar(simViewport, bottomBarHeightPx);
+        RefitOfficeAboveBottomBar(simViewport, bottomBarHeightPx, targetWorkArea);
     }
 
-    private void TryPositionOfficeAboveBottomBar(Size? simViewport, int bottomBarHeightPx)
+    /// <summary>
+    /// Explicitly fits the Office window cleanly into the upper region above the bottom exam bar
+    /// so Ribbon, Formula Bar, and Sheet Tabs are 100% visible (even if Shell rejects AppBar).
+    /// </summary>
+    public void RefitOfficeAboveBottomBar(Size? simViewport, int bottomBarHeightPx, Rectangle? targetWorkArea = null)
     {
+        if (_app == null) return;
         try
         {
-            if (!simViewport.HasValue)
+            var wa = simViewport.HasValue
+                ? new Rectangle(0, 0, simViewport.Value.Width, simViewport.Value.Height)
+                : (targetWorkArea ?? Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1920, 1020));
+
+            int officeH = Math.Max(360, wa.Height - bottomBarHeightPx);
+
+            // Prefer Win32 MoveWindow on physical pixels (immune to DPI point conversion drift!)
+            var hwnd = GetOfficeHwnd();
+            if (hwnd != IntPtr.Zero)
             {
-                // When AppBar is registered (ABE_BOTTOM), maximizing Office automatically fills
-                // the remaining WorkingArea right above the bottom bar!
-                if (_appKind == "excel") _app!.WindowState = -4137; // xlMaximized
-                else if (_appKind == "word") _app!.WindowState = 1; // wdWindowStateMaximize
-                else if (_appKind == "powerpoint") _app!.WindowState = 3; // ppWindowMaximized
-                return;
+                ShowWindow(hwnd, SW_RESTORE);
+                if (MoveWindow(hwnd, wa.Left, wa.Top, wa.Width, officeH, true))
+                    return;
             }
 
-            // Simulated viewport (e.g. 1366x768) for Phase 2 spike verification
+            // Fallback via COM points
             double ptScale = 72.0 / 96.0;
-            double widthPt = simViewport.Value.Width * ptScale;
-            double heightPt = Math.Max(360, simViewport.Value.Height - bottomBarHeightPx) * ptScale;
+            double widthPt = wa.Width * ptScale;
+            double heightPt = officeH * ptScale;
             if (_appKind == "excel")
             {
                 _app!.WindowState = -4143;
-                _app.Left = 0; _app.Top = 0; _app.Width = widthPt; _app.Height = heightPt;
+                _app.Left = wa.Left * ptScale; _app.Top = wa.Top * ptScale; _app.Width = widthPt; _app.Height = heightPt;
             }
             else if (_appKind == "word")
             {
                 _app!.WindowState = 0;
-                _app.Left = 0; _app.Top = 0; _app.Width = (int)widthPt; _app.Height = (int)heightPt;
+                _app.Left = (int)(wa.Left * ptScale); _app.Top = (int)(wa.Top * ptScale); _app.Width = (int)widthPt; _app.Height = (int)heightPt;
             }
             else if (_appKind == "powerpoint")
             {
                 _app!.WindowState = 1;
-                _app.Left = 0; _app.Top = 0; _app.Width = (float)widthPt; _app.Height = (float)heightPt;
+                _app.Left = (float)(wa.Left * ptScale); _app.Top = (float)(wa.Top * ptScale); _app.Width = (float)widthPt; _app.Height = (float)heightPt;
             }
         }
         catch { }

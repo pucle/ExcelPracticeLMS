@@ -1,4 +1,6 @@
+using System.Text.Json;
 using ExamEngine;
+using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 namespace MosPractice.Desktop;
@@ -40,9 +42,14 @@ public sealed class BottomExamBarForm : Form
     private bool _hintOpen;
 
     private readonly Dictionary<string, string> _projectWorkFiles = new();
+    private readonly Dictionary<string, string> _submittedProjectSnapshots = new();
     private readonly HashSet<string> _flaggedTasks = new();
     private readonly HashSet<string> _doneTasks = new();
     private readonly Dictionary<string, TaskResult> _lastResults = new();
+    private readonly string _prefsPath;
+    private readonly string _sessionPath;
+    private string _currentExamPath = "";
+    private bool _officeLostNotified;
 
     // Panels
     private Panel _resizeGrip = null!;
@@ -108,6 +115,11 @@ public sealed class BottomExamBarForm : Form
 
         _workRoot = Path.Combine(Path.GetTempPath(), "MosPracticeDesktop", Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(_workRoot);
+        var appDataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice");
+        Directory.CreateDirectory(appDataDir);
+        _prefsPath = Path.Combine(appDataDir, "desktop-prefs.json");
+        _sessionPath = Path.Combine(appDataDir, "saved-session.json");
+        LoadSavedHeightPreference();
 
         Text = "MosPractice — Bảng thi dính đáy";
         FormBorderStyle = FormBorderStyle.None;
@@ -122,6 +134,8 @@ public sealed class BottomExamBarForm : Form
 
         _clock.Tick += (_, _) => OnClockTick();
         KeyDown += OnKeyShortcut;
+        SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+        DpiChanged += (_, _) => ApplyBottomDock();
         Shown += (_, _) =>
         {
             ApplyBottomDock();
@@ -131,10 +145,64 @@ public sealed class BottomExamBarForm : Form
         FormClosing += (_, _) =>
         {
             _clock.Stop();
+            SaveSessionProgress();
+            SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
             _appBar.Unregister();
             _office.Dispose();
         };
         AppDomain.CurrentDomain.ProcessExit += (_, _) => _appBar.Unregister();
+    }
+
+    private void OnDisplayChanged(object? sender, EventArgs e)
+    {
+        if (IsHandleCreated && !IsDisposed)
+            BeginInvoke(ApplyBottomDock);
+    }
+
+    private void LoadSavedHeightPreference()
+    {
+        if (_simViewport.HasValue) return;
+        try
+        {
+            if (!File.Exists(_prefsPath)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(_prefsPath));
+            if (doc.RootElement.TryGetProperty("bottomBarHeight", out var hProp) && hProp.TryGetInt32(out int h))
+                _expandedHeight = Math.Clamp(h, 160, 300);
+        }
+        catch { }
+    }
+
+    private void SaveHeightPreference()
+    {
+        if (_simViewport.HasValue) return;
+        try
+        {
+            File.WriteAllText(_prefsPath, JsonSerializer.Serialize(new { bottomBarHeight = _expandedHeight }));
+        }
+        catch { }
+    }
+
+    private void SaveSessionProgress()
+    {
+        if (_exam == null || string.IsNullOrWhiteSpace(_currentExamPath)) return;
+        try
+        {
+            var payload = new
+            {
+                examPath = _currentExamPath,
+                examId = _exam.Id,
+                mode = _mode,
+                projIdx = _projIdx,
+                activeTab = _activeTab,
+                elapsedSec = _elapsedSec,
+                remainingSec = _remainingSec,
+                flagged = _flaggedTasks.ToArray(),
+                done = _doneTasks.ToArray(),
+                savedAt = DateTime.UtcNow.ToString("O")
+            };
+            File.WriteAllText(_sessionPath, JsonSerializer.Serialize(payload));
+        }
+        catch { }
     }
 
     private int S(int px) => (int)Math.Round(px * _dpiScale);
@@ -152,7 +220,7 @@ public sealed class BottomExamBarForm : Form
             _collapsed = false;
             ApplyBottomDock();
         };
-        _resizeGrip.MouseUp += (_, _) => { _draggingResize = false; };
+        _resizeGrip.MouseUp += (_, _) => { _draggingResize = false; SaveHeightPreference(); };
 
         // 2. Slim Title Bar (34px, subject color ONLY here)
         _titleBar = new Panel { Dock = DockStyle.Top, Height = S(34), Padding = new Padding(8, 0, 8, 0) };
@@ -323,6 +391,8 @@ public sealed class BottomExamBarForm : Form
         }
 
         _lblBodyText.MaximumSize = new Size(Math.Max(400, Width - 36), 0);
+        if (_office.IsOpen)
+            _office.RefitOfficeAboveBottomBar(_simViewport, Height, screen.WorkingArea);
     }
 
     protected override void WndProc(ref Message m)
@@ -372,17 +442,20 @@ public sealed class BottomExamBarForm : Form
         }
 
         _exam = candidate;
-        _examBaseDir = Path.GetDirectoryName(Path.GetFullPath(examPath)) ?? "";
+        _currentExamPath = Path.GetFullPath(examPath);
+        _examBaseDir = Path.GetDirectoryName(_currentExamPath) ?? "";
         _appKind = candidateApp;
         _remainingSec = Math.Max(60, _exam.DurationMinutes * 60);
         _elapsedSec = 0;
         _projIdx = 0;
         _activeTab = 1;
         _hintOpen = false;
+        _officeLostNotified = false;
         _flaggedTasks.Clear();
         _doneTasks.Clear();
         _lastResults.Clear();
         _projectWorkFiles.Clear();
+        _submittedProjectSnapshots.Clear();
 
         ApplyTheme();
         BuildTabs();
@@ -562,9 +635,8 @@ public sealed class BottomExamBarForm : Form
         {
             if (OfficeComHost.IsOfficeInstalled(_appKind))
             {
-                // If AppBar wasn't registered (e.g. SetWindowPos fallback), explicitly size Office above the bar!
-                Size? effectiveViewport = _simViewport ?? (!_appBar.IsRegistered ? Screen.FromControl(this).WorkingArea.Size : null);
-                _office.OpenDocumentBottomDocked(_appKind, dest, effectiveViewport, Height);
+                _officeLostNotified = false;
+                _office.OpenDocumentBottomDocked(_appKind, dest, _simViewport, Height, Screen.FromControl(this).WorkingArea);
             }
         }
         catch { }
@@ -583,8 +655,21 @@ public sealed class BottomExamBarForm : Form
         var proj = _exam.Projects[_projIdx];
         int done = proj.Tasks.Count(t => _doneTasks.Contains($"{proj.Id}:{t.Id}"));
         int flagged = proj.Tasks.Count(t => _flaggedTasks.Contains($"{proj.Id}:{t.Id}"));
-        string msg = $"Dự án {_projIdx + 1}/{_exam.Projects.Count}: Đã đánh dấu hoàn thành {done}/{proj.Tasks.Count}, đánh dấu xem lại {flagged}.\n\nXác nhận nộp project này?";
+        int untouched = proj.Tasks.Count - done;
+        string msg = $"Dự án {_projIdx + 1}/{_exam.Projects.Count} ({proj.Title}):\n• Đã đánh dấu hoàn thành: {done}/{proj.Tasks.Count}\n• Chưa hoàn thành: {untouched}\n• Đánh dấu xem lại: {flagged}\n\nXác nhận nộp project này?";
         if (MessageBox.Show(this, msg, "Nộp project", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+        // Snapshot current project file before moving on
+        try
+        {
+            var ext = Path.GetExtension(_projectWorkFiles[proj.Id]);
+            var finalSnap = Path.Combine(_workRoot, $"submitted_{proj.Id}{ext}");
+            if (_office.IsOpen) _office.SaveSnapshot(finalSnap);
+            else if (File.Exists(_projectWorkFiles[proj.Id])) File.Copy(_projectWorkFiles[proj.Id], finalSnap, true);
+            _submittedProjectSnapshots[proj.Id] = finalSnap;
+        }
+        catch { }
+        SaveSessionProgress();
 
         if (_projIdx + 1 < _exam.Projects.Count)
         {
@@ -597,8 +682,67 @@ public sealed class BottomExamBarForm : Form
         }
         else
         {
-            MessageBox.Show(this, "Bạn đã hoàn thành project cuối cùng!", "Kết thúc bài thi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _clock.Stop();
+            ShowFinalReport1000();
         }
+    }
+
+    private void ShowFinalReport1000()
+    {
+        if (_exam == null) return;
+        double earned = 0, max = 0;
+        var missed = new List<string>();
+        var objStats = new Dictionary<string, (double e, double m)>();
+
+        foreach (var proj in _exam.Projects)
+        {
+            var file = _submittedProjectSnapshots.TryGetValue(proj.Id, out var s) && File.Exists(s)
+                ? s : (_projectWorkFiles.TryGetValue(proj.Id, out var w) ? w : "");
+            foreach (var task in proj.Tasks)
+            {
+                TaskResult tr;
+                if (!string.IsNullOrEmpty(file) && File.Exists(file))
+                {
+                    try { tr = Grader.GradeTaskAuto(_appKind, file, task); }
+                    catch { tr = new TaskResult { Task = task }; }
+                }
+                else
+                {
+                    tr = new TaskResult { Task = task };
+                }
+                earned += tr.Earned;
+                max += tr.Max;
+                var obj = string.IsNullOrWhiteSpace(task.Objective) ? "Khác" : task.Objective;
+                var cur = objStats.TryGetValue(obj, out var v) ? v : (0.0, 0.0);
+                objStats[obj] = (cur.Item1 + tr.Earned, cur.Item2 + tr.Max);
+                if (!tr.FullyCorrect) missed.Add($"• [{proj.Id}] {task.Id}: {task.Text}");
+            }
+        }
+
+        int score1000 = max > 0 ? (int)Math.Round(earned / max * 1000.0) : 0;
+        int passMark = _exam.PassingScore > 0 ? _exam.PassingScore : 700;
+        bool passed = score1000 >= passMark;
+
+        var report = new System.Text.StringBuilder();
+        report.AppendLine($"KẾT QUẢ BÀI THI: {_exam.Title}");
+        report.AppendLine($"Điểm thang 1000: {score1000} / 1000  (Mức đạt: {passMark})  =>  {(passed ? "ĐẠT" : "CHƯA ĐẠT")}");
+        report.AppendLine($"Thời gian làm bài: {_elapsedSec / 60:00}:{_elapsedSec % 60:00}");
+        report.AppendLine();
+        report.AppendLine("Theo mục tiêu MOS:");
+        foreach (var kv in objStats.Take(10))
+        {
+            int pct = kv.Value.m > 0 ? (int)Math.Round(kv.Value.e / kv.Value.m * 100) : 0;
+            report.AppendLine($"  • {kv.Key}: {pct}% ({kv.Value.e:0.##}/{kv.Value.m:0.##})");
+        }
+        if (missed.Count > 0)
+        {
+            report.AppendLine();
+            report.AppendLine($"Câu cần ôn lại ({missed.Count}):");
+            foreach (var m in missed.Take(8)) report.AppendLine(m);
+            if (missed.Count > 8) report.AppendLine($"  ... và {missed.Count - 8} câu khác.");
+        }
+
+        MessageBox.Show(this, report.ToString(), "Báo cáo kết quả MosPractice", MessageBoxButtons.OK, passed ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
 
     private void GradeCurrentTask()
@@ -631,10 +775,23 @@ public sealed class BottomExamBarForm : Form
         {
             if (_remainingSec > 0) _remainingSec--;
             _lblClock.Text = $"{_remainingSec / 60:00}:{_remainingSec % 60:00}";
+            if (_remainingSec == 0)
+            {
+                _clock.Stop();
+                ShowFinalReport1000();
+            }
         }
         else
         {
             _lblClock.Text = $"{_elapsedSec / 60:00}:{_elapsedSec % 60:00}";
+        }
+
+        if (_elapsedSec % 15 == 0) SaveSessionProgress();
+        if (_elapsedSec % 4 == 0 && _exam != null && !_officeLostNotified && _office.IsOpen && !_office.IsAppResponsive())
+        {
+            _officeLostNotified = true;
+            _lblInlineFeedback.Text = "⚠ Office đã đóng/không phản hồi — bấm Làm lại project để mở lại";
+            _lblInlineFeedback.ForeColor = SubjectTheme.GetTokens(_appKind, _isDark).StatusWarn;
         }
     }
 }
