@@ -58,7 +58,7 @@ public static class Program
 
         Console.WriteLine($"MosPractice Cross-Platform Runner đang chạy tại: {url}");
         Console.WriteLine("Nhấn Ctrl+C để dừng.");
-        if (!noBrowser) OpenWithOs(url);
+        if (!noBrowser) OpenBottomBarWindow(url);
 
         while (true)
         {
@@ -83,6 +83,47 @@ public static class Program
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "AddIn", "Exams", "Samples")),
         };
         return candidates.FirstOrDefault(Directory.Exists) ?? AppContext.BaseDirectory;
+    }
+
+    /// <summary>
+    /// Opens the Companion Exam Bar in a compact bottom-docked app window on macOS & Linux
+    /// (default bottom-bar layout), falling back to the default browser if Chromium/Chrome/Edge isn't found.
+    /// </summary>
+    private static void OpenBottomBarWindow(string url)
+    {
+        try
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                foreach (var app in new[] { "Google Chrome", "Microsoft Edge", "Brave Browser" })
+                {
+                    if (Directory.Exists($"/Applications/{app}.app"))
+                    {
+                        Process.Start(new ProcessStartInfo("open",
+                            $"-na \"{app}\" --args --app=\"{url}\" --window-size=1440,210 --window-position=0,690")
+                        { UseShellExecute = false });
+                        return;
+                    }
+                }
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                foreach (var bin in new[] { "google-chrome", "chromium", "chromium-browser", "microsoft-edge" })
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo(bin,
+                            $"--app=\"{url}\" --window-size=1366,210 --window-position=0,558")
+                        { UseShellExecute = false });
+                        return;
+                    }
+                    catch { }
+                }
+            }
+        }
+        catch { }
+
+        OpenWithOs(url);
     }
 
     private static void OpenWithOs(string target)
