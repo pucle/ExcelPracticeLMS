@@ -285,6 +285,26 @@ def start_study_guide_session(body: StartStudyGuideBody, user: dict = Depends(re
         target_objs = ranked[:3]
         title = f"Quick Review ({body.questionCount} câu) — {app_norm.upper()}"
 
+    exam_key = f"sg_{app_norm}_{target_objs[0] if target_objs else 'quick'}"
+    # Idempotency: reuse existing active session for same user + app + mode + exam_key
+    existing = db.fetchone(
+        """SELECT id, exam_title, state_json FROM attempts
+           WHERE user_id = ? AND app = ? AND mode = ? AND exam_id = ? AND status IN ('in_progress', 'paused')
+           ORDER BY updated_at DESC LIMIT 1""",
+        (uid, app_norm, mode, exam_key),
+    )
+    if existing:
+        st_old = json.loads(existing["state_json"] or "{}")
+        return {
+            "attemptId": existing["id"],
+            "app": app_norm,
+            "mode": mode,
+            "title": existing["exam_title"],
+            "targetObjectives": st_old.get("studyGuideObjectives") or target_objs,
+            "questionCount": int(st_old.get("questionCount") or body.questionCount),
+            "reused": True,
+        }
+
     aid = "att_" + uuid.uuid4().hex[:14]
     now = datetime.now(timezone.utc).isoformat()
     state = {"studyGuideObjectives": target_objs, "questionCount": int(body.questionCount), "flaggedTasks": [], "skippedTasks": []}
@@ -295,7 +315,7 @@ def start_study_guide_session(body: StartStudyGuideBody, user: dict = Depends(re
                score_1000, pass_threshold, passed, earned_points, max_points,
                elapsed_seconds, state_json, source_attempt_id, started_at, updated_at, submitted_at
            ) VALUES(?, ?, ?, ?, ?, '', '', ?, 'in_progress', 0, 0, 0, 700, 0, 0, 0, 0, ?, '', ?, ?, '')""",
-        (aid, uid, app_norm, f"sg_{app_norm}_{target_objs[0] if target_objs else 'quick'}", title, mode, json.dumps(state, ensure_ascii=False), now, now),
+        (aid, uid, app_norm, exam_key, title, mode, json.dumps(state, ensure_ascii=False), now, now),
     )
     db.commit()
     return {
@@ -305,4 +325,5 @@ def start_study_guide_session(body: StartStudyGuideBody, user: dict = Depends(re
         "title": title,
         "targetObjectives": target_objs,
         "questionCount": int(body.questionCount),
+        "reused": False,
     }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiFetch } from '../api/client';
+import { API_BASE, apiFetch, getStoredToken } from '../api/client';
 import { EmptyState, Skeleton } from './ui/ui';
 
 type MosApp = 'excel' | 'word' | 'powerpoint';
@@ -100,6 +100,57 @@ export function StudentMosDashboard({ onOpenSelfStudy }: { onOpenSelfStudy: () =
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
   const [err, setErr] = useState('');
+  const [launchModal, setLaunchModal] = useState<{
+    attemptId: string;
+    title: string;
+    app: string;
+    mode: string;
+    deepLink: string;
+    packageUrl: string;
+  } | null>(null);
+  const [launchingId, setLaunchingId] = useState('');
+
+  async function openInMosPractice(attemptId: string, fallbackTitle = '') {
+    setLaunchingId(attemptId);
+    setErr('');
+    try {
+      const res = await apiFetch<any>(`/api/sessions/${encodeURIComponent(attemptId)}/launch-code`, { method: 'POST' });
+      const modal = {
+        attemptId: res.attemptId,
+        title: res.title || fallbackTitle,
+        app: res.app || app,
+        mode: res.mode || 'training',
+        deepLink: res.deepLink,
+        packageUrl: res.packageUrl,
+      };
+      setLaunchModal(modal);
+      // Trigger registered custom URI protocol mospractice://session/<id>?code=...
+      window.location.href = res.deepLink;
+    } catch (e: any) {
+      setErr(e?.message || 'Không tạo được liên kết mở bài trong MosPractice.');
+    } finally {
+      setLaunchingId('');
+    }
+  }
+
+  async function downloadSessionPackage(packageUrl: string, attemptId: string, subj: string) {
+    try {
+      const token = getStoredToken();
+      const resp = await fetch(`${API_BASE}${packageUrl}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!resp.ok) throw new Error(`Tải gói thất bại (${resp.status})`);
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MosPractice-${subj}-${attemptId}.mospractice`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e: any) {
+      setErr(e?.message || 'Không thể tải gói .mospractice');
+    }
+  }
 
   useEffect(() => {
     document.documentElement.setAttribute('data-subject', app);
@@ -133,8 +184,9 @@ export function StudentMosDashboard({ onOpenSelfStudy }: { onOpenSelfStudy: () =
         method: 'POST',
         body: JSON.stringify({ app, mode, objectiveId, questionCount }),
       });
-      setNotice(`Đã tạo phiên "${res.title}" (${res.targetObjectives.join(', ')}). Mở mục Bài đang làm để tiếp tục!`);
-      load();
+      setNotice(`Đã sẵn sàng phiên "${res.title}". Đang mở trong MosPractice...`);
+      await load();
+      await openInMosPractice(res.attemptId, res.title);
     } catch (e: any) {
       setErr(e?.message || 'Không tạo được phiên luyện tập');
     }
@@ -412,12 +464,28 @@ export function StudentMosDashboard({ onOpenSelfStudy }: { onOpenSelfStudy: () =
                 ) : (
                   <div style={{ display: 'grid', gap: 8 }}>
                     {(dash.savedTests as any[]).map((st) => (
-                      <div key={st.id} className="mp-timeline-item">
-                        <div>
+                      <div key={st.id} className="mp-timeline-item" style={{ flexWrap: 'wrap', gap: 8 }}>
+                        <div style={{ flex: 1, minWidth: 180 }}>
                           <b style={{ display: 'block' }}>{st.exam_title || st.exam_id}</b>
-                          <small className="muted">{st.mode.toUpperCase()} · Đã làm {fmtDuration(st.elapsed_seconds)}</small>
+                          <small className="muted">{String(st.mode || 'training').toUpperCase()} · Đã làm {fmtDuration(st.elapsed_seconds)}</small>
                         </div>
-                        <span className="mp-status-pill warn">Đang tạm dừng</span>
+                        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="btn sm"
+                            disabled={launchingId === st.id}
+                            onClick={() => openInMosPractice(st.id, st.exam_title || st.exam_id)}
+                          >
+                            {launchingId === st.id ? 'Đang mở...' : 'Mở ngay trong MosPractice'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost sm"
+                            onClick={() => downloadSessionPackage(`/api/sessions/${encodeURIComponent(st.id)}/package.mospractice`, st.id, app)}
+                          >
+                            Tải .mospractice
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -462,6 +530,48 @@ export function StudentMosDashboard({ onOpenSelfStudy }: { onOpenSelfStudy: () =
             </div>
           )}
         </>
+      )}
+
+      {launchModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mở bài trong MosPractice"
+          onClick={() => setLaunchModal(null)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1100, background: 'rgba(15, 23, 42, 0.56)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+          }}
+        >
+          <div className="card" onClick={(e) => e.stopPropagation()} style={{ width: 'min(520px, 100%)', padding: 20, display: 'grid', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0 }}>Đang mở bài trong MosPractice</h3>
+              <button type="button" className="btn ghost sm" onClick={() => setLaunchModal(null)}>✕</button>
+            </div>
+            <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
+              <b>{launchModal.title}</b> ({launchModal.app.toUpperCase()} · {launchModal.mode.toUpperCase()})
+            </p>
+            <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>
+              Nếu trình duyệt hiện hộp thoại hỏi quyền mở <code>MosPractice</code>, hãy bấm <b>Mở (Open)</b>.
+              Nếu ứng dụng chưa mở sau vài giây (do trình duyệt chặn hoặc máy chưa cài), bạn có thể chọn một trong các cách dưới đây:
+            </p>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn sm" onClick={() => { window.location.href = launchModal.deepLink; }}>
+                Thử mở lại trong MosPractice
+              </button>
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => downloadSessionPackage(launchModal.packageUrl, launchModal.attemptId, launchModal.app)}
+              >
+                Tải gói bài (.mospractice)
+              </button>
+              <a className="btn ghost sm" href="/tai-add-in">
+                Tải MosPractice-Setup.exe
+              </a>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -282,6 +282,40 @@ def _ensure_personalized_file(request: Request) -> tuple[Path, dict[str, Any]]:
     return out_path, meta
 
 
+@router.get("/api/addin/update-manifest")
+async def addin_update_manifest(request: Request):
+    """Lightweight, zero-DB-query update manifest for MosPractice.Desktop & Add-in auto-updater."""
+    ver_file = Path(__file__).resolve().parent.parent.parent / "VERSION"
+    repo_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else "2.0.0"
+    meta = _read_meta() or {}
+    latest = str(meta.get("version") or repo_ver)
+    repo = (os.environ.get("ADDIN_GITHUB_REPO") or "").strip()
+    tag = (os.environ.get("ADDIN_RELEASE_TAG") or "addin-latest").strip()
+    setup_url = (
+        f"https://github.com/{repo}/releases/download/{tag}/MosPractice-Setup.exe"
+        if repo else f"{public_server_url(request)}/api/addin/download"
+    )
+    return {
+        "latestVersion": latest,
+        "minSupportedVersion": "1.0.0",
+        "releaseDate": meta.get("updatedAt") or datetime.now(timezone.utc).isoformat(),
+        "releaseNotes": [
+            "Liên thông Study Guide & Saved Tests mở thẳng trong Office bằng 1 bấm",
+            "Đăng nhập & đồng bộ 'Bài của tôi' (lưu phiên an toàn DPAPI)",
+            "Chuẩn hóa gói đề .mospractice cho cả Excel, Word, PowerPoint",
+            "Bộ cài 1 file MosPractice-Setup.exe kèm màn hình chọn Word / Excel / PowerPoint",
+            "Hệ thống kiểm tra & cập nhật phiên bản tự động",
+        ],
+        "downloadUrl": f"{public_server_url(request)}/api/addin/download",
+        "setupExeUrl": setup_url,
+        "sha256": str(meta.get("sha256") or ""),
+        "size": int(meta.get("size") or 0),
+        "required": False,
+        "platform": "windows",
+        "arch": "x64",
+    }
+
+
 @router.get("/api/addin/info")
 async def addin_info(request: Request, refresh: bool = False):
     meta = _read_meta()

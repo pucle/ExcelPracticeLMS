@@ -21,6 +21,7 @@ const mb = (n?: number) => (n ? `${(n / 1024 / 1024).toFixed(1)} MB` : '');
 export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive: () => void }) {
   const toast = useToast();
   const [info, setInfo] = useState<AddinInfo | null>(null);
+  const [manifest, setManifest] = useState<any | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [osTab, setOsTab] = useState<'windows' | 'macos' | 'linux'>(() => {
@@ -62,7 +63,12 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
 
   async function load() {
     try {
-      setInfo(await apiFetch<AddinInfo>('/api/addin/info'));
+      const [inf, mf] = await Promise.all([
+        apiFetch<AddinInfo>('/api/addin/info'),
+        apiFetch<any>('/api/addin/update-manifest').catch(() => null),
+      ]);
+      setInfo(inf);
+      setManifest(mf);
       setErr('');
     } catch (e: any) {
       setErr(e.message);
@@ -119,6 +125,31 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         <div className={`alert ${diagResult.ok ? 'ok' : 'err'}`} role="status" style={{ marginBottom: 12 }}>
           <b>{diagResult.ok ? '✓ Kết nối ổn định' : '✗ Chưa kết nối được máy chủ'}:</b> {diagResult.detail}
         </div>
+      )}
+
+      {osTab === 'windows' && manifest && (
+        <section className="card" style={{ marginBottom: 16, borderLeft: '4px solid var(--primary)', display: 'grid', gap: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div>
+              <span className="pill ok" style={{ marginRight: 8 }}>Phiên bản mới nhất: v{manifest.latestVersion}</span>
+              <span className="muted small">Windows 10/11 (64-bit) · Office 2016 / 2019 / 2021 / Microsoft 365</span>
+              <h2 style={{ margin: '6px 0 4px', fontSize: 19 }}>Bộ cài tự động 1-Click (MosPractice-Setup.exe)</h2>
+              <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
+                Tải về và bấm đúp trực tiếp <b>MosPractice-Setup.exe</b> — tự động cài đặt hoàn chỉnh không cần giải nén hay chạy Install.cmd, sau khi cài xong hiện ngay màn hình chọn <b>Word / Excel / PowerPoint</b> để mở luyện tập.
+              </p>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <a className="btn" href={manifest.setupExeUrl || href} download="MosPractice-Setup.exe">
+                <Icon name="download" size={16} /> Tải MosPractice-Setup.exe (v{manifest.latestVersion})
+              </a>
+            </div>
+          </div>
+          {Array.isArray(manifest.releaseNotes) && manifest.releaseNotes.length > 0 && (
+            <ul className="plain-list" style={{ margin: 0, fontSize: 13 }}>
+              {manifest.releaseNotes.map((n: string, i: number) => <li key={i}>{n}</li>)}
+            </ul>
+          )}
+        </section>
       )}
       {err && <div className="alert err" role="alert">{err}</div>}
 

@@ -23,11 +23,16 @@ public sealed class BottomExamBarForm : Form
     private readonly ToolTip _tip = new();
     private readonly string _workRoot;
     private readonly string? _lockedHost;
-    private readonly string _mode; // locked at start: training | testing
+    private string _mode; // locked at exam start: training | testing
     private readonly string _dockMethod; // appbar | setwindowpos
     private readonly Size? _simViewport;
     private readonly float _dpiScale;
+    private readonly string? _launchUri;
+    private readonly string? _simulateUpdateVersion;
 
+    private SavedAuthSession _auth;
+    private string _activeAttemptId = "";
+    private UpdateManifestInfo? _availableUpdate;
     private Exam? _exam;
     private string _examBaseDir = "";
     private string _appKind = "excel";
@@ -70,6 +75,8 @@ public sealed class BottomExamBarForm : Form
     private Button _btnFontInc = null!;
     private Button _btnResetProject = null!;
     private Button _btnSubmitProject = null!;
+    private Button _btnAccount = null!;
+    private Button _btnUpdate = null!;
     private Button _btnCollapse = null!;
     private Button _btnMenu = null!;
     private ContextMenuStrip _moreMenu = null!;
@@ -101,7 +108,9 @@ public sealed class BottomExamBarForm : Form
         bool? forceDark = null,
         string dockMethod = "appbar",
         Size? simViewport = null,
-        int simDpiPercent = 100)
+        int simDpiPercent = 100,
+        string? launchUri = null,
+        string? simulateUpdateVersion = null)
     {
         _mode = initialMode == "testing" ? "testing" : "training";
         _lockedHost = string.IsNullOrWhiteSpace(lockedHost) ? null : SubjectTheme.NormalizeApp(lockedHost);
@@ -110,6 +119,9 @@ public sealed class BottomExamBarForm : Form
         _dockMethod = dockMethod == "setwindowpos" ? "setwindowpos" : "appbar";
         _simViewport = simViewport;
         _dpiScale = Math.Clamp(simDpiPercent / 100f, 1.0f, 2.0f);
+        _launchUri = launchUri;
+        _simulateUpdateVersion = simulateUpdateVersion;
+        _auth = SecureAuthStore.Load();
         _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 170, 290);
         _contentFontPt = 10.5f * (_dpiScale > 1.2f ? 1.15f : 1.0f);
 
@@ -121,7 +133,7 @@ public sealed class BottomExamBarForm : Form
         _sessionPath = Path.Combine(appDataDir, "saved-session.json");
         LoadSavedHeightPreference();
 
-        Text = "MosPractice — Bảng thi dính đáy";
+        Text = $"MosPractice v{UpdateService.CurrentVersion} — Bảng thi dính đáy";
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = true;
         TopMost = true;
@@ -139,7 +151,10 @@ public sealed class BottomExamBarForm : Form
         Shown += (_, _) =>
         {
             ApplyBottomDock();
-            if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
+            _ = CheckForUpdatesBackgroundAsync();
+            if (!string.IsNullOrWhiteSpace(_launchUri))
+                BeginInvoke(async () => await HandleLaunchUriAsync(_launchUri));
+            else if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
                 BeginInvoke(() => LoadExam(initialExamPath));
         };
         FormClosing += (_, _) =>
@@ -249,23 +264,31 @@ public sealed class BottomExamBarForm : Form
             Dock = DockStyle.Right, AutoSize = true, WrapContents = false,
             BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
         };
-        _btnResetProject = MakeHeaderBtn("Làm lại project", S(104), (_, _) => ResetCurrentProject());
-        _btnSubmitProject = MakeHeaderBtn("Nộp project", S(94), (_, _) => SubmitProject());
+        _btnAccount = MakeHeaderBtn(GetAccountButtonLabel(), S(104), (_, _) => OpenLoginOrMyItems());
+        _tip.SetToolTip(_btnAccount, "Đăng nhập & mở danh sách Bài của tôi (Study Guide, Saved Tests, Đề mẫu)");
+        _btnUpdate = MakeHeaderBtn($"v{UpdateService.CurrentVersion}", S(56), (_, _) => OnUpdateButtonClick());
+        _tip.SetToolTip(_btnUpdate, "Phiên bản hiện tại & kiểm tra cập nhật tự động");
+        _btnResetProject = MakeHeaderBtn("Làm lại project", S(98), (_, _) => ResetCurrentProject());
+        _btnSubmitProject = MakeHeaderBtn("Nộp project", S(88), (_, _) => SubmitProject());
         _btnSubmitProject.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
         _btnCollapse = MakeHeaderBtn("▾", S(28), (_, _) => ToggleCollapse());
         _tip.SetToolTip(_btnCollapse, "Thu gọn / Mở rộng thanh thi (Alt+M)");
         _btnMenu = MakeHeaderBtn("⋯", S(30), (_, _) => _moreMenu.Show(_btnMenu, new Point(0, _btnMenu.Height)));
-        _tip.SetToolTip(_btnMenu, "Menu khác (Đổi đề, Sáng/Tối, Phím tắt)");
+        _tip.SetToolTip(_btnMenu, "Menu khác (Bài của tôi, Đổi đề, Chọn môn Office, Cập nhật, Sáng/Tối)");
 
         _moreMenu = new ContextMenuStrip();
-        _moreMenu.Items.Add("Đổi đề thi...", null, (_, _) => PromptOpenExam());
+        _moreMenu.Items.Add("Bài của tôi / Đăng nhập...", null, (_, _) => OpenLoginOrMyItems());
+        _moreMenu.Items.Add("Đổi đề thi (.mospractice / .json)...", null, (_, _) => PromptOpenExam());
+        _moreMenu.Items.Add("Chọn ứng dụng Office (Word / Excel / PowerPoint)...", null, (_, _) => OpenOfficePicker());
+        _moreMenu.Items.Add(new ToolStripSeparator());
+        _moreMenu.Items.Add($"Kiểm tra cập nhật (v{UpdateService.CurrentVersion})", null, (_, _) => OnUpdateButtonClick());
         _moreMenu.Items.Add("Mở thư mục file dự án", null, (_, _) => OpenProjectFolder());
         _moreMenu.Items.Add("Chuyển giao diện Sáng / Tối", null, (_, _) => { _isDark = !_isDark; ApplyTheme(); });
         _moreMenu.Items.Add("Phím tắt: Alt+←/→ chuyển câu, Alt+F đánh dấu, Alt+D hoàn thành, Alt+M thu gọn", null, null).Enabled = false;
         _moreMenu.Items.Add(new ToolStripSeparator());
         _moreMenu.Items.Add("Thoát bài thi", null, (_, _) => Close());
 
-        titleRight.Controls.AddRange(new Control[] { _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu });
+        titleRight.Controls.AddRange(new Control[] { _btnAccount, _btnUpdate, _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu });
         _titleBar.Controls.Add(titleRight);
         _titleBar.Controls.Add(titleLeft);
 
@@ -425,9 +448,214 @@ public sealed class BottomExamBarForm : Form
         else if (e.KeyCode == Keys.M) { ToggleCollapse(); e.Handled = true; }
     }
 
+    private string GetAccountButtonLabel()
+    {
+        if (!_auth.IsSignedIn) return "👤 Đăng nhập";
+        var shortName = _auth.DisplayName.Length > 16 ? _auth.DisplayName[..15] + "…" : _auth.DisplayName;
+        return $"👤 {shortName}";
+    }
+
+    private void OpenLoginOrMyItems()
+    {
+        using var dlg = new LoginMyItemsDialog(_auth);
+        var res = dlg.ShowDialog(this);
+        _auth = dlg.Session;
+        _btnAccount.Text = GetAccountButtonLabel();
+        if (res == DialogResult.OK && dlg.SelectedPackage != null)
+            LoadExamPackage(dlg.SelectedPackage);
+    }
+
+    private void OpenOfficePicker()
+    {
+        using var dlg = new OfficePickerDialog("Chuyển môn / Mở ứng dụng Office", "Chọn Word, Excel hoặc PowerPoint để đổi giao diện và mở ứng dụng tương ứng.");
+        if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedApp))
+        {
+            _appKind = dlg.SelectedApp;
+            ApplyTheme();
+            RefreshContent();
+        }
+    }
+
+    private async Task CheckForUpdatesBackgroundAsync()
+    {
+        try
+        {
+            UpdateManifestInfo? info = null;
+            if (!string.IsNullOrWhiteSpace(_simulateUpdateVersion))
+            {
+                info = new UpdateManifestInfo(
+                    LatestVersion: _simulateUpdateVersion,
+                    MinSupportedVersion: "1.0.0",
+                    ReleaseDate: DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                    ReleaseNotes: new[]
+                    {
+                        "Liên thông Study Guide / Saved Tests 1-click với mospractice://",
+                        "Hỗ trợ gói .mospractice v2 (kèm file starter & đồng bộ điểm)",
+                        "Bộ cài 1-Click MosPractice-Setup.exe tích hợp chọn Word / Excel / PowerPoint"
+                    },
+                    SetupExeUrl: $"{_auth.ServerUrl.TrimEnd('/')}/api/addin/download",
+                    DownloadUrl: $"{_auth.ServerUrl.TrimEnd('/')}/api/addin/download",
+                    Sha256: "",
+                    Size: 0,
+                    Required: false);
+            }
+            else
+            {
+                info = await UpdateService.CheckAsync(_auth.ServerUrl);
+            }
+
+            if (info != null && UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
+            {
+                _availableUpdate = info;
+                if (IsHandleCreated && !IsDisposed)
+                {
+                    BeginInvoke(() =>
+                    {
+                        _btnUpdate.Text = $"⬆ Cập nhật v{info.LatestVersion}";
+                        _btnUpdate.BackColor = Color.FromArgb(0xD9, 0x77, 0x06); // Prominent amber badge
+                        _btnUpdate.ForeColor = Color.White;
+                        _btnUpdate.Font = new Font("Segoe UI", 8.2f, FontStyle.Bold);
+                        _tip.SetToolTip(_btnUpdate, $"Đã có phiên bản mới v{info.LatestVersion} (hiện tại v{UpdateService.CurrentVersion}). Bấm để cập nhật.");
+                    });
+                }
+            }
+        }
+        catch { }
+    }
+
+    private async void OnUpdateButtonClick()
+    {
+        var info = _availableUpdate ?? await UpdateService.CheckAsync(_auth.ServerUrl);
+        if (info == null)
+        {
+            MessageBox.Show(this, $"Không thể kiểm tra cập nhật lúc này.\nPhiên bản hiện tại: v{UpdateService.CurrentVersion}.", "Kiểm tra cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
+        {
+            MessageBox.Show(this, $"MosPractice đang ở phiên bản mới nhất (v{UpdateService.CurrentVersion}).", "Đã cập nhật mới nhất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        _availableUpdate = info;
+        var notes = info.ReleaseNotes.Length > 0 ? "\n• " + string.Join("\n• ", info.ReleaseNotes) : "";
+        var warnActive = _exam != null ? "\n\n(Bài làm hiện tại sẽ được tự động lưu tiến độ trước khi mở trình cập nhật. Ứng dụng Office đang mở sẽ KHÔNG bị đóng ép.)" : "";
+        var answer = MessageBox.Show(
+            this,
+            $"Đã có phiên bản MosPractice v{info.LatestVersion} (đang dùng v{UpdateService.CurrentVersion}).\n\nĐiểm mới:{notes}{warnActive}\n\nBạn có muốn tải và cập nhật ngay bây giờ?",
+            "Cập nhật MosPractice",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Information);
+        if (answer != DialogResult.Yes) return;
+
+        SaveSessionProgress();
+        var url = !string.IsNullOrWhiteSpace(info.SetupExeUrl) ? info.SetupExeUrl : info.DownloadUrl;
+        _btnUpdate.Enabled = false;
+        _btnUpdate.Text = "Đang tải 0%...";
+        try
+        {
+            var prog = new Progress<int>(pct =>
+            {
+                if (IsHandleCreated && !IsDisposed) _btnUpdate.Text = $"Đang tải {pct}%...";
+            });
+            var file = await UpdateService.DownloadAndVerifyAsync(url, info.Sha256, prog);
+            _btnUpdate.Text = $"⬆ Cài v{info.LatestVersion}";
+            UpdateService.LaunchInstaller(file);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Không thể tải bản cập nhật: " + ex.Message, "Lỗi cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _btnUpdate.Text = $"⬆ Cập nhật v{info.LatestVersion}";
+        }
+        finally
+        {
+            _btnUpdate.Enabled = true;
+        }
+    }
+
+    private async Task HandleLaunchUriAsync(string uriText)
+    {
+        try
+        {
+            var uri = new Uri(uriText);
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            string sessionId = segments.Length > 0 ? segments[^1] : "";
+            if (uri.Host.Equals("session", StringComparison.OrdinalIgnoreCase) && segments.Length > 0)
+                sessionId = segments[0];
+
+            string code = "";
+            string server = _auth.ServerUrl;
+            var q = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var kv in q)
+            {
+                var idx = kv.IndexOf('=');
+                if (idx <= 0) continue;
+                var k = Uri.UnescapeDataString(kv[..idx]);
+                var v = Uri.UnescapeDataString(kv[(idx + 1)..]);
+                if (k.Equals("code", StringComparison.OrdinalIgnoreCase)) code = v;
+                else if (k.Equals("server", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(v)) server = v.TrimEnd('/');
+            }
+
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                MessageBox.Show(this, "Liên kết mở bài thiếu mã xác thực phiên. Vui lòng bấm lại nút 'Mở ngay trong MosPractice' trên Web.", "Liên kết không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _lblBodyText.Text = "Đang xác thực phiên học từ MosPractice Web và tải gói bài...";
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{server.TrimEnd('/')}/api/sessions/exchange-code")
+            {
+                Content = new StringContent(JsonSerializer.Serialize(new { code }), System.Text.Encoding.UTF8, "application/json")
+            };
+            using var resp = await http.SendAsync(req);
+            var raw = await resp.Content.ReadAsStringAsync();
+            if (!resp.IsSuccessStatusCode)
+            {
+                MessageBox.Show(this, $"Mã mở bài đã hết hạn hoặc đã được sử dụng.\nVui lòng bấm lại 'Mở ngay trong MosPractice' trên Web.", "Không thể mở phiên học", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var doc = JsonDocument.Parse(raw);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("token", out var tokProp) && root.TryGetProperty("user", out var uProp))
+            {
+                _auth = new SavedAuthSession
+                {
+                    ServerUrl = server,
+                    Token = tokProp.GetString() ?? "",
+                    UserId = uProp.TryGetProperty("id", out var idp) ? idp.GetString() ?? "" : "",
+                    DisplayName = uProp.TryGetProperty("displayName", out var dnp) ? dnp.GetString() ?? "Học viên" : "Học viên",
+                    Role = uProp.TryGetProperty("role", out var rp) ? rp.GetString() ?? "student" : "student",
+                    StudentCode = uProp.TryGetProperty("studentCode", out var scp) ? scp.GetString() ?? "" : "",
+                };
+                SecureAuthStore.Save(_auth);
+                _btnAccount.Text = GetAccountButtonLabel();
+            }
+
+            var sess = root.GetProperty("session");
+            var attemptId = sess.TryGetProperty("id", out var aid) ? aid.GetString() ?? sessionId : sessionId;
+            var mode = sess.TryGetProperty("mode", out var mp) ? mp.GetString() ?? "training" : "training";
+            int elapsed = sess.TryGetProperty("elapsedSeconds", out var ep) && ep.TryGetInt32(out var eVal) ? eVal : 0;
+
+            var pkgDest = Path.Combine(_workRoot, $"session_{attemptId}.mospractice");
+            await SecureAuthStore.DownloadAuthedPackageAsync(_auth, $"/api/sessions/{Uri.EscapeDataString(attemptId)}/package.mospractice", pkgDest);
+            var pkg = MosPackageLoader.Load(pkgDest, mode);
+            LoadExamPackage(pkg with { AttemptId = attemptId, ServerUrl = server }, elapsed);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Không thể mở phiên học từ liên kết: " + ex.Message, "Lỗi mở phiên học", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     private void PromptOpenExam()
     {
-        using var ofd = new OpenFileDialog { Filter = "MOS Exam JSON (*.json)|*.json", Title = "Chọn đề thi MOS" };
+        using var ofd = new OpenFileDialog
+        {
+            Filter = "Gói đề MosPractice (*.mospractice;*.expractice;*.json)|*.mospractice;*.expractice;*.json|Tất cả (*.*)|*.*",
+            Title = "Chọn gói đề thi MosPractice"
+        };
         if (ofd.ShowDialog(this) == DialogResult.OK) LoadExam(ofd.FileName);
     }
 
@@ -444,21 +672,40 @@ public sealed class BottomExamBarForm : Form
 
     public void LoadExam(string examPath)
     {
-        var candidate = Exam.Load(examPath);
-        var candidateApp = Grader.NormalizeApp(candidate.App, candidate.Projects.FirstOrDefault()?.Template);
-        var match = SubjectTheme.CheckHostExamMatch(_lockedHost, candidateApp);
+        try
+        {
+            var pkg = MosPackageLoader.Load(examPath, _mode);
+            _currentExamPath = Path.GetFullPath(examPath);
+            LoadExamPackage(pkg);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Không thể mở tệp đề", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    public void LoadExamPackage(LoadedExamPackage pkg, int initialElapsedSec = 0)
+    {
+        var match = SubjectTheme.CheckHostExamMatch(_lockedHost, pkg.AppKind);
         if (!match.Allowed)
         {
             MessageBox.Show(this, $"{match.Reason}\n\n{match.Hint}", "Không thể mở đề khác môn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _exam = candidate;
-        _currentExamPath = Path.GetFullPath(examPath);
-        _examBaseDir = Path.GetDirectoryName(_currentExamPath) ?? "";
-        _appKind = candidateApp;
-        _remainingSec = Math.Max(60, _exam.DurationMinutes * 60);
-        _elapsedSec = 0;
+        _exam = pkg.Exam;
+        _examBaseDir = pkg.BaseDir;
+        _appKind = pkg.AppKind;
+        _activeAttemptId = pkg.AttemptId;
+        _mode = pkg.Mode == "testing" ? "testing" : "training";
+        _lblMode.Text = _mode == "testing" ? "Testing" : "Training";
+        bool isTraining = _mode == "training";
+        _btnCheck.Visible = isTraining;
+        _btnHint.Visible = isTraining;
+        _btnSolution.Visible = isTraining;
+
+        _remainingSec = Math.Max(60, _exam.DurationMinutes * 60 - Math.Max(0, initialElapsedSec));
+        _elapsedSec = Math.Max(0, initialElapsedSec);
         _projIdx = 0;
         _activeTab = 1;
         _hintOpen = false;
@@ -699,12 +946,13 @@ public sealed class BottomExamBarForm : Form
         }
     }
 
-    private void ShowFinalReport1000()
+    private async void ShowFinalReport1000()
     {
         if (_exam == null) return;
         double earned = 0, max = 0;
         var missed = new List<string>();
         var objStats = new Dictionary<string, (double e, double m)>();
+        var taskPayload = new List<object>();
 
         foreach (var proj in _exam.Projects)
         {
@@ -728,6 +976,15 @@ public sealed class BottomExamBarForm : Form
                 var cur = objStats.TryGetValue(obj, out var v) ? v : (0.0, 0.0);
                 objStats[obj] = (cur.Item1 + tr.Earned, cur.Item2 + tr.Max);
                 if (!tr.FullyCorrect) missed.Add($"• [{proj.Id}] {task.Id}: {task.Text}");
+                taskPayload.Add(new
+                {
+                    taskId = task.Id,
+                    projectId = proj.Id,
+                    objectiveId = task.Objective ?? "",
+                    earned = tr.Earned,
+                    maxPoints = tr.Max,
+                    passed = tr.FullyCorrect
+                });
             }
         }
 
@@ -735,10 +992,34 @@ public sealed class BottomExamBarForm : Form
         int passMark = _exam.PassingScore > 0 ? _exam.PassingScore : 700;
         bool passed = score1000 >= passMark;
 
+        string syncNote = "";
+        if (!string.IsNullOrWhiteSpace(_activeAttemptId) && _auth.IsSignedIn)
+        {
+            try
+            {
+                bool ok = await SecureAuthStore.SyncResultAsync(_auth, _activeAttemptId, new
+                {
+                    score1000,
+                    earnedPoints = earned,
+                    maxPoints = max,
+                    elapsedSeconds = _elapsedSec,
+                    tasks = taskPayload
+                });
+                syncNote = ok
+                    ? "\n✓ Đã đồng bộ kết quả về tài khoản Web (Completed Tests, Radar & Streak)."
+                    : "\n⚠ Chưa đồng bộ được kết quả về Web (mất kết nối hoặc phiên hết hạn).";
+            }
+            catch
+            {
+                syncNote = "\n⚠ Chưa đồng bộ được kết quả về Web (lỗi kết nối).";
+            }
+        }
+
         var report = new System.Text.StringBuilder();
         report.AppendLine($"KẾT QUẢ BÀI THI: {_exam.Title}");
         report.AppendLine($"Điểm thang 1000: {score1000} / 1000  (Mức đạt: {passMark})  =>  {(passed ? "ĐẠT" : "CHƯA ĐẠT")}");
         report.AppendLine($"Thời gian làm bài: {_elapsedSec / 60:00}:{_elapsedSec % 60:00}");
+        if (!string.IsNullOrEmpty(syncNote)) report.AppendLine(syncNote);
         report.AppendLine();
         report.AppendLine("Theo mục tiêu MOS:");
         foreach (var kv in objStats.Take(10))

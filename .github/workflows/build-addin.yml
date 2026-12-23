@@ -62,6 +62,8 @@ jobs:
           $notes = "MosPractice Cross-Platform Release (Commit $env:GITHUB_SHA)`n- Windows (Add-in + Desktop self-contained): MosPractice-Student-base.zip`n- macOS Apple Silicon: MosPractice-macOS-arm64.tar.gz`n- macOS Intel: MosPractice-macOS-x64.tar.gz`n- Linux x64: MosPractice-Linux-x64.tar.gz`nWindows SHA-256: $sha"
           $assets = @(
             $zip, "$zip.sha256", $legacyZip, "$legacyZip.sha256",
+            "Release/MosPractice-Setup.exe",
+            "Release/MosPractice-Setup.exe.sha256",
             "Release/MosPractice-Desktop-win-x64.zip",
             "Release/MosPractice-macOS-arm64.tar.gz",
             "Release/MosPractice-macOS-x64.tar.gz",

@@ -165,6 +165,7 @@ import auth_oauth_routes
 import authoring_routes
 import community_routes
 import ops_routes
+import session_package_routes
 import student_analytics_routes
 import teacher_analytics_routes
 app.include_router(addin_routes.router)
@@ -173,6 +174,7 @@ app.include_router(auth_oauth_routes.router)
 app.include_router(authoring_routes.router)
 app.include_router(community_routes.router)
 app.include_router(ops_routes.router)
+app.include_router(session_package_routes.router)
 app.include_router(student_analytics_routes.router)
 app.include_router(teacher_analytics_routes.router)
 

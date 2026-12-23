@@ -71,9 +71,15 @@ Write-Host "Phien ban build: v$ver" -ForegroundColor Cyan
 $buildStarted = (Get-Date).AddSeconds(-5)
 Invoke-DotnetLogged "1/5 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
 Invoke-DotnetLogged "2/5 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
-Invoke-DotnetLogged "3/5 Build MosPractice Desktop self-contained (khong can cai .NET)..." @("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_desktop") (Join-Path $logDir "desktop.log")
+Invoke-DotnetLogged "3/6 Build MosPractice Desktop self-contained (khong can cai .NET)..." @("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_desktop") (Join-Path $logDir "desktop.log")
+Invoke-DotnetLogged "4/6 Build trinh cai dat 1-Click MosPractice-Setup.exe..." @("publish", "$root\Desktop\MosPractice.Setup\MosPractice.Setup.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_setup") (Join-Path $logDir "setup.log")
+if (Test-Path "$out\_setup\MosPractice-Setup.exe") {
+    Copy-Item "$out\_setup\MosPractice-Setup.exe" "$out\MosPractice-Setup.exe" -Force
+    $setupSha = (Get-FileHash "$out\MosPractice-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+    Set-Content -Path "$out\MosPractice-Setup.exe.sha256" -Value "$setupSha  MosPractice-Setup.exe" -Encoding ASCII
+}
 
-Write-Host "4/5 Gom gói học viên..."
+Write-Host "5/6 Gom gói học viên..."
 $stu = Join-Path $out "MosPractice-Student"
 $app = Join-Path $stu "app"
 New-Item -ItemType Directory -Force $app | Out-Null
@@ -122,10 +128,10 @@ if (-not $Base) {
 Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
 Set-Content -Path (Join-Path $app "version.txt") -Value $ver -Encoding ASCII
 
-Write-Host "5/5 Nén..."
+Write-Host "6/6 Nén..."
 $zipName = if ($Base) { "MosPractice-Student-base.zip" } else { "MosPractice-Student.zip" }
 Compress-Archive -Path "$stu\*" -DestinationPath "$out\$zipName" -Force
-Remove-Item "$out\_publish", "$out\_desktop" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$out\_publish", "$out\_desktop", "$out\_setup" -Recurse -Force -ErrorAction SilentlyContinue
 $sha = (Get-FileHash "$out\$zipName" -Algorithm SHA256).Hash.ToLower()
 Set-Content -Path "$out\$zipName.sha256" -Value "$sha  $zipName" -Encoding ASCII
 Write-Host "XONG: $out\$zipName  (SHA-256: $sha)"

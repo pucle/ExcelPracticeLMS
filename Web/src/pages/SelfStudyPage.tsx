@@ -1210,9 +1210,21 @@ export function SelfStudyPage({
                       <span className="muted small">{t.description || `${t.taskCount} câu thực hành Excel · ${t.durationMinutes} phút`}</span>
                     </div>
                     <div className="row" style={{ flexWrap: 'wrap' }}>
+                      {String(t.id || '').startsWith('mo') && (
+                        <button
+                          className="btn sm"
+                          onClick={() => downloadWithAuth(`/api/samples/${encodeURIComponent(t.id)}/package.mospractice`, `${t.id}.mospractice`)}
+                        >
+                          Tải gói đề (.mospractice)
+                        </button>
+                      )}
                       {t.hasStarterXlsx && (
-                        <button className="btn sm ghost" onClick={() => downloadWithAuth(`/api/lms/self/addin-templates/${t.id}/xlsx?kind=starter`, `${t.id}-file-de.xlsx`)}>
-                          Tải file đề (.xlsx)
+                        <button
+                          className="btn sm ghost"
+                          title="Chỉ để xem trước — không phải gói bài thực hành hoàn chỉnh."
+                          onClick={() => downloadWithAuth(`/api/lms/self/addin-templates/${t.id}/xlsx?kind=starter`, `${t.id}-file-de.xlsx`)}
+                        >
+                          Xem trước (.xlsx)
                         </button>
                       )}
                       {isStaff && t.hasAnswerXlsx && (
@@ -1220,7 +1232,7 @@ export function SelfStudyPage({
                           File đáp án
                         </button>
                       )}
-                      <button className="btn sm" onClick={() => cloneTemplate(t.id)}>Dùng mẫu này</button>
+                      <button className="btn sm ghost" onClick={() => cloneTemplate(t.id)}>Dùng mẫu này</button>
                     </div>
                   </li>
                 ))}
