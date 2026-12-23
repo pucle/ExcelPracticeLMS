@@ -334,104 +334,276 @@ public static class Program
 
     private static string BuildUiHtml() => """
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-subject="excel" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MosPractice Companion (macOS / Linux)</title>
 <style>
-  :root{--accent:#107C41;--bg:#f5f7fa;--card:#fff;--ink:#1b1f24;--muted:#5c6672;--bdr:#e1e6ed}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--accent);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-  main{max-width:760px;margin:16px auto;padding:0 14px;display:grid;gap:14px}
-  .card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:14px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  button,select{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--bdr);background:#fff;cursor:pointer}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .muted{color:var(--muted);font-size:13px}
-  .ok{color:#107C41;font-weight:600}.bad{color:#d13438;font-weight:600}
+  :root{
+    --accent:#107C41;--accent-h:#0c6233;--accent-soft:#e6f4ec;
+    --bg:#f5f7fa;--surface:#ffffff;--surface-alt:#f0f3f7;--ink:#1b1f24;--muted:#57606a;--bdr:#d0d7de;
+    --ok:#107c41;--warn:#9a5b00;--err:#c50f1f;
+  }
+  html[data-subject='word']{--accent:#185ABD;--accent-h:#124697;--accent-soft:#e8f0fc}
+  html[data-subject='powerpoint']{--accent:#C43E1C;--accent-h:#9e3115;--accent-soft:#fcece7}
+  html[data-theme='dark']{
+    --bg:#14171c;--surface:#1e232b;--surface-alt:#252b35;--ink:#f3f5f8;--muted:#a7b1c2;--bdr:#343c49;
+    --ok:#4cc38a;--warn:#f5b84c;--err:#f27474;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100vh;width:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  header{background:var(--accent);color:#fff;min-height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+  .hl,.hr{display:flex;align-items:center;gap:6px;min-width:0}
+  .subj{font-weight:700;font-size:12px;white-space:nowrap}
+  .sep{opacity:.45}
+  .proj{font-size:12px;font-weight:600;white-space:nowrap}
+  .mode-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.18);white-space:nowrap}
+  .clock{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.22);white-space:nowrap}
+  .hbtn{height:26px;padding:0 8px;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .hbtn:hover{background:rgba(255,255,255,.28)}
+  .hbtn.primary{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.45)}
+  .menu-wrap{position:relative}
+  .menu{position:absolute;right:0;top:30px;min-width:210px;background:var(--surface);color:var(--ink);border:1px solid var(--bdr);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.24);padding:4px;display:none;flex-direction:column;z-index:50}
+  .menu.open{display:flex}
+  .menu button{text-align:left;background:transparent;color:var(--ink);border:0;border-radius:4px;padding:7px 10px;font-size:12.5px;cursor:pointer}
+  .menu button:hover{background:var(--surface-alt)}
+  nav.tabs{display:flex;align-items:center;gap:2px;padding:3px 8px 0;background:var(--surface-alt);border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0}
+  .tab{height:28px;padding:0 10px;border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .tab.active{background:var(--surface);color:var(--accent);border-color:var(--bdr);box-shadow:inset 0 2px 0 var(--accent)}
+  main{flex:1;min-height:0;overflow-y:auto;background:var(--surface);padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+  .obj{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--surface-alt);border:1px solid var(--bdr)}
+  .task-text{margin:0;line-height:1.45}
+  details.hint{border:1px solid var(--bdr);border-radius:5px;background:var(--surface-alt);padding:4px 9px;font-size:12.5px}
+  details.hint summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  footer.act{background:var(--surface-alt);border-top:1px solid var(--bdr);padding:4px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;flex-shrink:0}
+  .ag{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .abtn{height:28px;padding:0 10px;border-radius:4px;border:1px solid var(--bdr);background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .abtn:hover:not(:disabled){border-color:var(--accent)}
+  .abtn:disabled{opacity:.45;cursor:not-allowed}
+  .abtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .abtn.ok-on{border-color:var(--ok);color:var(--ok)}
+  .abtn.warn-on{border-color:var(--warn);color:var(--warn)}
+  .badge{font-size:12px;font-weight:700;margin-left:4px;white-space:nowrap}
+  .badge.ok{color:var(--ok)}.badge.err{color:var(--err)}
+  .picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  select{height:28px;padding:0 8px;border-radius:4px;border:1px solid var(--bdr);background:var(--surface);color:var(--ink);font-size:12.5px}
 </style>
 </head>
 <body>
 <header>
-  <div><b id="brand">MosPractice Companion</b><div style="font-size:12px;opacity:.9" id="sub">macOS & Linux — Tự chấm ngay khi bấm Cmd+S / Ctrl+S</div></div>
-  <div class="row"><select id="mode"><option value="training">Training</option><option value="testing">Testing (50p)</option></select><b id="timer">50:00</b></div>
+  <div class="hl">
+    <span class="subj" id="brand">MOSPRACTICE · COMPANION</span>
+    <span class="sep" id="s1" style="display:none">|</span>
+    <span class="proj" id="projLbl" style="display:none"></span>
+    <span class="mode-tag" id="modeLbl" style="display:none"></span>
+    <span class="clock" id="clock" style="display:none">00:00</span>
+    <span id="fontGrp" style="display:none;gap:2px">
+      <button class="hbtn" onclick="adjFont(-1)" title="Thu nhỏ chữ">A-</button>
+      <button class="hbtn" onclick="adjFont(0)" title="Cỡ chữ mặc định">A</button>
+      <button class="hbtn" onclick="adjFont(1)" title="Phóng to chữ">A+</button>
+    </span>
+  </div>
+  <div class="hr">
+    <button class="hbtn" id="btnOpenOffice" style="display:none" onclick="openNative()">Mở trong Office</button>
+    <button class="hbtn" id="btnReset" style="display:none" onclick="resetProj()">Làm lại project</button>
+    <button class="hbtn primary" id="btnSubmit" style="display:none" onclick="submitProj()">Nộp project</button>
+    <div class="menu-wrap">
+      <button class="hbtn" onclick="toggleMenu()" title="Menu khác">⋯</button>
+      <div class="menu" id="moreMenu">
+        <button onclick="changeExam()">Đổi đề thi...</button>
+        <button onclick="toggleTheme()">Chuyển giao diện Sáng / Tối</button>
+        <button disabled style="opacity:.7">Phím tắt: Alt+←/→, Alt+F, Alt+D</button>
+      </div>
+    </div>
+  </div>
 </header>
-<main>
-  <div class="card row">
-    <select id="examSel" style="flex:1"></select>
-    <button class="primary" onclick="loadSelected()">Mở đề</button>
+
+<nav class="tabs" id="tabsBar" style="display:none"></nav>
+
+<main id="bodyArea">
+  <div id="pickerView" class="picker">
+    <b>Chọn đề MOS (macOS / Linux):</b>
+    <select id="examSel" style="flex:1;min-width:260px"></select>
+    <select id="modeSel" aria-label="Chọn chế độ trước khi vào đề">
+      <option value="training">Training Mode</option>
+      <option value="testing">Testing Mode (50 phút)</option>
+    </select>
+    <button class="abtn primary" onclick="startExam()">Bắt đầu làm bài →</button>
   </div>
-  <div id="work" style="display:none;gap:14px" class="grid">
-    <div class="card row" style="justify-content:space-between">
-      <select id="projSel" onchange="selectProj(this.value)"></select>
-      <div class="row">
-        <button class="primary" onclick="openNative()">Mở trong Office / LibreOffice</button>
-        <button onclick="resetProj()">Reset Project</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between"><b id="tHead"></b><span class="muted" id="tObj"></span></div>
-      <p id="tText" style="font-size:15px;line-height:1.5"></p>
-      <div class="row">
-        <button onclick="move(-1)">← Trước</button>
-        <button onclick="move(1)">Sau →</button>
-        <button class="primary" id="btnCheck" onclick="gradeNow()">✓ Chấm câu này</button>
-        <button id="btnHint" onclick="showHint()">Gợi ý</button>
-        <button onclick="submitAll()" style="margin-left:auto">Nộp bài & Chấm điểm</button>
-      </div>
-      <div id="fb" style="margin-top:12px;font-size:13.5px;white-space:pre-wrap"></div>
-    </div>
+  <div id="examView" style="display:none;flex-direction:column;gap:6px">
+    <div class="meta"><b id="tHead"></b><span class="obj" id="tObj"></span></div>
+    <p class="task-text" id="tText"></p>
+    <details class="hint" id="hintBox" style="display:none"><summary>Gợi ý</summary><div id="hintText" style="margin-top:4px"></div></details>
+    <details class="hint" id="solBox" style="display:none"><summary>Xem cách làm</summary><div id="solText" style="margin-top:4px"></div></details>
   </div>
+  <div id="reportView" style="display:none"></div>
 </main>
+
+<footer class="act" id="actBar" style="display:none">
+  <div class="ag"><button class="abtn" id="btnPrev" onclick="move(-1)">← Câu trước</button></div>
+  <div class="ag">
+    <button class="abtn" id="btnFlag" onclick="toggleFlag()">⚑ Đánh dấu xem lại</button>
+    <button class="abtn" id="btnDone" onclick="toggleDone()">✓ Đánh dấu hoàn thành</button>
+    <button class="abtn primary" id="btnCheck" onclick="gradeNow()">Kiểm tra câu này</button>
+    <span class="badge" id="inlineFb"></span>
+  </div>
+  <div class="ag"><button class="abtn" id="btnNext" onclick="move(1)">Câu sau →</button></div>
+</footer>
+
 <script>
-const COLORS={excel:'#107C41',word:'#185ABD',powerpoint:'#C43E1C'};
-let S=null,pi=0,ti=0,lastTick=0;
+const CODE={excel:'EXCEL · MO-210',word:'WORD · MO-110',powerpoint:'POWERPOINT · MO-310'};
+let S=null,pi=0,tab=1,lockedMode='training',fontPx=14,elapsed=0,rem=3000,lastTick=0,timerId=null;
+const flags={},dones={},grades={};
+
+if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+  document.documentElement.setAttribute('data-theme','dark');
+}
+
+function fmt(s){s=Math.max(0,s|0);return String((s/60)|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function toggleMenu(){document.getElementById('moreMenu').classList.toggle('open');}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  document.getElementById('moreMenu').classList.remove('open');
+}
+function adjFont(d){fontPx=d===0?14:Math.max(11,Math.min(20,fontPx+d*1.5));document.getElementById('tText').style.fontSize=fontPx+'px';}
+
 async function init(){
   const d=await (await fetch('/api/exams')).json();
-  const sel=document.getElementById('examSel');
-  sel.innerHTML=(d.items||[]).map(x=>`<option value="${x.file}">[${x.app.toUpperCase()}] ${x.title} (${x.tasks} câu)</option>`).join('');
+  document.getElementById('examSel').innerHTML=(d.items||[]).map(x=>`<option value="${x.file}">[${x.app.toUpperCase()}] ${x.title} (${x.tasks} câu)</option>`).join('');
   setInterval(pollSave,1500);
 }
-async function loadSelected(){
+
+async function startExam(){
   const file=document.getElementById('examSel').value;
+  lockedMode=document.getElementById('modeSel').value;
   S=await (await fetch('/api/load',{method:'POST',body:JSON.stringify({file})})).json();
-  document.documentElement.style.setProperty('--accent',COLORS[S.app]||'#0F6CBD');
-  document.getElementById('brand').textContent=`MosPractice · ${S.app.toUpperCase()}`;
-  const ps=document.getElementById('projSel');
-  ps.innerHTML=S.projects.map((p,i)=>`<option value="${i}">Project ${i+1}: ${p.title}</option>`).join('');
-  pi=0;ti=0;lastTick=S.lastSaveTick||0;
-  document.getElementById('work').style.display='grid';
+  document.documentElement.setAttribute('data-subject',S.app||'excel');
+  document.getElementById('brand').textContent=CODE[S.app]||'EXCEL · MO-210';
+  pi=0;tab=1;elapsed=0;rem=(S.durationMinutes||50)*60;lastTick=S.lastSaveTick||0;
+  ['s1','projLbl','modeLbl','clock','btnOpenOffice','btnReset','btnSubmit','tabsBar','actBar'].forEach(id=>document.getElementById(id).style.display='');
+  document.getElementById('fontGrp').style.display='inline-flex';
+  document.getElementById('pickerView').style.display='none';
+  document.getElementById('reportView').style.display='none';
+  document.getElementById('examView').style.display='flex';
+  document.getElementById('modeLbl').textContent=lockedMode==='testing'?'Testing':'Training';
+  document.getElementById('clock').textContent=lockedMode==='testing'?fmt(rem):fmt(0);
+  if(timerId) clearInterval(timerId);
+  timerId=setInterval(()=>{
+    elapsed++;
+    if(lockedMode==='testing'){rem=Math.max(0,rem-1);document.getElementById('clock').textContent=fmt(rem);}
+    else{document.getElementById('clock').textContent=fmt(elapsed);}
+  },1000);
   render();
+  openNative();
 }
-function selectProj(v){pi=Number(v);ti=0;render();}
+
+function changeExam(){
+  document.getElementById('moreMenu').classList.remove('open');
+  if(timerId) clearInterval(timerId);
+  S=null;
+  ['s1','projLbl','modeLbl','clock','fontGrp','btnOpenOffice','btnReset','btnSubmit','tabsBar','actBar'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('examView').style.display='none';
+  document.getElementById('reportView').style.display='none';
+  document.getElementById('pickerView').style.display='flex';
+}
+
+function keyOf(p,t){return p.id+':'+t.id;}
+
 function render(){
-  const p=S.projects[pi], t=p.tasks[ti];
-  document.getElementById('tHead').textContent=`Project ${pi+1}/${S.projects.length} · Câu ${ti+1}/${p.tasks.length}`;
-  document.getElementById('tObj').textContent=t.objective||'';
-  document.getElementById('tText').textContent=t.text;
-  const tr=document.getElementById('mode').value==='training';
-  document.getElementById('btnCheck').style.display=tr?'':'none';
-  document.getElementById('btnHint').style.display=tr?'':'none';
+  if(!S) return;
+  const p=S.projects[pi];
+  document.getElementById('projLbl').textContent=`Dự án ${pi+1}/${S.projects.length}`;
+  const nav=document.getElementById('tabsBar');
+  let html=`<button class="tab ${tab===0?'active':''}" onclick="setTab(0)">Tổng quan</button>`;
+  p.tasks.forEach((t,i)=>{
+    const k=keyOf(p,t);
+    const marks=(dones[k]?'✓ ':'')+(flags[k]?'⚑ ':'');
+    html+=`<button class="tab ${tab===i+1?'active':''}" onclick="setTab(${i+1})">${marks}Câu ${i+1}</button>`;
+  });
+  nav.innerHTML=html;
+
+  const isTr=lockedMode==='training';
+  document.getElementById('btnCheck').style.display=isTr?'':'none';
+  document.getElementById('btnPrev').disabled=tab<=0;
+  document.getElementById('btnNext').disabled=tab>=p.tasks.length;
+  document.getElementById('btnFlag').disabled=tab===0;
+  document.getElementById('btnDone').disabled=tab===0;
+  document.getElementById('tText').style.fontSize=fontPx+'px';
+
+  if(tab===0){
+    const doneC=p.tasks.filter(t=>dones[keyOf(p,t)]).length;
+    const flagC=p.tasks.filter(t=>flags[keyOf(p,t)]).length;
+    document.getElementById('tHead').textContent=`Tổng quan · ${p.title}`;
+    document.getElementById('tObj').textContent=`Hoàn thành ${doneC}/${p.tasks.length} · Đánh dấu ${flagC}`;
+    document.getElementById('tText').textContent=`File thực hành: ${p.file}. Bấm "Mở trong Office" để làm bài, bấm Cmd+S / Ctrl+S để tự động chấm ở chế độ Training.`;
+    document.getElementById('hintBox').style.display='none';
+    document.getElementById('solBox').style.display='none';
+    document.getElementById('inlineFb').textContent='';
+  } else {
+    const t=p.tasks[tab-1], k=keyOf(p,t);
+    document.getElementById('tHead').textContent=`Câu ${tab}/${p.tasks.length}`;
+    document.getElementById('tObj').textContent=t.objective||'';
+    document.getElementById('tText').textContent=t.text;
+    document.getElementById('btnFlag').className='abtn '+(flags[k]?'warn-on':'');
+    document.getElementById('btnDone').className='abtn '+(dones[k]?'ok-on':'');
+    document.getElementById('hintBox').style.display=(isTr&&t.hints&&t.hints.length)?'':'none';
+    document.getElementById('hintBox').open=false;
+    document.getElementById('hintText').textContent=(t.hints||[]).join(' · ');
+    document.getElementById('solBox').style.display=(isTr&&t.solution)?'':'none';
+    document.getElementById('solBox').open=false;
+    document.getElementById('solText').textContent=t.solution||'';
+    const g=grades[k];
+    const fb=document.getElementById('inlineFb');
+    if(isTr&&g){fb.className='badge '+(g.correct?'ok':'err');fb.textContent=(g.correct?'✓ Đạt':'✗ Chưa đạt')+` (${g.earned}/${g.max})`;}
+    else{fb.textContent='';}
+  }
 }
-function move(d){const n=S.projects[pi].tasks.length;ti=Math.max(0,Math.min(n-1,ti+d));document.getElementById('fb').textContent='';render();}
-async function openNative(){const p=S.projects[pi];await fetch(`/api/open-project?project=${encodeURIComponent(p.id)}`,{method:'POST'});}
-async function resetProj(){const p=S.projects[pi];await fetch(`/api/reset-project?project=${encodeURIComponent(p.id)}`,{method:'POST'});document.getElementById('fb').textContent='Đã khôi phục file gốc.';}
-function showHint(){const t=S.projects[pi].tasks[ti];document.getElementById('fb').textContent=(t.hints&&t.hints.length)?'Gợi ý: '+t.hints.join(' | '):'Chưa có gợi ý.';}
+
+function setTab(i){tab=i;render();}
+function move(d){if(!S)return;tab=Math.max(0,Math.min(S.projects[pi].tasks.length,tab+d));render();}
+function toggleFlag(){if(!S||tab===0)return;const k=keyOf(S.projects[pi],S.projects[pi].tasks[tab-1]);flags[k]=!flags[k];render();}
+function toggleDone(){if(!S||tab===0)return;const k=keyOf(S.projects[pi],S.projects[pi].tasks[tab-1]);dones[k]=!dones[k];render();}
+async function openNative(){if(!S)return;await fetch(`/api/open-project?project=${encodeURIComponent(S.projects[pi].id)}`,{method:'POST'});}
+async function resetProj(){
+  if(!S||!confirm('Khôi phục file của project này về trạng thái gốc?'))return;
+  await fetch(`/api/reset-project?project=${encodeURIComponent(S.projects[pi].id)}`,{method:'POST'});
+  openNative();
+}
 async function gradeNow(){
-  const p=S.projects[pi],t=p.tasks[ti];
+  if(!S||tab===0)return;
+  const p=S.projects[pi],t=p.tasks[tab-1],k=keyOf(p,t);
   const r=await (await fetch(`/api/grade-task?project=${encodeURIComponent(p.id)}&task=${encodeURIComponent(t.id)}`,{method:'POST'})).json();
-  document.getElementById('fb').innerHTML=`<div class="${r.correct?'ok':'bad'}">${r.correct?'✓ ĐẠT':'✗ CHƯA ĐẠT'} (${r.earned}/${r.max})</div>`
-    +(r.checks||[]).map(c=>`<div>${c.passed?'✓':'✗'} [${c.type}] ${c.message}</div>`).join('');
+  grades[k]=r;if(r.correct)dones[k]=true;render();
 }
 async function pollSave(){
-  if(!S || document.getElementById('mode').value!=='training') return;
+  if(!S||lockedMode!=='training'||tab===0)return;
   const st=await (await fetch('/api/state')).json();
-  if(st.lastSaveTick && st.lastSaveTick!==lastTick){lastTick=st.lastSaveTick;gradeNow();}
+  if(st.lastSaveTick&&st.lastSaveTick!==lastTick){lastTick=st.lastSaveTick;gradeNow();}
 }
-async function submitAll(){
+async function submitProj(){
+  if(!S)return;
+  const p=S.projects[pi];
+  const doneC=p.tasks.filter(t=>dones[keyOf(p,t)]).length;
+  if(!confirm(`Nộp Dự án ${pi+1}/${S.projects.length} (Đã hoàn thành ${doneC}/${p.tasks.length})?`))return;
+  if(pi+1<S.projects.length){pi++;tab=1;render();openNative();return;}
+  if(timerId) clearInterval(timerId);
   const r=await (await fetch('/api/submit',{method:'POST'})).json();
-  alert(`Kết quả MOS: ${r.score1000}/1000 (${r.passed?'ĐẠT':'CHƯA ĐẠT'})\nCâu chưa đạt: ${(r.missed||[]).length}`);
+  document.getElementById('examView').style.display='none';
+  document.getElementById('tabsBar').style.display='none';
+  document.getElementById('actBar').style.display='none';
+  const rv=document.getElementById('reportView');
+  rv.style.display='block';
+  rv.innerHTML=`<b>Kết quả bài thi: ${r.score1000}/1000 — ${r.passed?'ĐẠT':'CHƯA ĐẠT'}</b> (Mức đạt: ${r.passingScore}) · Thời gian: ${fmt(elapsed)} · Câu chưa đạt: ${(r.missed||[]).length} <button class="abtn" style="margin-left:8px" onclick="changeExam()">Chọn đề khác</button>`;
 }
+window.addEventListener('keydown',e=>{
+  if(!e.altKey||!S)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}
+  else if(e.key==='ArrowRight'){e.preventDefault();move(1);}
+  else if(e.key.toLowerCase()==='f'){e.preventDefault();toggleFlag();}
+  else if(e.key.toLowerCase()==='d'){e.preventDefault();toggleDone();}
+});
 init();
 </script>
 </body></html>
