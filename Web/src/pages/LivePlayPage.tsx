@@ -16,11 +16,28 @@ import { playCorrect, playLock, playRankUp, playStreak, playVictoryFanfare, play
 import { ssDel, ssGet, ssSet } from '../utils/storage';
 
 const FUN_TIPS = [
-  'Mẹo Excel: Nhấn F4 khi gõ công thức để chuyển nhanh sang tham chiếu tuyệt đối $A$1!',
-  'Mẹo Excel: Ctrl + T biến vùng dữ liệu thành Excel Table cực nhanh!',
-  'Mẹo Excel: Alt + = tự động chèn hàm SUM cho cột hoặc hàng liền kề!',
-  'Mẹo tốc độ: Trả lời càng sớm trong thanh điểm giảm dần, điểm thưởng càng cao!',
+  'Mẹo Excel (MO-210): Nhấn F4 khi gõ công thức để chuyển nhanh sang tham chiếu tuyệt đối $A$1!',
+  'Mẹo Word (MO-110): Áp dụng Heading 1/2 giúp tự sinh Mục lục (Table of Contents) chỉ bằng 1 cú nhấp!',
+  'Mẹo PowerPoint (MO-310): Chỉnh Slide Master để đồng bộ font, logo và chân trang cho mọi slide!',
+  'Mẹo tốc độ: Trả lời càng sớm trong thanh điểm giảm dần, điểm thưởng tốc độ & chuỗi càng cao!',
 ];
+
+type LiveSubject = 'neutral' | 'excel' | 'word' | 'powerpoint';
+
+function detectLiveSubject(text?: string): LiveSubject {
+  const s = (text || '').toLowerCase();
+  if (s.includes('word') || s.includes('mo-110') || s.includes('mo110')) return 'word';
+  if (s.includes('powerpoint') || s.includes('ppt') || s.includes('mo-310') || s.includes('mo310')) return 'powerpoint';
+  if (s.includes('excel') || s.includes('mo-210') || s.includes('mo210')) return 'excel';
+  return 'neutral';
+}
+
+const LIVE_SUBJ_BADGE: Record<LiveSubject, string> = {
+  neutral: 'MOS 3 môn',
+  excel: 'Excel · MO-210',
+  word: 'Word · MO-110',
+  powerpoint: 'PowerPoint · MO-310',
+};
 
 export function LivePlayPage({ compactPane = false }: { compactPane?: boolean }) {
   const initialPin = useMemo(() => {
@@ -401,39 +418,64 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
   // JOIN SCREEN
   if (!roomId || !playerToken || !state) {
     return (
-      <div className="ads-arena">
-        <div className="ads-geo-bg" aria-hidden="true">
-          <div className="ads-geo-shape s1" />
-          <div className="ads-geo-shape s2" />
-          <div className="ads-geo-shape s4" />
-        </div>
+      <div className="ads-arena" data-live-subject="neutral">
+        <div className="ads-geo-bg" aria-hidden="true" />
 
-        <div className="container" style={{ maxWidth: compactPane ? 348 : 500, position: 'relative', zIndex: 2 }}>
+        <div className={compactPane ? 'container' : 'ads-join-shell'} style={compactPane ? { maxWidth: 348, position: 'relative', zIndex: 2 } : undefined}>
+          {!compactPane && (
+            <div className="ads-join-hero">
+              <div className="ads-subj-pills">
+                <span className="ads-subj-pill excel">Excel · MO-210</span>
+                <span className="ads-subj-pill word">Word · MO-110</span>
+                <span className="ads-subj-pill powerpoint">PowerPoint · MO-310</span>
+              </div>
+              <h1>Đấu trường MOS Live Quiz &amp; Practice Live</h1>
+              <p>
+                Nhập mã PIN 6 số do giáo viên chia sẻ để thi đấu trắc nghiệm tốc độ hoặc thực hành trực tiếp trên Word, Excel, PowerPoint.
+              </p>
+              <div className="ads-join-features">
+                <div className="ads-join-feat">
+                  <b>Thanh điểm giảm dần</b>
+                  <span>Trả lời chính xác và nhanh tay để giữ chuỗi streak và bứt phá bảng xếp hạng.</span>
+                </div>
+                <div className="ads-join-feat">
+                  <b>Tự khôi phục khi mất mạng</b>
+                  <span>Tải lại trang vẫn vào đúng phòng, câu hỏi và điểm số đồng bộ theo máy chủ.</span>
+                </div>
+                <div className="ads-join-feat">
+                  <b>Đa chế độ thi đấu</b>
+                  <span>Cổ điển, PK Đồng đội, PvP 1v1, Đua tiến độ và Sinh tồn loại trực tiếp.</span>
+                </div>
+                <div className="ads-join-feat">
+                  <b>Hỗ trợ cả 3 môn MOS</b>
+                  <span>Tự đổi giao diện theo đúng môn Excel, Word hoặc PowerPoint của phòng thi.</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="ads-card ads-pop-in">
-            <h2 style={{ marginTop: 0, textAlign: 'center' }}>Tham gia Đấu trường Live Quiz</h2>
+            <h2 style={{ marginTop: 0, marginBottom: 4, fontSize: '1.35rem' }}>Vào phòng bằng mã PIN</h2>
+            <p className="muted small" style={{ marginTop: 0, marginBottom: 14 }}>
+              Không cần đăng nhập — nhập mã PIN 6 số và chọn nhân vật của bạn.
+            </p>
             {err && <div className="alert err">{err}</div>}
             <form onSubmit={joinRoom}>
               <label className="field">
                 <span>Mã PIN phòng (6 chữ số)</span>
                 <input
+                  className="ads-pin-input"
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputMode="numeric"
                   placeholder="000000"
                   maxLength={6}
-                  style={{
-                    fontFamily: 'var(--ads-font-mono)',
-                    fontSize: '1.8rem',
-                    fontWeight: 800,
-                    textAlign: 'center',
-                    letterSpacing: '0.22em',
-                  }}
                   required
                 />
               </label>
 
-              {/* Mobile-friendly numeric keypad */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 12 }}>
+              {/* Mobile-only numeric keypad */}
+              <div className="ads-keypad-mobile">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Xoá', '0', '⌫'].map((k) => (
                   <button
                     key={k}
@@ -481,8 +523,8 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
                 <AvatarPicker value={avatar} onChange={setAvatar} />
               </div>
 
-              <button className="ads-btn-3d green" style={{ width: '100%' }} disabled={joining}>
-                {joining ? 'Đang vào phòng...' : '🚀 Vào phòng thi đấu'}
+              <button className="ads-btn-3d blue" style={{ width: '100%' }} disabled={joining}>
+                {joining ? 'Đang vào phòng...' : 'Vào phòng thi đấu'}
               </button>
             </form>
           </div>
@@ -496,20 +538,21 @@ export function LivePlayPage({ compactPane = false }: { compactPane?: boolean })
   const q = state.question;
   const isPractical = q?.qType === 'excel_task';
   const tip = FUN_TIPS[(state.currentIndex >= 0 ? state.currentIndex : 0) % FUN_TIPS.length];
+  const liveSubject = detectLiveSubject(`${state.title || ''} ${state.examSetTitle || ''}`);
 
   return (
-    <div className="ads-arena">
-      <div className="ads-geo-bg" aria-hidden="true">
-        <div className="ads-geo-shape s1" />
-        <div className="ads-geo-shape s2" />
-      </div>
+    <div className="ads-arena" data-live-subject={liveSubject}>
+      <div className="ads-geo-bg" aria-hidden="true" />
 
-      <div className="container" style={{ maxWidth: compactPane ? 348 : 760, position: 'relative', zIndex: 2 }}>
+      <div className="container" style={{ maxWidth: compactPane ? 348 : 780, position: 'relative', zIndex: 2 }}>
         {/* Top Player Status Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <AvatarBadge avatar={state.me?.avatar || avatar} size={32} />
             <span style={{ fontWeight: 800 }}>{state.me?.nickname || nickname}</span>
+            <span className={`ads-subj-pill ${liveSubject}`} style={{ padding: '2px 9px', fontSize: '0.72rem' }}>
+              {LIVE_SUBJ_BADGE[liveSubject]}
+            </span>
             {(state.me?.streak || 0) >= 2 && <span className="ads-streak-fire">🔥 {state.me.streak}</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

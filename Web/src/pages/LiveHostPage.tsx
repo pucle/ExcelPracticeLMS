@@ -13,6 +13,24 @@ import { RevealPanel } from '../components/quiz/RevealPanel';
 import { ScoreDecayBar } from '../components/quiz/ScoreDecayBar';
 import { playVictoryFanfare, startLobbyMusic, stopLobbyMusic } from '../utils/sound';
 import { ssDel, ssGet, ssSet } from '../utils/storage';
+import { EmptyState, PageHeader } from '../components/ui/ui';
+
+type LiveSubject = 'neutral' | 'excel' | 'word' | 'powerpoint';
+
+const HOST_SUBJECTS: { id: LiveSubject; label: string; prefix: string }[] = [
+  { id: 'neutral', label: 'MOS 3 môn', prefix: 'MOS Live Quiz' },
+  { id: 'excel', label: 'Excel · MO-210', prefix: 'MOS Excel MO-210' },
+  { id: 'word', label: 'Word · MO-110', prefix: 'MOS Word MO-110' },
+  { id: 'powerpoint', label: 'PowerPoint · MO-310', prefix: 'MOS PowerPoint MO-310' },
+];
+
+function detectHostSubject(text?: string): LiveSubject {
+  const s = (text || '').toLowerCase();
+  if (s.includes('word') || s.includes('mo-110') || s.includes('mo110')) return 'word';
+  if (s.includes('powerpoint') || s.includes('ppt') || s.includes('mo-310') || s.includes('mo310')) return 'powerpoint';
+  if (s.includes('excel') || s.includes('mo-210') || s.includes('mo210')) return 'excel';
+  return 'neutral';
+}
 
 export function LiveHostPage() {
   const [examSets, setExamSets] = useState<any[]>([]);
@@ -20,7 +38,8 @@ export function LiveHostPage() {
   const [modes, setModes] = useState<any[]>([]);
   const [examSetId, setExamSetId] = useState('');
   const [roomType, setRoomType] = useState<'live_quiz' | 'practice_live'>('live_quiz');
-  const [title, setTitle] = useState('Live Quiz — Đấu trường');
+  const [liveSubject, setLiveSubject] = useState<LiveSubject>('neutral');
+  const [title, setTitle] = useState('MOS Live Quiz — Đấu trường');
   const [mode, setMode] = useState('classic');
   const [preset, setPreset] = useState('classic');
   const [questionTimeSec, setQuestionTimeSec] = useState(25);
@@ -330,201 +349,216 @@ export function LiveHostPage() {
   }
 
   if (!roomId || !state) {
+    const modeOptions =
+      modes.length > 0
+        ? modes
+        : [
+            { id: 'classic', name: 'Cổ điển (Classic)' },
+            { id: 'self_paced', name: 'Tự chọn nhịp' },
+            { id: 'team_pk', name: 'PK Đồng đội' },
+            { id: 'pvp_1v1', name: 'PvP 1v1' },
+            { id: 'race', name: 'Đua tiến độ' },
+            { id: 'survival', name: 'Sinh tồn' },
+          ];
     return (
-      <div className="container" style={{ maxWidth: 740 }}>
-        <div className="page-header">
-          <div>
-            <h2>Tổ chức phòng Thi đấu Live Quiz</h2>
-            <p className="page-sub">Tạo phòng lấy mã PIN 6 số &amp; QR để học viên tham gia trực tiếp.</p>
-          </div>
-        </div>
-        <div className="card">
-          {err && <div className="alert err">{err}</div>}
-          <form onSubmit={createRoom}>
-            <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-              <button
-                type="button"
-                className={`ads-btn-3d ${roomType === 'live_quiz' ? 'blue' : 'ghost'}`}
-                style={{
-                  flex: 1,
-                  color: roomType === 'live_quiz' ? '#fff' : 'var(--ads-ink)',
-                  borderColor: 'var(--ads-border)',
-                }}
-                onClick={() => {
-                  setRoomType('live_quiz');
-                  setTitle('Live Quiz — Đấu trường');
-                  const first = examSets.find((es) => (es.contentKind || 'quiz') === 'quiz');
-                  setExamSetId(first ? first.id : '');
-                }}
-              >
-                🎯 Live Quiz (Câu hỏi Quiz trên Web)
-              </button>
-              <button
-                type="button"
-                className={`ads-btn-3d ${roomType === 'practice_live' ? 'green' : 'ghost'}`}
-                style={{
-                  flex: 1,
-                  color: roomType === 'practice_live' ? '#fff' : 'var(--ads-ink)',
-                  borderColor: 'var(--ads-border)',
-                }}
-                onClick={() => {
-                  setRoomType('practice_live');
-                  setTitle('MOS Practice Live — Thực hành Add-in');
-                  const first = examSets.find((es) => es.contentKind === 'practice');
-                  setExamSetId(first ? first.id : '');
-                }}
-              >
-                📊 MOS Practice Live (Thực hành trên Add-in)
-              </button>
-            </div>
-            <label className="field">
-              <span>Tên phòng đấu</span>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} required />
-            </label>
-            <div className="row">
-              <label className="field" style={{ flex: 1 }}>
-                <span>Chế độ chơi</span>
-                <select value={mode} onChange={(e) => setMode(e.target.value)}>
-                  {(modes.length > 0
-                    ? modes
-                    : [
-                        { id: 'classic', name: 'Cổ điển (Classic)' },
-                        { id: 'self_paced', name: 'Tự chọn nhịp (Self-paced)' },
-                        { id: 'team_pk', name: 'PK Đồng đội' },
-                        { id: 'pvp_1v1', name: 'PvP 1v1 (Đối kháng)' },
-                        { id: 'race', name: 'Đua tiến độ (Track)' },
-                        { id: 'survival', name: 'Sinh tồn (Loại trực tiếp)' },
-                      ]
-                  ).map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field" style={{ flex: 1 }}>
-                <span>Bộ đề ({roomType === 'practice_live' ? 'Thực hành Excel' : 'Quiz'})</span>
-                <select value={examSetId} onChange={(e) => setExamSetId(e.target.value)} required>
-                  {visibleSets.length === 0 && (
-                    <option value="">
-                      {roomType === 'practice_live' ? 'Chưa có bộ đề thực hành nào' : 'Chưa có bộ đề quiz nào'}
-                    </option>
-                  )}
-                  {visibleSets.map((es) => (
-                    <option key={es.id} value={es.id}>
-                      {es.title} ({es.items?.length ?? 0} câu)
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+      <div className="container" style={{ maxWidth: 1120 }}>
+        <PageHeader
+          title="Tổ chức phòng Thi đấu MOS Live"
+          sub="Chọn môn MOS (Excel · Word · PowerPoint), chế độ thi đấu và tạo mã PIN 6 số kèm QR chiếu lên màn hình lớp."
+        />
+        <div className="ads-host-grid">
+          <div className="card">
+            {err && <div className="alert err">{err}</div>}
+            <form onSubmit={createRoom}>
+              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>1. Chọn môn &amp; giao diện phòng thi</div>
+              <div className="ads-subj-bar">
+                {HOST_SUBJECTS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`ads-subj-btn ${s.id} ${liveSubject === s.id ? 'active' : ''}`}
+                    onClick={() => {
+                      setLiveSubject(s.id);
+                      setTitle(`${s.prefix} — ${roomType === 'practice_live' ? 'Thực hành Office' : 'Live Quiz'}`);
+                    }}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="row">
-              <label className="field" style={{ flex: 1 }}>
-                <span>Chính sách tính điểm</span>
-                <select value={preset} onChange={(e) => setPreset(e.target.value)}>
-                  <option value="classic">Cổ điển (1000đ, tốc độ 50%, chuỗi +100)</option>
-                  <option value="fair">Công bằng (ít phụ thuộc tốc độ 85%)</option>
-                  <option value="speed">Tốc độ cao (ưu tiên trả lời cực nhanh)</option>
-                </select>
-              </label>
-              <label className="field" style={{ width: 130 }}>
-                <span>Giây / câu</span>
-                <input
-                  type="number"
-                  min={5}
-                  max={180}
-                  value={questionTimeSec}
-                  onChange={(e) => setQuestionTimeSec(Number(e.target.value))}
-                />
-              </label>
-              <label className="field" style={{ width: 120 }}>
-                <span>Đếm ngược</span>
-                <input type="number" min={0} max={5} value={countdownSec} onChange={(e) => setCountdownSec(Number(e.target.value))} />
-              </label>
-              <label className="field" style={{ width: 120 }}>
-                <span>Đọc đề (s)</span>
-                <input type="number" min={0} max={10} value={introSec} onChange={(e) => setIntroSec(Number(e.target.value))} />
-              </label>
-            </div>
+              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>2. Hình thức phòng</div>
+              <div className="ads-type-cards">
+                <button
+                  type="button"
+                  className={`ads-type-card ${roomType === 'live_quiz' ? 'active' : ''}`}
+                  onClick={() => {
+                    setRoomType('live_quiz');
+                    const cur = HOST_SUBJECTS.find((x) => x.id === liveSubject) || HOST_SUBJECTS[0];
+                    setTitle(`${cur.prefix} — Live Quiz`);
+                    const first = examSets.find((es) => (es.contentKind || 'quiz') === 'quiz');
+                    setExamSetId(first ? first.id : '');
+                  }}
+                >
+                  <b>Live Quiz (Trắc nghiệm trên Web)</b>
+                  <span>Phù hợp chiếu máy chiếu, điện thoại &amp; laptop — thanh điểm giảm dần kiểu Kahoot.</span>
+                </button>
+                <button
+                  type="button"
+                  className={`ads-type-card ${roomType === 'practice_live' ? 'active' : ''}`}
+                  onClick={() => {
+                    setRoomType('practice_live');
+                    const cur = HOST_SUBJECTS.find((x) => x.id === liveSubject) || HOST_SUBJECTS[0];
+                    setTitle(`${cur.prefix} — Thực hành Office`);
+                    const first = examSets.find((es) => es.contentKind === 'practice');
+                    setExamSetId(first ? first.id : '');
+                  }}
+                >
+                  <b>MOS Practice Live (Thực hành Office)</b>
+                  <span>Học sinh làm bài trực tiếp trên Excel / Word / PowerPoint thật qua Add-in &amp; Desktop.</span>
+                </button>
+              </div>
 
-            {mode === 'team_pk' && (
-              <div className="row">
-                <label className="field" style={{ flex: 1 }}>
-                  <span>Số đội</span>
-                  <input type="number" min={2} max={4} value={teamCount} onChange={(e) => setTeamCount(Number(e.target.value))} />
+              <div className="two">
+                <label className="field">
+                  <span>Tên phòng đấu</span>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} required />
                 </label>
-                <label className="field" style={{ flex: 1 }}>
-                  <span>Cách tính điểm đội</span>
-                  <select value={teamScoring} onChange={(e) => setTeamScoring(e.target.value as any)}>
-                    <option value="avg">Trung bình thành viên</option>
-                    <option value="sum">Tổng điểm toàn đội</option>
+                <label className="field">
+                  <span>Bộ đề ({roomType === 'practice_live' ? 'Thực hành MOS' : 'Live Quiz'})</span>
+                  <select value={examSetId} onChange={(e) => setExamSetId(e.target.value)} required>
+                    {visibleSets.length === 0 && (
+                      <option value="">
+                        {roomType === 'practice_live' ? 'Chưa có bộ đề thực hành nào' : 'Chưa có bộ đề quiz nào'}
+                      </option>
+                    )}
+                    {visibleSets.map((es) => (
+                      <option key={es.id} value={es.id}>
+                        {es.title} ({es.items?.length ?? 0} câu)
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
-            )}
 
-            {mode === 'survival' && (
-              <label className="field">
-                <span>Số người bị loại mỗi câu</span>
-                <input type="number" min={1} max={5} value={eliminatePerRound} onChange={(e) => setEliminatePerRound(Number(e.target.value))} />
-              </label>
-            )}
-
-            <label className="row" style={{ marginBottom: 10 }}>
-              <input style={{ width: 'auto' }} type="checkbox" checked={officialMode} onChange={(e) => setOfficialMode(e.target.checked)} />
-              <span>Chế độ Thi chính thức (bắt buộc nhập Họ tên + MSSV)</span>
-            </label>
-            <label className="row" style={{ marginBottom: 16 }}>
-              <input style={{ width: 'auto' }} type="checkbox" checked={allowLateJoin} onChange={(e) => setAllowLateJoin(e.target.checked)} />
-              <span>Cho phép học sinh vào muộn khi trận đã bắt đầu</span>
-            </label>
-            <button className="ads-btn-3d green" disabled={!examSetId}>
-              Tạo phòng &amp; Lấy mã PIN
-            </button>
-          </form>
-        </div>
-
-        {activeRooms.length > 0 && (
-          <div className="card" style={{ marginTop: 16 }}>
-            <h3 style={{ marginTop: 0 }}>Phòng đang mở ({activeRooms.length})</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {activeRooms.map((r) => (
-                <div
-                  key={r.id}
-                  className="row"
-                  style={{
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px 12px',
-                    background: 'var(--ads-surface-2, #f8fafc)',
-                    borderRadius: 12,
-                  }}
-                >
-                  <div>
-                    <div style={{ fontWeight: 700 }}>{r.title}</div>
-                    <div className="muted" style={{ fontSize: 13 }}>
-                      PIN: <strong>{r.pin}</strong> · Chế độ: {r.mode} · Trạng thái: {r.status}
-                    </div>
-                  </div>
+              <div style={{ fontSize: 13, fontWeight: 700, margin: '8px 0' }}>3. Chế độ thi đấu</div>
+              <div className="ads-mode-grid">
+                {modeOptions.map((m) => (
                   <button
+                    key={m.id}
                     type="button"
-                    className="ads-btn-3d blue"
-                    style={{ padding: '9px 16px', fontSize: 14 }}
-                    onClick={() => {
-                      setRoomId(r.id);
-                      setHostToken('');
-                      ssSet('mp_host_room_id', r.id);
-                      ssDel('mp_host_token', 'ep_host_token');
+                    className={`ads-mode-chip ${mode === m.id ? 'active' : ''}`}
+                    onClick={() => setMode(m.id)}
+                  >
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+                <label className="field" style={{ flex: 1, minWidth: 220 }}>
+                  <span>Chính sách tính điểm</span>
+                  <select value={preset} onChange={(e) => setPreset(e.target.value)}>
+                    <option value="classic">Cổ điển (1000đ, tốc độ 50%, chuỗi +100)</option>
+                    <option value="fair">Công bằng (ít phụ thuộc tốc độ 85%)</option>
+                    <option value="speed">Tốc độ cao (ưu tiên trả lời cực nhanh)</option>
+                  </select>
+                </label>
+                <label className="field" style={{ width: 112 }}>
+                  <span>Giây / câu</span>
+                  <input type="number" min={5} max={180} value={questionTimeSec} onChange={(e) => setQuestionTimeSec(Number(e.target.value))} />
+                </label>
+                <label className="field" style={{ width: 106 }}>
+                  <span>Đếm ngược</span>
+                  <input type="number" min={0} max={5} value={countdownSec} onChange={(e) => setCountdownSec(Number(e.target.value))} />
+                </label>
+                <label className="field" style={{ width: 106 }}>
+                  <span>Đọc đề (s)</span>
+                  <input type="number" min={0} max={10} value={introSec} onChange={(e) => setIntroSec(Number(e.target.value))} />
+                </label>
+              </div>
+
+              {mode === 'team_pk' && (
+                <div className="two">
+                  <label className="field">
+                    <span>Số đội</span>
+                    <input type="number" min={2} max={4} value={teamCount} onChange={(e) => setTeamCount(Number(e.target.value))} />
+                  </label>
+                  <label className="field">
+                    <span>Cách tính điểm đội</span>
+                    <select value={teamScoring} onChange={(e) => setTeamScoring(e.target.value as any)}>
+                      <option value="avg">Trung bình thành viên</option>
+                      <option value="sum">Tổng điểm toàn đội</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+
+              {mode === 'survival' && (
+                <label className="field">
+                  <span>Số người bị loại mỗi câu</span>
+                  <input type="number" min={1} max={5} value={eliminatePerRound} onChange={(e) => setEliminatePerRound(Number(e.target.value))} />
+                </label>
+              )}
+
+              <label className="row" style={{ marginBottom: 8 }}>
+                <input style={{ width: 'auto' }} type="checkbox" checked={officialMode} onChange={(e) => setOfficialMode(e.target.checked)} />
+                <span>Chế độ Thi chính thức (bắt buộc nhập Họ tên + MSSV)</span>
+              </label>
+              <label className="row" style={{ marginBottom: 16 }}>
+                <input style={{ width: 'auto' }} type="checkbox" checked={allowLateJoin} onChange={(e) => setAllowLateJoin(e.target.checked)} />
+                <span>Cho phép học sinh vào muộn khi trận đã bắt đầu</span>
+              </label>
+              <button className="btn lg" disabled={!examSetId} style={{ width: '100%' }}>
+                Tạo phòng &amp; Lấy mã PIN chiếu lớp
+              </button>
+            </form>
+          </div>
+
+          <aside className="card">
+            <h3 style={{ marginTop: 0, marginBottom: 10 }}>Phòng đang mở ({activeRooms.length})</h3>
+            {activeRooms.length === 0 ? (
+              <EmptyState
+                icon="grid"
+                title="Chưa có phòng nào đang chạy"
+                hint="Tạo phòng ở khung bên trái để lấy mã PIN 6 số và mã QR cho lớp học."
+              />
+            ) : (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {activeRooms.map((r) => (
+                  <div
+                    key={r.id}
+                    style={{
+                      padding: '12px',
+                      background: 'var(--bg-subtle, rgba(0,0,0,0.03))',
+                      border: '1px solid var(--border, #e2e8f0)',
+                      borderRadius: 10,
+                      display: 'grid',
+                      gap: 8,
                     }}
                   >
-                    Vào điều khiển
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                    <div style={{ fontWeight: 700 }}>{r.title}</div>
+                    <div className="muted small">
+                      PIN: <strong>{r.pin}</strong> · {r.mode} · {r.status}
+                    </div>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      onClick={() => {
+                        setRoomId(r.id);
+                        setHostToken('');
+                        ssSet('mp_host_room_id', r.id);
+                        ssDel('mp_host_token', 'ep_host_token');
+                      }}
+                    >
+                      Vào điều khiển phòng
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </aside>
+        </div>
       </div>
     );
   }
@@ -533,14 +567,13 @@ export function LiveHostPage() {
   const onlineCount = (state.onlinePlayerIds || []).length || state.playerCount || 0;
   const settings = state.settings || {};
   const isPractical = state.question?.qType === 'excel_task';
+  const activeSubject = detectHostSubject(`${state.title || ''} ${state.examSetTitle || ''}`) !== 'neutral'
+    ? detectHostSubject(`${state.title || ''} ${state.examSetTitle || ''}`)
+    : liveSubject;
 
   return (
-    <div className="ads-arena">
-      <div className="ads-geo-bg" aria-hidden="true">
-        <div className="ads-geo-shape s1" />
-        <div className="ads-geo-shape s2" />
-        <div className="ads-geo-shape s3" />
-      </div>
+    <div className="ads-arena" data-live-subject={activeSubject}>
+      <div className="ads-geo-bg" aria-hidden="true" />
 
       <div
         className="container"
