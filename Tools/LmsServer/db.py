@@ -197,19 +197,18 @@ def create_connection(data_dir: Path | None = None, database_url: str | None = N
 
                 min_sz = max(1, int(os.environ.get("DB_POOL_MIN", "1")))
                 max_sz = max(min_sz, int(os.environ.get("DB_POOL_MAX", "5")))
-                stmt_timeout_ms = max(2000, int(os.environ.get("DB_STATEMENT_TIMEOUT_MS", "15000")))
+                # Note: Neon PgBouncer (-pooler) rejects `options=-c statement_timeout=...` in the startup packet.
                 pool = ConnectionPool(
                     conninfo=url,
                     min_size=min_sz,
                     max_size=max_sz,
                     max_idle=180,
                     max_lifetime=1800,
-                    timeout=15,
+                    timeout=25,
                     kwargs={
                         "row_factory": dict_row,
                         "prepare_threshold": None,
                         "connect_timeout": 10,
-                        "options": f"-c statement_timeout={stmt_timeout_ms}",
                     },
                 )
                 return DbConn("postgres", pool=pool)
