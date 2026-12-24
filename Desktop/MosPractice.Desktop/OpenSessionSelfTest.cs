@@ -73,9 +73,9 @@ public static class OpenSessionSelfTest
         catch (OpenSessionException ex) when (ex.Kind == OpenFailureKind.Corrupt) { Ok("thiếu tệp project trong gói -> Corrupt"); }
 
         // Định dạng hiển thị
-        if (MyItemsPanel.FormatElapsed(0, 0) == "Chưa làm" && MyItemsPanel.FormatElapsed(720, 2) == "12 phút" && MyItemsPanel.FormatElapsed(45, 1) == "45 giây"
+        if (MyItemsPanel.FormatElapsed(0, 0) == "0 phút" && MyItemsPanel.FormatElapsed(720, 2) == "12 phút" && MyItemsPanel.FormatElapsed(45, 1) == "45 giây"
             && MyItemsPanel.FormatElapsed(3900, 5) == "1 giờ 5 phút")
-            Ok("định dạng thời gian: 0s->'Chưa làm', 720s->'12 phút', 45s->'45 giây', 3900s->'1 giờ 5 phút'");
+            Ok("định dạng thời gian: 0s->'0 phút', 720s->'12 phút', 45s->'45 giây', 3900s->'1 giờ 5 phút'");
         else Bad("định dạng thời gian sai");
 
         if (!string.IsNullOrWhiteSpace(outDir))

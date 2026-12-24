@@ -39,6 +39,11 @@ internal static class Program
 
         for (int i = 0; i < args.Length - 1; i++)
         {
+            if (args[i].Equals("--self-test-v15", StringComparison.OrdinalIgnoreCase))
+            {
+                Environment.ExitCode = RunV15SelfTest(args[i + 1]);
+                return;
+            }
             if (args[i].Equals("--lang", StringComparison.OrdinalIgnoreCase))
                 DesktopStrings.IsEnglish = args[++i].Equals("en", StringComparison.OrdinalIgnoreCase);
             if (args[i].Equals("--capture-home-proofs", StringComparison.OrdinalIgnoreCase))
@@ -231,6 +236,62 @@ internal static class Program
                 standaloneNoArgs = true;
             }
         }
+    }
+
+    private static int RunV15SelfTest(string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        int fail = 0;
+        void Check(bool ok, string msg)
+        {
+            Console.WriteLine((ok ? "[PASS] " : "[FAIL] ") + msg);
+            if (!ok) fail++;
+        }
+
+        // 1. Markdown renderer must strip raw ** and ` tokens while rendering rich fonts
+        using var rtb = new RichTextBox { Width = 920, Height = 56, ReadOnly = true, BorderStyle = BorderStyle.None };
+        var sampleMd = "Câu 1: Trên trang tính **Operators**, điền vùng **B4:B7** bằng công thức `=SUM(A4:A7)` theo đúng thứ tự phép tính.";
+        MarkdownTextRenderer.ApplyToRichTextBox(rtb, sampleMd, 10.5f, Color.FromArgb(0x1B, 0x1F, 0x24), Color.White, Color.FromArgb(0xEE, 0xF2, 0xF7), Color.FromArgb(0x0F, 0x4C, 0x81));
+        Check(!MarkdownTextRenderer.ContainsRawMarkdownTokens(rtb.Text), $"Zero raw Markdown tokens: \"{rtb.Text}\"");
+
+        // 2. Legacy MO-200 normalized to MO-210 + Vietnamese label
+        var (chip, tip) = ObjectiveBadgeHelper.FormatChip("MO-200 | Perform operations by using formulas and functions", "excel", false);
+        Check(chip.StartsWith("MO-210") && chip.Contains("công thức và hàm"), $"Objective normalized: \"{chip}\" (tip: \"{tip}\")");
+
+        // 3. Partial score badge (Vietnamese comma decimal + NO ms in normal mode)
+        DockDiagLogger.Init(false, null);
+        var partialVi = ObjectiveBadgeHelper.FormatTaskResultBadge(1.5, 5, false, false, 218);
+        Check(partialVi == "◐ Đạt một phần (1,5/5 điểm)", $"Partial VI badge (no ms): \"{partialVi}\"");
+        var passVi = ObjectiveBadgeHelper.FormatTaskResultBadge(5, 5, true, false, 180);
+        Check(passVi == "✓ Đạt (5/5 điểm)", $"Pass VI badge (no ms): \"{passVi}\"");
+        var zeroVi = ObjectiveBadgeHelper.FormatTaskResultBadge(0, 5, false, false, 150);
+        Check(zeroVi == "✗ Chưa đạt (0/5 điểm)", $"Zero VI badge (no ms): \"{zeroVi}\"");
+
+        // 4. Capture real visual proof card showing rendered Markdown + normalized chip + partial badge
+        using var frm = new Form { Text = "MosPractice — Vấn đề 15 Proof", ClientSize = new Size(980, 150), BackColor = Color.White, StartPosition = FormStartPosition.Manual, Location = new Point(40, 40) };
+        var top = new Panel { Dock = DockStyle.Top, Height = 34, BackColor = Color.FromArgb(0x10, 0x7C, 0x41) };
+        top.Controls.Add(new Label { Text = "EXCEL · MO-210   Dự án 1/9   Training   02:25", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9.5f), Location = new Point(14, 8), AutoSize = true });
+        var chipLbl = new Label { Text = chip, ForeColor = Color.FromArgb(0x10, 0x7C, 0x41), Font = new Font("Segoe UI Semibold", 8.8f), Dock = DockStyle.Top, Height = 24, TextAlign = ContentAlignment.MiddleRight, Padding = new Padding(0, 4, 14, 0) };
+        rtb.Dock = DockStyle.Top;
+        rtb.Margin = new Padding(14, 4, 14, 4);
+        var rtbWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(14, 4, 14, 4), BackColor = Color.White };
+        rtb.Dock = DockStyle.Fill;
+        rtbWrap.Controls.Add(rtb);
+        var bot = new Panel { Dock = DockStyle.Bottom, Height = 36, BackColor = Color.FromArgb(0xF3, 0xF5, 0xF8) };
+        bot.Controls.Add(new Label { Text = partialVi, ForeColor = Color.FromArgb(0xB4, 0x53, 0x09), Font = new Font("Segoe UI Semibold", 9.2f), Location = new Point(14, 9), AutoSize = true });
+        frm.Controls.Add(rtbWrap);
+        frm.Controls.Add(chipLbl);
+        frm.Controls.Add(top);
+        frm.Controls.Add(bot);
+        frm.Show();
+        frm.PerformLayout();
+        frm.Refresh();
+        Application.DoEvents();
+        using var bmp = new Bitmap(frm.Width, frm.Height);
+        frm.DrawToBitmap(bmp, new Rectangle(0, 0, frm.Width, frm.Height));
+        bmp.Save(Path.Combine(outDir, "v15_markdown_and_partial_badge.png"), System.Drawing.Imaging.ImageFormat.Png);
+        frm.Close();
+        return fail == 0 ? 0 : 1;
     }
 
     private static void CaptureHomeProofs(string outDir)

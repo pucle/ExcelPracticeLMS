@@ -641,7 +641,7 @@ public sealed class SetupForm : Form
                 File.WriteAllText(Path.Combine(_appDir, "version.txt"), AppVersion);
                 var srvFile = Path.Combine(_appDir, "lms-server.txt");
                 if (!File.Exists(srvFile))
-                    File.WriteAllText(srvFile, "https://excelpractice.onrender.com");
+                    File.WriteAllText(srvFile, "https://excelpractice-lms-api.onrender.com");
             });
 
             if (_pendingExcelRestart && !_quiet && _updateParentPid == 0 && string.IsNullOrWhiteSpace(_expectedUpdateVersion))

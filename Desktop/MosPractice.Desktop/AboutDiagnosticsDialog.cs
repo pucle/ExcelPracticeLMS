@@ -37,12 +37,20 @@ public sealed class AboutDiagnosticsDialog : Form
     private string BuildDiagnosticText()
     {
         var cur = UpdateService.CurrentVersion;
-        var latest = _latestManifest?.LatestVersion ?? "(chưa kiểm tra)";
-        string status = _latestManifest == null
-            ? "Chưa kết nối được máy chủ cập nhật"
-            : UpdateService.IsNewer(_latestManifest.LatestVersion, cur)
-                ? $"Có phiên bản mới: v{_latestManifest.LatestVersion}"
-                : "Bạn đang dùng phiên bản mới nhất";
+        var last = UpdateService.LastCheckResult;
+        var manifest = _latestManifest ?? last?.Manifest;
+        var latest = manifest?.LatestVersion ?? "(chưa kiểm tra)";
+        string status = last?.Status switch
+        {
+            UpdateCheckStatus.Failed => $"Không kiểm tra được ({last.ErrorReason}) lúc {last.CheckedAtLocal:HH:mm:ss}",
+            UpdateCheckStatus.UpdateAvailable => $"Có phiên bản mới: v{manifest?.LatestVersion} (kiểm tra lúc {last.CheckedAtLocal:HH:mm:ss})",
+            UpdateCheckStatus.UpToDate => $"Đã mới nhất (kiểm tra lúc {last.CheckedAtLocal:HH:mm:ss})",
+            _ => manifest == null
+                ? "Chưa kiểm tra cập nhật"
+                : UpdateService.IsNewer(manifest.LatestVersion, cur)
+                    ? $"Có phiên bản mới: v{manifest.LatestVersion}"
+                    : "Đã mới nhất"
+        };
         if (UpdateService.IsPendingExcelRestart)
             status += " · Add-in Excel đang chờ khởi động lại Excel";
 
@@ -51,7 +59,8 @@ public sealed class AboutDiagnosticsDialog : Form
         sb.AppendLine($"Phiên bản đang chạy : v{cur}");
         sb.AppendLine($"Giờ build (UTC)     : {UpdateService.BuildTimeUtc}");
         sb.AppendLine($"Commit Git          : {UpdateService.BuildCommit}");
-        sb.AppendLine($"Kênh cập nhật       : {_latestManifest?.Channel ?? "stable"}");
+        sb.AppendLine($"Kênh cập nhật       : {manifest?.Channel ?? "stable"}");
+        sb.AppendLine($"URL Manifest        : {(last?.ManifestUrl ?? $"{_serverUrl.TrimEnd('/')}/api/addin/update-manifest")}");
         sb.AppendLine($"Phiên bản máy chủ   : {(latest.StartsWith("(") ? latest : "v" + latest)}");
         sb.AppendLine($"Trạng thái          : {status}");
         sb.AppendLine();

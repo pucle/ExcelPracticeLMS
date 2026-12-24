@@ -26,8 +26,32 @@ from db import DbConn, get_db
 
 router = APIRouter(tags=["desktop-integration"])
 
-SAMPLES_DIR = Path(__file__).resolve().parent.parent.parent / "AddIn" / "Exams" / "Samples"
-VERSION_FILE = Path(__file__).resolve().parent.parent.parent / "VERSION"
+def _resolve_samples_dir() -> Path:
+    env_dir = (os.environ.get("MOSPRACTICE_SAMPLES_DIR") or "").strip()
+    candidates = []
+    if env_dir:
+        candidates.append(Path(env_dir))
+    here = Path(__file__).resolve().parent
+    candidates.extend([
+        here / "samples",
+        here.parent.parent / "AddIn" / "Exams" / "Samples",
+    ])
+    for c in candidates:
+        if c.exists() and any(c.glob("mo*-sample-*.json")):
+            return c
+    return candidates[0]
+
+
+def _resolve_version_file() -> Path:
+    here = Path(__file__).resolve().parent
+    for c in (here / "VERSION", here.parent.parent / "VERSION"):
+        if c.exists():
+            return c
+    return here / "VERSION"
+
+
+SAMPLES_DIR = _resolve_samples_dir()
+VERSION_FILE = _resolve_version_file()
 
 # Bounded in-memory one-time launch codes (5-min TTL, single-use, never exposes long-lived tokens in URL)
 _LAUNCH_CODES: dict[str, dict[str, Any]] = {}
@@ -79,9 +103,13 @@ def _load_sample_exam_for_app(app_norm: str, target_objectives: list[str] | None
     In Testing mode, strips hints and solutions so answers are never leaked to the client.
     """
     prefix = "mo110" if app_norm == "word" else "mo310" if app_norm == "powerpoint" else "mo210"
-    candidates = sorted(SAMPLES_DIR.glob(f"{prefix}-sample-*.json")) if SAMPLES_DIR.exists() else []
+    active_samples_dir = _resolve_samples_dir()
+    candidates = sorted(active_samples_dir.glob(f"{prefix}-sample-*.json")) if active_samples_dir.exists() else []
     if not candidates:
-        raise HTTPException(404, f"Chưa có đề mẫu cho môn {app_norm.upper()}")
+        raise HTTPException(
+            503,
+            f"[SAMPLE_MISSING] Máy chủ chưa có bộ đề mẫu cho môn {app_norm.upper()} (đã tìm tại {active_samples_dir}).",
+        )
 
     raw = json.loads(candidates[0].read_text(encoding="utf-8"))
     projects_out: list[dict[str, Any]] = []
@@ -124,8 +152,8 @@ def _load_sample_exam_for_app(app_norm: str, target_objectives: list[str] | None
         p_copy["tasks"] = cleaned_tasks
         tpl_rel = str(p_copy.get("template") or "").strip()
         if tpl_rel:
-            src = (SAMPLES_DIR / tpl_rel).resolve()
-            if src.exists() and str(src).startswith(str(SAMPLES_DIR.resolve())):
+            src = (active_samples_dir / tpl_rel).resolve()
+            if src.exists() and str(src).startswith(str(active_samples_dir.resolve())):
                 arc_name = f"starter/{src.name}"
                 p_copy["template"] = arc_name
                 starter_files.append((arc_name, src))
@@ -142,7 +170,7 @@ def _load_sample_exam_for_app(app_norm: str, target_objectives: list[str] | None
         first_p["tasks"] = first_tasks
         tpl_rel = str(first_p.get("template") or "").strip()
         if tpl_rel:
-            src = (SAMPLES_DIR / tpl_rel).resolve()
+            src = (active_samples_dir / tpl_rel).resolve()
             if src.exists():
                 arc_name = f"starter/{src.name}"
                 first_p["template"] = arc_name
@@ -315,9 +343,9 @@ def download_session_package(
     uid = _uid(user or {})
     row = db.fetchone("SELECT * FROM attempts WHERE id = ?", (attempt_id,))
     if not row:
-        raise HTTPException(404, "Không tìm thấy phiên làm bài.")
+        raise HTTPException(404, f"[SESSION_NOT_FOUND] Không tìm thấy phiên làm bài '{attempt_id}' trong cơ sở dữ liệu.")
     if str(row["user_id"]) != uid and (user or {}).get("role") != "admin":
-        raise HTTPException(403, "Bạn không có quyền tải gói bài của người khác.")
+        raise HTTPException(403, "[FORBIDDEN] Bạn không có quyền tải gói bài của người khác.")
 
     state = json.loads(row["state_json"] or "{}")
     exam_obj, starters = _load_sample_exam_for_app(
@@ -684,12 +712,44 @@ def _attempt_item(db: DbConn, r: Any, state_raw: str) -> dict[str, Any]:
         "questionCount": int(state.get("questionCount") or 0),
         "objectiveIds": [str(x) for x in (state.get("studyGuideObjectives") or [])],
         "doneCount": len(done) if isinstance(done, list) else 0,
-        "createdAt": d.get("started_at") or d.get("updated_at") or "",
-        "updatedAt": d.get("updated_at") or d.get("submitted_at") or "",
-        "status": "completed" if d.get("status") == "submitted" else "in_progress",
+        "createdAt": d.get("started_at") or d.get("updated_at") or d.get("submitted_at") or "",
+        "updatedAt": d.get("updated_at") or d.get("submitted_at") or d.get("started_at") or "",
+        "status": "completed" if d.get("status") == "submitted" else ("not_started" if int(d.get("elapsed_seconds") or 0) == 0 and (len(done) if isinstance(done, list) else 0) == 0 else "in_progress"),
         "packageUrl": f"/api/sessions/{d['id']}/package.mospractice",
     })
     return d
+
+
+@router.get("/api/admin/diagnostics")
+def admin_diagnostics(user: dict = Depends(require_user)):
+    """Safe admin-only diagnostics endpoint (never exposes secrets)."""
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Chỉ quản trị viên mới xem được chẩn đoán hệ thống.")
+    active_samples_dir = _resolve_samples_dir()
+    sample_counts = {
+        "excel": len(list(active_samples_dir.glob("mo210-sample-*.json"))) if active_samples_dir.exists() else 0,
+        "word": len(list(active_samples_dir.glob("mo110-sample-*.json"))) if active_samples_dir.exists() else 0,
+        "powerpoint": len(list(active_samples_dir.glob("mo310-sample-*.json"))) if active_samples_dir.exists() else 0,
+    }
+    db_ok = False
+    attempt_count = 0
+    try:
+        r = _db().fetchone("SELECT COUNT(*) AS n FROM attempts")
+        attempt_count = int(r["n"]) if r else 0
+        db_ok = True
+    except Exception:
+        db_ok = False
+    return {
+        "version": _current_version(),
+        "samplesDir": str(active_samples_dir),
+        "samplesDirExists": active_samples_dir.exists(),
+        "sampleCounts": sample_counts,
+        "storageBackend": os.environ.get("STORAGE_BACKEND", "local"),
+        "s3BucketConfigured": bool(os.environ.get("S3_BUCKET") and os.environ.get("S3_ENDPOINT_URL")),
+        "dbOk": db_ok,
+        "attemptCount": attempt_count,
+        "serverNow": _now_iso(),
+    }
 
 
 @router.post("/api/desktop/my-items/cleanup")

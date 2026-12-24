@@ -1122,10 +1122,43 @@ public sealed class DesktopHomeForm : Form
 
     private async Task CheckUpdateInteractiveAsync()
     {
-        var info = await UpdateService.CheckAsync(_serverUrl);
-        if (info == null) { MessageBox.Show(this, "Không thể kiểm tra cập nhật lúc này.", "Cập nhật"); return; }
-        if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion)) { MessageBox.Show(this, $"Bạn đang dùng bản mới nhất (v{UpdateService.CurrentVersion}).", "Cập nhật"); return; }
-        using var dlg = new UpdatePromptDialog(info, false);
-        dlg.ShowDialog(this);
+        _btnUpdate.Enabled = false;
+        _btnUpdate.Text = En ? "Checking..." : "Đang kiểm tra...";
+        try
+        {
+            var res = await UpdateService.CheckDetailedAsync(_serverUrl);
+            if (res.Status == UpdateCheckStatus.Failed)
+            {
+                _btnUpdate.Text = $"⚠ v{UpdateService.CurrentVersion}";
+                var choice = MessageBox.Show(
+                    this,
+                    (En ? $"Could not check for updates:\n{res.ErrorReason}\n\nOpen the download page manually?" : $"Không kiểm tra được bản cập nhật:\n{res.ErrorReason}\n\nBạn có muốn mở trang tải thủ công không?"),
+                    En ? "Update check failed" : "Không kiểm tra được cập nhật",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (choice == DialogResult.Yes) OpenWebPath("/tai-add-in");
+                return;
+            }
+            if (res.Status == UpdateCheckStatus.UpToDate || res.Manifest == null)
+            {
+                _btnUpdate.Text = $"v{UpdateService.CurrentVersion}";
+                MessageBox.Show(
+                    this,
+                    En
+                        ? $"You are up to date (v{UpdateService.CurrentVersion}).\nChecked at {res.CheckedAtLocal:HH:mm:ss}."
+                        : $"Đã mới nhất (v{UpdateService.CurrentVersion}).\nKiểm tra lúc {res.CheckedAtLocal:HH:mm:ss}.",
+                    En ? "Up to date" : "Kiểm tra cập nhật",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+            _btnUpdate.Text = $"⬆ v{res.Manifest.LatestVersion}";
+            using var dlg = new UpdatePromptDialog(res.Manifest, false);
+            dlg.ShowDialog(this);
+        }
+        finally
+        {
+            _btnUpdate.Enabled = true;
+        }
     }
 }

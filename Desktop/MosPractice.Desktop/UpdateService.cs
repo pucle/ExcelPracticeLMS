@@ -6,6 +6,16 @@ using System.Text.Json;
 
 namespace MosPractice.Desktop;
 
+public enum UpdateCheckStatus { Idle, Checking, UpToDate, UpdateAvailable, Failed }
+
+public sealed record UpdateCheckResult(
+    UpdateCheckStatus Status,
+    UpdateManifestInfo? Manifest,
+    string ManifestUrl,
+    DateTime CheckedAtLocal,
+    string ErrorReason = "",
+    int HttpStatus = 0);
+
 public sealed record UpdateManifestInfo(
     string LatestVersion,
     string MinSupportedVersion,
@@ -28,6 +38,8 @@ public sealed record UpdateManifestInfo(
 public static class UpdateService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+    public static UpdateCheckResult? LastCheckResult { get; private set; }
 
     public static string AppDataDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice");
@@ -140,18 +152,35 @@ public static class UpdateService
 
     public static async Task<UpdateManifestInfo?> CheckAsync(string serverUrl)
     {
-        if (string.IsNullOrWhiteSpace(serverUrl)) return null;
+        var res = await CheckDetailedAsync(serverUrl);
+        return res.Manifest;
+    }
+
+    /// <summary>Kiểm tra cập nhật minh bạch, tách bạch 4 trạng thái (UpToDate / UpdateAvailable / Failed / Checking) và KHÔNG bao giờ nuốt lỗi.</summary>
+    public static async Task<UpdateCheckResult> CheckDetailedAsync(string serverUrl)
+    {
+        if (string.IsNullOrWhiteSpace(serverUrl))
+        {
+            var r0 = new UpdateCheckResult(UpdateCheckStatus.Failed, null, "", DateTime.Now, "Chưa cấu hình địa chỉ máy chủ cập nhật.");
+            LastCheckResult = r0;
+            return r0;
+        }
+        var url = $"{serverUrl.TrimEnd('/')}/api/addin/update-manifest?cv={Uri.EscapeDataString(CurrentVersion)}&t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
         try
         {
-            // Cache-busted manifest query
-            var url = $"{serverUrl.TrimEnd('/')}/api/addin/update-manifest?cv={Uri.EscapeDataString(CurrentVersion)}&t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            using var resp = await Http.GetAsync(url);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true, NoStore = true };
+            using var resp = await Http.SendAsync(req);
             if (!resp.IsSuccessStatusCode)
             {
-                LogUpdate($"CheckAsync HTTP {(int)resp.StatusCode} from {serverUrl}");
-                return null;
+                var err = $"Máy chủ trả HTTP {(int)resp.StatusCode} ({resp.ReasonPhrase}).";
+                LogUpdate($"CheckDetailedAsync FAILED: {err} url={url}");
+                var rf = new UpdateCheckResult(UpdateCheckStatus.Failed, null, url, DateTime.Now, err, (int)resp.StatusCode);
+                LastCheckResult = rf;
+                return rf;
             }
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var rawJson = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(rawJson);
             var r = doc.RootElement;
             var notes = r.TryGetProperty("releaseNotes", out var np) && np.ValueKind == JsonValueKind.Array
                 ? np.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToArray()
@@ -171,13 +200,42 @@ public static class UpdateService
                 Size: r.TryGetProperty("size", out var sz) && sz.TryGetInt64(out var l) ? l : 0,
                 Required: required,
                 Channel: r.TryGetProperty("channel", out var ch) ? ch.GetString() ?? "stable" : "stable");
-            LogUpdate($"CheckAsync OK: current=v{CurrentVersion}, latest=v{info.LatestVersion}, isNewer={IsNewer(info.LatestVersion, CurrentVersion)}, required={info.Required}");
-            return info;
+            bool newer = IsNewer(info.LatestVersion, CurrentVersion);
+            var res = new UpdateCheckResult(newer ? UpdateCheckStatus.UpdateAvailable : UpdateCheckStatus.UpToDate, info, url, DateTime.Now, "", (int)resp.StatusCode);
+            LastCheckResult = res;
+            LogUpdate($"CheckDetailedAsync OK: status={res.Status}, current=v{CurrentVersion}, latest=v{info.LatestVersion}, required={info.Required}");
+            return res;
+        }
+        catch (HttpRequestException ex)
+        {
+            var msg = "Không có kết nối mạng hoặc không truy cập được máy chủ cập nhật.";
+            LogUpdate($"CheckDetailedAsync NETWORK_ERR: {ex.Message}");
+            var rf = new UpdateCheckResult(UpdateCheckStatus.Failed, null, url, DateTime.Now, msg);
+            LastCheckResult = rf;
+            return rf;
+        }
+        catch (TaskCanceledException)
+        {
+            var msg = "Quá thời gian chờ máy chủ cập nhật (timeout 10 giây).";
+            LogUpdate($"CheckDetailedAsync TIMEOUT: url={url}");
+            var rf = new UpdateCheckResult(UpdateCheckStatus.Failed, null, url, DateTime.Now, msg);
+            LastCheckResult = rf;
+            return rf;
+        }
+        catch (JsonException ex)
+        {
+            var msg = "Dữ liệu manifest cập nhật không hợp lệ (sai định dạng JSON).";
+            LogUpdate($"CheckDetailedAsync JSON_ERR: {ex.Message}");
+            var rf = new UpdateCheckResult(UpdateCheckStatus.Failed, null, url, DateTime.Now, msg);
+            LastCheckResult = rf;
+            return rf;
         }
         catch (Exception ex)
         {
-            LogUpdate($"CheckAsync error: {ex.Message}");
-            return null;
+            LogUpdate($"CheckDetailedAsync ERROR: {ex.Message}");
+            var rf = new UpdateCheckResult(UpdateCheckStatus.Failed, null, url, DateTime.Now, ex.Message);
+            LastCheckResult = rf;
+            return rf;
         }
     }
 

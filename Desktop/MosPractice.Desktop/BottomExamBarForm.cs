@@ -123,7 +123,7 @@ public sealed class BottomExamBarForm : Form
 
     // Content controls
     private Label _lblObjective = null!;
-    private Label _lblBodyText = null!;
+    private RichTextBox _lblBodyText = null!;
     private Label _lblHintText = null!;
 
     // Bottom action controls
@@ -508,13 +508,14 @@ public sealed class BottomExamBarForm : Form
         _contentPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 6, 12, 4), AutoScroll = true };
         _lblObjective = new Label
         {
-            Dock = DockStyle.Top, Height = S(18), TextAlign = ContentAlignment.MiddleRight,
-            Font = new Font("Consolas", 8f), Text = ""
+            Dock = DockStyle.Top, Height = S(20), TextAlign = ContentAlignment.MiddleRight,
+            Font = new Font("Segoe UI Semibold", 8.5f), Text = "", UseMnemonic = false
         };
-        _lblBodyText = new Label
+        _lblBodyText = new RichTextBox
         {
-            Dock = DockStyle.Top, AutoSize = true, MaximumSize = new Size(1800, 0),
-            Font = new Font("Segoe UI", _contentFontPt), Text = "Chưa mở đề thi. Bấm menu ⋯ > Đổi đề thi..."
+            Dock = DockStyle.Top, Height = S(72), ReadOnly = true, BorderStyle = BorderStyle.None,
+            ScrollBars = RichTextBoxScrollBars.Vertical, WordWrap = true, DetectUrls = true,
+            Font = new Font("Segoe UI", _contentFontPt), Text = "Chưa mở đề thi. Bấm nút Đổi đề để bắt đầu..."
         };
         _hintPanel = new Panel { Dock = DockStyle.Top, AutoSize = true, Visible = false, Padding = new Padding(8, 4, 8, 4), Margin = new Padding(0, 4, 0, 0) };
         _lblHintText = new Label { AutoSize = true, Font = new Font("Segoe UI", 9f), Text = "" };
@@ -995,15 +996,26 @@ public sealed class BottomExamBarForm : Form
 
     private async void OnUpdateButtonClick()
     {
-        var info = await UpdateService.CheckAsync(_auth.ServerUrl) ?? _availableUpdate;
-        if (info == null)
+        var res = await UpdateService.CheckDetailedAsync(_auth.ServerUrl);
+        if (res.Status == UpdateCheckStatus.Failed)
         {
-            MessageBox.Show(this, $"Không thể kiểm tra cập nhật lúc này.\nPhiên bản hiện tại: v{UpdateService.CurrentVersion}.", "Kiểm tra cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(
+                this,
+                $"Không kiểm tra được bản cập nhật lúc này:\n{res.ErrorReason}\n\nPhiên bản hiện tại: v{UpdateService.CurrentVersion}.\nBạn có thể thử lại hoặc mở mục 'Giới thiệu & Chẩn đoán' trong menu ⋯ để xem nhật ký.",
+                "Không kiểm tra được cập nhật",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
-        if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
+        var info = res.Manifest ?? _availableUpdate;
+        if (info == null || res.Status == UpdateCheckStatus.UpToDate || !UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
         {
-            MessageBox.Show(this, $"Bạn đang dùng phiên bản mới nhất (v{UpdateService.CurrentVersion}).", "Đã cập nhật mới nhất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(
+                this,
+                $"Đã mới nhất (v{UpdateService.CurrentVersion}).\nKiểm tra lúc {res.CheckedAtLocal:HH:mm:ss}.",
+                "Kiểm tra cập nhật",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
             return;
         }
 
@@ -1251,6 +1263,7 @@ public sealed class BottomExamBarForm : Form
 
         _lblSubject.Text = $"{subj.Name.Replace("Microsoft ", "").ToUpperInvariant()} · {subj.ExamCode}";
         _lblObjective.ForeColor = t.Muted;
+        _lblBodyText.BackColor = t.Surface;
         _lblBodyText.ForeColor = t.Text;
         _lblHintText.ForeColor = t.Text;
 
@@ -1343,9 +1356,16 @@ public sealed class BottomExamBarForm : Form
                 }
                 else missingEn = true;
             }
-            _lblObjective.Text = string.IsNullOrWhiteSpace(task.Objective) ? "" : task.Objective;
-            var prefix = DesktopStrings.IsEnglish ? $"Task {idx + 1}: " : $"Câu {idx + 1}: ";
-            _lblBodyText.Text = prefix + taskPrompt + (missingEn ? " [VI fallback]" : "");
+            var (chipTxt, chipTip) = ObjectiveBadgeHelper.FormatChip(task.Objective, _appKind, DesktopStrings.IsEnglish);
+            _lblObjective.Text = chipTxt;
+            _tip.SetToolTip(_lblObjective, chipTip);
+
+            var prefix = DesktopStrings.IsEnglish ? $"**Task {idx + 1}:** " : $"**Câu {idx + 1}:** ";
+            var langNote = missingEn ? " _(chưa có bản tiếng Anh)_" : "";
+            var tok = SubjectTheme.GetTokens(_appKind, _isDark);
+            var codeBg = _isDark ? Color.FromArgb(0x2B, 0x35, 0x45) : Color.FromArgb(0xEE, 0xF2, 0xF7);
+            var codeFg = _isDark ? Color.FromArgb(0x93, 0xC5, 0xFD) : Color.FromArgb(0x0F, 0x4C, 0x81);
+            MarkdownTextRenderer.ApplyToRichTextBox(_lblBodyText, prefix + taskPrompt + langNote, _contentFontPt, tok.Text, tok.Surface, codeBg, codeFg);
 
             _btnFlag.Enabled = true;
             _btnDone.Enabled = true;
@@ -1366,8 +1386,8 @@ public sealed class BottomExamBarForm : Form
             if (_lastResults.TryGetValue(key, out var lr))
             {
                 var t = SubjectTheme.GetTokens(_appKind, _isDark);
-                _lblInlineFeedback.Text = lr.FullyCorrect ? $"✓ Đạt ({lr.Earned:0.##}/{lr.Max:0.##})" : $"✗ Chưa đạt ({lr.Earned:0.##}/{lr.Max:0.##})";
-                _lblInlineFeedback.ForeColor = lr.FullyCorrect ? t.StatusOk : t.StatusErr;
+                _lblInlineFeedback.Text = ObjectiveBadgeHelper.FormatTaskResultBadge(lr.Earned, lr.Max, lr.FullyCorrect, DesktopStrings.IsEnglish);
+                _lblInlineFeedback.ForeColor = lr.FullyCorrect ? t.StatusOk : lr.Earned > 0 ? t.StatusWarn : t.StatusErr;
             }
             else _lblInlineFeedback.Text = "";
         }
@@ -1705,10 +1725,9 @@ public sealed class BottomExamBarForm : Form
                 try { File.Delete(snap); } catch { }
                 sw.Stop();
                 GradingTelemetry.Record(_appKind, "task", sw.ElapsedMilliseconds, true, _office.LastSnapshotMethod);
-                _lblInlineFeedback.Text = cached.FullyCorrect
-                    ? $"✓ Đạt ({cached.Earned:0.##}/{cached.Max:0.##}) · Chưa có thay đổi từ lần chấm trước"
-                    : $"✗ Chưa đạt ({cached.Earned:0.##}/{cached.Max:0.##}) · Chưa có thay đổi từ lần chấm trước";
-                _lblInlineFeedback.ForeColor = cached.FullyCorrect ? tokens.StatusOk : tokens.StatusErr;
+                _lblInlineFeedback.Text = ObjectiveBadgeHelper.FormatTaskResultBadge(cached.Earned, cached.Max, cached.FullyCorrect, DesktopStrings.IsEnglish)
+                    + (DesktopStrings.IsEnglish ? " · No changes since last check" : " · Chưa có thay đổi từ lần chấm trước");
+                _lblInlineFeedback.ForeColor = cached.FullyCorrect ? tokens.StatusOk : cached.Earned > 0 ? tokens.StatusWarn : tokens.StatusErr;
                 return;
             }
 
@@ -1721,10 +1740,8 @@ public sealed class BottomExamBarForm : Form
             GradingTelemetry.Record(_appKind, "task", sw.ElapsedMilliseconds, false, _office.LastSnapshotMethod);
             BuildTabs();
             RefreshContent();
-            _lblInlineFeedback.Text = res.FullyCorrect
-                ? $"✓ Đạt ({res.Earned:0.##}/{res.Max:0.##}) · {sw.ElapsedMilliseconds} ms"
-                : $"✗ Chưa đạt ({res.Earned:0.##}/{res.Max:0.##}) · {sw.ElapsedMilliseconds} ms";
-            _lblInlineFeedback.ForeColor = res.FullyCorrect ? tokens.StatusOk : tokens.StatusErr;
+            _lblInlineFeedback.Text = ObjectiveBadgeHelper.FormatTaskResultBadge(res.Earned, res.Max, res.FullyCorrect, DesktopStrings.IsEnglish, sw.ElapsedMilliseconds);
+            _lblInlineFeedback.ForeColor = res.FullyCorrect ? tokens.StatusOk : res.Earned > 0 ? tokens.StatusWarn : tokens.StatusErr;
         }
         catch (Exception ex)
         {

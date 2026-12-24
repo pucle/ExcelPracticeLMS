@@ -285,7 +285,9 @@ def _ensure_personalized_file(request: Request) -> tuple[Path, dict[str, Any]]:
 @router.get("/api/addin/update-manifest")
 async def addin_update_manifest(request: Request):
     """Lightweight, zero-DB-query update manifest for MosPractice.Desktop & Add-in auto-updater."""
-    ver_file = Path(__file__).resolve().parent.parent.parent / "VERSION"
+    from fastapi.responses import JSONResponse
+    here = Path(__file__).resolve().parent
+    ver_file = here / "VERSION" if (here / "VERSION").exists() else here.parent.parent / "VERSION"
     repo_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else "2.0.0"
     meta = _read_meta() or {}
     latest = str(meta.get("version") or repo_ver)
@@ -302,7 +304,7 @@ async def addin_update_manifest(request: Request):
     if dock_mode not in ("float", "appbar", "off"):
         dock_mode = "float"
     allow_appbar = (os.environ.get("MOSPRACTICE_ALLOW_APPBAR") or "false").strip().lower() == "true"
-    return {
+    payload = {
         "latestVersion": latest,
         "minSupportedVersion": "1.0.0",
         "dockMode": dock_mode if allow_appbar else "float",
@@ -329,6 +331,15 @@ async def addin_update_manifest(request: Request):
         "platform": "windows",
         "arch": "x64",
     }
+    etag = '"' + hashlib.sha256(f"{latest}|{payload['releaseDate']}|{payload['sha256']}".encode("utf-8")).hexdigest()[:16] + '"'
+    return JSONResponse(
+        content=payload,
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store, max-age=0",
+            "ETag": etag,
+        },
+    )
 
 
 _dock_telemetry_counts: dict[str, int] = {"loop_breaker_tripped": 0, "self_heal_triggered": 0, "fallback_float": 0}

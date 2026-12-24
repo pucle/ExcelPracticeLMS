@@ -167,12 +167,12 @@ public sealed class MyItemsPanel : UserControl
         {
             using var doc = await SecureAuthStore.GetAuthedJsonAsync(_session, "/api/desktop/my-items");
             LoadFromJson(doc.RootElement);
-            _lblStatus.Text = $"{_all.Count} mục · nhấp đúp hoặc nhấn Enter để mở trong Office.";
+            _lblStatus.Text = $"Đã tải {_all.Count} mục · nhấp đúp hoặc nhấn Enter để mở trong Office.";
         }
         catch (Exception ex)
         {
             SessionOpener.Log("load my-items failed: " + ex.Message);
-            _lblStatus.Text = "Không tải được danh sách: " + ex.Message;
+            _lblStatus.Text = "Lỗi tải danh sách: " + ex.Message;
         }
         finally { _btnRefresh.Enabled = true; }
     }
@@ -226,7 +226,7 @@ public sealed class MyItemsPanel : UserControl
     // ---------- Vẽ từng dòng ----------
     internal static string FormatElapsed(int sec, int done)
     {
-        if (sec <= 0) return done > 0 ? "dưới 1 phút" : "Chưa làm";
+        if (sec <= 0) return done > 0 ? "dưới 1 phút" : "0 phút";
         if (sec < 60) return $"{sec} giây";
         if (sec < 3600) return $"{sec / 60} phút";
         return $"{sec / 3600} giờ {sec % 3600 / 60} phút";
@@ -237,7 +237,8 @@ public sealed class MyItemsPanel : UserControl
         "completed" => $"Hoàn thành · {i.Score1000}/1000",
         "expired" => "Hết hạn",
         "sample" => "Đề mẫu",
-        _ => "Đang làm"
+        "not_started" => "Chưa bắt đầu",
+        _ => (i.ElapsedSeconds == 0 && i.Done == 0) ? "Chưa bắt đầu" : "Đang làm"
     };
 
     internal static string ModeLabel(string m) => m == "testing" ? "Testing" : m == "assignment" ? "Bài tập" : "Training";
@@ -300,7 +301,8 @@ public sealed class MyItemsPanel : UserControl
 
         if (it.Kind != "sample")
         {
-            var dates = $"Tạo: {Fmt(it.CreatedAt)}  ·  Cập nhật: {Fmt(it.UpdatedAt)}";
+            var createdText = Fmt(it.CreatedAt ?? it.UpdatedAt);
+            var dates = $"Tạo: {createdText}  ·  Cập nhật: {Fmt(it.UpdatedAt)}";
             var line3Rect = new Rectangle(textLeft, r.Top + 56, r.Right - textLeft - 10, 16);
             using var dFont = new Font("Segoe UI", 8.5f);
             TextRenderer.DrawText(g, dates, dFont, line3Rect, Color.FromArgb(0x6B, 0x72, 0x80), TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -378,9 +380,9 @@ public sealed class MyItemsPanel : UserControl
         if (item.IsStudyGuide && item.Kind != "sample" && ex.Kind is OpenFailureKind.NoPackage or OpenFailureKind.Corrupt or OpenFailureKind.Unknown or OpenFailureKind.Expired)
             Act("Tạo lại phiên trên máy chủ", async () => await RegenerateAndOpenAsync(item));
         Act("Tải gói .mospractice thủ công", () => DownloadManually(item));
-        Act("Gửi báo cáo lỗi", () => SendReport(item, ex));
+        Act("Chi tiết kỹ thuật & Sao chép", () => SendReport(item, ex));
         _errorPanel.Visible = true;
-        _lblStatus.Text = "Không mở được bài.";
+        _lblStatus.Text = string.IsNullOrWhiteSpace(ex.ErrorCode) ? "Không mở được bài." : $"Không mở được bài (mã: {ex.ErrorCode}).";
     }
 
     private async Task RegenerateAndOpenAsync(MyItem item)
@@ -411,7 +413,7 @@ public sealed class MyItemsPanel : UserControl
 
     private void SendReport(MyItem item, OpenSessionException ex)
     {
-        var report = $"MosPractice v{UpdateService.CurrentVersion}\nItem: {item.Kind}/{item.Id} app={item.App} mode={item.Mode}\nLỗi: {ex.Kind} — {ex.Message}\nChi tiết: {ex.InnerException?.Message}\nLog: {SessionOpener.LogPath}";
+        var report = $"MosPractice v{UpdateService.CurrentVersion}\nItem: {item.Kind}/{item.Id} app={item.App} mode={item.Mode}\nMã lỗi: {ex.ErrorCode} ({ex.Kind})\nRequest ID: {ex.RequestId}\nNội dung: {ex.Message}\nChi tiết: {ex.InnerException?.Message}\nLog: {SessionOpener.LogPath}";
         try { Clipboard.SetText(report); } catch { }
         try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{SessionOpener.LogPath}\"") { UseShellExecute = true }); } catch { }
         _lblStatus.Text = "Đã sao chép thông tin lỗi vào clipboard và mở thư mục log. Dán vào email/tin nhắn gửi giáo viên hoặc hỗ trợ.";

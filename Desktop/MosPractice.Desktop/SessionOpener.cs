@@ -67,7 +67,15 @@ public enum OpenFailureKind { NoPackage, Expired, NotAllowed, Offline, Timeout, 
 public sealed class OpenSessionException : Exception
 {
     public OpenFailureKind Kind { get; }
-    public OpenSessionException(OpenFailureKind kind, string message, Exception? inner = null) : base(message, inner) => Kind = kind;
+    public string ErrorCode { get; }
+    public string RequestId { get; }
+    public OpenSessionException(OpenFailureKind kind, string message, Exception? inner = null, string errorCode = "", string requestId = "")
+        : base(message, inner)
+    {
+        Kind = kind;
+        ErrorCode = errorCode;
+        RequestId = requestId;
+    }
 }
 
 public sealed record OpenProgress(int Step, int Total, string Text);
@@ -154,32 +162,89 @@ public static class SessionOpener
 
     private static async Task DownloadAsync(SavedAuthSession s, string path, string dest, CancellationToken ct)
     {
+        var url = $"{s.ServerUrl.TrimEnd('/')}{path}";
+        int[] backoffMs = { 0, 1500, 3500 };
+        for (int attempt = 0; attempt < backoffMs.Length; attempt++)
+        {
+            if (backoffMs[attempt] > 0)
+                await Task.Delay(backoffMs[attempt], ct);
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                if (!string.IsNullOrWhiteSpace(s.Token))
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", s.Token);
+                using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+                var reqId = resp.Headers.TryGetValues("X-Request-Id", out var rids) ? (rids.FirstOrDefault() ?? "") : "";
+                Log($"download {path} attempt={attempt + 1} -> HTTP {(int)resp.StatusCode} reqId={reqId}");
+
+                if (resp.StatusCode is HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout)
+                {
+                    if (attempt + 1 < backoffMs.Length) continue;
+                    var body503 = await resp.Content.ReadAsStringAsync(ct);
+                    if (body503.Contains("SAMPLE_MISSING", StringComparison.OrdinalIgnoreCase))
+                        throw new OpenSessionException(OpenFailureKind.Server, "Máy chủ chưa được nạp bộ đề mẫu trên server (mã SAMPLE_MISSING). Hãy báo quản trị viên kiểm tra deploy.", null, "SAMPLE_MISSING", reqId);
+                    throw new OpenSessionException(OpenFailureKind.Server, $"Máy chủ đang khởi động hoặc bận (HTTP {(int)resp.StatusCode}).", null, $"HTTP_{(int)resp.StatusCode}", reqId);
+                }
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    var errBody = await resp.Content.ReadAsStringAsync(ct);
+                    string detail = ExtractDetail(errBody);
+                    string errCode = ExtractCode(errBody, (int)resp.StatusCode);
+                    switch (resp.StatusCode)
+                    {
+                        case HttpStatusCode.Unauthorized:
+                            throw new OpenSessionException(OpenFailureKind.Expired, "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.", null, errCode, reqId);
+                        case HttpStatusCode.Forbidden:
+                            throw new OpenSessionException(OpenFailureKind.NotAllowed, "Tài khoản này không có quyền mở bài này.", null, errCode, reqId);
+                        case HttpStatusCode.NotFound:
+                        case HttpStatusCode.Gone:
+                            var msg404 = !string.IsNullOrWhiteSpace(detail)
+                                ? detail
+                                : "Không tìm thấy gói bài trên máy chủ (HTTP 404).";
+                            throw new OpenSessionException(OpenFailureKind.NoPackage, msg404, null, errCode, reqId);
+                        default:
+                            throw new OpenSessionException(OpenFailureKind.Server, !string.IsNullOrWhiteSpace(detail) ? detail : $"Máy chủ trả lỗi HTTP {(int)resp.StatusCode}.", null, errCode, reqId);
+                    }
+                }
+
+                await using var fs = File.Create(dest);
+                await resp.Content.CopyToAsync(fs, ct);
+                return;
+            }
+            catch (OpenSessionException) { throw; }
+            catch (HttpRequestException ex)
+            {
+                if (attempt + 1 < backoffMs.Length) continue;
+                throw new OpenSessionException(OpenFailureKind.Offline, "Không kết nối được máy chủ. Vui lòng kiểm tra kết nối mạng.", ex, "NETWORK_ERROR");
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                if (attempt + 1 < backoffMs.Length) continue;
+                throw new OpenSessionException(OpenFailureKind.Timeout, "Máy chủ phản hồi quá chậm (có thể đang thức dậy sau khi ngủ).", ex, "TIMEOUT");
+            }
+        }
+    }
+
+    private static string ExtractDetail(string raw)
+    {
         try
         {
-            using var req = new HttpRequestMessage(HttpMethod.Get, $"{s.ServerUrl.TrimEnd('/')}{path}");
-            if (!string.IsNullOrWhiteSpace(s.Token))
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", s.Token);
-            using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-            Log($"download {path} -> HTTP {(int)resp.StatusCode}");
-            switch (resp.StatusCode)
-            {
-                case HttpStatusCode.Unauthorized:
-                    throw new OpenSessionException(OpenFailureKind.Expired, "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.");
-                case HttpStatusCode.Forbidden:
-                    throw new OpenSessionException(OpenFailureKind.NotAllowed, "Tài khoản này không có quyền mở bài này.");
-                case HttpStatusCode.NotFound:
-                case HttpStatusCode.Gone:
-                    throw new OpenSessionException(OpenFailureKind.NoPackage, "Phiên này không còn trên máy chủ (đã hết hạn hoặc bị xóa).");
-            }
-            if (!resp.IsSuccessStatusCode)
-                throw new OpenSessionException(OpenFailureKind.Server, $"Máy chủ đang bận ({(int)resp.StatusCode}).");
-
-            await using var fs = File.Create(dest);
-            await resp.Content.CopyToAsync(fs, ct);
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            using var doc = JsonDocument.Parse(raw);
+            if (doc.RootElement.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String)
+                return d.GetString() ?? "";
         }
-        catch (OpenSessionException) { throw; }
-        catch (HttpRequestException ex) { throw new OpenSessionException(OpenFailureKind.Offline, "Không kết nối được máy chủ. Kiểm tra mạng.", ex); }
-        catch (TaskCanceledException ex) when (!ct.IsCancellationRequested) { throw new OpenSessionException(OpenFailureKind.Timeout, "Máy chủ phản hồi quá chậm (đang khởi động?).", ex); }
+        catch { }
+        return "";
+    }
+
+    private static string ExtractCode(string raw, int status)
+    {
+        if (raw.Contains("SAMPLE_MISSING", StringComparison.OrdinalIgnoreCase)) return "SAMPLE_MISSING";
+        if (raw.Contains("SESSION_NOT_FOUND", StringComparison.OrdinalIgnoreCase)) return "SESSION_NOT_FOUND";
+        if (raw.Contains("FORBIDDEN", StringComparison.OrdinalIgnoreCase)) return "FORBIDDEN";
+        return $"HTTP_{status}";
     }
 
     /// <summary>Giải nén an toàn (không ghi ra đĩa): đủ exam.json, starter files có thật, đúng môn, có câu hỏi.</summary>
