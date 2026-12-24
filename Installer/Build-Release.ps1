@@ -126,6 +126,10 @@ if ($xll.Packed) {
     if (Test-Path $deps) { Rename-Item $deps "MosPractice.deps.json" }
 }
 Copy-Item "$root\AddIn\Exams" (Join-Path $app "Exams") -Recurse -Force
+if (Test-Path "$root\OfficeAddin\manifest.xml") {
+    New-Item -ItemType Directory -Force (Join-Path $app "OfficeAddin") | Out-Null
+    Copy-Item "$root\OfficeAddin\manifest.xml" (Join-Path $app "OfficeAddin\manifest.xml") -Force
+}
 Copy-Item "$PSScriptRoot\launcher.ps1" $app
 # Dong goi rieng MosPractice-Desktop-win-x64.zip (~65MB) de tai truc tiep tu GitHub CDN, giu goi Add-in (~4MB) sieu nhe cho Render!
 if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {

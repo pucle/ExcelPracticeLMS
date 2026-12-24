@@ -133,15 +133,20 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
             <div>
               <span className="pill ok" style={{ marginRight: 8 }}>Phiên bản mới nhất: v{manifest.latestVersion}</span>
               <span className="muted small">Windows 10/11 (64-bit) · Office 2016 / 2019 / 2021 / Microsoft 365</span>
-              <h2 style={{ margin: '6px 0 4px', fontSize: 19 }}>Bộ cài tự động 1-Click (MosPractice-Setup.exe)</h2>
+              <h2 style={{ margin: '6px 0 4px', fontSize: 19 }}>Gói cài đặt chuẩn cho Windows (Giải nén & bấm đúp Install.cmd)</h2>
               <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
-                Tải về và bấm đúp trực tiếp <b>MosPractice-Setup.exe</b> — tự động cài đặt hoàn chỉnh không cần giải nén hay chạy Install.cmd, sau khi cài xong hiện ngay màn hình chọn <b>Word / Excel / PowerPoint</b> để mở luyện tập.
+                Cài đặt <b>1 lần duy nhất</b> vào máy (<code>%LOCALAPPDATA%\MosPractice\App</code>), tự tạo <b>shortcut MosPractice trên Desktop & Start Menu</b> cho cả <b>Word / Excel / PowerPoint</b>, đăng ký tab <b>Practice</b> trong Excel và nút <b>MosPractice</b> trong Word/PowerPoint. Lần sau chỉ cần bấm đúp shortcut ngoài Desktop để mở ngay, không cần cài lại.
               </p>
             </div>
-            <div className="row" style={{ gap: 8 }}>
-              <a className="btn" href={manifest.setupExeUrl || href} download="MosPractice-Setup.exe">
-                <Icon name="download" size={16} /> Tải MosPractice-Setup.exe (v{manifest.latestVersion})
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <a className="btn" href={href} download="MosPractice-Student.zip">
+                <Icon name="download" size={16} /> Tải gói cài đặt (.zip · Khuyên dùng)
               </a>
+              {manifest.setupExeUrl && (
+                <a className="btn ghost sm" href={manifest.setupExeUrl} download="MosPractice-Setup.exe">
+                  Tải bản .exe (tùy chọn)
+                </a>
+              )}
             </div>
           </div>
           {Array.isArray(manifest.releaseNotes) && manifest.releaseNotes.length > 0 && (
@@ -149,9 +154,6 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
               {manifest.releaseNotes.map((n: string, i: number) => <li key={i}>{n}</li>)}
             </ul>
           )}
-          <div className="muted small" style={{ marginTop: 2 }}>
-            Lưu ý lần cài đầu trên Windows: nếu thấy hộp thoại <b>Windows protected your PC</b> (do bộ cài cộng đồng chưa mua chứng chỉ số thương mại), bấm <b>More info (Thông tin thêm)</b> → <b>Run anyway (Vẫn chạy)</b>.
-          </div>
         </section>
       )}
       {err && <div className="alert err" role="alert">{err}</div>}

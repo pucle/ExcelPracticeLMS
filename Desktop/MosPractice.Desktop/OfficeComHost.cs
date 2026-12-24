@@ -84,9 +84,18 @@ public sealed class OfficeComHost : IDisposable
     /// </summary>
     public string SaveSnapshot(string destinationPath)
     {
-        if (_doc == null) throw new InvalidOperationException("Chưa có tài liệu Office nào đang mở.");
         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
         if (File.Exists(destinationPath)) File.Delete(destinationPath);
+
+        if (_doc == null)
+        {
+            if (string.IsNullOrWhiteSpace(_currentPath) || !File.Exists(_currentPath))
+                throw new InvalidOperationException("Chưa có tài liệu Office nào đang mở.");
+            using var src = new FileStream(_currentPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var dst = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            src.CopyTo(dst);
+            return destinationPath;
+        }
 
         if (_appKind == "excel")
         {
@@ -198,6 +207,48 @@ public sealed class OfficeComHost : IDisposable
         return p?.MainWindowHandle ?? IntPtr.Zero;
     }
 
+    public static string ExeNameFor(string appKind) => appKind.ToLowerInvariant() switch
+    {
+        "word" => "WINWORD.EXE",
+        "powerpoint" => "POWERPNT.EXE",
+        _ => "EXCEL.EXE"
+    };
+
+    /// <summary>
+    /// Detects if WPS Office / Kingsoft has hijacked the Word.Application / Excel.Application / PowerPoint.Application COM ProgID.
+    /// </summary>
+    private static bool IsComProgIdHijackedByThirdParty(string progId)
+    {
+        try
+        {
+            using var clsidKey = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey($@"{progId}\CLSID");
+            var clsid = clsidKey?.GetValue("") as string;
+            if (string.IsNullOrWhiteSpace(clsid)) return false;
+            foreach (var sub in new[] { $@"CLSID\{clsid}\LocalServer32", $@"WOW6432Node\CLSID\{clsid}\LocalServer32" })
+            {
+                using var srv = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(sub);
+                var cmd = (srv?.GetValue("") as string ?? "").ToLowerInvariant();
+                if (cmd.Length > 0 && (cmd.Contains("wps") || cmd.Contains("kingsoft") || cmd.Contains("ksolaunch") || cmd.Contains("libreoffice")))
+                    return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static bool LaunchGenuineMicrosoftOfficeExe(string appKind, string filePath)
+    {
+        var msExe = OfficeDetector.FindAppPath(ExeNameFor(appKind));
+        if (string.IsNullOrWhiteSpace(msExe) || !File.Exists(msExe)) return false;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = msExe,
+            Arguments = $"\"{filePath}\"",
+            UseShellExecute = false
+        });
+        return true;
+    }
+
     public void OpenDocumentBottomDocked(string appKind, string filePath, Size? simViewport, int bottomBarHeightPx, Rectangle? targetWorkArea = null)
     {
         CloseDocument();
@@ -205,53 +256,66 @@ public sealed class OfficeComHost : IDisposable
         _currentPath = Path.GetFullPath(filePath);
 
         var progId = ProgIdFor(_appKind);
-        var type = Type.GetTypeFromProgID(progId)
-            ?? throw new InvalidOperationException($"Không tìm thấy {progId} trên máy tính này.");
+        bool hijacked = IsComProgIdHijackedByThirdParty(progId);
 
-        _app = Activator.CreateInstance(type)
-            ?? throw new InvalidOperationException($"Không thể khởi chạy {progId}.");
-
-        try
+        if (hijacked)
         {
-            if (_appKind == "powerpoint")
-                _app.Visible = -1; // MsoTriState.msoTrue (required by PowerPoint COM)
-            else
-                _app.Visible = true;
-        }
-        catch { }
-
-        try
-        {
-            if (_appKind == "excel")
+            // WPS/Kingsoft hijacked COM ProgID -> launch genuine Microsoft Office EXE directly (NEVER trigger WPS!)
+            if (LaunchGenuineMicrosoftOfficeExe(_appKind, _currentPath))
             {
-                try { _app.DisplayAlerts = false; } catch { }
-                _doc = _app.Workbooks.Open(_currentPath);
-            }
-            else if (_appKind == "word")
-            {
-                _doc = _app.Documents.Open(_currentPath);
-                try { _app.Activate(); } catch { }
-            }
-            else if (_appKind == "powerpoint")
-            {
-                _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
-                try { _app.Activate(); } catch { }
+                Thread.Sleep(1500);
+                RefitOfficeAboveBottomBar(simViewport, bottomBarHeightPx, targetWorkArea);
+                return;
             }
         }
-        catch
+
+        var type = Type.GetTypeFromProgID(progId);
+        if (type != null && !hijacked)
         {
-            // Fallback: open starter file directly via OS shell so user NEVER sees an empty Office window
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                _app = Activator.CreateInstance(type);
+                if (_app != null)
                 {
-                    FileName = _currentPath,
-                    UseShellExecute = true
-                });
+                    try
+                    {
+                        if (_appKind == "powerpoint")
+                            _app.Visible = -1; // MsoTriState.msoTrue (required by PowerPoint COM)
+                        else
+                            _app.Visible = true;
+                    }
+                    catch { }
+
+                    if (_appKind == "excel")
+                    {
+                        try { _app.DisplayAlerts = false; } catch { }
+                        _doc = _app.Workbooks.Open(_currentPath);
+                    }
+                    else if (_appKind == "word")
+                    {
+                        _doc = _app.Documents.Open(_currentPath);
+                        try { _app.Activate(); } catch { }
+                    }
+                    else if (_appKind == "powerpoint")
+                    {
+                        _doc = _app.Presentations.Open(_currentPath, 0, 0, -1);
+                        try { _app.Activate(); } catch { }
+                    }
+                    RefitOfficeAboveBottomBar(simViewport, bottomBarHeightPx, targetWorkArea);
+                    return;
+                }
             }
-            catch { }
+            catch
+            {
+                CloseDocument();
+            }
         }
 
+        // Fallback: ALWAYS launch genuine Microsoft Office EXE (WINWORD.EXE / EXCEL.EXE / POWERPNT.EXE), NEVER UseShellExecute on .docx (which triggers WPS!)
+        if (!LaunchGenuineMicrosoftOfficeExe(_appKind, _currentPath))
+            throw new InvalidOperationException($"Không tìm thấy {ExeNameFor(_appKind)} (Microsoft Office) trên máy tính này.");
+
+        Thread.Sleep(1500);
         RefitOfficeAboveBottomBar(simViewport, bottomBarHeightPx, targetWorkArea);
     }
 
@@ -261,7 +325,6 @@ public sealed class OfficeComHost : IDisposable
     /// </summary>
     public void RefitOfficeAboveBottomBar(Size? simViewport, int bottomBarHeightPx, Rectangle? targetWorkArea = null)
     {
-        if (_app == null) return;
         try
         {
             var wa = simViewport.HasValue

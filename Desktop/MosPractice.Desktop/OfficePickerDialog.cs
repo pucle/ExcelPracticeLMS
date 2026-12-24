@@ -13,7 +13,7 @@ public static class OfficeDetector
         public bool IsInstalled => !string.IsNullOrWhiteSpace(ExePath) && File.Exists(ExePath);
     }
 
-    private static string? FindAppPath(string exeName)
+    public static string? FindAppPath(string exeName)
     {
         foreach (var root in new[] { Registry.LocalMachine, Registry.CurrentUser })
         {

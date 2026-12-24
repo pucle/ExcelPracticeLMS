@@ -195,18 +195,78 @@ if (-not (Test-Net8DesktopRuntime $excelBits)) {
     }
 }
 
-# --- Tao shortcut Desktop cho MosPractice Desktop (tu dong goi san runtime cho ca 3 mon Excel/Word/PowerPoint) ---
+# --- Tai & cai MosPractice.Desktop.exe (3 mon Word/Excel/PowerPoint) vao %LOCALAPPDATA%\MosPractice\App ---
 $desktopExe = Join-Path $dest "MosPractice.Desktop.exe"
+if (-not (Test-Path $desktopExe)) {
+    try {
+        $earlyUrl = ""
+        foreach ($sf in @((Join-Path $PSScriptRoot "lms-server.txt"), (Join-Path $dest "lms-server.txt"))) {
+            if ((Test-Path $sf) -and -not $earlyUrl) { $earlyUrl = (Get-Content $sf -Raw).Trim().TrimEnd('/') }
+        }
+        if (-not $earlyUrl) { $earlyUrl = "https://excelpractice.onrender.com" }
+        $ghRepo = ""
+        try {
+            $info = Invoke-RestMethod -Uri "$earlyUrl/api/addin/info" -TimeoutSec 15
+            if ($info -and $info.githubRepo) { $ghRepo = "$($info.githubRepo)".Trim() }
+        } catch { }
+        if ($ghRepo) {
+            $deskZipUrl = "https://github.com/$ghRepo/releases/download/addin-latest/MosPractice-Desktop-win-x64.zip"
+            $tmpDeskZip = Join-Path $env:TEMP "MosPractice-Desktop-win-x64.zip"
+            Write-Host "Dang tai ung dung MosPractice 3 mon (Word/Excel/PowerPoint) tu GitHub..." -ForegroundColor Cyan
+            Invoke-WebRequest -Uri $deskZipUrl -OutFile $tmpDeskZip -UseBasicParsing -TimeoutSec 240
+            Expand-Archive -Path $tmpDeskZip -DestinationPath $dest -Force
+            Remove-Item $tmpDeskZip -Force -ErrorAction SilentlyContinue
+        }
+    } catch {
+        Write-Host "Khong tai duoc MosPractice.Desktop.exe luc nay ($($_.Exception.Message)). Van tiep tuc cai Excel Add-in." -ForegroundColor Yellow
+    }
+}
+
+# --- Tao cac shortcut co dinh tren Desktop & Start Menu (bam la chay ngay, khong can tim/cai lai) ---
 if (Test-Path $desktopExe) {
     Unblock-File $desktopExe -ErrorAction SilentlyContinue
     try {
         $ws = New-Object -ComObject WScript.Shell
-        $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "MosPractice Desktop.lnk"))
+        $desktopDir = [Environment]::GetFolderPath("Desktop")
+        $startMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "MosPractice"
+        New-Item -ItemType Directory -Force $startMenuDir | Out-Null
+
+        # 1. Shortcut chinh tren Desktop -> mo ngay bang chon 3 mon Word / Excel / PowerPoint
+        $lnk = $ws.CreateShortcut((Join-Path $desktopDir "MosPractice.lnk"))
         $lnk.TargetPath = $desktopExe
+        $lnk.Arguments = "--pick-office"
         $lnk.WorkingDirectory = $dest
-        $lnk.Description = "MosPractice — Luyen thi MOS Excel, Word, PowerPoint"
+        $lnk.Description = "MosPractice — Luyen thi MOS Word, Excel, PowerPoint"
         $lnk.Save()
-        Write-Host "Da tao shortcut 'MosPractice Desktop' tren man hinh Desktop (chay ca 3 mon khong can cai them gi)." -ForegroundColor Green
+
+        # 2. Cac shortcut nhanh trong Start Menu cho tung mon & khoi phuc man hinh
+        $shortcuts = @(
+            @{ name = "MosPractice.lnk"; args = "--pick-office"; desc = "MosPractice — Chon mon Word / Excel / PowerPoint" },
+            @{ name = "MosPractice - Word (MO-110).lnk"; args = "--host word"; desc = "Mo nhanh luyen thi MOS Word" },
+            @{ name = "MosPractice - Excel (MO-210).lnk"; args = "--host excel"; desc = "Mo nhanh luyen thi MOS Excel" },
+            @{ name = "MosPractice - PowerPoint (MO-310).lnk"; args = "--host powerpoint"; desc = "Mo nhanh luyen thi MOS PowerPoint" },
+            @{ name = "MosPractice - Khoi phuc man hinh.lnk"; args = "--reset-screen"; desc = "Khoi phuc vung lam viec man hinh Windows" }
+        )
+        foreach ($scDef in $shortcuts) {
+            $sLnk = $ws.CreateShortcut((Join-Path $startMenuDir $scDef.name))
+            $sLnk.TargetPath = $desktopExe
+            $sLnk.Arguments = $scDef.args
+            $sLnk.WorkingDirectory = $dest
+            $sLnk.Description = $scDef.desc
+            $sLnk.Save()
+        }
+        Write-Host "Da tao shortcut 'MosPractice' tren Desktop va Start Menu (Word / Excel / PowerPoint)." -ForegroundColor Green
+    } catch { }
+}
+
+# --- Dang ky nut MosPractice tren Ribbon cua Word, PowerPoint va Excel (Office.js WEF Developer, khong canh bao macro) ---
+$manifestPath = Join-Path $dest "OfficeAddin\manifest.xml"
+if (Test-Path $manifestPath) {
+    try {
+        $wefKey = "HKCU:\Software\Microsoft\Office\16.0\WEF\Developer"
+        New-Item -Path $wefKey -Force | Out-Null
+        New-ItemProperty -Path $wefKey -Name "a4c1d9e0-7b2f-4a1e-9c83-2d5f6e8a1b20" -Value $manifestPath -PropertyType String -Force | Out-Null
+        Write-Host "Da dang ky nut MosPractice trong Office Add-ins cho Word, PowerPoint va Excel." -ForegroundColor Green
     } catch { }
 }
 
@@ -256,7 +316,11 @@ foreach ($ver in "16.0", "15.0", "14.0") {
 if (-not $registered) { Write-Host "Không tìm thấy khoá cấu hình Excel (hãy mở Excel một lần rồi chạy lại)." -ForegroundColor Yellow }
 
 # --- Dang ky .mospractice + .expractice (tuong thich nguoc) va mospractice:// + excelpractice:// ---
-$cmd = "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" `"%1`""
+$cmd = if (Test-Path $desktopExe) {
+    "`"$desktopExe`" `"%1`""
+} else {
+    "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" `"%1`""
+}
 $cls = "HKCU:\Software\Classes"
 New-Item "$cls\.mospractice" -Force | Out-Null; Set-ItemProperty "$cls\.mospractice" "(default)" "MosPractice.Package"
 New-Item "$cls\.expractice" -Force | Out-Null; Set-ItemProperty "$cls\.expractice" "(default)" "MosPractice.Package"
