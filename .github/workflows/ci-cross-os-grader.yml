@@ -26,6 +26,9 @@ jobs:
         run: dotnet run --project Tests/MosGraderTests/MosGraderTests.csproj -p:EnableSourceControlManagerQueries=false
       - name: Validate all 6 Sample Exams (0 points untouched)
         run: dotnet run --project Tools/GradeCli/MosPractice.Cli.csproj -p:EnableSourceControlManagerQueries=false -- validate --exam AddIn/Exams/Samples --check-zero
+      - name: Run 20-Cycle AppBar & WorkArea 0px-Drift Stability Self-Test (Windows)
+        if: matrix.os == 'windows-latest'
+        run: dotnet run --project Desktop/MosPractice.Desktop/MosPractice.Desktop.csproj -c Release -p:EnableSourceControlManagerQueries=false -- --self-test-dock
 
   ooxml-grader-macos:
     name: OOXML Grader (macOS - manual)
@@ -42,6 +45,9 @@ jobs:
         run: dotnet run --project Tests/MosGraderTests/MosGraderTests.csproj -p:EnableSourceControlManagerQueries=false
       - name: Validate all 6 Sample Exams (0 points untouched)
         run: dotnet run --project Tools/GradeCli/MosPractice.Cli.csproj -p:EnableSourceControlManagerQueries=false -- validate --exam AddIn/Exams/Samples --check-zero
+      - name: Run 20-Cycle AppBar & WorkArea 0px-Drift Stability Self-Test (Windows)
+        if: matrix.os == 'windows-latest'
+        run: dotnet run --project Desktop/MosPractice.Desktop/MosPractice.Desktop.csproj -c Release -p:EnableSourceControlManagerQueries=false -- --self-test-dock
 
   web-subject-unit-tests:
     name: Web Build & Subject Detection Unit Tests

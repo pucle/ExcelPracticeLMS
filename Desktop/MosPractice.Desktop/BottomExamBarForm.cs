@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using ExamEngine;
 using Microsoft.Win32;
@@ -17,14 +18,32 @@ namespace MosPractice.Desktop;
 /// </summary>
 public sealed class BottomExamBarForm : Form
 {
+    private const int HotkeyIdResetScreen = 0x4D50;
+    private const uint MOD_ALT = 0x0001;
+    private const uint MOD_CONTROL = 0x0002;
+    private const uint MOD_SHIFT = 0x0004;
+
+    [DllImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
     private readonly OfficeComHost _office = new();
     private readonly AppBarHelper _appBar = new();
     private readonly Timer _clock = new() { Interval = 1000 };
+    private readonly Timer _dockDebounce = new() { Interval = 200 };
     private readonly ToolTip _tip = new();
+    private NotifyIcon? _tray;
+    private ToolStripMenuItem? _miModeFloat;
+    private ToolStripMenuItem? _miModeAppBar;
+    private ToolStripMenuItem? _miModeOff;
+    private string _pendingDockReason = "debounce";
     private readonly string _workRoot;
     private readonly string? _lockedHost;
     private string _mode; // locked at exam start: training | testing
-    private readonly string _dockMethod; // appbar | setwindowpos
+    private string _dockMethod; // float (safe default) | appbar | off
+    private readonly bool _forceAppBar;
     private readonly Size? _simViewport;
     private readonly float _dpiScale;
     private readonly string? _launchUri;
@@ -106,23 +125,25 @@ public sealed class BottomExamBarForm : Form
         string initialMode,
         string? lockedHost = null,
         bool? forceDark = null,
-        string dockMethod = "appbar",
+        string dockMethod = "float",
         Size? simViewport = null,
         int simDpiPercent = 100,
         string? launchUri = null,
-        string? simulateUpdateVersion = null)
+        string? simulateUpdateVersion = null,
+        bool forceAppBar = false)
     {
         _mode = initialMode == "testing" ? "testing" : "training";
         _lockedHost = string.IsNullOrWhiteSpace(lockedHost) ? null : SubjectTheme.NormalizeApp(lockedHost);
         _appKind = _lockedHost ?? SubjectTheme.DetectRunningOfficeHost() ?? "excel";
         _isDark = forceDark ?? SubjectTheme.DetectOfficeDarkTheme();
-        _dockMethod = dockMethod == "setwindowpos" ? "setwindowpos" : "appbar";
+        _dockMethod = NormalizeDockMode(dockMethod);
+        _forceAppBar = forceAppBar;
         _simViewport = simViewport;
         _dpiScale = Math.Clamp(simDpiPercent / 100f, 1.0f, 2.0f);
         _launchUri = launchUri;
         _simulateUpdateVersion = simulateUpdateVersion;
         _auth = SecureAuthStore.Load();
-        _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 170, 290);
+        _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 160, 290);
         _contentFontPt = 10.5f * (_dpiScale > 1.2f ? 1.15f : 1.0f);
 
         _workRoot = Path.Combine(Path.GetTempPath(), "MosPracticeDesktop", Guid.NewGuid().ToString("N")[..8]);
@@ -133,7 +154,7 @@ public sealed class BottomExamBarForm : Form
         _sessionPath = Path.Combine(appDataDir, "saved-session.json");
         LoadSavedHeightPreference();
 
-        Text = $"MosPractice v{UpdateService.CurrentVersion} — Bảng thi dính đáy";
+        Text = $"MosPractice v{UpdateService.CurrentVersion} — Bảng thi MOS";
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = true;
         TopMost = true;
@@ -142,16 +163,38 @@ public sealed class BottomExamBarForm : Form
         StartPosition = FormStartPosition.Manual;
 
         BuildLayout();
+        InitTrayAndEmergencyControls();
         ApplyTheme();
+
+        _dockDebounce.Tick += (_, _) =>
+        {
+            _dockDebounce.Stop();
+            ApplyBottomDock(_pendingDockReason);
+        };
+        _appBar.FallbackToFloatRequested += reason =>
+        {
+            _dockMethod = "float";
+            UpdateDockMenuChecks();
+            if (IsHandleCreated && !IsDisposed)
+            {
+                BeginInvoke(() =>
+                {
+                    _lblInlineFeedback.Text = "⚠ Đã tự chuyển sang Thanh nổi an toàn & khôi phục màn hình";
+                    _tray?.ShowBalloonTip(3500, "MosPractice — Bảo vệ màn hình", reason, ToolTipIcon.Info);
+                });
+            }
+            _ = ReportAnonymousDockTelemetryAsync("loop_breaker_tripped");
+        };
 
         _clock.Tick += (_, _) => OnClockTick();
         KeyDown += OnKeyShortcut;
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-        DpiChanged += (_, _) => ApplyBottomDock();
+        DpiChanged += (_, _) => ScheduleDebouncedDock("dpi_change");
         Shown += (_, _) =>
         {
-            ApplyBottomDock();
-            _ = CheckForUpdatesBackgroundAsync();
+            try { RegisterHotKey(Handle, HotkeyIdResetScreen, MOD_CONTROL | MOD_ALT | MOD_SHIFT, (uint)Keys.M); } catch { }
+            ApplyBottomDock("init");
+            _ = CheckRemoteClientConfigAndUpdatesAsync();
             if (!string.IsNullOrWhiteSpace(_launchUri))
                 BeginInvoke(async () => await HandleLaunchUriAsync(_launchUri));
             else if (!string.IsNullOrWhiteSpace(initialExamPath) && File.Exists(initialExamPath))
@@ -166,18 +209,75 @@ public sealed class BottomExamBarForm : Form
         FormClosing += (_, _) =>
         {
             _clock.Stop();
+            _dockDebounce.Stop();
             SaveSessionProgress();
             SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
-            _appBar.Unregister();
+            EmergencyReleaseDock();
+            if (_tray != null) { _tray.Visible = false; _tray.Dispose(); _tray = null; }
             _office.Dispose();
         };
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => _appBar.Unregister();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => EmergencyReleaseDock();
+    }
+
+    private static string NormalizeDockMode(string? mode) => (mode ?? "").Trim().ToLowerInvariant() switch
+    {
+        "appbar" => "appbar",
+        "off" => "off",
+        _ => "float"
+    };
+
+    public void EmergencyReleaseDock()
+    {
+        try { if (IsHandleCreated) UnregisterHotKey(Handle, HotkeyIdResetScreen); } catch { }
+        try { _appBar.Unregister(); } catch { }
+    }
+
+    public void ReceiveForwardedArgsFromPipe(string[] args)
+    {
+        if (!IsHandleCreated || IsDisposed) return;
+        BeginInvoke(async () =>
+        {
+            if (_dockMethod == "off") SetDockMode("float");
+            Visible = true;
+            Activate();
+            for (int i = 0; i < args.Length; i++)
+            {
+                var a = args[i];
+                if (a.StartsWith("mospractice://", StringComparison.OrdinalIgnoreCase))
+                {
+                    await HandleLaunchUriAsync(a);
+                    return;
+                }
+                if (a == "--uri" && i + 1 < args.Length)
+                {
+                    await HandleLaunchUriAsync(args[++i]);
+                    return;
+                }
+                if (a == "--exam" && i + 1 < args.Length && File.Exists(args[i + 1]))
+                {
+                    LoadExam(args[++i]);
+                    return;
+                }
+                if (!a.StartsWith("--") && File.Exists(a))
+                {
+                    LoadExam(a);
+                    return;
+                }
+            }
+        });
     }
 
     private void OnDisplayChanged(object? sender, EventArgs e)
     {
-        if (IsHandleCreated && !IsDisposed)
-            BeginInvoke(ApplyBottomDock);
+        ScheduleDebouncedDock("display_change");
+    }
+
+    private void ScheduleDebouncedDock(string reason)
+    {
+        if (!IsHandleCreated || IsDisposed || _dockMethod == "off") return;
+        _pendingDockReason = reason;
+        _dockDebounce.Stop();
+        _dockDebounce.Start();
     }
 
     private void LoadSavedHeightPreference()
@@ -237,9 +337,9 @@ public sealed class BottomExamBarForm : Form
         {
             if (!_draggingResize) return;
             int delta = _dragStartY - Cursor.Position.Y;
-            _expandedHeight = Math.Clamp(_dragStartH + delta, 156, 320);
+            _expandedHeight = Math.Clamp(_dragStartH + delta, 150, 300);
             _collapsed = false;
-            ApplyBottomDock();
+            ApplyBottomDock("user_resize");
         };
         _resizeGrip.MouseUp += (_, _) => { _draggingResize = false; SaveHeightPreference(); };
 
@@ -287,12 +387,23 @@ public sealed class BottomExamBarForm : Form
         _moreMenu.Items.Add("Đổi đề thi (.mospractice / .json)...", null, (_, _) => PromptOpenExam());
         _moreMenu.Items.Add("Chọn ứng dụng Office (Word / Excel / PowerPoint)...", null, (_, _) => OpenOfficePicker());
         _moreMenu.Items.Add(new ToolStripSeparator());
+
+        var dockSub = new ToolStripMenuItem("Chế độ hiển thị bảng thi");
+        _miModeFloat = new ToolStripMenuItem("Thanh nổi ở đáy (An toàn · Mặc định)", null, (_, _) => SetDockMode("float"));
+        _miModeAppBar = new ToolStripMenuItem("Dính đáy màn hình (AppBar)", null, (_, _) => SetDockMode("appbar"));
+        _miModeOff = new ToolStripMenuItem("Ẩn xuống khay hệ thống (Tắt thanh)", null, (_, _) => SetDockMode("off"));
+        dockSub.DropDownItems.AddRange(new ToolStripItem[] { _miModeFloat, _miModeAppBar, _miModeOff });
+        _moreMenu.Items.Add(dockSub);
+        _moreMenu.Items.Add("Khôi phục màn hình ngay (Ctrl+Alt+Shift+M)", null, (_, _) => ResetScreenAndSwitchToFloat());
+        _moreMenu.Items.Add(new ToolStripSeparator());
+
         _moreMenu.Items.Add($"Kiểm tra cập nhật (v{UpdateService.CurrentVersion})", null, (_, _) => OnUpdateButtonClick());
         _moreMenu.Items.Add("Mở thư mục file dự án", null, (_, _) => OpenProjectFolder());
         _moreMenu.Items.Add("Chuyển giao diện Sáng / Tối", null, (_, _) => { _isDark = !_isDark; ApplyTheme(); });
-        _moreMenu.Items.Add("Phím tắt: Alt+←/→ chuyển câu, Alt+F đánh dấu, Alt+D hoàn thành, Alt+M thu gọn", null, null).Enabled = false;
+        _moreMenu.Items.Add("Phím tắt: Alt+←/→ câu, Alt+M thu gọn, Ctrl+Alt+Shift+M khôi phục màn hình", null, null).Enabled = false;
         _moreMenu.Items.Add(new ToolStripSeparator());
-        _moreMenu.Items.Add("Thoát bài thi", null, (_, _) => Close());
+        _moreMenu.Items.Add("Thoát và khôi phục màn hình", null, (_, _) => { ResetScreenAndSwitchToFloat(); Close(); });
+        UpdateDockMenuChecks();
 
         titleRight.Controls.AddRange(new Control[] { _btnAccount, _btnUpdate, _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu });
         _titleBar.Controls.Add(titleRight);
@@ -396,15 +507,100 @@ public sealed class BottomExamBarForm : Form
         return b;
     }
 
-    private void ApplyBottomDock()
+    private void InitTrayAndEmergencyControls()
     {
+        try
+        {
+            var trayMenu = new ContextMenuStrip();
+            trayMenu.Items.Add("Hiện bảng thi MosPractice", null, (_, _) =>
+            {
+                if (_dockMethod == "off") SetDockMode("float");
+                Visible = true;
+                Activate();
+            });
+            trayMenu.Items.Add("Chế độ Thanh nổi (An toàn · Mặc định)", null, (_, _) => SetDockMode("float"));
+            trayMenu.Items.Add("Chế độ Dính đáy (AppBar)", null, (_, _) => SetDockMode("appbar"));
+            trayMenu.Items.Add(new ToolStripSeparator());
+            trayMenu.Items.Add("Khôi phục màn hình ngay (Ctrl+Alt+Shift+M)", null, (_, _) => ResetScreenAndSwitchToFloat());
+            trayMenu.Items.Add("Thoát và khôi phục màn hình", null, (_, _) =>
+            {
+                ResetScreenAndSwitchToFloat();
+                Close();
+            });
+
+            _tray = new NotifyIcon
+            {
+                Icon = SystemIcons.Application,
+                Text = "MosPractice — Luyện thi MOS (Chuột phải để khôi phục màn hình)",
+                ContextMenuStrip = trayMenu,
+                Visible = !_simViewport.HasValue
+            };
+            _tray.DoubleClick += (_, _) =>
+            {
+                if (_dockMethod == "off") SetDockMode("float");
+                Visible = true;
+                Activate();
+            };
+        }
+        catch { }
+    }
+
+    private void UpdateDockMenuChecks()
+    {
+        if (_miModeFloat != null) _miModeFloat.Checked = _dockMethod == "float";
+        if (_miModeAppBar != null) _miModeAppBar.Checked = _dockMethod == "appbar";
+        if (_miModeOff != null) _miModeOff.Checked = _dockMethod == "off";
+    }
+
+    public void SetDockMode(string newMode)
+    {
+        var norm = NormalizeDockMode(newMode);
+        if (_dockMethod == norm && Visible == (norm != "off")) return;
+        DockDiagLogger.Log("SET_DOCK_MODE", $"{_dockMethod} -> {norm}", Handle, "user");
+        if (_dockMethod == "appbar" && norm != "appbar")
+            _appBar.Unregister();
+
+        _dockMethod = norm;
+        UpdateDockMenuChecks();
+
+        if (_dockMethod == "off")
+        {
+            Visible = false;
+            _tray?.ShowBalloonTip(2500, "MosPractice đang chạy dưới khay hệ thống", "Nhấp đúp biểu tượng MosPractice ở khay hệ thống để mở lại bảng thi.", ToolTipIcon.Info);
+            return;
+        }
+
+        Visible = true;
+        ApplyBottomDock("mode_switch");
+    }
+
+    public void ResetScreenAndSwitchToFloat()
+    {
+        DockDiagLogger.Log("EMERGENCY_RESET_SCREEN", "Detaching AppBar and restoring WorkArea", Handle, "hotkey");
+        _appBar.Unregister();
+        ScreenRecovery.RestoreAllMonitorsWorkArea();
+        _dockMethod = "float";
+        UpdateDockMenuChecks();
+        Visible = true;
+        ApplyBottomDock("mode_switch");
+        _lblInlineFeedback.Text = "✓ Đã khôi phục vùng làm việc màn hình & chuyển sang Thanh nổi an toàn";
+    }
+
+    private void ApplyBottomDock(string reason = "manual")
+    {
+        if (_dockMethod == "off")
+        {
+            _appBar.Unregister();
+            Visible = false;
+            return;
+        }
+
         int targetH = _collapsed ? S(38) : _expandedHeight;
         _tabBar.Visible = !_collapsed;
         _contentPanel.Visible = !_collapsed;
         _actionBar.Visible = !_collapsed;
         _btnCollapse.Text = _collapsed ? "▴" : "▾";
 
-        var screen = Screen.FromControl(this);
         if (_simViewport.HasValue)
         {
             var bounds = new Rectangle(0, 0, _simViewport.Value.Width, _simViewport.Value.Height);
@@ -412,30 +608,76 @@ public sealed class BottomExamBarForm : Form
         }
         else if (_dockMethod == "appbar")
         {
-            if (!_appBar.IsRegistered) _appBar.RegisterBottom(this, screen, targetH);
-            else _appBar.UpdateBottomPosition(this, screen, targetH);
+            _appBar.ApplyAppBarBottom(this, targetH, _collapsed, reason);
         }
         else
         {
-            AppBarHelper.ApplySetWindowPosBottom(this, screen.WorkingArea, targetH);
+            if (_appBar.IsRegistered) _appBar.Unregister();
+            _appBar.ApplyFloatBottom(this, targetH, _collapsed);
         }
 
         _lblBodyText.MaximumSize = new Size(Math.Max(400, Width - 36), 0);
-        if (_office.IsOpen)
-            _office.RefitOfficeAboveBottomBar(_simViewport, Height, screen.WorkingArea);
     }
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == _appBar.CallbackMessageId && m.WParam.ToInt32() == AppBarHelper.ABN_POSCHANGED)
-            ApplyBottomDock();
+        const int WM_QUERYENDSESSION = 0x0011;
+        const int WM_ENDSESSION = 0x0016;
+        const int WM_WINDOWPOSCHANGING = 0x0046;
+        const int WM_WINDOWPOSCHANGED = 0x0047;
+        const int WM_DISPLAYCHANGE = 0x007E;
+        const int WM_DPICHANGED = 0x02E0;
+        const int WM_HOTKEY = 0x0312;
+
+        if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdResetScreen)
+        {
+            ResetScreenAndSwitchToFloat();
+            return;
+        }
+        if (m.Msg == WM_QUERYENDSESSION || m.Msg == WM_ENDSESSION)
+        {
+            EmergencyReleaseDock();
+        }
+        else if (m.Msg == WM_WINDOWPOSCHANGING)
+        {
+            if (_dockMethod == "appbar" && _appBar.IsRegistered && !_draggingResize)
+                _appBar.LockWindowPosIfDocked(ref m);
+        }
+        else if (m.Msg == _appBar.CallbackMessageId)
+        {
+            int wp = m.WParam.ToInt32();
+            if (wp == AppBarHelper.ABN_FULLSCREENAPP)
+            {
+                _appBar.HandleFullscreenApp(this, m.LParam != IntPtr.Zero);
+            }
+            else if (wp == AppBarHelper.ABN_POSCHANGED)
+            {
+                DockDiagLogger.Log("ABN_POSCHANGED", $"lParam={m.LParam} curBounds={Bounds}", Handle, "shell");
+                if (_dockMethod == "appbar" && !_appBar.ShouldIgnoreSelfPosChanged())
+                    ScheduleDebouncedDock("abn_poschanged");
+            }
+        }
+        else if (m.Msg == WM_WINDOWPOSCHANGED)
+        {
+            DockDiagLogger.Log("WM_WINDOWPOSCHANGED", $"curBounds={Bounds}", Handle, "win32");
+        }
+        else if (m.Msg == WM_DPICHANGED)
+        {
+            DockDiagLogger.Log("WM_DPICHANGED", $"wParam={m.WParam}", Handle, "win32");
+            ScheduleDebouncedDock("dpi_change");
+        }
+        else if (m.Msg == WM_DISPLAYCHANGE)
+        {
+            DockDiagLogger.Log("WM_DISPLAYCHANGE", $"lParam={m.LParam}", Handle, "win32");
+            ScheduleDebouncedDock("display_change");
+        }
         base.WndProc(ref m);
     }
 
     private void ToggleCollapse()
     {
         _collapsed = !_collapsed;
-        ApplyBottomDock();
+        ApplyBottomDock("user_collapse");
     }
 
     private void AdjustFont(float delta)
@@ -509,6 +751,53 @@ public sealed class BottomExamBarForm : Form
             ApplyTheme();
             RefreshContent();
         }
+    }
+
+    private async Task CheckRemoteClientConfigAndUpdatesAsync()
+    {
+        if (!_forceAppBar && !_simViewport.HasValue && !string.IsNullOrWhiteSpace(_auth.ServerUrl))
+        {
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                using var resp = await http.GetAsync($"{_auth.ServerUrl.TrimEnd('/')}/api/addin/client-config");
+                if (resp.IsSuccessStatusCode)
+                {
+                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                    var r = doc.RootElement;
+                    bool killAppBar = r.TryGetProperty("killAppBar", out var kp) && kp.ValueKind == JsonValueKind.True;
+                    string remoteDock = r.TryGetProperty("dockMode", out var dp) ? (dp.GetString() ?? "float") : "float";
+                    if (killAppBar && _dockMethod == "appbar")
+                    {
+                        DockDiagLogger.Log("REMOTE_KILL_SWITCH_ACTIVE", "Server disabled AppBar -> switching to float", Handle, "server");
+                        if (IsHandleCreated && !IsDisposed)
+                            BeginInvoke(() => SetDockMode("float"));
+                    }
+                    else if (remoteDock == "off" && _dockMethod != "off")
+                    {
+                        if (IsHandleCreated && !IsDisposed)
+                            BeginInvoke(() => SetDockMode("off"));
+                    }
+                }
+            }
+            catch { }
+        }
+        await CheckForUpdatesBackgroundAsync();
+    }
+
+    private async Task ReportAnonymousDockTelemetryAsync(string evt)
+    {
+        if (string.IsNullOrWhiteSpace(_auth.ServerUrl)) return;
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+            using var content = new StringContent(
+                JsonSerializer.Serialize(new { @event = evt, version = UpdateService.CurrentVersion }),
+                System.Text.Encoding.UTF8,
+                "application/json");
+            await http.PostAsync($"{_auth.ServerUrl.TrimEnd('/')}/api/addin/dock-telemetry", content);
+        }
+        catch { }
     }
 
     private async Task CheckForUpdatesBackgroundAsync()
@@ -930,7 +1219,8 @@ public sealed class BottomExamBarForm : Form
             if (OfficeComHost.IsOfficeInstalled(_appKind))
             {
                 _officeLostNotified = false;
-                _office.OpenDocumentBottomDocked(_appKind, dest, _simViewport, Height, Screen.FromControl(this).WorkingArea);
+                var (_, _, cleanWa, _, _) = AppBarHelper.ComputeTargetBottomRect(Handle, _expandedHeight, _collapsed);
+                _office.OpenDocumentBottomDocked(_appKind, dest, _simViewport, Height, cleanWa.ToRectangle());
             }
         }
         catch { }

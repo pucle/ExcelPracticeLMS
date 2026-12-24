@@ -496,6 +496,15 @@ public sealed class SetupForm : Form
             sc.WorkingDirectory = _appDir;
             sc.Description = "MosPractice — Luyện thi MOS Word, Excel, PowerPoint";
             sc.Save();
+
+            var startPrograms = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "MosPractice");
+            Directory.CreateDirectory(startPrograms);
+            dynamic resetSc = shell.CreateShortcut(Path.Combine(startPrograms, "MosPractice - Khôi phục màn hình.lnk"));
+            resetSc.TargetPath = _desktopExePath;
+            resetSc.Arguments = "--reset-screen";
+            resetSc.WorkingDirectory = _appDir;
+            resetSc.Description = "Khôi phục ngay vùng làm việc màn hình Windows";
+            resetSc.Save();
         }
         catch { }
     }

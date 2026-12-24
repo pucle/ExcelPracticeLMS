@@ -53,6 +53,22 @@ static class PaneHost
     {
         try
         {
+            // Mutual exclusion: if MosPractice.Desktop bottom bar is already running, do not open a second bottom bar inside Excel
+            if (System.Threading.Mutex.TryOpenExisting(@"Local\MosPractice_BottomBar_Active", out var activeDesktopMutex))
+            {
+                activeDesktopMutex.Dispose();
+                MessageBox.Show(
+                    "Bảng thi MosPractice Desktop đang hoạt động ở đáy màn hình.\nĐể tránh trùng 2 bảng thi cùng lúc, vui lòng làm bài trực tiếp trên thanh MosPractice Desktop (hoặc đóng Desktop nếu muốn dùng khung nội bộ Excel).",
+                    "MosPractice đang chạy",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            var envDock = Environment.GetEnvironmentVariable("MOSPRACTICE_DOCK_MODE") ?? "";
+            if (string.Equals(envDock.Trim(), "off", StringComparison.OrdinalIgnoreCase))
+                return;
+
             dynamic app = ExcelDnaUtil.Application;
             if (app.Workbooks.Count == 0) app.Workbooks.Add();   // pane cần có cửa sổ workbook
 

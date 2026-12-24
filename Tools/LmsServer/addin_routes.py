@@ -298,9 +298,16 @@ async def addin_update_manifest(request: Request):
     mac_arm64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-macOS-arm64.tar.gz" if repo else ""
     mac_x64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-macOS-x64.tar.gz" if repo else ""
     linux_x64_url = f"https://github.com/{repo}/releases/download/{tag}/MosPractice-Linux-x64.tar.gz" if repo else ""
+    dock_mode = (os.environ.get("MOSPRACTICE_DOCK_MODE") or "float").strip().lower()
+    if dock_mode not in ("float", "appbar", "off"):
+        dock_mode = "float"
+    allow_appbar = (os.environ.get("MOSPRACTICE_ALLOW_APPBAR") or "false").strip().lower() == "true"
     return {
         "latestVersion": latest,
         "minSupportedVersion": "1.0.0",
+        "dockMode": dock_mode if allow_appbar else "float",
+        "allowAppBar": allow_appbar,
+        "killAppBar": not allow_appbar,
         "releaseDate": meta.get("updatedAt") or datetime.now(timezone.utc).isoformat(),
         "releaseNotes": [
             "Liên thông Study Guide & Saved Tests mở thẳng trong Office bằng 1 bấm",
@@ -320,6 +327,37 @@ async def addin_update_manifest(request: Request):
         "platform": "windows",
         "arch": "x64",
     }
+
+
+_dock_telemetry_counts: dict[str, int] = {"loop_breaker_tripped": 0, "self_heal_triggered": 0, "fallback_float": 0}
+
+
+@router.get("/api/addin/client-config")
+async def addin_client_config():
+    """Remote feature-flag & kill-switch endpoint checked by Desktop and Excel-DNA Add-in at startup."""
+    dock_mode = (os.environ.get("MOSPRACTICE_DOCK_MODE") or "float").strip().lower()
+    if dock_mode not in ("float", "appbar", "off"):
+        dock_mode = "float"
+    allow_appbar = (os.environ.get("MOSPRACTICE_ALLOW_APPBAR") or "false").strip().lower() == "true"
+    return {
+        "dockMode": dock_mode if allow_appbar else "float",
+        "allowAppBar": allow_appbar,
+        "killAppBar": not allow_appbar,
+        "telemetryCounts": dict(_dock_telemetry_counts),
+    }
+
+
+@router.post("/api/addin/dock-telemetry")
+async def addin_dock_telemetry(request: Request):
+    """Anonymous counter for loop-breaker / self-heal events (no PII stored)."""
+    try:
+        body = await request.json()
+        evt = str((body or {}).get("event") or "").strip().lower()
+        if evt in _dock_telemetry_counts:
+            _dock_telemetry_counts[evt] += 1
+    except Exception:
+        pass
+    return {"ok": True}
 
 
 @router.get("/api/addin/info")
