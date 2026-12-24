@@ -191,6 +191,73 @@ def github_configured() -> bool:
     return bool((os.environ.get("ADDIN_GITHUB_REPO") or "").strip())
 
 
+def _parse_sha256_text(text: str) -> str:
+    tok = (text or "").strip().split()
+    if not tok:
+        return ""
+    cand = tok[0].strip().lower()
+    if len(cand) == 64 and all(c in "0123456789abcdef" for c in cand):
+        return cand
+    return ""
+
+
+def _fetch_direct_sha256(c: httpx.Client, repo: str, tag: str, asset_name: str) -> str:
+    url = f"https://github.com/{repo}/releases/download/{tag}/{asset_name}.sha256"
+    try:
+        r = c.get(url)
+        if r.status_code == 200:
+            return _parse_sha256_text(r.text)
+    except Exception:
+        pass
+    return ""
+
+
+def _sync_from_github_direct(
+    c: httpx.Client, repo: str, tag: str, cur: dict[str, Any], force: bool
+) -> dict[str, Any] | None:
+    """Đồng bộ qua URL tải trực tiếp của GitHub Release (không tốn quota api.github.com 60 req/giờ)."""
+    remote_sha = _fetch_direct_sha256(c, repo, tag, ASSET_NAME)
+    asset_name = ASSET_NAME
+    if not remote_sha:
+        remote_sha = _fetch_direct_sha256(c, repo, tag, LEGACY_ASSET_NAME)
+        asset_name = LEGACY_ASSET_NAME
+    if not remote_sha:
+        return None  # Không có file .sha256 công khai -> quay về nhánh API (hỗ trợ repo private)
+
+    setup_sha = _fetch_direct_sha256(c, repo, tag, "MosPractice-Setup.exe")
+    cur_sha = str(cur.get("sha256") or "").strip().lower()
+    if not force and cur_sha == remote_sha:
+        if setup_sha and str(cur.get("setupSha256") or "") != setup_sha:
+            updated = {**cur, "setupSha256": setup_sha}
+            _storage().put_bytes(META_KEY, json.dumps(updated, ensure_ascii=False).encode("utf-8"), "application/json")
+            return updated
+        return None
+
+    dl_url = f"https://github.com/{repo}/releases/download/{tag}/{asset_name}"
+    with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
+        tmp_path = Path(tf.name)
+    try:
+        with c.stream("GET", dl_url) as dl:
+            if dl.status_code != 200:
+                raise RuntimeError(f"Không tải được file từ GitHub Release ({dl.status_code}): {dl_url}")
+            written = 0
+            with tmp_path.open("wb") as out_f:
+                for chunk in dl.iter_bytes(CHUNK_SIZE):
+                    written += len(chunk)
+                    if written > MAX_BYTES:
+                        raise RuntimeError("Gói trên GitHub vượt quá giới hạn dung lượng cho phép")
+                    out_f.write(chunk)
+        extra: dict[str, Any] = {"repo": repo, "syncMethod": "direct-release"}
+        if setup_sha:
+            extra["setupSha256"] = setup_sha
+        return _store_base_file(tmp_path, "github", extra)
+    finally:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def sync_from_github(force: bool = False) -> dict[str, Any] | None:
     repo = (os.environ.get("ADDIN_GITHUB_REPO") or "").strip()
     if not repo:
@@ -200,17 +267,35 @@ def sync_from_github(force: bool = False) -> dict[str, Any] | None:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "mospractice-lms"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    cur = _read_meta() or {}
     with httpx.Client(timeout=120, follow_redirects=True) as c:
+        # Ưu tiên tải qua URL trực tiếp GitHub Release (.sha256) để tránh lỗi 403 rate-limit của api.github.com trên IP dùng chung của Render
+        if not token:
+            try:
+                direct_res = _sync_from_github_direct(c, repo, tag, cur, force)
+                if direct_res is not None:
+                    return direct_res
+                # Nếu .sha256 đọc được và khớp local thì không cần gọi api.github.com nữa
+                if cur.get("sha256") and _fetch_direct_sha256(c, repo, tag, ASSET_NAME) == str(cur.get("sha256") or "").strip().lower():
+                    return None
+            except Exception as ex:
+                log.warning("Đồng bộ trực tiếp GitHub Release lỗi, chuyển sang API: %s", ex)
+
         r = c.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=headers)
         if r.status_code != 200:
+            # Fallback cuối cùng nếu API trả 403/429 mà lúc đầu chưa kịp thử direct (ví dụ có token hết hạn)
+            if r.status_code in (403, 429):
+                direct_res = _sync_from_github_direct(c, repo, tag, cur, force)
+                if direct_res is not None:
+                    return direct_res
             raise RuntimeError(f"GitHub trả về {r.status_code} cho release '{tag}' của {repo}")
         assets = r.json().get("assets", [])
         asset = next((a for a in assets if a.get("name") == ASSET_NAME), None) or next((a for a in assets if a.get("name") == LEGACY_ASSET_NAME), None)
         if not asset:
             raise RuntimeError(f"Release '{tag}' chưa có file {ASSET_NAME}")
-        cur = _read_meta() or {}
         if not force and cur.get("assetId") == asset["id"] and cur.get("assetUpdatedAt") == asset.get("updated_at"):
             return None
+        setup_sha = _fetch_direct_sha256(c, repo, tag, "MosPractice-Setup.exe")
         with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
             tmp_path = Path(tf.name)
         try:
@@ -224,7 +309,10 @@ def sync_from_github(force: bool = False) -> dict[str, Any] | None:
                         if written > MAX_BYTES:
                             raise RuntimeError("Gói trên GitHub vượt quá giới hạn dung lượng cho phép")
                         out_f.write(chunk)
-            return _store_base_file(tmp_path, "github", {"assetId": asset["id"], "assetUpdatedAt": asset.get("updated_at"), "repo": repo})
+            extra = {"assetId": asset["id"], "assetUpdatedAt": asset.get("updated_at"), "repo": repo}
+            if setup_sha:
+                extra["setupSha256"] = setup_sha
+            return _store_base_file(tmp_path, "github", extra)
         finally:
             try:
                 tmp_path.unlink(missing_ok=True)
@@ -286,6 +374,7 @@ def _ensure_personalized_file(request: Request) -> tuple[Path, dict[str, Any]]:
 async def addin_update_manifest(request: Request):
     """Lightweight, zero-DB-query update manifest for MosPractice.Desktop & Add-in auto-updater."""
     from fastapi.responses import JSONResponse
+    _trigger_background_sync(force=False)
     here = Path(__file__).resolve().parent
     ver_file = here / "VERSION" if (here / "VERSION").exists() else here.parent.parent / "VERSION"
     repo_ver = ver_file.read_text(encoding="utf-8").strip() if ver_file.exists() else "2.0.0"
