@@ -88,7 +88,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại SalesQ1!D6",
+              "labelEn": "Formula uses  at SalesQ1!D6"
             },
             {
               "type": "cellValue",
@@ -96,9 +98,44 @@
               "cell": "D6",
               "expected": "525",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại SalesQ1!D6 bằng 525",
+              "labelEn": "Evaluated value at SalesQ1!D6 equals 525"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'SalesQ1', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'SalesQ1', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'SalesQ1', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'SalesQ1', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select SalesQ1!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p1t2",
@@ -122,7 +159,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại SalesQ1!D7",
+              "labelEn": "Formula uses  at SalesQ1!D7"
             },
             {
               "type": "cellValue",
@@ -130,9 +169,44 @@
               "cell": "D7",
               "expected": "175.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại SalesQ1!D7 bằng 175.0",
+              "labelEn": "Evaluated value at SalesQ1!D7 equals 175.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'SalesQ1', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'SalesQ1', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'SalesQ1', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'SalesQ1', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select SalesQ1!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p1t3",
@@ -152,15 +226,58 @@
               "type": "mergedRange",
               "sheet": "SalesQ1",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô SalesQ1!A1:D1",
+              "labelEn": "Merge cell range SalesQ1!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "SalesQ1",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho SalesQ1!A1",
+              "labelEn": "Apply Bold font to SalesQ1!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'SalesQ1', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'SalesQ1', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'SalesQ1', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'SalesQ1', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'SalesQ1' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'SalesQ1', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'SalesQ1' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'SalesQ1', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'SalesQ1', merge the cell range A1:D1 (Merge & Center). On worksheet 'SalesQ1', apply Bold formatting to A1.",
+              "hints": [
+                "Select SalesQ1!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select SalesQ1!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p1t4",
@@ -180,9 +297,39 @@
               "type": "freezeRows",
               "sheet": "SalesQ1",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'SalesQ1'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'SalesQ1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'SalesQ1', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'SalesQ1', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'SalesQ1', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'SalesQ1', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'SalesQ1', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p1t5",
@@ -202,11 +349,50 @@
               "type": "tableExists",
               "sheet": "SalesQ1",
               "expected": "Bang1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang1' trên 'SalesQ1'",
+              "labelEn": "Create Excel Table 'Bang1' on 'SalesQ1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'SalesQ1', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang1'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'SalesQ1', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang1'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'SalesQ1', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang1'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'SalesQ1', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang1'.",
+              "text": "On worksheet 'SalesQ1', convert the data range into an Excel Table named 'Bang1'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 1: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 1 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p2",
@@ -291,7 +477,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Inventory!D6",
+              "labelEn": "Formula uses  at Inventory!D6"
             },
             {
               "type": "cellValue",
@@ -299,9 +487,44 @@
               "cell": "D6",
               "expected": "375",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Inventory!D6 bằng 375",
+              "labelEn": "Evaluated value at Inventory!D6 equals 375"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Inventory', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Inventory', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Inventory', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Inventory', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select Inventory!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p2t2",
@@ -325,7 +548,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Inventory!D7",
+              "labelEn": "Formula uses  at Inventory!D7"
             },
             {
               "type": "cellValue",
@@ -333,9 +558,44 @@
               "cell": "D7",
               "expected": "125.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Inventory!D7 bằng 125.0",
+              "labelEn": "Evaluated value at Inventory!D7 equals 125.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Inventory', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Inventory', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Inventory', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Inventory', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select Inventory!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p2t3",
@@ -355,15 +615,58 @@
               "type": "mergedRange",
               "sheet": "Inventory",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô Inventory!A1:D1",
+              "labelEn": "Merge cell range Inventory!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "Inventory",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho Inventory!A1",
+              "labelEn": "Apply Bold font to Inventory!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Inventory', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'Inventory', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Inventory', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'Inventory', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Inventory' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'Inventory', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Inventory' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'Inventory', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'Inventory', merge the cell range A1:D1 (Merge & Center). On worksheet 'Inventory', apply Bold formatting to A1.",
+              "hints": [
+                "Select Inventory!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select Inventory!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p2t4",
@@ -383,9 +686,39 @@
               "type": "freezeRows",
               "sheet": "Inventory",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'Inventory'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'Inventory'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Inventory', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Inventory', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Inventory', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Inventory', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'Inventory', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p2t5",
@@ -405,11 +738,50 @@
               "type": "tableExists",
               "sheet": "Inventory",
               "expected": "Bang2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang2' trên 'Inventory'",
+              "labelEn": "Create Excel Table 'Bang2' on 'Inventory'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Inventory', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang2'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Inventory', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang2'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Inventory', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang2'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Inventory', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang2'.",
+              "text": "On worksheet 'Inventory', convert the data range into an Excel Table named 'Bang2'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 2: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 2 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p3",
@@ -494,7 +866,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Budget2026!D6",
+              "labelEn": "Formula uses  at Budget2026!D6"
             },
             {
               "type": "cellValue",
@@ -502,9 +876,44 @@
               "cell": "D6",
               "expected": "810",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Budget2026!D6 bằng 810",
+              "labelEn": "Evaluated value at Budget2026!D6 equals 810"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Budget2026', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Budget2026', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Budget2026', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Budget2026', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select Budget2026!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p3t2",
@@ -528,7 +937,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Budget2026!D7",
+              "labelEn": "Formula uses  at Budget2026!D7"
             },
             {
               "type": "cellValue",
@@ -536,9 +947,44 @@
               "cell": "D7",
               "expected": "270.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Budget2026!D7 bằng 270.0",
+              "labelEn": "Evaluated value at Budget2026!D7 equals 270.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Budget2026', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Budget2026', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Budget2026', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Budget2026', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select Budget2026!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p3t3",
@@ -558,15 +1004,58 @@
               "type": "mergedRange",
               "sheet": "Budget2026",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô Budget2026!A1:D1",
+              "labelEn": "Merge cell range Budget2026!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "Budget2026",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho Budget2026!A1",
+              "labelEn": "Apply Bold font to Budget2026!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Budget2026', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'Budget2026', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Budget2026', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'Budget2026', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Budget2026' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'Budget2026', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Budget2026' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'Budget2026', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'Budget2026', merge the cell range A1:D1 (Merge & Center). On worksheet 'Budget2026', apply Bold formatting to A1.",
+              "hints": [
+                "Select Budget2026!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select Budget2026!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p3t4",
@@ -586,9 +1075,39 @@
               "type": "freezeRows",
               "sheet": "Budget2026",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'Budget2026'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'Budget2026'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Budget2026', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Budget2026', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Budget2026', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Budget2026', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'Budget2026', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p3t5",
@@ -608,11 +1127,50 @@
               "type": "tableExists",
               "sheet": "Budget2026",
               "expected": "Bang3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang3' trên 'Budget2026'",
+              "labelEn": "Create Excel Table 'Bang3' on 'Budget2026'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Budget2026', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang3'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Budget2026', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang3'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Budget2026', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang3'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Budget2026', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang3'.",
+              "text": "On worksheet 'Budget2026', convert the data range into an Excel Table named 'Bang3'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 3: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 3 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p4",
@@ -697,7 +1255,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại HRPayroll!D6",
+              "labelEn": "Formula uses  at HRPayroll!D6"
             },
             {
               "type": "cellValue",
@@ -705,9 +1265,44 @@
               "cell": "D6",
               "expected": "630",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại HRPayroll!D6 bằng 630",
+              "labelEn": "Evaluated value at HRPayroll!D6 equals 630"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'HRPayroll', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'HRPayroll', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'HRPayroll', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'HRPayroll', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select HRPayroll!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p4t2",
@@ -731,7 +1326,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại HRPayroll!D7",
+              "labelEn": "Formula uses  at HRPayroll!D7"
             },
             {
               "type": "cellValue",
@@ -739,9 +1336,44 @@
               "cell": "D7",
               "expected": "210.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại HRPayroll!D7 bằng 210.0",
+              "labelEn": "Evaluated value at HRPayroll!D7 equals 210.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'HRPayroll', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'HRPayroll', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'HRPayroll', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'HRPayroll', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select HRPayroll!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p4t3",
@@ -761,15 +1393,58 @@
               "type": "mergedRange",
               "sheet": "HRPayroll",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô HRPayroll!A1:D1",
+              "labelEn": "Merge cell range HRPayroll!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "HRPayroll",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho HRPayroll!A1",
+              "labelEn": "Apply Bold font to HRPayroll!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'HRPayroll', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'HRPayroll', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'HRPayroll', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'HRPayroll', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'HRPayroll' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'HRPayroll', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'HRPayroll' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'HRPayroll', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'HRPayroll', merge the cell range A1:D1 (Merge & Center). On worksheet 'HRPayroll', apply Bold formatting to A1.",
+              "hints": [
+                "Select HRPayroll!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select HRPayroll!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p4t4",
@@ -789,9 +1464,39 @@
               "type": "freezeRows",
               "sheet": "HRPayroll",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'HRPayroll'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'HRPayroll'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'HRPayroll', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'HRPayroll', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'HRPayroll', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'HRPayroll', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'HRPayroll', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p4t5",
@@ -811,11 +1516,50 @@
               "type": "tableExists",
               "sheet": "HRPayroll",
               "expected": "Bang4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang4' trên 'HRPayroll'",
+              "labelEn": "Create Excel Table 'Bang4' on 'HRPayroll'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'HRPayroll', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang4'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'HRPayroll', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang4'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'HRPayroll', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang4'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'HRPayroll', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang4'.",
+              "text": "On worksheet 'HRPayroll', convert the data range into an Excel Table named 'Bang4'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 4: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 4 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p5",
@@ -900,7 +1644,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Students!D6",
+              "labelEn": "Formula uses  at Students!D6"
             },
             {
               "type": "cellValue",
@@ -908,9 +1654,44 @@
               "cell": "D6",
               "expected": "375",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Students!D6 bằng 375",
+              "labelEn": "Evaluated value at Students!D6 equals 375"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Students', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Students', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Students', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Students', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select Students!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p5t2",
@@ -934,7 +1715,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Students!D7",
+              "labelEn": "Formula uses  at Students!D7"
             },
             {
               "type": "cellValue",
@@ -942,9 +1725,44 @@
               "cell": "D7",
               "expected": "125.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Students!D7 bằng 125.0",
+              "labelEn": "Evaluated value at Students!D7 equals 125.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Students', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Students', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Students', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Students', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select Students!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p5t3",
@@ -964,15 +1782,58 @@
               "type": "mergedRange",
               "sheet": "Students",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô Students!A1:D1",
+              "labelEn": "Merge cell range Students!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "Students",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho Students!A1",
+              "labelEn": "Apply Bold font to Students!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Students', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'Students', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Students', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'Students', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Students' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'Students', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Students' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'Students', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'Students', merge the cell range A1:D1 (Merge & Center). On worksheet 'Students', apply Bold formatting to A1.",
+              "hints": [
+                "Select Students!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select Students!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p5t4",
@@ -992,9 +1853,39 @@
               "type": "freezeRows",
               "sheet": "Students",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'Students'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'Students'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Students', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Students', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Students', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Students', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'Students', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p5t5",
@@ -1014,11 +1905,50 @@
               "type": "tableExists",
               "sheet": "Students",
               "expected": "Bang5",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang5' trên 'Students'",
+              "labelEn": "Create Excel Table 'Bang5' on 'Students'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Students', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang5'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Students', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang5'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Students', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang5'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Students', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang5'.",
+              "text": "On worksheet 'Students', convert the data range into an Excel Table named 'Bang5'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 5: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 5 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p6",
@@ -1103,7 +2033,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Logistics!D6",
+              "labelEn": "Formula uses  at Logistics!D6"
             },
             {
               "type": "cellValue",
@@ -1111,9 +2043,44 @@
               "cell": "D6",
               "expected": "480",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Logistics!D6 bằng 480",
+              "labelEn": "Evaluated value at Logistics!D6 equals 480"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Logistics', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Logistics', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Logistics', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Logistics', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select Logistics!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p6t2",
@@ -1137,7 +2104,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Logistics!D7",
+              "labelEn": "Formula uses  at Logistics!D7"
             },
             {
               "type": "cellValue",
@@ -1145,9 +2114,44 @@
               "cell": "D7",
               "expected": "160.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Logistics!D7 bằng 160.0",
+              "labelEn": "Evaluated value at Logistics!D7 equals 160.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Logistics', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Logistics', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Logistics', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Logistics', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select Logistics!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p6t3",
@@ -1167,15 +2171,58 @@
               "type": "mergedRange",
               "sheet": "Logistics",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô Logistics!A1:D1",
+              "labelEn": "Merge cell range Logistics!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "Logistics",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho Logistics!A1",
+              "labelEn": "Apply Bold font to Logistics!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Logistics', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'Logistics', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Logistics', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'Logistics', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Logistics' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'Logistics', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Logistics' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'Logistics', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'Logistics', merge the cell range A1:D1 (Merge & Center). On worksheet 'Logistics', apply Bold formatting to A1.",
+              "hints": [
+                "Select Logistics!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select Logistics!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p6t4",
@@ -1195,9 +2242,39 @@
               "type": "freezeRows",
               "sheet": "Logistics",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'Logistics'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'Logistics'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Logistics', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Logistics', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Logistics', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Logistics', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'Logistics', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p6t5",
@@ -1217,11 +2294,50 @@
               "type": "tableExists",
               "sheet": "Logistics",
               "expected": "Bang6",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang6' trên 'Logistics'",
+              "labelEn": "Create Excel Table 'Bang6' on 'Logistics'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Logistics', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang6'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Logistics', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang6'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Logistics', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang6'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Logistics', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang6'.",
+              "text": "On worksheet 'Logistics', convert the data range into an Excel Table named 'Bang6'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 6: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 6 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p7",
@@ -1306,7 +2422,9 @@
               "accept": [
                 "SUM("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Marketing!D6",
+              "labelEn": "Formula uses  at Marketing!D6"
             },
             {
               "type": "cellValue",
@@ -1314,9 +2432,44 @@
               "cell": "D6",
               "expected": "735",
               "tolerance": 0.01,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Marketing!D6 bằng 735",
+              "labelEn": "Evaluated value at Marketing!D6 equals 735"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Marketing', chọn ô D6 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Marketing', select cell D6, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Marketing', select cell D6, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Marketing', enter a formula in cell D6 using the  function.",
+              "hints": [
+                "Select Marketing!D6 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p7t2",
@@ -1340,7 +2493,9 @@
               "accept": [
                 "AVERAGE("
               ],
-              "points": 1
+              "points": 1,
+              "labelVi": "Công thức dùng hàm  tại Marketing!D7",
+              "labelEn": "Formula uses  at Marketing!D7"
             },
             {
               "type": "cellValue",
@@ -1348,9 +2503,44 @@
               "cell": "D7",
               "expected": "245.0",
               "tolerance": 0.05,
-              "points": 1
+              "points": 1,
+              "labelVi": "Giá trị kết quả tại Marketing!D7 bằng 245.0",
+              "labelEn": "Evaluated value at Marketing!D7 equals 245.0"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Marketing', chọn ô D7 và nhập công thức sử dụng hàm  (ví dụ =(...)) rồi nhấn Enter."
+            ],
+            "shortcuts": [
+              "Alt + = (AutoSum)"
+            ],
+            "commonMistakes": [
+              "Nhập trực tiếp kết quả bằng tay thay vì viết công thức."
+            ],
+            "verified": false
+          },
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Marketing', select cell D7, enter a formula using  (e.g. =(...)), and press Enter."
+                ],
+                "shortcuts": [
+                  "Alt + = (AutoSum)"
+                ],
+                "commonMistakes": [
+                  "Typing the numeric value manually instead of writing a formula."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Marketing', select cell D7, enter a formula using  (e.g. =(...)), and press Enter.",
+              "text": "On worksheet 'Marketing', enter a formula in cell D7 using the  function.",
+              "hints": [
+                "Select Marketing!D7 and write a formula using (...)."
+              ]
+            }
+          }
         },
         {
           "id": "p7t3",
@@ -1370,15 +2560,58 @@
               "type": "mergedRange",
               "sheet": "Marketing",
               "range": "A1:D1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Gộp vùng ô Marketing!A1:D1",
+              "labelEn": "Merge cell range Marketing!A1:D1"
             },
             {
               "type": "fontBold",
               "sheet": "Marketing",
               "cell": "A1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Định dạng chữ in đậm cho Marketing!A1",
+              "labelEn": "Apply Bold font to Marketing!A1"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Marketing', chọn vùng ô A1:D1.",
+              "Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).",
+              "Chọn A1 trên trang tính 'Marketing', sau đó vào Home > Font > Bold (B)."
+            ],
+            "shortcuts": [
+              "Ctrl + B"
+            ],
+            "commonMistakes": [
+              "Chọn thiếu hoặc thừa ô ngoài vùng yêu cầu."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Marketing', chọn vùng ô A1:D1.\n2. Mở tab Home (Trang đầu) > nhóm Alignment > bấm Merge & Center (Gộp và căn giữa).\n3. Chọn A1 trên trang tính 'Marketing', sau đó vào Home > Font > Bold (B).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Marketing' and select range A1:D1.",
+                  "Go to Home > Alignment > click Merge & Center.",
+                  "Select A1 on worksheet 'Marketing', then click Home > Font > Bold (B)."
+                ],
+                "shortcuts": [
+                  "Ctrl + B"
+                ],
+                "commonMistakes": [
+                  "Selecting the wrong range before merging."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Marketing' and select range A1:D1.\n2. Go to Home > Alignment > click Merge & Center.\n3. Select A1 on worksheet 'Marketing', then click Home > Font > Bold (B).",
+              "text": "On worksheet 'Marketing', merge the cell range A1:D1 (Merge & Center). On worksheet 'Marketing', apply Bold formatting to A1.",
+              "hints": [
+                "Select Marketing!A1:D1 -> Home > Alignment > Merge & Center.",
+                "Select Marketing!A1 and press Ctrl+B."
+              ]
+            }
+          }
         },
         {
           "id": "p7t4",
@@ -1398,9 +2631,39 @@
               "type": "freezeRows",
               "sheet": "Marketing",
               "expected": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Cố định 2 dòng đầu trên trang tính 'Marketing'",
+              "labelEn": "Freeze top 2 row(s) on worksheet 'Marketing'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Marketing', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes)."
+            ],
+            "commonMistakes": [
+              "Đặt con trỏ sai hàng khi chọn Freeze Panes."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Marketing', vào tab View (Xem) > nhóm Window > Freeze Panes > chọn Freeze Top Row (hoặc đặt con trỏ dưới dòng 2 rồi chọn Freeze Panes).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Marketing', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes)."
+                ],
+                "commonMistakes": [
+                  "Placing the active cell on the wrong row before clicking Freeze Panes."
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Marketing', go to View > Window > Freeze Panes > choose Freeze Top Row (or select the row below row 2 and click Freeze Panes).",
+              "text": "On worksheet 'Marketing', freeze the top 2 row(s) so headers stay visible while scrolling.",
+              "hints": [
+                "View > Window > Freeze Panes (freeze top 2 row(s))."
+              ]
+            }
+          }
         },
         {
           "id": "p7t5",
@@ -1420,11 +2683,56 @@
               "type": "tableExists",
               "sheet": "Marketing",
               "expected": "Bang7",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tạo Excel Table 'Bang7' trên 'Marketing'",
+              "labelEn": "Create Excel Table 'Bang7' on 'Marketing'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở trang tính 'Marketing', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).",
+              "Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.",
+              "Vào Table Design > Table Name, đổi tên bảng thành 'Bang7'."
+            ],
+            "shortcuts": [
+              "Ctrl + T"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở trang tính 'Marketing', chọn vùng dữ liệu bảng (hoặc 1 ô trong bảng).\n2. Vào Insert (Chèn) > Table (Bảng), tích 'My table has headers' rồi bấm OK.\n3. Vào Table Design > Table Name, đổi tên bảng thành 'Bang7'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Open worksheet 'Marketing', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.",
+                  "In Table Design > Table Name, rename the table to 'Bang7'."
+                ],
+                "shortcuts": [
+                  "Ctrl + T"
+                ],
+                "verified": false
+              },
+              "solution": "1. Open worksheet 'Marketing', select the data range, then go to Insert > Table (check 'My table has headers') and click OK.\n2. In Table Design > Table Name, rename the table to 'Bang7'.",
+              "text": "On worksheet 'Marketing', convert the data range into an Excel Table named 'Bang7'.",
+              "hints": [
+                "Insert > Table (Ctrl+T), then rename it in Table Design."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 7: Excel Practical Tasks",
+          "overview": "Complete all tasks in Project 7 directly inside Microsoft Excel. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     }
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "title": "MOS Excel MO-210 Practice Exam — Sample 1",
+      "reviewStatus": "auto-draft-needs-human-review"
+    }
+  }
 }

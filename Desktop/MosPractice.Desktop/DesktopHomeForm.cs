@@ -7,12 +7,12 @@ using ExamEngine;
 namespace MosPractice.Desktop;
 
 /// <summary>
-/// Vấn đề 6: Màn hình chính MosPractice Desktop có ĐẦY ĐỦ tính năng ngang bằng Add-in Excel-DNA
-/// cho cả 3 môn: Excel (MO-210), Word (MO-110), PowerPoint (MO-310).
-/// - Chọn môn + ngôn ngữ đề (VI/EN) + tìm kiếm nhanh + nhập/sửa/xóa đề
-/// - 3 chế độ: Practice (Training), Test (Testing), Bài tập (Assignment xuất .zip)
-/// - Nhóm HỌC TẬP LMS: Bài tập từ LMS, Thi đấu Quiz (PIN), Ôn theo chủ đề, Tiến bộ, Lịch sử làm bài
-/// - Nhóm GIÁO VIÊN (chỉ hiện với role teacher/admin): Chấm bài nộp (.zip), Chấm thư mục (.xlsx/.docx/.pptx) -> CSV
+/// Vấn đề 11: Giao diện màn hình chủ MosPractice Desktop hiện đại (native .NET 8, PerMonitorV2, zero WebView2 dependency):
+/// - Cửa sổ co giãn tối thiểu 1100x700, nhớ kích thước & vị trí
+/// - Thanh bên trái: Trang chủ, Chọn đề, Bài của tôi, Study Guide, Tiến bộ, Thi đấu (PIN), Thư viện đề, Giáo viên, Cài đặt, Trợ giúp
+/// - Thanh trên: Logo MosPractice, tab môn (Excel/Word/PowerPoint), tìm kiếm chung, Cập nhật, VI/EN (đổi ngay), Sáng/Tối, Tài khoản
+/// - Trang chủ: Tiếp tục bài đang làm, 3 thẻ chế độ, Mục tiêu nên ôn, Kết quả gần đây, Đề mẫu của môn
+/// - Chọn đề: Lưới thẻ đề + ngăn chi tiết bên phải (3 thẻ chọn chế độ + nút "Bắt đầu trong Office")
 /// </summary>
 public sealed class DesktopHomeForm : Form
 {
@@ -33,206 +33,237 @@ public sealed class DesktopHomeForm : Form
         int TaskCount,
         int DurationMin,
         bool IsBuiltIn,
-        string? Summary);
+        bool HasEn,
+        string[] Objectives,
+        string Summary);
+
+    private sealed record HistoryEntry(string At, string App, string Title, string Mode, int Score1000, bool Passed);
 
     private readonly string _serverUrl;
     private SavedAuthSession _auth;
     private string _selectedApp;
+    private string _selectedNav = "home"; // home | exams | myitems | library | teacher | settings
+    private string _selectedMode = "training"; // training | testing | assignment
     private bool _examLangEn;
     private bool _isDark;
+    private SurfaceTokens _t = null!;
+    private SubjectPalette _subj = null!;
     private List<ExamCatalogItem> _allExams = new();
     private List<ExamCatalogItem> _filteredExams = new();
+    private ExamCatalogItem? _selectedExam;
+    private string _searchQuery = "";
 
-    private Panel _headerBar = null!;
-    private Label _lblBrand = null!;
+    private Panel _topBar = null!;
+    private Panel _sidebar = null!;
+    private Panel _contentHost = null!;
+    private TextBox _txtGlobalSearch = null!;
+    private Button _btnUpdate = null!;
     private Button _btnLang = null!;
     private Button _btnTheme = null!;
-    private Button _btnGuide = null!;
-    private Button _btnUpdate = null!;
     private Button _btnAccount = null!;
-
     private Button _btnSubExcel = null!;
     private Button _btnSubWord = null!;
     private Button _btnSubPpt = null!;
-    private ComboBox _cboExamLang = null!;
-    private TextBox _txtSearch = null!;
-    private ListBox _lstExams = null!;
-    private Label _lblExamSummary = null!;
-    private RadioButton _rbPractice = null!;
-    private RadioButton _rbTest = null!;
-    private RadioButton _rbAssignment = null!;
-    private Button _btnStart = null!;
-    private GroupBox _grpTeacher = null!;
     private Label _lblStatus = null!;
+    private readonly Dictionary<string, Button> _navBtns = new();
+    private MyItemsPanel? _embeddedMyItems;
+
+    private static string PrefsPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MosPractice", "desktop-prefs.json");
 
     private static string UserExamsDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MosPractice", "Exams");
 
-    public DesktopHomeForm(string? initialApp = null, bool isDark = false)
+    private static string HistoryPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MosPractice", "history.jsonl");
+
+    private static string SavedSessionPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MosPractice", "saved-session.json");
+
+    private static bool En => DesktopStrings.IsEnglish;
+
+    public DesktopHomeForm(string? initialApp = null, bool isDark = false, string initialNav = "home")
     {
         _serverUrl = SecureAuthStore.ResolveDefaultServerUrl();
         _auth = SecureAuthStore.Load();
         _selectedApp = string.IsNullOrWhiteSpace(initialApp) ? FirstRunWizardDialog.LoadPreferredApp() : SubjectTheme.NormalizeApp(initialApp);
         _isDark = isDark;
+        _selectedNav = initialNav;
+        _examLangEn = DesktopStrings.IsEnglish;
 
-        Text = $"MosPractice v{UpdateService.CurrentVersion} — Trung tâm luyện thi MOS 3 môn";
+        Text = En
+            ? $"MosPractice v{UpdateService.CurrentVersion} — MOS 3-Subject Practice Platform"
+            : $"MosPractice v{UpdateService.CurrentVersion} — Nền tảng luyện thi MOS 3 môn";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(820, 560);
-        Size = new Size(920, 640);
+        MinimumSize = new Size(1100, 700);
+        Size = new Size(1240, 760);
         AutoScaleMode = AutoScaleMode.None;
         Font = new Font("Segoe UI", 9.5f);
+        LoadWindowBounds();
 
-        BuildUi();
-        ApplyTheme();
+        BuildShell();
         ReloadCatalog();
-        RefreshAuthUi();
+        RefreshShellTheme();
+        RenderNavContent();
 
-        Shown += async (_, _) =>
-        {
-            await CheckUpdateBadgeAsync();
-        };
+        FormClosing += (_, _) => SaveWindowBounds();
+        Shown += async (_, _) => await CheckUpdateBadgeAsync();
     }
 
-    private void BuildUi()
+    private void LoadWindowBounds()
     {
-        // Top header bar
-        _headerBar = new Panel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(14, 8, 14, 8) };
-        _lblBrand = new Label
+        try
         {
-            Text = "MosPractice LMS",
-            Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
+            if (!File.Exists(PrefsPath)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(PrefsPath));
+            var r = doc.RootElement;
+            if (r.TryGetProperty("homeW", out var pw) && r.TryGetProperty("homeH", out var ph))
+            {
+                int w = Math.Clamp(pw.GetInt32(), 1100, Screen.PrimaryScreen?.WorkingArea.Width ?? 1920);
+                int h = Math.Clamp(ph.GetInt32(), 700, Screen.PrimaryScreen?.WorkingArea.Height ?? 1080);
+                Size = new Size(w, h);
+            }
+        }
+        catch { }
+    }
+
+    private void SaveWindowBounds()
+    {
+        try
+        {
+            var dict = new Dictionary<string, object?>();
+            if (File.Exists(PrefsPath))
+            {
+                var existing = JsonSerializer.Deserialize<Dictionary<string, object?>>(File.ReadAllText(PrefsPath));
+                if (existing != null) foreach (var kv in existing) dict[kv.Key] = kv.Value;
+            }
+            if (WindowState == FormWindowState.Normal)
+            {
+                dict["homeW"] = Width;
+                dict["homeH"] = Height;
+            }
+            dict["preferredApp"] = _selectedApp;
+            Directory.CreateDirectory(Path.GetDirectoryName(PrefsPath)!);
+            File.WriteAllText(PrefsPath, JsonSerializer.Serialize(dict, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
+    private void BuildShell()
+    {
+        // --- Top Bar (56px) ---
+        _topBar = new Panel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(16, 10, 16, 10) };
+        var lblBrand = new Label
+        {
+            Text = "⊞ MosPractice",
+            Font = new Font("Segoe UI", 13f, FontStyle.Bold),
             ForeColor = Color.White,
             AutoSize = true,
-            Location = new Point(14, 13)
+            Location = new Point(16, 15)
         };
+
+        var subjFlow = new FlowLayoutPanel
+        {
+            Location = new Point(196, 11),
+            Size = new Size(370, 34),
+            WrapContents = false,
+            BackColor = Color.Transparent
+        };
+        _btnSubExcel = MakeSubjectTab("X  Excel", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
+        _btnSubWord = MakeSubjectTab("W  Word", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
+        _btnSubPpt = MakeSubjectTab("P  PowerPoint", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
+        subjFlow.Controls.AddRange(new Control[] { _btnSubExcel, _btnSubWord, _btnSubPpt });
 
         var rightBar = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
             AutoSize = true,
-            FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            Padding = new Padding(0, 3, 0, 0),
-            BackColor = Color.Transparent
+            BackColor = Color.Transparent,
+            Padding = new Padding(0, 3, 0, 0)
         };
-        _btnLang = MakeHeaderBtn("VI");
-        _btnLang.Click += (_, _) =>
+        _txtGlobalSearch = new TextBox
+        {
+            Width = 190,
+            PlaceholderText = En ? "Search exams..." : "Tìm đề, mục tiêu...",
+            Font = new Font("Segoe UI", 9.2f),
+            Margin = new Padding(0, 3, 10, 0)
+        };
+        _txtGlobalSearch.TextChanged += (_, _) =>
+        {
+            _searchQuery = (_txtGlobalSearch.Text ?? "").Trim();
+            ApplyFilter();
+            if (_selectedNav != "exams" && !string.IsNullOrEmpty(_searchQuery))
+            {
+                _selectedNav = "exams";
+                RefreshNavActive();
+            }
+            RenderNavContent();
+        };
+
+        _btnUpdate = MakeTopBtn($"v{UpdateService.CurrentVersion}", () => _ = CheckUpdateInteractiveAsync());
+        _btnLang = MakeTopBtn(En ? "EN" : "VI", () =>
         {
             DesktopStrings.IsEnglish = !DesktopStrings.IsEnglish;
-            _btnLang.Text = DesktopStrings.IsEnglish ? "EN" : "VI";
-            _lblStatus.Text = DesktopStrings.IsEnglish ? "UI language switched to English." : "Đã chuyển ngôn ngữ giao diện sang Tiếng Việt.";
-        };
-        _btnTheme = MakeHeaderBtn(_isDark ? "☀ Sáng" : "🌙 Tối");
-        _btnTheme.Click += (_, _) => { _isDark = !_isDark; _btnTheme.Text = _isDark ? "☀ Sáng" : "🌙 Tối"; ApplyTheme(); };
-        _btnGuide = MakeHeaderBtn("? Hướng dẫn");
-        _btnGuide.Click += (_, _) => { using var g = new PerAppGuideDialog(_selectedApp); g.ShowDialog(this); };
-        _btnUpdate = MakeHeaderBtn($"v{UpdateService.CurrentVersion}");
-        _btnUpdate.Click += async (_, _) => await CheckUpdateInteractiveAsync();
-        _btnAccount = MakeHeaderBtn("👤 Đăng nhập");
-        _btnAccount.Click += (_, _) => OpenAccountDialog();
+            _examLangEn = DesktopStrings.IsEnglish;
+            _btnLang.Text = En ? "EN" : "VI";
+            Text = En
+                ? $"MosPractice v{UpdateService.CurrentVersion} — MOS 3-Subject Practice Platform"
+                : $"MosPractice v{UpdateService.CurrentVersion} — Nền tảng luyện thi MOS 3 môn";
+            _lblStatus.Text = En
+                ? "Ready. Live grading works directly in Excel, Word, and PowerPoint without Ctrl+S."
+                : "Sẵn sàng. Chấm trực tiếp trong Excel, Word, PowerPoint không cần nhấn Ctrl+S.";
+            _txtGlobalSearch.PlaceholderText = En ? "Search exams..." : "Tìm đề, mục tiêu...";
+            RebuildSidebar();
+            RefreshShellTheme();
+            RenderNavContent();
+        });
+        _btnTheme = MakeTopBtn(_isDark ? "☀" : "🌙", () =>
+        {
+            _isDark = !_isDark;
+            _btnTheme.Text = _isDark ? "☀" : "🌙";
+            RefreshShellTheme();
+            RenderNavContent();
+        });
+        _btnAccount = MakeTopBtn(AccountText(), OpenAccountDialog);
+        rightBar.Controls.AddRange(new Control[] { _txtGlobalSearch, _btnUpdate, _btnLang, _btnTheme, _btnAccount });
 
-        rightBar.Controls.AddRange(new Control[] { _btnLang, _btnTheme, _btnGuide, _btnUpdate, _btnAccount });
-        _headerBar.Controls.Add(_lblBrand);
-        _headerBar.Controls.Add(rightBar);
+        _topBar.Controls.Add(lblBrand);
+        _topBar.Controls.Add(subjFlow);
+        _topBar.Controls.Add(rightBar);
 
-        // Main two-column layout
-        var split = new TableLayoutPanel
+        // --- Sidebar (216px) ---
+        _sidebar = new Panel { Dock = DockStyle.Left, Width = 216, Padding = new Padding(10, 12, 10, 12) };
+        RebuildSidebar();
+
+        // --- Content Host ---
+        _contentHost = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(22, 18, 22, 18) };
+
+        // --- Status Bar ---
+        var statusBar = new Panel { Dock = DockStyle.Bottom, Height = 26, Padding = new Padding(14, 4, 14, 4) };
+        _lblStatus = new Label
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 1,
-            Padding = new Padding(14, 12, 14, 8)
+            Font = new Font("Segoe UI", 8.5f),
+            Text = En ? "Ready. Live grading works directly in Excel, Word, and PowerPoint without Ctrl+S." : "Sẵn sàng. Chấm trực tiếp trong Excel, Word, PowerPoint không cần nhấn Ctrl+S."
         };
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
-        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
+        statusBar.Controls.Add(_lblStatus);
 
-        // LEFT COLUMN: Subject + Exam list + Mode + Start
-        var leftPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 10, 0) };
+        Controls.Add(_contentHost);
+        Controls.Add(_sidebar);
+        Controls.Add(_topBar);
+        Controls.Add(statusBar);
+    }
 
-        var subRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 42, WrapContents = false };
-        _btnSubExcel = MakeSubjectBtn("X  Excel (MO-210)", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
-        _btnSubWord = MakeSubjectBtn("W  Word (MO-110)", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
-        _btnSubPpt = MakeSubjectBtn("P  PowerPoint (MO-310)", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
-        subRow.Controls.AddRange(new Control[] { _btnSubExcel, _btnSubWord, _btnSubPpt });
-
-        var filterRow = new Panel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(0, 4, 0, 4) };
-        _txtSearch = new TextBox
-        {
-            PlaceholderText = "Tìm nhanh tên đề, mã mục tiêu...",
-            Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 9.5f)
-        };
-        _txtSearch.TextChanged += (_, _) => ApplyFilter();
-        _cboExamLang = new ComboBox
-        {
-            Dock = DockStyle.Right,
-            Width = 128,
-            DropDownStyle = ComboBoxStyle.DropDownList
-        };
-        _cboExamLang.Items.AddRange(new object[] { "Đề: Tiếng Việt", "Exam: English" });
-        _cboExamLang.SelectedIndex = 0;
-        _cboExamLang.SelectedIndexChanged += (_, _) => { _examLangEn = _cboExamLang.SelectedIndex == 1; ApplyFilter(); };
-        filterRow.Controls.Add(_txtSearch);
-        filterRow.Controls.Add(_cboExamLang);
-
-        _lstExams = new ListBox
-        {
-            Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10f),
-            IntegralHeight = false,
-            ItemHeight = 28
-        };
-        _lstExams.SelectedIndexChanged += (_, _) => UpdateExamSummary();
-        _lstExams.DoubleClick += (_, _) => StartSelectedExam();
-
-        var bottomLeft = new Panel { Dock = DockStyle.Bottom, Height = 166, Padding = new Padding(0, 8, 0, 0) };
-        _lblExamSummary = new Label
-        {
-            Dock = DockStyle.Top,
-            Height = 36,
-            Text = "Chọn một đề thi trong danh sách để xem tóm tắt.",
-            ForeColor = Color.FromArgb(0x4B, 0x55, 0x63)
-        };
-
-        var grpMode = new GroupBox
-        {
-            Text = "Chế độ làm bài",
-            Dock = DockStyle.Top,
-            Height = 72,
-            Padding = new Padding(10, 6, 10, 6)
-        };
-        var modeFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        _rbPractice = new RadioButton { Text = "Practice (Training)", Checked = true, AutoSize = true, Margin = new Padding(4, 6, 12, 0) };
-        _rbTest = new RadioButton { Text = "Test (50 phút)", AutoSize = true, Margin = new Padding(4, 6, 12, 0) };
-        _rbAssignment = new RadioButton { Text = "Bài tập (Xuất .zip)", AutoSize = true, Margin = new Padding(4, 6, 0, 0) };
-        modeFlow.Controls.AddRange(new Control[] { _rbPractice, _rbTest, _rbAssignment });
-        grpMode.Controls.Add(modeFlow);
-
-        _btnStart = new Button
-        {
-            Text = "▶  Bắt đầu bài thi trong Office",
-            Dock = DockStyle.Bottom,
-            Height = 42,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            Cursor = Cursors.Hand
-        };
-        _btnStart.FlatAppearance.BorderSize = 0;
-        _btnStart.Click += (_, _) => StartSelectedExam();
-
-        bottomLeft.Controls.Add(_btnStart);
-        bottomLeft.Controls.Add(grpMode);
-        bottomLeft.Controls.Add(_lblExamSummary);
-
-        leftPanel.Controls.Add(_lstExams);
-        leftPanel.Controls.Add(filterRow);
-        leftPanel.Controls.Add(subRow);
-        leftPanel.Controls.Add(bottomLeft);
-
-        // RIGHT COLUMN: HOC TAP LMS + THU VIEN DE THI + GIAO VIEN
-        var rightPanel = new FlowLayoutPanel
+    private void RebuildSidebar()
+    {
+        _sidebar.Controls.Clear();
+        _navBtns.Clear();
+        var flow = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
@@ -240,175 +271,608 @@ public sealed class DesktopHomeForm : Form
             AutoScroll = true
         };
 
-        var grpLms = MakeGroupBox("HỌC TẬP LMS", 310, 200);
-        AddGroupAction(grpLms, "📋 Bài tập từ LMS && Bài đã lưu", () => OpenAccountDialog());
-        AddGroupAction(grpLms, "⚡ Thi đấu Quiz / Live (Nhập PIN)", () => OpenWebPath("/thi-dau"));
-        AddGroupAction(grpLms, "🎯 Ôn theo chủ đề (Study Guide)", () => OpenWebPath("/bai-cua-toi"));
-        AddGroupAction(grpLms, "📈 Tiến bộ && Hồ sơ kỹ năng", () => OpenWebPath("/ho-so"));
-        AddGroupAction(grpLms, "🕒 Lịch sử làm bài cục bộ", () => ShowLocalHistory());
+        bool isTeacher = _auth.IsSignedIn &&
+            (_auth.Role.Equals("teacher", StringComparison.OrdinalIgnoreCase) || _auth.Role.Equals("admin", StringComparison.OrdinalIgnoreCase));
 
-        var grpLib = MakeGroupBox("THƯ VIỆN ĐỀ THI", 310, 168);
-        AddGroupAction(grpLib, "📥 Nhập đề (.mospractice / .json)", () => ImportExamFile());
-        AddGroupAction(grpLib, "✏ Tạo đề mới (Authoring Studio)", () => OpenWebPath("/soan-de"));
-        AddGroupAction(grpLib, "📂 Mở thư mục chứa đề trên máy", () => OpenExamsFolder());
-        AddGroupAction(grpLib, "🗑 Xóa đề đang chọn khỏi thư viện", () => DeleteSelectedExam());
-
-        _grpTeacher = MakeGroupBox("GIÁO VIÊN (CHẤM HÀNG LOẠT 3 MÔN)", 310, 108);
-        AddGroupAction(_grpTeacher, "📦 Chấm bài nộp (.zip)", () => GradeSubmissionZip());
-        AddGroupAction(_grpTeacher, "📊 Chấm thư mục (.xlsx/.docx/.pptx) → CSV", () => BatchGradeFolderToCsv());
-
-        rightPanel.Controls.AddRange(new Control[] { grpLms, grpLib, _grpTeacher });
-
-        split.Controls.Add(leftPanel, 0, 0);
-        split.Controls.Add(rightPanel, 1, 0);
-
-        var statusBar = new Panel { Dock = DockStyle.Bottom, Height = 28, Padding = new Padding(14, 4, 14, 4) };
-        _lblStatus = new Label
+        var items = new List<(string Key, string Label, Action? Direct)>
         {
-            Dock = DockStyle.Fill,
-            Text = "Sẵn sàng. Chấm trực tiếp trong Excel, Word, PowerPoint không cần nhấn Ctrl+S.",
-            Font = new Font("Segoe UI", 8.6f),
-            ForeColor = Color.FromArgb(0x4B, 0x55, 0x63)
+            ("home", En ? "🏠  Home" : "🏠  Trang chủ", null),
+            ("exams", En ? "📚  Exams" : "📚  Chọn đề", null),
+            ("myitems", En ? "📂  My Items" : "📂  Bài của tôi", null),
+            ("studyguide", En ? "🎯  Study Guide" : "🎯  Study Guide", () => OpenWebPath("/bai-cua-toi")),
+            ("progress", En ? "📈  Progress" : "📈  Tiến bộ", () => OpenWebPath("/ho-so")),
+            ("live", En ? "⚡  Live Quiz (PIN)" : "⚡  Thi đấu (PIN)", () => OpenWebPath("/thi-dau")),
+            ("library", En ? "🗂  Exam Library" : "🗂  Thư viện đề", null),
         };
-        statusBar.Controls.Add(_lblStatus);
+        if (isTeacher)
+            items.Add(("teacher", En ? "🎓  Teacher Tools" : "🎓  Giáo viên", null));
+        items.Add(("settings", En ? "⚙  Settings" : "⚙  Cài đặt", null));
+        items.Add(("help", En ? "?  Help & Guides" : "?  Trợ giúp", () => { using var g = new PerAppGuideDialog(_selectedApp); g.ShowDialog(this); }));
 
-        Controls.Add(split);
-        Controls.Add(_headerBar);
-        Controls.Add(statusBar);
+        foreach (var (key, label, direct) in items)
+        {
+            var b = new Button
+            {
+                Text = label,
+                Width = 192,
+                Height = 38,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 8, 0),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI Semibold", 9.4f),
+                Margin = new Padding(0, 0, 0, 4),
+                Cursor = Cursors.Hand,
+                UseMnemonic = false
+            };
+            b.FlatAppearance.BorderSize = 0;
+            var k = key;
+            b.Click += (_, _) =>
+            {
+                if (direct != null) { direct(); return; }
+                _selectedNav = k;
+                RefreshNavActive();
+                RenderNavContent();
+            };
+            _navBtns[key] = b;
+            flow.Controls.Add(b);
+        }
+
+        _sidebar.Controls.Add(flow);
+        RefreshNavActive();
     }
 
-    private static Button MakeHeaderBtn(string text)
+    private Button MakeSubjectTab(string text, string appKey, Color color)
     {
         var b = new Button
         {
             Text = text,
             AutoSize = true,
-            MinimumSize = new Size(44, 30),
+            MinimumSize = new Size(106, 30),
+            Height = 30,
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(40, 255, 255, 255),
-            ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 8.8f),
-            Margin = new Padding(6, 0, 0, 0),
-            Cursor = Cursors.Hand
-        };
-        b.FlatAppearance.BorderSize = 0;
-        return b;
-    }
-
-    private Button MakeSubjectBtn(string text, string appKey, Color color)
-    {
-        var b = new Button
-        {
-            Text = text,
-            AutoSize = true,
-            MinimumSize = new Size(146, 34),
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI Semibold", 9.2f),
-            Margin = new Padding(0, 0, 8, 0),
+            Font = new Font("Segoe UI Semibold", 9f),
+            Margin = new Padding(0, 0, 6, 0),
             Tag = (appKey, color),
             Cursor = Cursors.Hand
         };
-        b.FlatAppearance.BorderSize = 1;
+        b.FlatAppearance.BorderSize = 0;
         b.Click += (_, _) =>
         {
             _selectedApp = appKey;
-            ApplyTheme();
             ApplyFilter();
+            RefreshShellTheme();
+            RenderNavContent();
         };
         return b;
     }
 
-    private static GroupBox MakeGroupBox(string title, int width, int height)
+    private static Button MakeTopBtn(string text, Action onClick)
     {
-        var g = new GroupBox
-        {
-            Text = title,
-            Size = new Size(width, height),
-            Font = new Font("Segoe UI Semibold", 8.8f),
-            Margin = new Padding(0, 0, 0, 10)
-        };
-        var fl = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            FlowDirection = FlowDirection.TopDown,
-            WrapContents = false,
-            Padding = new Padding(6, 4, 6, 4)
-        };
-        g.Controls.Add(fl);
-        return g;
-    }
-
-    private static void AddGroupAction(GroupBox grp, string text, Action onClick)
-    {
-        var fl = (FlowLayoutPanel)grp.Controls[0];
         var b = new Button
         {
             Text = text,
-            Size = new Size(grp.Width - 26, 28),
-            TextAlign = ContentAlignment.MiddleLeft,
+            AutoSize = true,
+            MinimumSize = new Size(38, 30),
+            Height = 30,
             FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 9f),
-            BackColor = Color.White,
-            Margin = new Padding(0, 0, 0, 4),
-            Cursor = Cursors.Hand
+            BackColor = Color.FromArgb(46, 255, 255, 255),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 8.8f),
+            Margin = new Padding(6, 0, 0, 0),
+            Padding = new Padding(8, 0, 8, 0),
+            Cursor = Cursors.Hand,
+            UseMnemonic = false
         };
-        b.FlatAppearance.BorderColor = Color.FromArgb(0xD8, 0xDE, 0xE6);
+        b.FlatAppearance.BorderSize = 0;
         b.Click += (_, _) => onClick();
-        fl.Controls.Add(b);
+        return b;
     }
 
-    private void ApplyTheme()
+    private string AccountText() => _auth.IsSignedIn ? $"👤 {_auth.DisplayName}" : (En ? "👤 Sign in" : "👤 Đăng nhập");
+
+    private void RefreshShellTheme()
     {
-        var tok = SubjectTheme.GetTokens(_selectedApp, _isDark);
-        _headerBar.BackColor = tok.HeaderBg;
-        _btnStart.BackColor = tok.Accent;
-        BackColor = _isDark ? Color.FromArgb(0x14, 0x18, 0x1F) : Color.FromArgb(0xF5, 0xF7, 0xFA);
-        ForeColor = _isDark ? Color.FromArgb(0xEC, 0xF0, 0xF5) : Color.FromArgb(0x1B, 0x1F, 0x24);
-        _lstExams.BackColor = _isDark ? Color.FromArgb(0x1E, 0x24, 0x2E) : Color.White;
-        _lstExams.ForeColor = ForeColor;
+        _t = SubjectTheme.GetTokens(_selectedApp, _isDark);
+        _subj = SubjectTheme.GetSubject(_selectedApp);
+        _topBar.BackColor = _t.HeaderBg;
+        _sidebar.BackColor = _t.Surface;
+        _contentHost.BackColor = _t.Bg;
+        BackColor = _t.Bg;
+        ForeColor = _t.Text;
+        _lblStatus.ForeColor = _t.Muted;
+        _btnAccount.Text = AccountText();
 
         foreach (var b in new[] { _btnSubExcel, _btnSubWord, _btnSubPpt })
         {
-            var (key, color) = ((string, Color))b.Tag!;
+            var (key, _) = ((string, Color))b.Tag!;
             bool active = key == _selectedApp;
-            b.BackColor = active ? color : (_isDark ? Color.FromArgb(0x23, 0x2A, 0x35) : Color.White);
-            b.ForeColor = active ? Color.White : color;
-            b.FlatAppearance.BorderColor = color;
+            b.BackColor = active ? Color.White : Color.FromArgb(42, 255, 255, 255);
+            b.ForeColor = active ? _t.Accent : Color.White;
+        }
+        RefreshNavActive();
+    }
+
+    private void RefreshNavActive()
+    {
+        if (_t == null) return;
+        foreach (var kv in _navBtns)
+        {
+            bool active = kv.Key == _selectedNav;
+            kv.Value.BackColor = active ? Color.FromArgb(26, _t.Accent) : Color.Transparent;
+            kv.Value.ForeColor = active ? _t.Accent : _t.Text;
         }
     }
 
-    private void RefreshAuthUi()
+    // ---------- Content Views ----------
+    private void RenderNavContent()
     {
-        _auth = SecureAuthStore.Load();
-        bool loggedIn = _auth.IsSignedIn;
-        _btnAccount.Text = loggedIn ? $"👤 {_auth.DisplayName}" : "👤 Đăng nhập";
-        bool isTeacher = loggedIn && (_auth.Role.Equals("teacher", StringComparison.OrdinalIgnoreCase) || _auth.Role.Equals("admin", StringComparison.OrdinalIgnoreCase));
-        _grpTeacher.Visible = isTeacher;
+        _contentHost.SuspendLayout();
+        _contentHost.Controls.Clear();
+        switch (_selectedNav)
+        {
+            case "exams": RenderExamsView(); break;
+            case "myitems": RenderMyItemsView(); break;
+            case "library": RenderLibraryView(); break;
+            case "teacher": RenderTeacherView(); break;
+            case "settings": RenderSettingsView(); break;
+            default: RenderHomeDashboard(); break;
+        }
+        _contentHost.ResumeLayout();
     }
 
+    private void RenderHomeDashboard()
+    {
+        var stack = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Width = Math.Max(820, _contentHost.ClientSize.Width - 52)
+        };
+        int W = stack.Width;
+
+        // 1. Hero / Continue Banner
+        var hero = new Panel { Width = W, Height = 122, BackColor = _t.Surface, Margin = new Padding(0, 0, 0, 16) };
+        var stripe = new Panel { Dock = DockStyle.Left, Width = 6, BackColor = _t.Accent };
+        var hasSaved = File.Exists(SavedSessionPath);
+        var heroTitle = new Label
+        {
+            Text = hasSaved
+                ? (En ? "Continue your last practice session" : "Tiếp tục bài đang làm gần nhất")
+                : (En ? $"Ready for {_subj.Name} ({_subj.ExamCode})?" : $"Sẵn sàng luyện thi {_subj.Name} ({_subj.ExamCode})?"),
+            Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+            ForeColor = _t.Text,
+            Location = new Point(22, 18),
+            Size = new Size(W - 260, 30)
+        };
+        var heroSub = new Label
+        {
+            Text = En
+                ? "Work directly inside real Microsoft Office and grade immediately — no Ctrl+S required."
+                : "Làm bài trực tiếp trong Microsoft Office thật, bấm kiểm tra ngay lập tức — không cần nhấn Ctrl+S.",
+            Font = new Font("Segoe UI", 9.6f),
+            ForeColor = _t.Muted,
+            Location = new Point(22, 52),
+            Size = new Size(W - 260, 24)
+        };
+        var btnHeroCta = MakeAccentBtn(En ? "▶  Browse exams" : "▶  Chọn đề bắt đầu", _t.Accent, new Size(212, 40), () =>
+        {
+            _selectedNav = "exams";
+            RefreshNavActive();
+            RenderNavContent();
+        });
+        btnHeroCta.Location = new Point(W - 236, 40);
+        var lblMeta = new Label
+        {
+            Text = En
+                ? $"{_filteredExams.Count} exams available · Training, Testing & Assignment"
+                : $"Hiện có {_filteredExams.Count} đề {_subj.ExamCode} · Đầy đủ Training, Testing & Bài tập",
+            Font = new Font("Segoe UI", 8.8f),
+            ForeColor = _t.Accent,
+            Location = new Point(22, 82),
+            AutoSize = true,
+            UseMnemonic = false
+        };
+        hero.Controls.AddRange(new Control[] { stripe, heroTitle, heroSub, lblMeta, btnHeroCta });
+        stack.Controls.Add(hero);
+
+        // 2. Three Quick Mode Cards
+        var modeRow = new TableLayoutPanel { Width = W, Height = 128, ColumnCount = 3, RowCount = 1, Margin = new Padding(0, 0, 0, 16) };
+        for (int i = 0; i < 3; i++) modeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        modeRow.Controls.Add(MakeModeCard("Practice (Training)", En ? "No timer · step-by-step hints & detailed solutions" : "Không giới hạn thời gian · có gợi ý & lời giải từng bước", "training", Color.FromArgb(0x10, 0x7C, 0x41)), 0, 0);
+        modeRow.Controls.Add(MakeModeCard("Test (50 min)", En ? "Real MOS exam simulation · no hints · 700 pass mark" : "Mô phỏng thi thật 50 phút · không gợi ý · mốc đạt 700", "testing", Color.FromArgb(0x18, 0x5A, 0xBD)), 1, 0);
+        modeRow.Controls.Add(MakeModeCard(En ? "Assignment (.zip)" : "Bài tập (Xuất .zip)", En ? "Practice & export .zip output + score report for teachers" : "Luyện không giới hạn · xuất gói .zip bài làm nộp giáo viên", "assignment", Color.FromArgb(0xC4, 0x3E, 0x1C)), 2, 0);
+        stack.Controls.Add(modeRow);
+
+        // 3. Two-Column Insights Row: Recommended Objectives + Recent Scores
+        var twoCol = new TableLayoutPanel { Width = W, Height = 216, ColumnCount = 2, RowCount = 1, Margin = new Padding(0, 0, 0, 16) };
+        twoCol.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+        twoCol.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+
+        var objCard = new Panel { Dock = DockStyle.Fill, BackColor = _t.Surface, Padding = new Padding(16), Margin = new Padding(0, 0, 8, 0) };
+        objCard.Controls.Add(new Label
+        {
+            Text = En ? $"Focus objectives — {_subj.ExamCode}" : $"Mục tiêu nên ôn — {_subj.ExamCode}",
+            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = _t.Text,
+            Location = new Point(16, 14), AutoSize = true
+        });
+        var recs = _selectedApp switch
+        {
+            "word" => En
+                ? new[] { ("MO110.2.2", "Apply Styles & format paragraphs"), ("MO110.3.1", "Create & format Word tables"), ("MO110.4.2", "Insert & update Table of Contents") }
+                : new[] { ("MO110.2.2", "Áp dụng Styles & định dạng đoạn văn"), ("MO110.3.1", "Tạo & định dạng bảng biểu Word"), ("MO110.4.2", "Chèn và cập nhật mục lục tự động (TOC)") },
+            "powerpoint" => En
+                ? new[] { ("MO310.1.3", "Configure Slide Size & Slide Master"), ("MO310.4.1", "Apply slide transitions"), ("MO310.4.2", "Apply object animations") }
+                : new[] { ("MO310.1.3", "Thiết lập Slide Size & Slide Master"), ("MO310.4.1", "Hiệu ứng chuyển cảnh (Transitions)"), ("MO310.4.2", "Hoạt ảnh đối tượng (Animations)") },
+            _ => En
+                ? new[] { ("MO210.3.1", "Create & manage Excel Tables"), ("MO210.4.2", "Formulas: SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "Merge cells, Freeze Panes & page setup") }
+                : new[] { ("MO210.3.1", "Tạo và quản lý Excel Table"), ("MO210.4.2", "Công thức SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "Gộp ô, Freeze Panes & thiết lập trang in") }
+        };
+        int ry = 48;
+        foreach (var (oid, name) in recs)
+        {
+            var rPanel = new Panel { Location = new Point(16, ry), Size = new Size(W / 2 - 48, 40), BackColor = _t.SurfaceAlt };
+            rPanel.Controls.Add(new Label { Text = oid, Font = new Font("Consolas", 8.8f, FontStyle.Bold), ForeColor = _t.Accent, Location = new Point(10, 11), AutoSize = true });
+            rPanel.Controls.Add(new Label { Text = name, Font = new Font("Segoe UI", 9f), ForeColor = _t.Text, Location = new Point(96, 11), Size = new Size(Math.Max(140, W / 2 - 156), 20), UseMnemonic = false, AutoEllipsis = true });
+            objCard.Controls.Add(rPanel);
+            ry += 48;
+        }
+        twoCol.Controls.Add(objCard, 0, 0);
+
+        var histCard = new Panel { Dock = DockStyle.Fill, BackColor = _t.Surface, Padding = new Padding(16), Margin = new Padding(8, 0, 0, 0) };
+        histCard.Controls.Add(new Label
+        {
+            Text = En ? "Recent results" : "Kết quả gần đây",
+            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = _t.Text,
+            Location = new Point(16, 14), AutoSize = true
+        });
+        var hist = LoadRecentHistory().Take(3).ToList();
+        if (hist.Count == 0)
+        {
+            histCard.Controls.Add(new Label
+            {
+                Text = En
+                    ? "No completed attempts yet.\nStart a sample exam to see your 0–1000 score gauge and objective breakdown here."
+                    : "Bạn chưa có lượt nộp bài nào.\nHãy bắt đầu một đề mẫu để xem điểm thang 1000 và phân tích mục tiêu tại đây.",
+                ForeColor = _t.Muted, Font = new Font("Segoe UI", 9.2f),
+                Location = new Point(16, 56), Size = new Size(W / 2 - 48, 70)
+            });
+            var btnStartSample = MakeAccentBtn(En ? "Start sample exam" : "Mở đề mẫu đầu tiên", _t.Accent, new Size(180, 34), () =>
+            {
+                _selectedNav = "exams";
+                RefreshNavActive();
+                RenderNavContent();
+            });
+            btnStartSample.Location = new Point(16, 134);
+            histCard.Controls.Add(btnStartSample);
+        }
+        else
+        {
+            int hy = 48;
+            foreach (var h in hist)
+            {
+                var hp = new Panel { Location = new Point(16, hy), Size = new Size(W / 2 - 48, 44), BackColor = _t.SurfaceAlt };
+                var scCol = h.Passed ? _t.StatusOk : _t.StatusErr;
+                hp.Controls.Add(new Label { Text = h.Title, Font = new Font("Segoe UI Semibold", 9f), ForeColor = _t.Text, Location = new Point(10, 6), Size = new Size(Math.Max(140, W / 2 - 170), 18), AutoEllipsis = true, UseMnemonic = false });
+                hp.Controls.Add(new Label { Text = $"{h.App.ToUpperInvariant()} · {h.At}", Font = new Font("Segoe UI", 8f), ForeColor = _t.Muted, Location = new Point(10, 24), AutoSize = true });
+                hp.Controls.Add(new Label { Text = $"{h.Score1000}/1000", Font = new Font("Segoe UI", 10f, FontStyle.Bold), ForeColor = scCol, Location = new Point(Math.Max(160, W / 2 - 154), 11), Size = new Size(100, 22), TextAlign = ContentAlignment.MiddleRight });
+                histCard.Controls.Add(hp);
+                hy += 50;
+            }
+        }
+        twoCol.Controls.Add(histCard, 1, 0);
+        stack.Controls.Add(twoCol);
+
+        // 4. Sample Exams Strip
+        stack.Controls.Add(new Label
+        {
+            Text = En ? $"Featured {_subj.ExamCode} exams" : $"Đề mẫu {_subj.Name} ({_subj.ExamCode})",
+            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = _t.Text,
+            AutoSize = true, Margin = new Padding(0, 0, 0, 8)
+        });
+        var sampleFlow = new FlowLayoutPanel { Width = W, AutoSize = true, WrapContents = true };
+        foreach (var ex in _filteredExams.Take(4))
+            sampleFlow.Controls.Add(MakeExamCard(ex, Math.Max(260, (W - 36) / 2)));
+        stack.Controls.Add(sampleFlow);
+
+        _contentHost.Controls.Add(stack);
+    }
+
+    private Panel MakeModeCard(string title, string desc, string modeKey, Color accent)
+    {
+        var p = new Panel { Dock = DockStyle.Fill, BackColor = _t.Surface, Margin = new Padding(0, 0, 10, 0), Cursor = Cursors.Hand };
+        var top = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = accent };
+        var lblT = new Label { Text = title, Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = accent, Location = new Point(14, 18), AutoSize = true, UseMnemonic = false };
+        var lblD = new Label { Text = desc, Font = new Font("Segoe UI", 8.9f), ForeColor = _t.Muted, Location = new Point(14, 46), Size = new Size(260, 50), UseMnemonic = false };
+        var lblGo = new Label { Text = En ? "Select mode →" : "Chọn chế độ này →", Font = new Font("Segoe UI Semibold", 8.6f), ForeColor = _t.Text, Location = new Point(14, 96), AutoSize = true };
+        void Pick() { _selectedMode = modeKey; _selectedNav = "exams"; RefreshNavActive(); RenderNavContent(); }
+        p.Click += (_, _) => Pick();
+        lblT.Click += (_, _) => Pick();
+        lblD.Click += (_, _) => Pick();
+        lblGo.Click += (_, _) => Pick();
+        p.Controls.AddRange(new Control[] { top, lblT, lblD, lblGo });
+        return p;
+    }
+
+    private void RenderExamsView()
+    {
+        var split = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
+        split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
+
+        // Left: Exam Card Grid
+        var left = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(0, 0, 14, 0) };
+        var head = new Label
+        {
+            Text = En ? $"{_subj.Name} ({_subj.ExamCode}) — {_filteredExams.Count} exams" : $"{_subj.Name} ({_subj.ExamCode}) — {_filteredExams.Count} đề thi",
+            Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = _t.Text,
+            Dock = DockStyle.Top, Height = 34
+        };
+        var grid = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true };
+        if (_filteredExams.Count == 0)
+        {
+            grid.Controls.Add(new Label
+            {
+                Text = En ? "No matching exams found. Clear search or import a .mospractice file." : "Không tìm thấy đề phù hợp. Hãy xóa từ khóa tìm kiếm hoặc nhập thêm tệp .mospractice.",
+                ForeColor = _t.Muted, Font = new Font("Segoe UI", 10f), AutoSize = true, Margin = new Padding(4, 24, 4, 4)
+            });
+        }
+        else
+        {
+            int leftW = Math.Max(540, (int)((_contentHost.ClientSize.Width - 60) * 0.62));
+            int cardW = Math.Max(250, (leftW - 44) / 2);
+            foreach (var item in _filteredExams)
+                grid.Controls.Add(MakeExamCard(item, cardW));
+        }
+        left.Controls.Add(grid);
+        left.Controls.Add(head);
+
+        // Right: Detail Drawer + 3 Mode Cards + Launch Button
+        var drawer = new Panel { Dock = DockStyle.Fill, BackColor = _t.Surface, Padding = new Padding(18), AutoScroll = true };
+        var sel = _selectedExam ?? _filteredExams.FirstOrDefault();
+        if (sel != null)
+        {
+            _selectedExam = sel;
+            var bar = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = _t.Accent };
+            var lblTitle = new Label
+            {
+                Text = _examLangEn ? sel.TitleEn : sel.Title,
+                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold), ForeColor = _t.Text,
+                Dock = DockStyle.Top, Height = 56, Padding = new Padding(0, 10, 0, 0),
+                AutoEllipsis = true, UseMnemonic = false
+            };
+            var lblMeta = new Label
+            {
+                Text = En
+                    ? $"{_subj.Name} ({sel.ExamCode})  ·  {sel.ProjectCount} projects  ·  {sel.TaskCount} tasks  ·  {sel.DurationMin} min\nSource: {(sel.IsBuiltIn ? "Built-in sample" : "My Library")}"
+                    : $"{_subj.Name} ({sel.ExamCode})  ·  {sel.ProjectCount} project  ·  {sel.TaskCount} câu  ·  {sel.DurationMin} phút\nNguồn: {(sel.IsBuiltIn ? "Đề mẫu tích hợp" : "Thư viện của tôi")}",
+                Font = new Font("Segoe UI", 9f), ForeColor = _t.Muted,
+                Dock = DockStyle.Top, Height = 44, UseMnemonic = false
+            };
+            var langRow = new Panel { Dock = DockStyle.Top, Height = 36 };
+            var cboLang = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170, Location = new Point(0, 4) };
+            cboLang.Items.AddRange(new object[] { "Tiếng Việt (VI)", "English (EN)" });
+            cboLang.SelectedIndex = _examLangEn ? 1 : 0;
+            cboLang.SelectedIndexChanged += (_, _) => { _examLangEn = cboLang.SelectedIndex == 1; RenderNavContent(); };
+            langRow.Controls.Add(cboLang);
+
+            var modeLbl = new Label
+            {
+                Text = En ? "Select mode:" : "Chọn chế độ làm bài:",
+                Font = new Font("Segoe UI Semibold", 9.5f), ForeColor = _t.Text,
+                Dock = DockStyle.Top, Height = 28, Padding = new Padding(0, 8, 0, 0)
+            };
+            var modes = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+            foreach (var (mk, mt, md) in new[]
+            {
+                ("training", "Practice (Training)", En ? "Unlimited time, hints & step-by-step solutions" : "Không giới hạn giờ, có gợi ý & lời giải chi tiết"),
+                ("testing", "Test (50 min)", En ? "Timed MOS exam simulation, no hints, 700 passing mark" : "Giới hạn 50 phút, không gợi ý, mốc đạt 700"),
+                ("assignment", En ? "Assignment (.zip)" : "Bài tập (Xuất .zip)", En ? "Unlimited retries, exports .zip output + score report" : "Chấm lại được, xuất .zip bài làm & điểm nộp GV"),
+            })
+            {
+                bool active = _selectedMode == mk;
+                var mp = new Panel
+                {
+                    Width = 308, Height = 58,
+                    BackColor = active ? Color.FromArgb(24, _t.Accent) : _t.SurfaceAlt,
+                    BorderStyle = active ? BorderStyle.FixedSingle : BorderStyle.None,
+                    Margin = new Padding(0, 0, 0, 8), Cursor = Cursors.Hand
+                };
+                var rb = new RadioButton
+                {
+                    Text = mt, Checked = active, AutoSize = true,
+                    Font = new Font("Segoe UI Semibold", 9.5f),
+                    ForeColor = active ? _t.Accent : _t.Text,
+                    Location = new Point(10, 7)
+                };
+                var sub = new Label { Text = md, Font = new Font("Segoe UI", 8.2f), ForeColor = _t.Muted, Location = new Point(28, 30), Size = new Size(272, 22), UseMnemonic = false };
+                void PickMode() { _selectedMode = mk; RenderNavContent(); }
+                mp.Click += (_, _) => PickMode();
+                rb.Click += (_, _) => PickMode();
+                sub.Click += (_, _) => PickMode();
+                mp.Controls.AddRange(new Control[] { rb, sub });
+                modes.Controls.Add(mp);
+            }
+
+            var btnLaunch = MakeAccentBtn(En ? "▶  Start in Office" : "▶  Bắt đầu trong Office", _t.Accent, new Size(308, 44), () => StartExamItem(sel));
+            btnLaunch.Dock = DockStyle.Top;
+            btnLaunch.Margin = new Padding(0, 12, 0, 0);
+
+            // DockStyle.Top stacks bottom-to-top, so add in reverse order
+            drawer.Controls.Add(btnLaunch);
+            drawer.Controls.Add(modes);
+            drawer.Controls.Add(modeLbl);
+            drawer.Controls.Add(langRow);
+            drawer.Controls.Add(lblMeta);
+            drawer.Controls.Add(lblTitle);
+            drawer.Controls.Add(bar);
+        }
+
+        split.Controls.Add(left, 0, 0);
+        split.Controls.Add(drawer, 1, 0);
+        _contentHost.Controls.Add(split);
+    }
+
+    private Panel MakeExamCard(ExamCatalogItem ex, int width)
+    {
+        bool selected = _selectedExam?.Path == ex.Path;
+        var card = new Panel
+        {
+            Width = width, Height = 122,
+            BackColor = selected ? Color.FromArgb(20, _t.Accent) : _t.Surface,
+            BorderStyle = BorderStyle.FixedSingle,
+            Margin = new Padding(0, 0, 12, 12),
+            Cursor = Cursors.Hand
+        };
+        var top = new Panel { Dock = DockStyle.Top, Height = 4, BackColor = _t.Accent };
+        var tag = new Label
+        {
+            Text = $"{ex.ExamCode} · {(ex.IsBuiltIn ? (En ? "Sample" : "Mẫu") : (En ? "Library" : "Của tôi"))} · {(ex.HasEn ? "VI/EN" : "VI")}",
+            Font = new Font("Segoe UI Semibold", 8f), ForeColor = _t.Accent,
+            Location = new Point(12, 12), AutoSize = true
+        };
+        var lblTitle = new Label
+        {
+            Text = _examLangEn ? ex.TitleEn : ex.Title,
+            Font = new Font("Segoe UI Semibold", 9.6f), ForeColor = _t.Text,
+            Location = new Point(12, 32), Size = new Size(width - 24, 48),
+            AutoEllipsis = true, UseMnemonic = false
+        };
+        var lblInfo = new Label
+        {
+            Text = En
+                ? $"{ex.ProjectCount} projects · {ex.TaskCount} tasks · {ex.DurationMin} min"
+                : $"{ex.ProjectCount} project · {ex.TaskCount} câu · {ex.DurationMin} phút",
+            Font = new Font("Segoe UI", 8.5f), ForeColor = _t.Muted,
+            Location = new Point(12, 88), AutoSize = true, UseMnemonic = false
+        };
+        void Pick() { _selectedExam = ex; _selectedNav = "exams"; RefreshNavActive(); RenderNavContent(); }
+        void Launch() { StartExamItem(ex); }
+        card.Click += (_, _) => Pick();
+        lblTitle.Click += (_, _) => Pick();
+        tag.Click += (_, _) => Pick();
+        lblInfo.Click += (_, _) => Pick();
+        card.DoubleClick += (_, _) => Launch();
+        lblTitle.DoubleClick += (_, _) => Launch();
+        card.Controls.AddRange(new Control[] { top, tag, lblTitle, lblInfo });
+        return card;
+    }
+
+    private void RenderMyItemsView()
+    {
+        if (!_auth.IsSignedIn)
+        {
+            var box = new Panel { Width = 520, Height = 200, BackColor = _t.Surface, Padding = new Padding(24), Location = new Point(22, 18) };
+            box.Controls.Add(new Label
+            {
+                Text = En ? "Sign in to view your synced items" : "Đăng nhập để mở Bài của tôi",
+                Font = new Font("Segoe UI", 12.5f, FontStyle.Bold), ForeColor = _t.Text, Location = new Point(24, 24), AutoSize = true
+            });
+            box.Controls.Add(new Label
+            {
+                Text = En
+                    ? "Sign in with Google or Student ID to sync Study Guide sessions, Saved Tests, and Completed Tests."
+                    : "Đăng nhập bằng Google hoặc MSSV để đồng bộ Study Guide, Bài đang làm và Bài đã hoàn thành từ Web LMS.",
+                Font = new Font("Segoe UI", 9.5f), ForeColor = _t.Muted, Location = new Point(24, 58), Size = new Size(460, 48)
+            });
+            var btn = MakeAccentBtn(En ? "Sign in now" : "Đăng nhập ngay", _t.Accent, new Size(160, 38), OpenAccountDialog);
+            btn.Location = new Point(24, 122);
+            box.Controls.Add(btn);
+            _contentHost.Controls.Add(box);
+            return;
+        }
+
+        if (_embeddedMyItems == null)
+        {
+            _embeddedMyItems = new MyItemsPanel { Dock = DockStyle.Fill };
+            _embeddedMyItems.PackageReady += pkg =>
+            {
+                LaunchPackage = pkg;
+                LaunchApp = pkg.AppKind;
+                LaunchMode = pkg.Mode;
+                LaunchDark = _isDark;
+                DialogResult = DialogResult.OK;
+                Close();
+            };
+        }
+        _contentHost.Controls.Add(_embeddedMyItems);
+        _embeddedMyItems.Bind(_auth);
+    }
+
+    private void RenderLibraryView()
+    {
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        flow.Controls.Add(new Label { Text = En ? "Exam Library" : "Thư viện đề thi", Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = _t.Text, AutoSize = true, Margin = new Padding(0, 0, 0, 12) });
+        flow.Controls.Add(MakeActionRow(En ? "📥  Import exam (.mospractice / .json)" : "📥  Nhập đề thi (.mospractice / .json)", ImportExamFile));
+        flow.Controls.Add(MakeActionRow(En ? "✏  Create new exam (Authoring Studio)" : "✏  Tạo đề mới trên Web (Authoring Studio)", () => OpenWebPath("/soan-de")));
+        flow.Controls.Add(MakeActionRow(En ? "📂  Open local Exams folder" : "📂  Mở thư mục chứa đề trên máy", OpenExamsFolder));
+        flow.Controls.Add(MakeActionRow(En ? "🗑  Delete selected custom exam" : "🗑  Xóa đề tự nhập đang chọn", DeleteSelectedExam));
+        _contentHost.Controls.Add(flow);
+    }
+
+    private void RenderTeacherView()
+    {
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        flow.Controls.Add(new Label { Text = En ? "Teacher Grading Tools (All 3 Subjects)" : "Công cụ Giáo viên — Chấm hàng loạt 3 môn", Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = _t.Text, AutoSize = true, Margin = new Padding(0, 0, 0, 12) });
+        flow.Controls.Add(MakeActionRow(En ? "📦  Inspect submission package (.zip)" : "📦  Xem/Chấm gói bài nộp (.zip)", GradeSubmissionZip));
+        flow.Controls.Add(MakeActionRow(En ? "📊  Batch grade folder (.xlsx/.docx/.pptx) → CSV" : "📊  Chấm thư mục bài làm (.xlsx/.docx/.pptx) → CSV", BatchGradeFolderToCsv));
+        _contentHost.Controls.Add(flow);
+    }
+
+    private void RenderSettingsView()
+    {
+        var flow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        flow.Controls.Add(new Label { Text = En ? "Settings" : "Cài đặt", Font = new Font("Segoe UI", 13f, FontStyle.Bold), ForeColor = _t.Text, AutoSize = true, Margin = new Padding(0, 0, 0, 12) });
+        flow.Controls.Add(MakeActionRow(En ? "🌐  Switch language (VI ↔ EN)" : "🌐  Đổi ngôn ngữ giao diện (VI ↔ EN)", () => _btnLang.PerformClick()));
+        flow.Controls.Add(MakeActionRow(En ? "🎨  Toggle Light / Dark theme" : "🎨  Chuyển giao diện Sáng / Tối", () => _btnTheme.PerformClick()));
+        flow.Controls.Add(MakeActionRow(En ? "ℹ  About & Diagnostics" : "ℹ  Giới thiệu & Chẩn đoán phiên bản", () => { using var a = new AboutDiagnosticsDialog(_serverUrl, null, () => _ = CheckUpdateInteractiveAsync()); a.ShowDialog(this); }));
+        _contentHost.Controls.Add(flow);
+    }
+
+    private Button MakeActionRow(string text, Action onClick)
+    {
+        var b = new Button
+        {
+            Text = text, Width = 520, Height = 44, TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(14, 0, 12, 0), FlatStyle = FlatStyle.Flat,
+            BackColor = _t.Surface, ForeColor = _t.Text, Font = new Font("Segoe UI Semibold", 9.6f),
+            Margin = new Padding(0, 0, 0, 8), Cursor = Cursors.Hand, UseMnemonic = false
+        };
+        b.FlatAppearance.BorderColor = _t.Border;
+        b.Click += (_, _) => onClick();
+        return b;
+    }
+
+    private static Button MakeAccentBtn(string text, Color back, Size size, Action onClick)
+    {
+        var b = new Button
+        {
+            Text = text, Size = size, FlatStyle = FlatStyle.Flat, BackColor = back, ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 9.8f), Cursor = Cursors.Hand
+        };
+        b.FlatAppearance.BorderSize = 0;
+        b.Click += (_, _) => onClick();
+        return b;
+    }
+
+    // ---------- Data & Actions ----------
     private void ReloadCatalog()
     {
         _allExams.Clear();
         Directory.CreateDirectory(UserExamsDir);
 
-        var searchDirs = new List<(string Dir, bool BuiltIn)>
-        {
-            (UserExamsDir, false),
-            (Path.Combine(AppContext.BaseDirectory, "Samples"), true),
-            (Path.Combine(AppContext.BaseDirectory, "AddIn", "Examples"), true)
-        };
-
-        // Also locate repo Samples / AddIn/Examples when running from bin/Debug/Release
+        var searchDirs = new List<(string Dir, bool BuiltIn)> { (UserExamsDir, false) };
         var probe = AppContext.BaseDirectory;
         for (int i = 0; i < 6; i++)
         {
-            var parent = Directory.GetParent(probe);
-            if (parent == null) break;
-            probe = parent.FullName;
-            var p1 = Path.Combine(probe, "Samples");
-            if (Directory.Exists(p1)) searchDirs.Add((p1, true));
-            var p2 = Path.Combine(probe, "AddIn", "Examples");
-            if (Directory.Exists(p2)) searchDirs.Add((p2, true));
+            var p = Directory.GetParent(probe);
+            if (p == null) break;
+            probe = p.FullName;
+            var s1 = Path.Combine(probe, "AddIn", "Exams", "Samples");
+            if (Directory.Exists(s1)) searchDirs.Add((s1, true));
+            var s2 = Path.Combine(probe, "AddIn", "Examples");
+            if (Directory.Exists(s2)) searchDirs.Add((s2, true));
         }
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -423,7 +887,6 @@ public sealed class DesktopHomeForm : Form
                     .Concat(Directory.EnumerateFiles(dir, "*.expractice"));
             }
             catch { continue; }
-
             foreach (var f in files)
             {
                 var full = Path.GetFullPath(f);
@@ -432,22 +895,6 @@ public sealed class DesktopHomeForm : Form
                 if (item != null) _allExams.Add(item);
             }
         }
-
-        // Always guarantee at least 1 built-in sample for each of the 3 subjects
-        foreach (var app in new[] { "excel", "word", "powerpoint" })
-        {
-            if (!_allExams.Any(e => e.App == app))
-            {
-                var st = SubjectTheme.GetSubject(app);
-                _allExams.Add(new ExamCatalogItem(
-                    $"__builtin__{app}", app,
-                    $"Đề mẫu khởi động {st.Name} ({st.ExamCode})",
-                    $"{st.Name} Starter Sample ({st.ExamCode})",
-                    st.ExamCode, 1, 5, 50, true,
-                    $"Đề mẫu tích hợp sẵn cho {st.Name} — mở ngay trong Office."));
-            }
-        }
-
         ApplyFilter();
     }
 
@@ -456,8 +903,7 @@ public sealed class DesktopHomeForm : Form
         try
         {
             string jsonText;
-            if (filePath.EndsWith(".mospractice", StringComparison.OrdinalIgnoreCase) ||
-                filePath.EndsWith(".expractice", StringComparison.OrdinalIgnoreCase))
+            if (filePath.EndsWith(".mospractice", StringComparison.OrdinalIgnoreCase) || filePath.EndsWith(".expractice", StringComparison.OrdinalIgnoreCase))
             {
                 using var zip = ZipFile.OpenRead(filePath);
                 var entry = zip.GetEntry("exam.json") ?? zip.Entries.FirstOrDefault(e => e.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
@@ -465,85 +911,92 @@ public sealed class DesktopHomeForm : Form
                 using var sr = new StreamReader(entry.Open());
                 jsonText = sr.ReadToEnd();
             }
-            else
-            {
-                jsonText = File.ReadAllText(filePath);
-            }
+            else jsonText = File.ReadAllText(filePath);
 
             using var doc = JsonDocument.Parse(jsonText);
             var root = doc.RootElement;
-            if (!root.TryGetProperty("projects", out var projects) || projects.ValueKind != JsonValueKind.Array)
-                return null;
+            if (!root.TryGetProperty("projects", out var projects) || projects.ValueKind != JsonValueKind.Array) return null;
 
             string app = root.TryGetProperty("app", out var a) ? SubjectTheme.NormalizeApp(a.GetString()) : "excel";
             string title = root.TryGetProperty("title", out var t) ? (t.GetString() ?? Path.GetFileNameWithoutExtension(filePath)) : Path.GetFileNameWithoutExtension(filePath);
-            string titleEn = root.TryGetProperty("titleEn", out var te) ? (te.GetString() ?? title) : title;
-            string examCode = root.TryGetProperty("examCode", out var ec) ? (ec.GetString() ?? SubjectTheme.GetSubject(app).ExamCode) : SubjectTheme.GetSubject(app).ExamCode;
+            string titleEn = title;
+            bool hasEn = false;
+            if (root.TryGetProperty("i18n", out var i18n) && i18n.TryGetProperty("en", out var enObj))
+            {
+                hasEn = true;
+                if (enObj.TryGetProperty("title", out var te) && !string.IsNullOrWhiteSpace(te.GetString()))
+                    titleEn = te.GetString()!;
+            }
+            string examCode = SubjectTheme.GetSubject(app).ExamCode;
             int dur = root.TryGetProperty("durationMinutes", out var dm) && dm.ValueKind == JsonValueKind.Number ? dm.GetInt32() : 50;
             int pCount = projects.GetArrayLength();
             int tCount = 0;
+            var objs = new HashSet<string>();
             foreach (var p in projects.EnumerateArray())
             {
                 if (p.TryGetProperty("tasks", out var ts) && ts.ValueKind == JsonValueKind.Array)
+                {
                     tCount += ts.GetArrayLength();
+                    foreach (var task in ts.EnumerateArray())
+                    {
+                        if (task.TryGetProperty("i18n", out var ti) && ti.TryGetProperty("en", out _)) hasEn = true;
+                        if (task.TryGetProperty("objective", out var ov))
+                        {
+                            if (ov.ValueKind == JsonValueKind.String) objs.Add((ov.GetString() ?? "").Split('|')[0].Trim());
+                            else if (ov.ValueKind == JsonValueKind.Object && ov.TryGetProperty("objectiveId", out var oid)) objs.Add(oid.GetString() ?? "");
+                        }
+                    }
+                }
             }
-            return new ExamCatalogItem(filePath, app, title, titleEn, examCode, pCount, tCount, dur, builtIn, Path.GetFileName(filePath));
+            return new ExamCatalogItem(filePath, app, title, titleEn, examCode, pCount, tCount, dur, builtIn, hasEn, objs.Where(x => x.Length > 0).Take(6).ToArray(), Path.GetFileName(filePath));
         }
         catch { return null; }
     }
 
     private void ApplyFilter()
     {
-        var q = (_txtSearch.Text ?? "").Trim();
         _filteredExams = _allExams
             .Where(e => e.App == _selectedApp)
-            .Where(e => string.IsNullOrEmpty(q) ||
-                        e.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                        e.TitleEn.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                        e.ExamCode.Contains(q, StringComparison.OrdinalIgnoreCase))
+            .Where(e => string.IsNullOrEmpty(_searchQuery) ||
+                        e.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                        e.TitleEn.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                        e.ExamCode.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
+                        e.Objectives.Any(o => o.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(e => e.IsBuiltIn ? 1 : 0)
             .ThenBy(e => e.Title)
             .ToList();
-
-        _lstExams.BeginUpdate();
-        _lstExams.Items.Clear();
-        foreach (var e in _filteredExams)
-        {
-            var label = _examLangEn ? e.TitleEn : e.Title;
-            var tag = e.IsBuiltIn ? "[Mẫu]" : "[Thư viện]";
-            _lstExams.Items.Add($"{tag} {label}  ({e.ProjectCount} project · {e.TaskCount} câu)");
-        }
-        _lstExams.EndUpdate();
-        if (_lstExams.Items.Count > 0) _lstExams.SelectedIndex = 0;
-        UpdateExamSummary();
+        if (_selectedExam == null || !_filteredExams.Any(e => e.Path == _selectedExam.Path))
+            _selectedExam = _filteredExams.FirstOrDefault();
     }
 
-    private ExamCatalogItem? SelectedExam =>
-        _lstExams.SelectedIndex >= 0 && _lstExams.SelectedIndex < _filteredExams.Count
-            ? _filteredExams[_lstExams.SelectedIndex]
-            : null;
-
-    private void UpdateExamSummary()
+    private List<HistoryEntry> LoadRecentHistory()
     {
-        var item = SelectedExam;
-        if (item == null)
+        var list = new List<HistoryEntry>();
+        try
         {
-            _lblExamSummary.Text = "Không có đề nào phù hợp bộ lọc hiện tại.";
-            _btnStart.Enabled = false;
-            return;
+            if (!File.Exists(HistoryPath)) return list;
+            foreach (var line in File.ReadAllLines(HistoryPath).Reverse().Take(10))
+            {
+                using var d = JsonDocument.Parse(line);
+                var r = d.RootElement;
+                list.Add(new HistoryEntry(
+                    r.TryGetProperty("at", out var a) ? (a.GetString() ?? "") : "",
+                    r.TryGetProperty("app", out var ap) ? (ap.GetString() ?? "excel") : "excel",
+                    r.TryGetProperty("title", out var t) ? (t.GetString() ?? "") : "",
+                    r.TryGetProperty("mode", out var m) ? (m.GetString() ?? "training") : "training",
+                    r.TryGetProperty("score1000", out var sc) ? sc.GetInt32() : 0,
+                    r.TryGetProperty("passed", out var pa) && pa.GetBoolean()));
+            }
         }
-        var st = SubjectTheme.GetSubject(item.App);
-        _lblExamSummary.Text = $"{st.Name} ({item.ExamCode}) · {item.ProjectCount} project · {item.TaskCount} câu · {item.DurationMin} phút · {item.Summary}";
-        _btnStart.Enabled = true;
+        catch { }
+        return list;
     }
 
-    private void StartSelectedExam()
+    private void StartExamItem(ExamCatalogItem item)
     {
-        var item = SelectedExam;
-        if (item == null) return;
         LaunchApp = item.App;
-        LaunchExamPath = item.Path.StartsWith("__builtin__", StringComparison.Ordinal) ? null : item.Path;
-        LaunchMode = _rbTest.Checked ? "testing" : _rbAssignment.Checked ? "assignment" : "training";
+        LaunchExamPath = item.Path;
+        LaunchMode = _selectedMode;
         LaunchDark = _isDark;
         FirstRunWizardDialog.MarkCompleted(item.App);
         DialogResult = DialogResult.OK;
@@ -563,16 +1016,15 @@ public sealed class DesktopHomeForm : Form
             Close();
             return;
         }
-        RefreshAuthUi();
+        _auth = SecureAuthStore.Load();
+        RebuildSidebar();
+        RefreshShellTheme();
+        RenderNavContent();
     }
 
     private void ImportExamFile()
     {
-        using var ofd = new OpenFileDialog
-        {
-            Title = "Nhập đề thi vào thư viện MosPractice",
-            Filter = "Gói đề MosPractice (*.mospractice;*.expractice;*.json)|*.mospractice;*.expractice;*.json|Tất cả (*.*)|*.*"
-        };
+        using var ofd = new OpenFileDialog { Title = "Nhập đề thi vào thư viện MosPractice", Filter = "Gói đề MosPractice (*.mospractice;*.expractice;*.json)|*.mospractice;*.expractice;*.json" };
         if (ofd.ShowDialog(this) != DialogResult.OK) return;
         try
         {
@@ -580,164 +1032,78 @@ public sealed class DesktopHomeForm : Form
             var dest = Path.Combine(UserExamsDir, Path.GetFileName(ofd.FileName));
             File.WriteAllBytes(dest, File.ReadAllBytes(ofd.FileName));
             ReloadCatalog();
+            RenderNavContent();
             _lblStatus.Text = $"Đã nhập đề: {Path.GetFileName(dest)}";
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Không thể nhập đề: " + ex.Message, "Lỗi nhập đề", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Lỗi nhập đề", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     private void DeleteSelectedExam()
     {
-        var item = SelectedExam;
-        if (item == null) return;
-        if (item.IsBuiltIn)
+        var item = _selectedExam;
+        if (item == null || item.IsBuiltIn)
         {
-            MessageBox.Show(this, "Không thể xóa đề mẫu tích hợp sẵn của MosPractice.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "Hãy chọn một đề tự nhập trong mục Chọn đề để xóa (không xóa đề mẫu tích hợp sẵn).", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (MessageBox.Show(this, $"Xóa đề '{item.Title}' khỏi thư viện trên máy?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
-            return;
-        try
-        {
-            File.Delete(item.Path);
-            ReloadCatalog();
-            _lblStatus.Text = "Đã xóa đề khỏi thư viện.";
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Không thể xóa: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        if (MessageBox.Show(this, $"Xóa đề '{item.Title}'?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        try { File.Delete(item.Path); ReloadCatalog(); RenderNavContent(); } catch (Exception ex) { MessageBox.Show(this, ex.Message); }
     }
 
     private void OpenExamsFolder()
     {
-        try
-        {
-            Directory.CreateDirectory(UserExamsDir);
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{UserExamsDir}\"") { UseShellExecute = true });
-        }
-        catch { }
+        try { Directory.CreateDirectory(UserExamsDir); Process.Start(new ProcessStartInfo("explorer.exe", $"\"{UserExamsDir}\"") { UseShellExecute = true }); } catch { }
     }
 
-    private void OpenWebPath(string path)
+    private static void OpenWebPath(string path)
     {
-        try
-        {
-            var url = "https://mospractice.vercel.app" + path;
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch { }
-    }
-
-    private void ShowLocalHistory()
-    {
-        var histPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "history.jsonl");
-        if (!File.Exists(histPath))
-        {
-            MessageBox.Show(this, "Chưa có lịch sử làm bài cục bộ nào. Hoàn thành một bài thi để xem tại đây.", "Lịch sử làm bài", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        var lines = File.ReadAllLines(histPath).Reverse().Take(30);
-        var sb = new StringBuilder();
-        foreach (var line in lines)
-        {
-            try
-            {
-                using var d = JsonDocument.Parse(line);
-                var r = d.RootElement;
-                var ts = r.TryGetProperty("at", out var a) ? a.GetString() : "";
-                var app = r.TryGetProperty("app", out var ap) ? ap.GetString() : "excel";
-                var title = r.TryGetProperty("title", out var t) ? t.GetString() : "";
-                var sc = r.TryGetProperty("score1000", out var s) ? s.GetInt32() : 0;
-                sb.AppendLine($"• [{ts}] [{app?.ToUpperInvariant()}] {title} — {sc}/1000");
-            }
-            catch { }
-        }
-        MessageBox.Show(this, sb.Length > 0 ? sb.ToString() : "Chưa có dữ liệu.", "Lịch sử làm bài gần đây", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        try { Process.Start(new ProcessStartInfo("https://excel-practice-lms.vercel.app" + path) { UseShellExecute = true }); } catch { }
     }
 
     private void GradeSubmissionZip()
     {
-        using var ofd = new OpenFileDialog { Title = "Chọn file bài nộp (.zip)", Filter = "Gói bài nộp (*.zip)|*.zip" };
+        using var ofd = new OpenFileDialog { Title = "Chọn gói bài nộp (.zip)", Filter = "Gói bài nộp (*.zip)|*.zip" };
         if (ofd.ShowDialog(this) != DialogResult.OK) return;
         try
         {
             using var zip = ZipFile.OpenRead(ofd.FileName);
-            var summaryEntry = zip.GetEntry("result.json") ?? zip.GetEntry("summary.json");
-            if (summaryEntry != null)
-            {
-                using var sr = new StreamReader(summaryEntry.Open());
-                MessageBox.Show(this, sr.ReadToEnd(), $"Kết quả bài nộp: {Path.GetFileName(ofd.FileName)}", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                MessageBox.Show(this, $"Gói .zip gồm {zip.Entries.Count} tệp:\n" + string.Join("\n", zip.Entries.Select(e => "• " + e.FullName)), "Nội dung bài nộp", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            var entry = zip.GetEntry("result.json") ?? zip.GetEntry("summary.json");
+            var msg = entry != null ? new StreamReader(entry.Open()).ReadToEnd() : $"Gói .zip gồm {zip.Entries.Count} tệp.";
+            MessageBox.Show(this, msg, $"Kết quả bài nộp: {Path.GetFileName(ofd.FileName)}", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Không đọc được file .zip: " + ex.Message, "Lỗi chấm bài", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Lỗi đọc .zip"); }
     }
 
     private void BatchGradeFolderToCsv()
     {
-        var item = SelectedExam;
-        if (item == null || item.Path.StartsWith("__builtin__", StringComparison.Ordinal))
-        {
-            MessageBox.Show(this, "Hãy chọn một đề thi cụ thể (.json / .mospractice) ở danh sách bên trái trước khi chấm thư mục.", "Chọn đề thi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-        using var fbd = new FolderBrowserDialog { Description = "Chọn thư mục chứa các file bài làm của học viên (.xlsx / .docx / .pptx)" };
+        var item = _selectedExam;
+        if (item == null) { MessageBox.Show(this, "Hãy chọn một đề thi trước khi chấm thư mục."); return; }
+        using var fbd = new FolderBrowserDialog { Description = "Chọn thư mục chứa các bài làm (.xlsx / .docx / .pptx)" };
         if (fbd.ShowDialog(this) != DialogResult.OK) return;
-
         try
         {
             var pkg = MosPackageLoader.Load(item.Path, "testing");
-            var project = pkg.Exam.Projects.FirstOrDefault();
-            if (project == null) { MessageBox.Show(this, "Đề thi không có project nào.", "Lỗi"); return; }
-
+            var proj = pkg.Exam.Projects.FirstOrDefault();
+            if (proj == null) return;
             string ext = item.App == "word" ? "*.docx" : item.App == "powerpoint" ? "*.pptx" : "*.xlsx";
-            var files = Directory.GetFiles(fbd.SelectedPath, ext, SearchOption.AllDirectories)
-                .Where(f => !Path.GetFileName(f).StartsWith("~$")).ToList();
-            if (files.Count == 0)
-            {
-                MessageBox.Show(this, $"Không tìm thấy file {ext} nào trong thư mục đã chọn.", "Không có bài làm");
-                return;
-            }
-
-            var csv = new StringBuilder();
-            csv.AppendLine("FileName,Subject,PassedTasks,TotalTasks,Score1000,Status,Error");
-            int okCount = 0;
+            var files = Directory.GetFiles(fbd.SelectedPath, ext, SearchOption.AllDirectories).Where(f => !Path.GetFileName(f).StartsWith("~$")).ToList();
+            var csv = new StringBuilder("FileName,Subject,PassedTasks,TotalTasks,Score1000,Status,Error\n");
             foreach (var f in files)
             {
                 try
                 {
-                    var pr = Grader.GradeProjectAuto(item.App, f, project);
-                    int passed = pr.Tasks.Count(r => r.FullyCorrect);
-                    int total = Math.Max(1, pr.Tasks.Count);
-                    int score1000 = (int)Math.Round(passed * 1000.0 / total);
-                    string status = score1000 >= 700 ? "DAT" : "CHUA_DAT";
-                    csv.AppendLine($"\"{Path.GetFileName(f)}\",{item.App},{passed},{total},{score1000},{status},\"\"");
-                    okCount++;
+                    var pr = Grader.GradeProjectAuto(item.App, f, proj);
+                    int ok = pr.Tasks.Count(t => t.FullyCorrect), tot = Math.Max(1, pr.Tasks.Count);
+                    int sc = (int)Math.Round(ok * 1000.0 / tot);
+                    csv.AppendLine($"\"{Path.GetFileName(f)}\",{item.App},{ok},{tot},{sc},{(sc >= 700 ? "DAT" : "CHUA_DAT")},\"\"");
                 }
-                catch (Exception ex)
-                {
-                    csv.AppendLine($"\"{Path.GetFileName(f)}\",{item.App},0,0,0,ERROR,\"{ex.Message.Replace("\"", "'")}\"");
-                }
+                catch (Exception ex) { csv.AppendLine($"\"{Path.GetFileName(f)}\",{item.App},0,0,0,ERROR,\"{ex.Message.Replace("\"", "'")}\""); }
             }
-
             var outCsv = Path.Combine(fbd.SelectedPath, $"MosPractice-KetQua-{item.App}-{DateTime.Now:yyyyMMdd-HHmm}.csv");
             File.WriteAllText(outCsv, csv.ToString(), new UTF8Encoding(true));
-            _lblStatus.Text = $"Đã chấm xong {okCount}/{files.Count} bài -> {Path.GetFileName(outCsv)}";
-            MessageBox.Show(this, $"Đã chấm xong {okCount}/{files.Count} file ({ext}).\nBáo cáo CSV đã lưu tại:\n{outCsv}", "Hoàn tất chấm hàng loạt", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Đã chấm xong {files.Count} bài.\nXuất CSV tại:\n{outCsv}", "Hoàn tất chấm hàng loạt");
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Lỗi khi chấm hàng loạt: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Lỗi chấm hàng loạt"); }
     }
 
     private async Task CheckUpdateBadgeAsync()
@@ -757,16 +1123,8 @@ public sealed class DesktopHomeForm : Form
     private async Task CheckUpdateInteractiveAsync()
     {
         var info = await UpdateService.CheckAsync(_serverUrl);
-        if (info == null)
-        {
-            MessageBox.Show(this, "Không thể kiểm tra cập nhật lúc này. Vui lòng kiểm tra kết nối mạng.", "Cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
-        if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
-        {
-            MessageBox.Show(this, $"Bạn đang dùng phiên bản mới nhất (v{UpdateService.CurrentVersion}).", "Cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
+        if (info == null) { MessageBox.Show(this, "Không thể kiểm tra cập nhật lúc này.", "Cập nhật"); return; }
+        if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion)) { MessageBox.Show(this, $"Bạn đang dùng bản mới nhất (v{UpdateService.CurrentVersion}).", "Cập nhật"); return; }
         using var dlg = new UpdatePromptDialog(info, false);
         dlg.ShowDialog(this);
     }

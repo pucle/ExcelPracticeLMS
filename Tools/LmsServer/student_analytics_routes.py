@@ -257,6 +257,7 @@ class StartStudyGuideBody(BaseModel):
     mode: str = "training"  # training | testing
     objectiveId: str = ""   # empty = Quick Review from weakest/stalest objectives
     questionCount: int = Field(default=5, ge=3, le=35)
+    restart: bool = False   # True = archive the active session and create a fresh one ("Làm mới")
 
 
 @router.post("/study-guide/start")
@@ -272,7 +273,9 @@ def start_study_guide_session(body: StartStudyGuideBody, user: dict = Depends(re
     target_objs: list[str] = []
     if body.objectiveId.strip():
         target_objs = [body.objectiveId.strip().upper()]
-        title = f"Study Guide · {target_objs[0]} ({'Testing' if mode == 'testing' else 'Training'})"
+        orow = db.fetchone("SELECT title_vi FROM mos_objectives WHERE id = ?", (target_objs[0],))
+        oname = f" {orow['title_vi']}" if orow and orow["title_vi"] else ""
+        title = f"Study Guide · {target_objs[0]}{oname} · {'Testing' if mode == 'testing' else 'Training'}"
     else:
         # Quick Review: prioritize weakest (<60%) then least practiced
         objs = db.fetchall("SELECT id FROM mos_objectives WHERE app = ? ORDER BY domain_code, objective_code", (app_norm,))
@@ -285,8 +288,15 @@ def start_study_guide_session(body: StartStudyGuideBody, user: dict = Depends(re
         target_objs = ranked[:3]
         title = f"Quick Review ({body.questionCount} câu) — {app_norm.upper()}"
 
-    exam_key = f"sg_{app_norm}_{target_objs[0] if target_objs else 'quick'}"
+    # Stable idempotency key: Quick Review never depends on the (changing) weakest-objective ranking
+    exam_key = f"sg_{app_norm}_{target_objs[0]}" if body.objectiveId.strip() else f"sg_{app_norm}_quick"
     # Idempotency: reuse existing active session for same user + app + mode + exam_key
+    if body.restart:
+        db.execute(
+            "UPDATE attempts SET status = 'archived' WHERE user_id = ? AND app = ? AND mode = ? AND exam_id = ? AND status IN ('in_progress', 'paused')",
+            (uid, app_norm, mode, exam_key),
+        )
+        db.commit()
     existing = db.fetchone(
         """SELECT id, exam_title, state_json FROM attempts
            WHERE user_id = ? AND app = ? AND mode = ? AND exam_id = ? AND status IN ('in_progress', 'paused')

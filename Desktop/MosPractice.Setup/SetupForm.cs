@@ -15,8 +15,10 @@ namespace MosPractice.Setup;
 /// </summary>
 public sealed class SetupForm : Form
 {
+    public int ExitCode { get; private set; }
     private readonly bool _demoComplete;
     private readonly bool _quiet;
+    private bool _en;
     private readonly string? _payloadOverride;
     private readonly int _updateParentPid;
     private readonly string? _expectedUpdateVersion;
@@ -24,7 +26,20 @@ public sealed class SetupForm : Form
     private readonly string _appDir;
     private readonly string _desktopExePath;
     private bool _pendingExcelRestart;
+    private string _selectedGuideApp = "excel";
     private readonly Dictionary<string, CheckBox> _appChecks = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<(OfficeAppInfo App, Label Status, CheckBox Chk, Button Btn)> _appCardControls = new();
+    private Label _lblHeaderTitle = null!;
+    private Label _lblHeaderSub = null!;
+    private Button _btnLangToggle = null!;
+    private Label _lblCompleteOk = null!;
+    private Label _lblCompleteAsk = null!;
+    private Label _lblQuickGuideTitle = null!;
+    private Label _lblQuickGuideBody = null!;
+    private Button _btnFullGuide = null!;
+    private Button _btnOpenSelected = null!;
+    private Button _btnOpenDesktop = null!;
+    private Button _btnClose = null!;
 
     private Panel _stageInstall = null!;
     private ProgressBar _progress = null!;
@@ -56,10 +71,11 @@ public sealed class SetupForm : Form
         }
     }
 
-    public SetupForm(bool demoComplete = false, string? payloadOverride = null, int updateParentPid = 0, string? expectedUpdateVersion = null, bool quiet = false)
+    public SetupForm(bool demoComplete = false, string? payloadOverride = null, int updateParentPid = 0, string? expectedUpdateVersion = null, bool quiet = false, bool english = false)
     {
         _demoComplete = demoComplete;
         _quiet = quiet;
+        _en = english;
         _payloadOverride = payloadOverride;
         _updateParentPid = updateParentPid;
         _expectedUpdateVersion = expectedUpdateVersion;
@@ -67,12 +83,12 @@ public sealed class SetupForm : Form
         _appDir = Path.Combine(_installRoot, "App");
         _desktopExePath = Path.Combine(_appDir, "MosPractice.Desktop.exe");
 
-        Text = $"Cài đặt MosPractice v{AppVersion}";
+        Text = _en ? $"MosPractice v{AppVersion} Setup" : $"Cài đặt MosPractice v{AppVersion}";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(700, 440);
+        ClientSize = new Size(740, 560);
         BackColor = Color.FromArgb(0xF5, 0xF7, 0xFA);
         Font = new Font("Segoe UI", 9.5f);
         if (_quiet)
@@ -85,6 +101,7 @@ public sealed class SetupForm : Form
         BuildHeader();
         BuildInstallStage();
         BuildCompleteStage();
+        ApplyLanguage();
 
         Shown += async (_, _) =>
         {
@@ -99,6 +116,118 @@ public sealed class SetupForm : Form
         };
     }
 
+    public void CaptureProofScreenshot(string outPng)
+    {
+        StartPosition = FormStartPosition.Manual;
+        Location = new Point(40, 40);
+        Show();
+        ShowCompleteStage();
+        PerformLayout();
+        Refresh();
+        Application.DoEvents();
+        using var bmp = new Bitmap(Width, Height);
+        DrawToBitmap(bmp, new Rectangle(0, 0, Width, Height));
+        Directory.CreateDirectory(Path.GetDirectoryName(outPng)!);
+        bmp.Save(outPng, System.Drawing.Imaging.ImageFormat.Png);
+        Close();
+    }
+
+    public static int CheckInstalledVersionExitCode()
+    {
+        try
+        {
+            var verPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "App", "version.txt");
+            if (!File.Exists(verPath)) return 0;
+            var installed = File.ReadAllText(verPath).Trim();
+            if (Version.TryParse(NormalizeVer(installed), out var vInst) && Version.TryParse(NormalizeVer(AppVersion), out var vCur))
+                return vInst >= vCur ? 3 : 0;
+            return string.Equals(installed, AppVersion, StringComparison.OrdinalIgnoreCase) ? 3 : 0;
+        }
+        catch { return 1; }
+    }
+
+    private static string NormalizeVer(string v)
+    {
+        var p = v.Split('+')[0].Trim().TrimStart('v', 'V').Split('.');
+        return p.Length switch { 1 => $"{p[0]}.0.0.0", 2 => $"{p[0]}.{p[1]}.0.0", 3 => $"{p[0]}.{p[1]}.{p[2]}.0", _ => string.Join(".", p.Take(4)) };
+    }
+
+    public static int RunUninstall(bool quiet, bool en)
+    {
+        if (!quiet)
+        {
+            var msg = en
+                ? "Uninstall MosPractice from this PC?\n(Your saved exam files and study history will be kept.)"
+                : "Gỡ cài đặt MosPractice khỏi máy tính này?\n(Dữ liệu đề thi cá nhân và lịch sử học tập của bạn vẫn được giữ lại.)";
+            if (MessageBox.Show(msg, en ? "Uninstall MosPractice" : "Gỡ cài đặt MosPractice", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return 0;
+        }
+
+        try
+        {
+            foreach (var p in Process.GetProcessesByName("MosPractice.Desktop"))
+            {
+                try { p.CloseMainWindow(); if (!p.WaitForExit(2500)) p.Kill(); } catch { } finally { p.Dispose(); }
+            }
+
+            foreach (var ver in new[] { "16.0", "15.0", "14.0" })
+            {
+                try
+                {
+                    using var opt = Registry.CurrentUser.OpenSubKey($@"Software\Microsoft\Office\{ver}\Excel\Options", writable: true);
+                    if (opt != null)
+                    {
+                        foreach (var name in opt.GetValueNames().Where(n => n.StartsWith("OPEN", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            var val = opt.GetValue(name) as string ?? "";
+                            if (val.Contains("MosPractice", StringComparison.OrdinalIgnoreCase) || val.Contains("ExcelPractice", StringComparison.OrdinalIgnoreCase))
+                                opt.DeleteValue(name, false);
+                        }
+                    }
+                    Registry.CurrentUser.DeleteSubKeyTree($@"Software\Microsoft\Office\{ver}\Excel\Security\Trusted Locations\MosPractice", false);
+                    Registry.CurrentUser.DeleteSubKeyTree($@"Software\Microsoft\Office\{ver}\Excel\Security\Trusted Locations\LocationMosPractice", false);
+                    Registry.CurrentUser.DeleteSubKeyTree($@"Software\Microsoft\Office\{ver}\Excel\Security\Trusted Locations\LocationExcelPractice", false);
+                }
+                catch { }
+            }
+
+            foreach (var key in new[]
+            {
+                @"Software\Classes\mospractice", @"Software\Classes\excelpractice",
+                @"Software\Classes\.mospractice", @"Software\Classes\.expractice",
+                @"Software\Classes\MosPractice.ExamPackage", @"Software\Classes\MosPractice.Package",
+                @"Software\Classes\ExcelPractice.Package",
+                @"Software\Microsoft\Windows\CurrentVersion\Uninstall\MosPractice"
+            })
+            {
+                try { Registry.CurrentUser.DeleteSubKeyTree(key, false); } catch { }
+            }
+
+            var desk = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var startMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "MosPractice");
+            try { File.Delete(Path.Combine(desk, "MosPractice.lnk")); } catch { }
+            try { if (Directory.Exists(startMenu)) Directory.Delete(startMenu, true); } catch { }
+
+            var appDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "App");
+            var legacyApp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ExcelPractice", "App");
+            try { if (Directory.Exists(legacyApp)) Directory.Delete(legacyApp, true); } catch { }
+            try { if (Directory.Exists(appDir)) Directory.Delete(appDir, true); } catch { }
+
+            if (!quiet)
+            {
+                MessageBox.Show(
+                    en ? "MosPractice has been uninstalled cleanly." : "Đã gỡ cài đặt MosPractice sạch sẽ.",
+                    "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            if (!quiet) MessageBox.Show(ex.Message, "MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return 2;
+        }
+    }
+
     private void BuildHeader()
     {
         var header = new Panel
@@ -108,7 +237,7 @@ public sealed class SetupForm : Form
             BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD),
             Padding = new Padding(20, 12, 20, 10)
         };
-        var title = new Label
+        _lblHeaderTitle = new Label
         {
             Text = $"MosPractice v{AppVersion} — Trình cài đặt 1-Click",
             ForeColor = Color.White,
@@ -116,15 +245,28 @@ public sealed class SetupForm : Form
             Location = new Point(20, 10),
             AutoSize = true
         };
-        var sub = new Label
+        _lblHeaderSub = new Label
         {
-            Text = "Nền tảng luyện thi MOS tích hợp trực tiếp Word · Excel · PowerPoint",
+            Text = "Nền tảng luyện thi MOS cho Microsoft Word · Excel · PowerPoint",
             ForeColor = Color.FromArgb(220, 238, 255),
             Font = new Font("Segoe UI", 9f),
             Location = new Point(20, 36),
             AutoSize = true
         };
-        header.Controls.AddRange(new Control[] { title, sub });
+        _btnLangToggle = new Button
+        {
+            Text = _en ? "Tiếng Việt" : "English",
+            Location = new Point(628, 16),
+            Size = new Size(92, 30),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(50, 255, 255, 255),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 8.8f),
+            Cursor = Cursors.Hand
+        };
+        _btnLangToggle.FlatAppearance.BorderSize = 0;
+        _btnLangToggle.Click += (_, _) => { _en = !_en; ApplyLanguage(); };
+        header.Controls.AddRange(new Control[] { _lblHeaderTitle, _lblHeaderSub, _btnLangToggle });
         Controls.Add(header);
     }
 
@@ -163,24 +305,24 @@ public sealed class SetupForm : Form
 
     private void BuildCompleteStage()
     {
-        _stageComplete = new Panel { Dock = DockStyle.Fill, Visible = false, Padding = new Padding(22, 14, 22, 14) };
+        _stageComplete = new Panel { Dock = DockStyle.Fill, Visible = false, Padding = new Padding(22, 12, 22, 12) };
 
-        var lblOk = new Label
+        _lblCompleteOk = new Label
         {
-            Text = $"✓ Cài đặt MosPractice v{AppVersion} thành công!",
-            Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
+            Text = "✓ Cài đặt xong. Bạn muốn bắt đầu với ứng dụng nào?",
+            Font = new Font("Segoe UI", 11.2f, FontStyle.Bold),
             ForeColor = Color.FromArgb(0x10, 0x7C, 0x41),
-            Location = new Point(22, 14),
+            Location = new Point(22, 12),
             AutoSize = true
         };
-        var lblAsk = new Label
+        _lblCompleteAsk = new Label
         {
-            Text = "Bạn muốn mở ứng dụng nào để bắt đầu luyện tập? (Đã đăng ký mospractice:// và .mospractice)",
+            Text = "Chọn một hoặc nhiều ứng dụng Office bên dưới để xem hướng dẫn nhanh và mở luyện tập ngay.",
             ForeColor = Color.FromArgb(0x4B, 0x55, 0x63),
-            Location = new Point(22, 44),
-            Size = new Size(636, 22)
+            Location = new Point(22, 40),
+            Size = new Size(690, 20)
         };
-        _stageComplete.Controls.AddRange(new Control[] { lblOk, lblAsk });
+        _stageComplete.Controls.AddRange(new Control[] { _lblCompleteOk, _lblCompleteAsk });
 
         var apps = DetectOfficeApps();
         int x = 22;
@@ -188,10 +330,11 @@ public sealed class SetupForm : Form
         {
             var card = new Panel
             {
-                Location = new Point(x, 80),
-                Size = new Size(202, 182),
+                Location = new Point(x, 68),
+                Size = new Size(218, 174),
                 BackColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
+                BorderStyle = BorderStyle.FixedSingle,
+                Cursor = Cursors.Hand
             };
             var topBar = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = a.BrandColor };
             var badge = new Label
@@ -199,16 +342,16 @@ public sealed class SetupForm : Form
                 Text = a.AppKey == "word" ? "W" : a.AppKey == "powerpoint" ? "P" : "X",
                 BackColor = a.BrandColor,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 15f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Location = new Point(16, 18),
-                Size = new Size(38, 38)
+                Location = new Point(14, 16),
+                Size = new Size(36, 36)
             };
             var name = new Label
             {
                 Text = a.DisplayName,
-                Font = new Font("Segoe UI Semibold", 10.5f),
-                Location = new Point(16, 66),
+                Font = new Font("Segoe UI Semibold", 10.2f),
+                Location = new Point(14, 60),
                 AutoSize = true
             };
             var status = new Label
@@ -216,7 +359,7 @@ public sealed class SetupForm : Form
                 Text = a.IsInstalled ? $"✓ Đã cài · {a.ExamCode}" : "✗ Chưa cài trên máy",
                 ForeColor = a.IsInstalled ? Color.FromArgb(0x10, 0x7C, 0x41) : Color.FromArgb(0xC5, 0x0F, 0x1F),
                 Font = new Font("Segoe UI", 8.5f),
-                Location = new Point(16, 92),
+                Location = new Point(14, 84),
                 AutoSize = true
             };
             var chk = new CheckBox
@@ -224,16 +367,17 @@ public sealed class SetupForm : Form
                 Text = a.IsInstalled ? "Chọn mở ngay" : "Chưa cài Office",
                 Checked = a.IsInstalled && a.AppKey == "excel",
                 Enabled = a.IsInstalled,
-                Location = new Point(16, 114),
+                Location = new Point(14, 106),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 8.5f)
             };
+            chk.CheckedChanged += (_, _) => { if (chk.Checked) { _selectedGuideApp = a.AppKey; UpdateQuickGuide(); } };
             _appChecks[a.AppKey] = chk;
             var btn = new Button
             {
                 Text = a.IsInstalled ? $"Mở {a.DisplayName.Replace("Microsoft ", "")}" : "Chưa có Office",
-                Location = new Point(16, 140),
-                Size = new Size(168, 30),
+                Location = new Point(14, 134),
+                Size = new Size(188, 28),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = a.IsInstalled ? a.BrandColor : Color.FromArgb(0xE5, 0xE7, 0xEB),
                 ForeColor = a.IsInstalled ? Color.White : Color.FromArgb(0x6B, 0x72, 0x80),
@@ -245,24 +389,70 @@ public sealed class SetupForm : Form
                 SavePreferredApp(a.AppKey);
                 LaunchOfficeAndMosPractice(a);
             };
+            card.Click += (_, _) => { _selectedGuideApp = a.AppKey; UpdateQuickGuide(); };
+            name.Click += (_, _) => { _selectedGuideApp = a.AppKey; UpdateQuickGuide(); };
+            badge.Click += (_, _) => { _selectedGuideApp = a.AppKey; UpdateQuickGuide(); };
 
             card.Controls.AddRange(new Control[] { topBar, badge, name, status, chk, btn });
+            _appCardControls.Add((a, status, chk, btn));
             _stageComplete.Controls.Add(card);
-            x += 214;
+            x += 230;
         }
 
-        var btnOpenSelected = new Button
+        // Dynamic per-app quick-start guide panel
+        var guideBox = new Panel
+        {
+            Location = new Point(22, 254),
+            Size = new Size(678, 174),
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle,
+            Padding = new Padding(14, 10, 14, 10)
+        };
+        _lblQuickGuideTitle = new Label
+        {
+            Location = new Point(14, 10),
+            Size = new Size(446, 22),
+            Font = new Font("Segoe UI Semibold", 10f),
+            ForeColor = Color.FromArgb(0x0F, 0x6C, 0xBD)
+        };
+        _btnFullGuide = new Button
+        {
+            Text = "Hướng dẫn chi tiết (3 môn) ↗",
+            Location = new Point(466, 7),
+            Size = new Size(198, 26),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(0xEE, 0xF4, 0xFB),
+            ForeColor = Color.FromArgb(0x0F, 0x6C, 0xBD),
+            Font = new Font("Segoe UI Semibold", 8.5f),
+            Cursor = Cursors.Hand
+        };
+        _btnFullGuide.FlatAppearance.BorderColor = Color.FromArgb(0x0F, 0x6C, 0xBD);
+        _btnFullGuide.Click += (_, _) => ShowDetailedGuideDialog();
+
+        _lblQuickGuideBody = new Label
+        {
+            Location = new Point(14, 38),
+            Size = new Size(650, 126),
+            Font = new Font("Segoe UI", 9.2f),
+            ForeColor = Color.FromArgb(0x1B, 0x1F, 0x24),
+            UseMnemonic = false
+        };
+        guideBox.Controls.AddRange(new Control[] { _lblQuickGuideTitle, _btnFullGuide, _lblQuickGuideBody });
+        _stageComplete.Controls.Add(guideBox);
+
+        _btnOpenSelected = new Button
         {
             Text = "Mở và bắt đầu",
-            Location = new Point(22, 286),
-            Size = new Size(146, 36),
+            Location = new Point(22, 442),
+            Size = new Size(156, 36),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(0x10, 0x7C, 0x41),
             ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 9.2f)
+            Font = new Font("Segoe UI Semibold", 9.5f),
+            UseMnemonic = false
         };
-        btnOpenSelected.FlatAppearance.BorderSize = 0;
-        btnOpenSelected.Click += (_, _) =>
+        _btnOpenSelected.FlatAppearance.BorderSize = 0;
+        _btnOpenSelected.Click += (_, _) =>
         {
             var chosen = apps.Where(a => a.IsInstalled && _appChecks.TryGetValue(a.AppKey, out var cb) && cb.Checked).ToList();
             if (chosen.Count == 0)
@@ -283,35 +473,123 @@ public sealed class SetupForm : Form
             Close();
         };
 
-        var btnOpenDesktop = new Button
+        _btnOpenDesktop = new Button
         {
             Text = "Chỉ mở MosPractice, chọn sau",
-            Location = new Point(178, 286),
-            Size = new Size(216, 36),
+            Location = new Point(188, 442),
+            Size = new Size(256, 36),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD),
             ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 9.2f)
+            Font = new Font("Segoe UI Semibold", 9.5f)
         };
-        btnOpenDesktop.FlatAppearance.BorderSize = 0;
-        btnOpenDesktop.Click += (_, _) =>
+        _btnOpenDesktop.FlatAppearance.BorderSize = 0;
+        _btnOpenDesktop.Click += (_, _) =>
         {
             TryStartDesktop("--home");
             Close();
         };
 
-        var btnLater = new Button
+        _btnClose = new Button
         {
             Text = "Đóng",
-            Location = new Point(572, 286),
-            Size = new Size(84, 36),
+            Location = new Point(612, 442),
+            Size = new Size(88, 36),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.White
         };
-        btnLater.Click += (_, _) => Close();
+        _btnClose.Click += (_, _) => Close();
 
-        _stageComplete.Controls.AddRange(new Control[] { btnOpenSelected, btnOpenDesktop, btnLater });
+        _stageComplete.Controls.AddRange(new Control[] { _btnOpenSelected, _btnOpenDesktop, _btnClose });
         Controls.Add(_stageComplete);
+        UpdateQuickGuide();
+    }
+
+    private void ApplyLanguage()
+    {
+        Text = _en ? $"MosPractice v{AppVersion} Setup" : $"Cài đặt MosPractice v{AppVersion}";
+        _lblHeaderTitle.Text = _en ? $"MosPractice v{AppVersion} — 1-Click Installer" : $"MosPractice v{AppVersion} — Trình cài đặt 1-Click";
+        _lblHeaderSub.Text = _en ? "MOS practice platform for Microsoft Word · Excel · PowerPoint" : "Nền tảng luyện thi MOS cho Microsoft Word · Excel · PowerPoint";
+        _btnLangToggle.Text = _en ? "Tiếng Việt" : "English";
+        _lblCompleteOk.Text = _en
+            ? "✓ Installation complete. Which app would you like to start with?"
+            : "✓ Cài đặt xong. Bạn muốn bắt đầu với ứng dụng nào?";
+        _lblCompleteAsk.Text = _en
+            ? "Select one or more Office apps below to view quick instructions and start practicing."
+            : "Chọn một hoặc nhiều ứng dụng Office bên dưới để xem hướng dẫn nhanh và mở luyện tập ngay.";
+        _btnFullGuide.Text = _en ? "Detailed 3-App Guide ↗" : "Hướng dẫn chi tiết ↗";
+        _btnOpenSelected.Text = _en ? "Open & Start" : "Mở và bắt đầu";
+        _btnOpenDesktop.Text = _en ? "Open MosPractice only" : "Chỉ mở MosPractice, chọn sau";
+        _btnClose.Text = _en ? "Close" : "Đóng";
+        foreach (var (app, st, cb, btn) in _appCardControls)
+        {
+            var shortName = app.DisplayName.Replace("Microsoft ", "");
+            st.Text = app.IsInstalled
+                ? (_en ? $"✓ Installed · {app.ExamCode}" : $"✓ Đã cài · {app.ExamCode}")
+                : (_en ? "✗ Not installed" : "✗ Chưa cài trên máy");
+            cb.Text = app.IsInstalled
+                ? (_en ? "Launch now" : "Chọn mở ngay")
+                : (_en ? "Office not found" : "Chưa cài Office");
+            btn.Text = app.IsInstalled
+                ? (_en ? $"Open {shortName}" : $"Mở {shortName}")
+                : (_en ? "Not installed" : "Chưa có Office");
+        }
+        UpdateQuickGuide();
+    }
+
+    private void UpdateQuickGuide()
+    {
+        if (_lblQuickGuideTitle == null) return;
+        if (_selectedGuideApp == "word")
+        {
+            _lblQuickGuideTitle.Text = _en ? "Quick start — Microsoft Word (MO-110)" : "Hướng dẫn nhanh — Microsoft Word (MO-110)";
+            _lblQuickGuideBody.Text = _en
+                ? "1. Open: Click the MosPractice desktop shortcut -> pick Word (MO-110), or click 'Open in MosPractice' on the Web LMS.\n2. Practice: MosPractice opens the .docx project in Microsoft Word and attaches the exam bar at the bottom.\n3. Grade & Submit: Click 'Check task' anytime (no Ctrl+S required), then click 'Submit project' to view your score & sync to Web."
+                : "1. Mở ở đâu: Bấm lối tắt MosPractice trên Desktop -> chọn Word (MO-110), hoặc bấm 'Mở ngay trong MosPractice' trên Web LMS.\n2. Bắt đầu bài: MosPractice tự mở file .docx trong Microsoft Word và gắn bảng thi gọn ở cạnh dưới.\n3. Chấm & nộp bài: Bấm 'Kiểm tra câu này' ngay lập tức (không cần nhấn Ctrl+S), xong bấm 'Nộp bài' để xem điểm và đồng bộ lên Web.";
+        }
+        else if (_selectedGuideApp == "powerpoint")
+        {
+            _lblQuickGuideTitle.Text = _en ? "Quick start — Microsoft PowerPoint (MO-310)" : "Hướng dẫn nhanh — Microsoft PowerPoint (MO-310)";
+            _lblQuickGuideBody.Text = _en
+                ? "1. Open: Click the MosPractice desktop shortcut -> pick PowerPoint (MO-310), or launch from Web LMS.\n2. Practice: MosPractice opens the .pptx deck in Microsoft PowerPoint; during Slide Show (F5), the bar hides automatically.\n3. Grade & Submit: Click 'Check task' anytime (no Ctrl+S required), then click 'Submit project' to score and sync."
+                : "1. Mở ở đâu: Bấm lối tắt MosPractice trên Desktop -> chọn PowerPoint (MO-310), hoặc mở từ Study Guide / Bài tập trên Web LMS.\n2. Bắt đầu bài: MosPractice tự mở file .pptx trong Microsoft PowerPoint; khi trình chiếu (F5) bảng thi tự nhường toàn màn hình.\n3. Chấm & nộp bài: Bấm 'Kiểm tra câu này' trực tiếp (không cần nhấn Ctrl+S), xong bấm 'Nộp bài' để xem điểm và đồng bộ lên Web.";
+        }
+        else
+        {
+            _lblQuickGuideTitle.Text = _en ? "Quick start — Microsoft Excel (MO-210)" : "Hướng dẫn nhanh — Microsoft Excel (MO-210)";
+            _lblQuickGuideBody.Text = _en
+                ? "1. Open: Click the MosPractice desktop shortcut -> pick Excel (MO-210), or use the 'Practice' tab inside Excel.\n2. Practice: MosPractice opens the .xlsx workbook in Microsoft Excel with the exam bar at the bottom.\n3. Grade & Submit: Click 'Check task' anytime (no Ctrl+S required), then click 'Submit project' to view your score & sync."
+                : "1. Mở ở đâu: Bấm lối tắt MosPractice trên Desktop -> chọn Excel (MO-210), hoặc mở tab 'Practice' trên thanh Ribbon của Excel.\n2. Bắt đầu bài: MosPractice tự mở sổ tính .xlsx trong Microsoft Excel kèm bảng thi gọn ở cạnh dưới.\n3. Chấm & nộp bài: Bấm 'Kiểm tra câu này' trực tiếp (không cần nhấn Ctrl+S), xong bấm 'Nộp bài' để xem điểm và đồng bộ lên Web.";
+        }
+    }
+
+    private void ShowDetailedGuideDialog()
+    {
+        using var dlg = new Form
+        {
+            Text = _en ? "MosPractice — Detailed Guide (Excel · Word · PowerPoint)" : "MosPractice — Hướng dẫn chi tiết theo môn (Excel · Word · PowerPoint)",
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            AutoScaleMode = AutoScaleMode.None,
+            ClientSize = new Size(680, 440),
+            BackColor = Color.White,
+            Font = new Font("Segoe UI", 9.5f)
+        };
+        var tabs = new TabControl { Dock = DockStyle.Fill };
+        TabPage MakePage(string title, string body)
+        {
+            var tp = new TabPage(title) { Padding = new Padding(12), BackColor = Color.White };
+            tp.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None, BackColor = Color.White, Text = body });
+            return tp;
+        }
+        tabs.TabPages.Add(MakePage("Excel (MO-210)", "• Mở MosPractice từ Desktop/Start Menu hoặc tab 'Practice' trong Excel.\n• Hỗ trợ gói đề chuẩn .mospractice và Study Guide trực tiếp từ Web LMS.\n• Chấm ngay trên bài đang làm (không cần Ctrl+S). Nếu đang gõ dở trong ô, nhấn Enter/Esc trước khi chấm."));
+        tabs.TabPages.Add(MakePage("Word (MO-110)", "• Mở MosPractice từ Desktop/Start Menu -> chọn Word (MO-110) hoặc bấm 'Mở ngay trong MosPractice' trên Web LMS.\n• Chấm trực tiếp Styles, bảng biểu, Header/Footer, mục lục, Track Changes mà không cần nhấn Ctrl+S.\n• Nếu Word hiện thanh vàng Protected View, bấm 'Enable Editing' trước khi chấm."));
+        tabs.TabPages.Add(MakePage("PowerPoint (MO-310)", "• Mở MosPractice từ Desktop/Start Menu -> chọn PowerPoint (MO-310) hoặc mở từ Web LMS.\n• Chấm trực tiếp Slide Master, Section, bảng/biểu đồ, Transition/Animation, Speaker Notes mà không cần Ctrl+S.\n• Khi đang trình chiếu (F5), nhấn Esc về chế độ chỉnh sửa trước khi chấm."));
+        tabs.SelectedIndex = _selectedGuideApp == "word" ? 1 : _selectedGuideApp == "powerpoint" ? 2 : 0;
+        dlg.Controls.Add(tabs);
+        dlg.ShowDialog(this);
     }
 
     private void SavePreferredApp(string appKey)
@@ -354,8 +632,9 @@ public sealed class SetupForm : Form
                 Log("3/5 Đăng ký giao thức mospractice:// & định dạng .mospractice...", 68);
                 RegisterProtocolAndAssociations();
 
-                Log("4/5 Đăng ký Excel-DNA Add-in & Trusted Location (không đóng ép Office)...", 85);
+                Log("4/5 Đăng ký tích hợp Microsoft Office (không đóng ép Word / PowerPoint / Excel)...", 85);
                 RegisterExcelAddInIfPresent();
+                RegisterAddRemoveProgramsEntry();
 
                 Log("5/5 Tạo lối tắt Desktop/Start Menu & hoàn tất phiên bản v" + AppVersion + "...", 100);
                 CreateDesktopShortcut();
@@ -365,23 +644,45 @@ public sealed class SetupForm : Form
                     File.WriteAllText(srvFile, "https://excelpractice.onrender.com");
             });
 
+            if (_pendingExcelRestart && !_quiet && _updateParentPid == 0 && string.IsNullOrWhiteSpace(_expectedUpdateVersion))
+            {
+                var ask = MessageBox.Show(
+                    this,
+                    _en
+                        ? "Microsoft Excel is currently open, so the Excel ribbon add-in (.xll) is waiting to update.\n\n• Click Yes: Close Excel gracefully (Excel will prompt to save any unsaved work).\n• Click No: Continue now (Word & PowerPoint are ready immediately; Excel add-in applies after you restart Excel)."
+                        : "Microsoft Excel đang mở nên phần mở rộng Excel (.xll) cần đóng Excel để cập nhật ngay.\n(Word và PowerPoint đã sẵn sàng, không bị ảnh hưởng.)\n\n• Chọn Yes — Đóng giúp tôi (Excel sẽ hỏi lưu các tệp chưa lưu).\n• Chọn No — Tiếp tục ngay (phần mở rộng Excel sẽ áp dụng sau khi bạn mở lại Excel).",
+                    _en ? "Microsoft Excel is open" : "Microsoft Excel đang mở",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+                if (ask == DialogResult.Yes)
+                {
+                    foreach (var p in Process.GetProcessesByName("EXCEL"))
+                    {
+                        try { p.CloseMainWindow(); p.WaitForExit(5000); } catch { } finally { p.Dispose(); }
+                    }
+                    try { CopyPayloadFiles(); _pendingExcelRestart = false; } catch { }
+                }
+            }
+
             await Task.Delay(300);
             if (_updateParentPid > 0 || !string.IsNullOrWhiteSpace(_expectedUpdateVersion))
             {
                 var verifyVer = string.IsNullOrWhiteSpace(_expectedUpdateVersion) ? AppVersion : _expectedUpdateVersion;
-                if (_pendingExcelRestart)
+                if (_pendingExcelRestart && !_quiet)
                 {
                     MessageBox.Show(
                         this,
-                        $"Đã cập nhật MosPractice Desktop lên v{verifyVer}!\n\nLưu ý: Microsoft Excel đang mở nên Add-in Excel (.xll) sẽ áp dụng sau khi bạn lưu bài và khởi động lại Excel.",
+                        $"Đã cập nhật MosPractice Desktop lên v{verifyVer}!\n\nLưu ý: Microsoft Excel đang mở nên phần mở rộng Excel (.xll) sẽ áp dụng sau khi bạn lưu bài và khởi động lại Excel.",
                         "Cập nhật hoàn tất — Chờ khởi động lại Excel",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                 }
                 TryStartDesktop($"--post-update-verify {verifyVer}");
+                ExitCode = 0;
                 Close();
                 return;
             }
+            ExitCode = 0;
             if (_quiet)
             {
                 Close();
@@ -389,11 +690,45 @@ public sealed class SetupForm : Form
             }
             ShowCompleteStage();
         }
+        catch (IOException ex)
+        {
+            ExitCode = 2;
+            Log("Lỗi tệp bị khóa / quyền ghi: " + ex.Message, _progress.Value);
+            if (!_quiet) MessageBox.Show(this, "Không thể ghi tệp cài đặt:\n" + ex.Message, "Lỗi cài đặt MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else Close();
+        }
         catch (Exception ex)
         {
+            ExitCode = 1;
             Log("Lỗi cài đặt: " + ex.Message, _progress.Value);
-            MessageBox.Show(this, "Không thể hoàn tất cài đặt:\n" + ex.Message, "Lỗi cài đặt MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (!_quiet) MessageBox.Show(this, "Không thể hoàn tất cài đặt:\n" + ex.Message, "Lỗi cài đặt MosPractice", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else Close();
         }
+    }
+
+    private void RegisterAddRemoveProgramsEntry()
+    {
+        try
+        {
+            var selfExe = Environment.ProcessPath;
+            var uninstExe = Path.Combine(_appDir, "MosPractice-Uninstaller.exe");
+            if (!string.IsNullOrWhiteSpace(selfExe) && File.Exists(selfExe) &&
+                !string.Equals(selfExe, uninstExe, StringComparison.OrdinalIgnoreCase))
+            {
+                try { File.Copy(selfExe, uninstExe, overwrite: true); } catch { }
+            }
+            using var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MosPractice");
+            k.SetValue("DisplayName", "MosPractice (Word · Excel · PowerPoint)");
+            k.SetValue("DisplayVersion", AppVersion);
+            k.SetValue("Publisher", "MosPractice");
+            k.SetValue("InstallLocation", _appDir);
+            k.SetValue("DisplayIcon", _desktopExePath);
+            k.SetValue("UninstallString", $"\"{uninstExe}\" --uninstall");
+            k.SetValue("QuietUninstallString", $"\"{uninstExe}\" --uninstall --quiet");
+            k.SetValue("NoModify", 1, RegistryValueKind.DWord);
+            k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+        }
+        catch { }
     }
 
     private void ShowCompleteStage()

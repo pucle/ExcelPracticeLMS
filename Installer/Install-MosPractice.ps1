@@ -1,21 +1,24 @@
-﻿<# Cài MosPractice (Excel Add-in) cho học viên: KHÔNG cần quyền admin, KHÔNG cần terminal (bấm đúp Install.cmd).
+﻿<# Cài MosPractice (Word · Excel · PowerPoint) cho học viên: KHÔNG cần quyền admin.
    - Tự di chuyển dữ liệu cũ từ %LOCALAPPDATA%\ExcelPractice và Documents\ExcelPracticeFiles sang MosPractice (không mất bài/cấu hình).
-   - Chép add-in vào %LOCALAPPDATA%\MosPractice\App và gỡ đăng ký ExcelPractice cũ sạch sẽ.
-   - Đăng ký để Excel tự nạp MosPractice.xll + Trusted Locations + tự cài .NET 8 Desktop Runtime nếu máy chưa có.
-   - Gắn đuôi .mospractice (và .expractice cũ) + liên kết mospractice:// (và excelpractice:// cũ). #>
+   - Chép ứng dụng vào %LOCALAPPDATA%\MosPractice\App và gỡ đăng ký bản cũ sạch sẽ.
+   - Đăng ký lối tắt Desktop/Start Menu, giao thức mospractice://, gói .mospractice (tương thích ngược tệp cũ).
+   - Tự đăng ký phần mở rộng Excel khi có Microsoft Excel (không bắt đóng Office nếu bạn chỉ dùng Word/PowerPoint). #>
 param([switch]$Quiet)
 $ErrorActionPreference = "Stop"
+try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false) } catch { }
 $src = Join-Path $PSScriptRoot "app"
-if (-not (Test-Path $src)) { throw "Không thấy thư mục 'app' cạnh file cài đặt." }
-if (Get-Process excel -ErrorAction SilentlyContinue) {
-    if ($Quiet) {
-        for ($i = 0; $i -lt 20; $i++) {
-            if (-not (Get-Process excel -ErrorAction SilentlyContinue)) { break }
-            Start-Sleep -Milliseconds 500
+if (-not (Test-Path $src)) { throw "Không tìm thấy thư mục 'app' cạnh tệp cài đặt." }
+$excelRunning = @(Get-Process excel -ErrorAction SilentlyContinue).Count -gt 0
+if ($excelRunning -and -not $Quiet) {
+    Write-Host "Lưu ý: Microsoft Excel đang mở." -ForegroundColor Yellow
+    Write-Host "  • Word và PowerPoint vẫn cài và sử dụng ngay mà không cần đóng Excel."
+    Write-Host "  • Nhấn Y để đóng Excel nhẹ nhàng (Excel sẽ hỏi lưu tệp chưa lưu), hoặc Enter để tiếp tục (phần mở rộng Excel sẽ áp dụng sau khi mở lại Excel)."
+    $ans = Read-Host "Đóng Excel ngay? (Y/N, mặc định N)"
+    if ($ans -match '^[Yy]') {
+        Get-Process excel -ErrorAction SilentlyContinue | ForEach-Object {
+            $_.CloseMainWindow() | Out-Null
+            $_.WaitForExit(5000) | Out-Null
         }
-    } else {
-        Write-Host "Hãy đóng Excel trước khi cài (đang mở)." -ForegroundColor Yellow
-        Read-Host "Đóng Excel xong bấm Enter"
     }
 }
 
@@ -110,11 +113,11 @@ $xll64 = Join-Path $dest "MosPractice64.xll"
 $xll32 = Join-Path $dest "MosPractice32.xll"
 $xll = Join-Path $dest "MosPractice.xll"
 if ($excelBits -eq "x86" -and (Test-Path $xll32)) {
-    Copy-Item $xll32 $xll -Force
-    Write-Host "Phat hien Excel 32-bit -> chon add-in 32-bit." -ForegroundColor Cyan
+    Copy-Item $xll32 $xll -Force -ErrorAction SilentlyContinue
+    Write-Host "Phát hiện Microsoft Excel 32-bit -> chọn phần mở rộng 32-bit." -ForegroundColor Cyan
 } elseif (Test-Path $xll64) {
-    Copy-Item $xll64 $xll -Force
-    Write-Host "Phat hien Excel 64-bit -> chon add-in 64-bit." -ForegroundColor Cyan
+    Copy-Item $xll64 $xll -Force -ErrorAction SilentlyContinue
+    Write-Host "Phát hiện Microsoft Excel 64-bit -> chọn phần mở rộng 64-bit." -ForegroundColor Cyan
 }
 Unblock-File $xll -ErrorAction SilentlyContinue
 
@@ -137,7 +140,7 @@ function Test-Net8DesktopRuntime([string]$Bits) {
 }
 
 if (-not (Test-Net8DesktopRuntime $excelBits)) {
-    Write-Host "May chua co .NET 8 Desktop Runtime ($excelBits). Dang tu dong tai va cai dat..." -ForegroundColor Yellow
+    Write-Host "Máy chưa có .NET 8 Desktop Runtime ($excelBits). Đang tự động tải và cài đặt..." -ForegroundColor Yellow
     $installedNet8 = $false
     $winget = Get-Command winget -ErrorAction SilentlyContinue
     if ($winget) {
@@ -153,9 +156,9 @@ if (-not (Test-Net8DesktopRuntime $excelBits)) {
             $latest = $meta.releases[0].windowsdesktop.files | Where-Object { $_.rid -eq "win-$excelBits" -and $_.name -like "*.exe" } | Select-Object -First 1
             if ($latest -and $latest.url) {
                 $tmpExe = Join-Path $env:TEMP ("windowsdesktop-runtime-8-win-" + $excelBits + ".exe")
-                Write-Host "Dang tai bo cai .NET 8 Desktop Runtime ($excelBits)..." -ForegroundColor Cyan
+                Write-Host "Đang tải bộ cài .NET 8 Desktop Runtime ($excelBits)..." -ForegroundColor Cyan
                 Invoke-WebRequest -Uri $latest.url -OutFile $tmpExe -UseBasicParsing -TimeoutSec 180
-                Write-Host "Dang cai dat .NET 8 Desktop Runtime (vui long cho 15-30 giay)..." -ForegroundColor Cyan
+                Write-Host "Đang cài đặt .NET 8 Desktop Runtime (vui lòng chờ 15-30 giây)..." -ForegroundColor Cyan
                 $p = Start-Process -FilePath $tmpExe -ArgumentList "/install", "/quiet", "/norestart" -Wait -PassThru
                 Remove-Item $tmpExe -Force -ErrorAction SilentlyContinue
                 if ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3010 -or (Test-Net8DesktopRuntime $excelBits)) { $installedNet8 = $true }
@@ -361,7 +364,7 @@ if (-not $url) {
 }
 if (-not $url -or $url -match '://(localhost|127\.)') {
     if (-not $Quiet) {
-        $url = Normalize-ServerUrl (Read-Host "Nhap dia chi may chu (giao vien cung cap), vi du https://ten-dich-vu.onrender.com")
+        $url = Normalize-ServerUrl (Read-Host "Nhập địa chỉ máy chủ (do giáo viên cung cấp), ví dụ https://ten-dich-vu.onrender.com")
     }
 }
 $verSrc = Join-Path $PSScriptRoot "version.txt"
@@ -370,15 +373,16 @@ if ($url) {
     Set-Content -Path (Join-Path $dest "lms-server.txt") -Value $url -Encoding UTF8
     $healthy = $false
     try { $r = Invoke-RestMethod -Uri "$url/healthz" -TimeoutSec 45; $healthy = [bool]$r.ok } catch { }
-    if ($healthy) { Write-Host "Da ket noi may chu: $url" -ForegroundColor Green }
-    else { Write-Host "Chua ket noi duoc $url (may chu co the dang ngu, thu mo lai sau 1 phut)." -ForegroundColor Yellow }
+    if ($healthy) { Write-Host "Đã kết nối máy chủ MosPractice." -ForegroundColor Green }
+    else { Write-Host "Chưa kết nối được máy chủ (máy chủ có thể đang khởi động, thử mở lại sau 1 phút)." -ForegroundColor Yellow }
 } else {
-    Write-Host "Chua co dia chi may chu. Hay chay lai Install.cmd va nhap dia chi do giao vien cung cap." -ForegroundColor Yellow
+    Write-Host "Chưa có địa chỉ máy chủ. Bạn vẫn có thể luyện đề mẫu cục bộ hoặc đăng nhập sau trong MosPractice." -ForegroundColor Yellow
 }
 New-Item -ItemType Directory -Force (Join-Path $newRoot "Inbox") | Out-Null
-# Don thu muc App cu cua ExcelPractice (giu lai du lieu cu phong du phong)
+# Dọn thư mục App cũ của ExcelPractice (giữ lại dữ liệu học tập cũ)
 $oldAppDir = Join-Path $legacyRoot "App"
 if (Test-Path $oldAppDir) { Remove-Item $oldAppDir -Recurse -Force -ErrorAction SilentlyContinue }
 Write-Host ""
-Write-Host "Cài đặt MosPractice xong." -ForegroundColor Green
-Write-Host "Mở Excel: tab 'Practice' sẽ xuất hiện. Bấm đúp file .mospractice/.expractice hoặc dùng nút 'Bài tập từ LMS...' để vào làm bài."
+Write-Host "Cài đặt MosPractice hoàn tất (hỗ trợ Microsoft Word · Excel · PowerPoint)!" -ForegroundColor Green
+Write-Host "• Mở lối tắt 'MosPractice' trên Desktop hoặc Start Menu để chọn môn (Word MO-110 / Excel MO-210 / PowerPoint MO-310)."
+Write-Host "• Hoặc bấm 'Mở ngay trong MosPractice' trên Web LMS, hay bấm đúp tệp gói đề .mospractice."

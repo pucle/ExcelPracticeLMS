@@ -39,7 +39,24 @@ public static class ExamJson
 /// <summary>Mô tả nội dung file Excel mẫu ngay trong JSON để hệ thống tự dựng file .xlsx (không cần file đính kèm).</summary>
 public class ExamText { public string? Title { get; set; } }
 public class ProjectText { public string? Title { get; set; } public string? Overview { get; set; } }
-public class TaskText { public string? Text { get; set; } public string? Solution { get; set; } public List<string>? Hints { get; set; } }
+public class TaskText
+{
+    public string? Text { get; set; }
+    public string? Solution { get; set; }
+    public SolutionDetail? SolutionDetail { get; set; }
+    public List<string>? Hints { get; set; }
+}
+
+/// <summary>Lời giải chi tiết có cấu trúc (Vấn đề 10.2): từng bước đánh số, phím tắt, lưu ý, lỗi thường gặp, trạng thái kiểm chứng.</summary>
+public class SolutionDetail
+{
+    public List<string> Steps { get; set; } = new();
+    public string? Notes { get; set; }
+    public List<string>? CommonMistakes { get; set; }
+    public List<string>? Shortcuts { get; set; }
+    public List<string>? MediaRefs { get; set; }
+    public bool? Verified { get; set; }
+}
 
 public class WorkbookSpec
 {
@@ -284,7 +301,31 @@ public class TaskDef
 {
     public string Id { get; set; } = "";
     public string Text { get; set; } = "";
-    public string? Solution { get; set; }               // lời giải từng bước (chỉ hiện ở chế độ Practice/Training)
+    public string? Solution { get; set; }               // lời giải từng bước dạng chuỗi (tương thích đề cũ)
+    public SolutionDetail? SolutionDetail { get; set; } // lời giải có cấu trúc mới (steps, shortcuts, commonMistakes...)
+    /// <summary>Trả về lời giải có cấu trúc; nếu đề cũ chỉ có chuỗi Solution thì bọc thành 1 bước.</summary>
+    public SolutionDetail GetStructuredSolution(bool english = false)
+    {
+        if (english && I18n != null && I18n.TryGetValue("en", out var en))
+        {
+            if (en.SolutionDetail is { Steps.Count: > 0 }) return en.SolutionDetail;
+            if (!string.IsNullOrWhiteSpace(en.Solution))
+                return new SolutionDetail { Steps = SplitSteps(en.Solution) };
+        }
+        if (SolutionDetail is { Steps.Count: > 0 }) return SolutionDetail;
+        if (!string.IsNullOrWhiteSpace(Solution))
+            return new SolutionDetail { Steps = SplitSteps(Solution) };
+        return new SolutionDetail();
+    }
+
+    private static List<string> SplitSteps(string text)
+    {
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0)
+            .ToList();
+        return lines.Count > 0 ? lines : new List<string> { text.Trim() };
+    }
     /// <summary>Nhóm kỹ năng: đọc được cả chuỗi cũ ("MO-210 | ...") lẫn object chuẩn hóa {app, domain, objectiveId, name}.</summary>
     [JsonConverter(typeof(FlexibleObjectiveConverter))]
     public string? Objective { get; set; }
@@ -316,6 +357,9 @@ public class CheckDef
     public double Tolerance { get; set; } = 1e-6;
     public double Points { get; set; } = 1;
     public string? Hint { get; set; }
+    /// <summary>Tên hiển thị dễ hiểu tách khỏi mã kỹ thuật Type (VI / EN).</summary>
+    public string? LabelVi { get; set; }
+    public string? LabelEn { get; set; }
     /// <summary>Check con của anyOf (đúng một trong nhiều cách) / allOf (phải đúng tất cả).</summary>
     public List<CheckDef>? Checks { get; set; }
 

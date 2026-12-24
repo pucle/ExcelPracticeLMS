@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
@@ -26,6 +26,7 @@ public sealed class LoginMyItemsDialog : Form
     private Button _btnLogout = null!;
     private Panel _loginPanel = null!;
     private Panel _itemsPanel = null!;
+    private MyItemsPanel _myItems = null!;
 
     // Login controls
     private Button _btnGoogle = null!;
@@ -40,17 +41,6 @@ public sealed class LoginMyItemsDialog : Form
     private Panel _advancedPanel = null!;
     private TextBox _txtServer = null!;
     private Label _lblLoginStatus = null!;
-
-    // My Items controls
-    private ComboBox _cboAppFilter = null!;
-    private TextBox _txtSearch = null!;
-    private Button _btnRefresh = null!;
-    private ListView _listView = null!;
-    private Label _lblItemsStatus = null!;
-    private Button _btnOpenSelected = null!;
-
-    private sealed record ItemRow(string Kind, string Id, string Title, string App, string Mode, string StatusLabel, string PackagePath);
-    private readonly List<ItemRow> _allRows = new();
 
     public LoginMyItemsDialog(SavedAuthSession currentSession)
     {
@@ -181,50 +171,12 @@ public sealed class LoginMyItemsDialog : Form
             _btnLogin, lnkOffline, lnkAdv, _advancedPanel, _lblLoginStatus
         });
 
-        // --- My Items Panel ---
-        _itemsPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 12) };
-        var filterBar = new Panel { Dock = DockStyle.Top, Height = 36 };
-        _cboAppFilter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(0, 4), Width = 140 };
-        _cboAppFilter.Items.AddRange(new object[] { "Tất cả 3 môn", "Excel", "Word", "PowerPoint" });
-        _cboAppFilter.SelectedIndex = 0;
-        _cboAppFilter.SelectedIndexChanged += (_, _) => RenderList();
-
-        _txtSearch = new TextBox { Location = new Point(150, 4), Width = 320, PlaceholderText = "Tìm tên bài, mục tiêu MOS..." };
-        _txtSearch.TextChanged += (_, _) => RenderList();
-
-        _btnRefresh = new Button { Text = "Làm mới", Location = new Point(480, 3), Size = new Size(92, 28), FlatStyle = FlatStyle.Flat, BackColor = Color.White };
-        _btnRefresh.Click += async (_, _) => await LoadMyItemsAsync();
-        filterBar.Controls.AddRange(new Control[] { _cboAppFilter, _txtSearch, _btnRefresh });
-
-        _listView = new ListView
-        {
-            Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false,
-            GridLines = true, BackColor = Color.White
-        };
-        _listView.Columns.Add("Tên bài", 300);
-        _listView.Columns.Add("Môn", 90);
-        _listView.Columns.Add("Chế độ", 90);
-        _listView.Columns.Add("Trạng thái / Điểm", 150);
-        _listView.DoubleClick += async (_, _) => await OpenSelectedItemAsync();
-
-        var bottomBar = new Panel { Dock = DockStyle.Bottom, Height = 44, Padding = new Padding(0, 8, 0, 0) };
-        _lblItemsStatus = new Label { Location = new Point(0, 14), Size = new Size(390, 22), ForeColor = Color.FromArgb(0x4B, 0x55, 0x63) };
-        _btnOpenSelected = new Button
-        {
-            Text = "Mở bài ngay", Location = new Point(410, 6), Size = new Size(136, 32),
-            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0x10, 0x7C, 0x41), ForeColor = Color.White,
-            Font = new Font("Segoe UI Semibold", 9.5f)
-        };
-        _btnOpenSelected.FlatAppearance.BorderSize = 0;
-        _btnOpenSelected.Click += async (_, _) => await OpenSelectedItemAsync();
-
-        var btnClose = new Button { Text = "Đóng", Location = new Point(556, 6), Size = new Size(90, 32), FlatStyle = FlatStyle.Flat, BackColor = Color.White };
-        btnClose.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
-
-        bottomBar.Controls.AddRange(new Control[] { _lblItemsStatus, _btnOpenSelected, btnClose });
-        _itemsPanel.Controls.Add(_listView);
-        _itemsPanel.Controls.Add(bottomBar);
-        _itemsPanel.Controls.Add(filterBar);
+        // --- My Items Panel (MyItemsPanel: danh sách đầy đủ thông tin, lọc, mở bài có tiến trình/Hủy/lỗi thân thiện) ---
+        _myItems = new MyItemsPanel { Dock = DockStyle.Fill };
+        _myItems.PackageReady += pkg => { SelectedPackage = pkg; DialogResult = DialogResult.OK; Close(); };
+        _myItems.CloseRequested += () => { DialogResult = DialogResult.Cancel; Close(); };
+        _itemsPanel = new Panel { Dock = DockStyle.Fill };
+        _itemsPanel.Controls.Add(_myItems);
 
         Controls.Add(_itemsPanel);
         Controls.Add(_loginPanel);
@@ -248,7 +200,19 @@ public sealed class LoginMyItemsDialog : Form
         _btnLogout.Visible = signedIn;
         _loginPanel.Visible = !signedIn;
         _itemsPanel.Visible = signedIn;
-        if (signedIn) _ = LoadMyItemsAsync();
+        if (signedIn)
+        {
+            Text = "MosPractice — Bài của tôi";
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
+            MinimumSize = new Size(900, 560);
+            if (ClientSize.Width < 980 || ClientSize.Height < 640)
+            {
+                ClientSize = new Size(Math.Max(ClientSize.Width, 980), Math.Max(ClientSize.Height, 640));
+                CenterToScreen();
+            }
+            _myItems.Bind(Session);
+        }
     }
 
     private async Task DoGooglePkceLoginAsync()
@@ -380,90 +344,6 @@ public sealed class LoginMyItemsDialog : Form
         finally
         {
             _btnLogin.Enabled = true;
-        }
-    }
-
-    private async Task LoadMyItemsAsync()
-    {
-        _lblItemsStatus.Text = "Đang tải danh sách 'Bài của tôi'...";
-        _allRows.Clear();
-        try
-        {
-            using var doc = await SecureAuthStore.GetAuthedJsonAsync(Session, "/api/desktop/my-items");
-            var root = doc.RootElement;
-
-            void AddArr(string prop, string kind, Func<JsonElement, ItemRow?> map)
-            {
-                if (!root.TryGetProperty(prop, out var arr) || arr.ValueKind != JsonValueKind.Array) return;
-                foreach (var el in arr.EnumerateArray())
-                {
-                    var row = map(el);
-                    if (row != null) _allRows.Add(row);
-                }
-            }
-
-            AddArr("savedTests", "saved", el => new ItemRow("saved", Str(el, "id"), Str(el, "examKey", "Study Guide"), Str(el, "app", "excel"), Str(el, "mode", "training"), $"Đang làm · {Int(el, "elapsedSeconds")}s", Str(el, "packageUrl")));
-            AddArr("sampleExams", "sample", el => new ItemRow("sample", Str(el, "id"), Str(el, "title", "Đề mẫu MOS"), Str(el, "app", "excel"), "training", $"{Int(el, "durationMinutes", 50)} phút · Đề mẫu", Str(el, "packageUrl")));
-            AddArr("completedTests", "completed", el => new ItemRow("completed", Str(el, "id"), Str(el, "examKey", "Bài thi"), Str(el, "app", "excel"), Str(el, "mode", "testing"), $"Hoàn thành · {Int(el, "score1000")}/1000", Str(el, "packageUrl")));
-
-            RenderList();
-            _lblItemsStatus.Text = $"Đã tải {_allRows.Count} mục (nhấp đúp để mở ngay trong ứng dụng Office).";
-        }
-        catch (Exception ex)
-        {
-            _lblItemsStatus.Text = "Lỗi tải dữ liệu: " + ex.Message;
-        }
-    }
-
-    private void RenderList()
-    {
-        _listView.BeginUpdate();
-        _listView.Items.Clear();
-        _listView.Groups.Clear();
-
-        var grpSaved = new ListViewGroup("saved", "Bài đang làm & Study Guide");
-        var grpSample = new ListViewGroup("sample", "Thư viện đề mẫu 3 môn (Excel / Word / PowerPoint)");
-        var grpDone = new ListViewGroup("completed", "Bài đã hoàn thành");
-        _listView.Groups.AddRange(new[] { grpSaved, grpSample, grpDone });
-
-        var appFilter = _cboAppFilter.SelectedIndex switch { 1 => "excel", 2 => "word", 3 => "powerpoint", _ => "" };
-        var q = _txtSearch.Text.Trim();
-
-        foreach (var row in _allRows)
-        {
-            if (!string.IsNullOrEmpty(appFilter) && !row.App.Equals(appFilter, StringComparison.OrdinalIgnoreCase)) continue;
-            if (!string.IsNullOrEmpty(q) && !row.Title.Contains(q, StringComparison.OrdinalIgnoreCase)) continue;
-
-            var grp = row.Kind == "saved" ? grpSaved : row.Kind == "completed" ? grpDone : grpSample;
-            var item = new ListViewItem(new[] { row.Title, row.App.ToUpperInvariant(), row.Mode.ToUpperInvariant(), row.StatusLabel }, grp) { Tag = row };
-            _listView.Items.Add(item);
-        }
-        _listView.EndUpdate();
-    }
-
-    private async Task OpenSelectedItemAsync()
-    {
-        if (_listView.SelectedItems.Count == 0) return;
-        if (_listView.SelectedItems[0].Tag is not ItemRow row || string.IsNullOrWhiteSpace(row.PackagePath)) return;
-
-        _btnOpenSelected.Enabled = false;
-        _lblItemsStatus.Text = $"Đang tải gói bài '{row.Title}' (.mospractice)...";
-        try
-        {
-            var dest = Path.Combine(_workTempDir, $"{row.Kind}_{row.Id}_{DateTime.Now:HHmmss}.mospractice");
-            await SecureAuthStore.DownloadAuthedPackageAsync(Session, row.PackagePath, dest);
-            SelectedPackage = MosPackageLoader.Load(dest, row.Mode);
-            DialogResult = DialogResult.OK;
-            Close();
-        }
-        catch (Exception ex)
-        {
-            _lblItemsStatus.Text = "Không thể mở bài: " + ex.Message;
-            MessageBox.Show(this, ex.Message, "Không thể mở bài", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-        finally
-        {
-            _btnOpenSelected.Enabled = true;
         }
     }
 

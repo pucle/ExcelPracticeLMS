@@ -29,9 +29,47 @@
               "type": "wordParagraphStyle",
               "target": "Báo cáo chuyển đổi số",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p1t2",
@@ -51,9 +89,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p1t3",
@@ -73,15 +135,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p1t4",
@@ -99,9 +188,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p1t5",
@@ -120,17 +241,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 1: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 1 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p2",
@@ -156,9 +319,47 @@
               "type": "wordParagraphStyle",
               "target": "Cẩm nang an toàn thông tin",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p2t2",
@@ -178,9 +379,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p2t3",
@@ -200,15 +425,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p2t4",
@@ -226,9 +478,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p2t5",
@@ -247,17 +531,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 2: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 2 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p3",
@@ -283,9 +609,47 @@
               "type": "wordParagraphStyle",
               "target": "Kế hoạch truyền thông học đường",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p3t2",
@@ -305,9 +669,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p3t3",
@@ -327,15 +715,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p3t4",
@@ -353,9 +768,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p3t5",
@@ -374,17 +821,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 3: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 3 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p4",
@@ -410,9 +899,47 @@
               "type": "wordParagraphStyle",
               "target": "Tài liệu hướng dẫn nghiên cứu",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p4t2",
@@ -432,9 +959,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p4t3",
@@ -454,15 +1005,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p4t4",
@@ -480,9 +1058,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p4t5",
@@ -501,17 +1111,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 4: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 4 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p5",
@@ -537,9 +1189,47 @@
               "type": "wordParagraphStyle",
               "target": "Hồ sơ đề xuất tài trợ",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p5t2",
@@ -559,9 +1249,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p5t3",
@@ -581,15 +1295,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p5t4",
@@ -607,9 +1348,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p5t5",
@@ -628,17 +1401,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 5: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 5 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p6",
@@ -664,9 +1479,47 @@
               "type": "wordParagraphStyle",
               "target": "Quy trình quản lý chất lượng",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p6t2",
@@ -686,9 +1539,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p6t3",
@@ -708,15 +1585,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p6t4",
@@ -734,9 +1638,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p6t5",
@@ -755,17 +1691,59 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 6: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 6 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p7",
@@ -791,9 +1769,47 @@
               "type": "wordParagraphStyle",
               "target": "Bản tin câu lạc bộ tin học",
               "expected": "Heading1",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng kiểu đoạn văn 'Heading1'",
+              "labelEn": "Apply paragraph style 'Heading1'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.",
+              "Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1."
+            ],
+            "shortcuts": [
+              "Ctrl + Alt + 1"
+            ],
+            "commonMistakes": [
+              "Chỉ bôi đen một phần dòng hoặc tự chỉnh cỡ chữ/đậm tay thay vì dùng Style."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ vào đoạn văn bản được yêu cầu trong đề.\n2. Mở tab Home (Trang đầu) > nhóm Styles > chọn kiểu Heading1.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor in the specified paragraph.",
+                  "Go to Home > Styles and select Heading1."
+                ],
+                "shortcuts": [
+                  "Ctrl + Alt + 1"
+                ],
+                "commonMistakes": [
+                  "Manually formatting font size/bold instead of applying the built-in Style."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor in the specified paragraph.\n2. Go to Home > Styles and select Heading1.",
+              "text": "Apply the built-in 'Heading1' paragraph style to the designated heading paragraph.",
+              "hints": [
+                "Home > Styles > Heading1."
+              ]
+            }
+          }
         },
         {
           "id": "p7t2",
@@ -813,9 +1829,33 @@
               "type": "wordPageSetup",
               "property": "orientation",
               "value": "landscape",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thiết lập hướng trang (landscape)",
+              "labelEn": "Set page orientation (landscape)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Layout (Bố cục) > nhóm Page Setup > bấm Orientation > chọn Landscape.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Layout > Page Setup > Orientation and select Landscape."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Layout > Page Setup > Orientation and select Landscape.",
+              "text": "Change the document page orientation to Landscape.",
+              "hints": [
+                "Layout > Page Setup > Orientation > Landscape."
+              ]
+            }
+          }
         },
         {
           "id": "p7t3",
@@ -835,15 +1875,42 @@
               "type": "wordTableExists",
               "property": "minRows",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 hàng",
+              "labelEn": "Word table has at least 3 rows"
             },
             {
               "type": "wordTableExists",
               "property": "minCols",
               "value": "3",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bảng Word có tối thiểu 3 cột",
+              "labelEn": "Word table has at least 3 columns"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.",
+              "Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần chèn bảng, vào tab Insert (Chèn) > Table (Bảng) > Insert Table.\n2. Nhập số hàng (>= 3) và số cột theo đúng yêu cầu rồi bấm OK.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place cursor at the target position, go to Insert > Table > Insert Table, set rows (>= 3) and columns as requested, and click OK.",
+              "text": "Insert a Word table with at least 3 rows. Ensure the Word table has at least 3 columns.",
+              "hints": [
+                "Insert > Table > Insert Table (at least 3 rows)."
+              ]
+            }
+          }
         },
         {
           "id": "p7t4",
@@ -861,9 +1928,41 @@
           "checks": [
             {
               "type": "wordTocExists",
-              "points": 1
+              "points": 1,
+              "labelVi": "Chèn mục lục tự động (Table of Contents)",
+              "labelEn": "Insert automatic Table of Contents"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Đặt con trỏ tại vị trí cần đặt mục lục.",
+              "Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents)."
+            ],
+            "commonMistakes": [
+              "Gõ mục lục thủ công thay vì dùng lệnh References > Table of Contents."
+            ],
+            "verified": false
+          },
+          "solution": "1. Đặt con trỏ tại vị trí cần đặt mục lục.\n2. Mở tab References (Tham khảo) > nhóm Table of Contents > chọn Automatic Table 1 (hoặc Custom Table of Contents).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Place the cursor where the Table of Contents should appear.",
+                  "Go to References > Table of Contents and choose Automatic Table 1."
+                ],
+                "commonMistakes": [
+                  "Typing the TOC manually instead of using References > Table of Contents."
+                ],
+                "verified": false
+              },
+              "solution": "1. Place the cursor where the Table of Contents should appear.\n2. Go to References > Table of Contents and choose Automatic Table 1.",
+              "text": "Insert an automatic Table of Contents into the document.",
+              "hints": [
+                "References > Table of Contents > Automatic Table 1."
+              ]
+            }
+          }
         },
         {
           "id": "p7t5",
@@ -882,17 +1981,65 @@
             {
               "type": "wordTrackChanges",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Bật chế độ Track Changes (Theo dõi thay đổi)",
+              "labelEn": "Enable Track Changes"
             },
             {
               "type": "wordDocumentProperty",
               "property": "subject",
               "expected": "MOS-Word",
-              "points": 1
+              "points": 1,
+              "labelVi": "Thuộc tính tài liệu 'subject' = 'MOS-Word'",
+              "labelEn": "Document property 'subject' = 'MOS-Word'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.",
+              "Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.",
+              "Tại ô Subject, nhập chính xác 'MOS-Word'."
+            ],
+            "shortcuts": [
+              "Ctrl + Shift + E"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Review (Xem lại) > nhóm Tracking > bấm bật nút Track Changes.\n2. Mở File > Info (Thông tin) > cột Properties bên phải > Show All Properties.\n3. Tại ô Subject, nhập chính xác 'MOS-Word'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Review > Tracking > click Track Changes to turn it on.",
+                  "Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'."
+                ],
+                "shortcuts": [
+                  "Ctrl + Shift + E"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Review > Tracking > click Track Changes to turn it on.\n2. Go to File > Info > Properties > Show All Properties and set Subject to 'MOS-Word'.",
+              "text": "Turn on Track Changes for the document. Set the document 'subject' property to 'MOS-Word'.",
+              "hints": [
+                "Review > Tracking > Track Changes (Ctrl+Shift+E).",
+                "File > Info > Properties > Subject = 'MOS-Word'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 7: Word Practical Tasks",
+          "overview": "Complete all tasks in Project 7 directly inside Microsoft Word. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     }
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "title": "MOS Word MO-110 Practice Exam — Sample 1",
+      "reviewStatus": "auto-draft-needs-human-review"
+    }
+  }
 }

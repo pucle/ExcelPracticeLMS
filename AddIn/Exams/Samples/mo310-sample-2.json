@@ -28,9 +28,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p1t2",
@@ -49,15 +74,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p1t3",
@@ -77,9 +137,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p1t4",
@@ -99,14 +183,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p1t5",
@@ -126,11 +239,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 1: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 1 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p2",
@@ -155,9 +298,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p2t2",
@@ -176,15 +344,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p2t3",
@@ -204,9 +407,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p2t4",
@@ -226,14 +453,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p2t5",
@@ -253,11 +509,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 2: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 2 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p3",
@@ -282,9 +568,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p3t2",
@@ -303,15 +614,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p3t3",
@@ -331,9 +677,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p3t4",
@@ -353,14 +723,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p3t5",
@@ -380,11 +779,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 3: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 3 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p4",
@@ -409,9 +838,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p4t2",
@@ -430,15 +884,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p4t3",
@@ -458,9 +947,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p4t4",
@@ -480,14 +993,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p4t5",
@@ -507,11 +1049,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 4: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 4 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p5",
@@ -536,9 +1108,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p5t2",
@@ -557,15 +1154,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p5t3",
@@ -585,9 +1217,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p5t4",
@@ -607,14 +1263,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p5t5",
@@ -634,11 +1319,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 5: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 5 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p6",
@@ -663,9 +1378,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p6t2",
@@ -684,15 +1424,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p6t3",
@@ -712,9 +1487,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p6t4",
@@ -734,14 +1533,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p6t5",
@@ -761,11 +1589,41 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 6: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 6 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     },
     {
       "id": "p7",
@@ -790,9 +1648,34 @@
             {
               "type": "pptSlideSize",
               "expected": "widescreen",
-              "points": 1
+              "points": 1,
+              "labelVi": "Kích thước trang chiếu (widescreen)",
+              "labelEn": "Slide size (widescreen)"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).",
+              "Chọn chuẩn widescreen (Widescreen 16:9)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Design (Thiết kế) > nhóm Customize > bấm Slide Size (Kích thước Trang chiếu).\n2. Chọn chuẩn widescreen (Widescreen 16:9).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Design > Customize > Slide Size and select widescreen (Widescreen 16:9).",
+              "text": "Change the presentation slide size to widescreen (Widescreen 16:9).",
+              "hints": [
+                "Design > Customize > Slide Size > widescreen."
+              ]
+            }
+          }
         },
         {
           "id": "p7t2",
@@ -811,15 +1694,50 @@
             {
               "type": "pptSlideCount",
               "expected": "4",
-              "points": 1
+              "points": 1,
+              "labelVi": "Tổng số slide đạt tối thiểu 4",
+              "labelEn": "Presentation has at least 4 slides"
             },
             {
               "type": "pptSlideText",
               "target": "4",
               "expected": "Kết luận",
-              "points": 1
+              "points": 1,
+              "labelVi": "Nội dung văn bản trên slide chứa 'Kết luận'",
+              "labelEn": "Slide text contains 'Kết luận'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.",
+              "Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'."
+            ],
+            "shortcuts": [
+              "Ctrl + M"
+            ],
+            "verified": false
+          },
+          "solution": "1. Mở tab Home (Trang đầu) > bấm New Slide (Trang chiếu mới) để chèn thêm slide cho đủ tối thiểu 4 slide.\n2. Chọn slide được yêu cầu, nhấp vào khung tiêu đề/nội dung và nhập chính xác 'Kết luận'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Go to Home > New Slide to add slides until the deck has at least 4 slides.",
+                  "Select the target slide, click into the title/content placeholder, and enter 'Kết luận'."
+                ],
+                "shortcuts": [
+                  "Ctrl + M"
+                ],
+                "verified": false
+              },
+              "solution": "1. Go to Home > New Slide to add slides until the deck has at least 4 slides.\n2. Select the target slide, click into the title/content placeholder, and enter 'Kết luận'.",
+              "text": "Add slides so the presentation contains at least 4 slides. Add the text 'Kết luận' to the requested slide.",
+              "hints": [
+                "Home > New Slide (Ctrl+M).",
+                "Enter 'Kết luận' inside the slide placeholder."
+              ]
+            }
+          }
         },
         {
           "id": "p7t3",
@@ -839,9 +1757,33 @@
               "type": "pptSlideHidden",
               "target": "3",
               "value": "true",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
+              "labelEn": "Hide the specified slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Nhấp chuột phải vào slide cần ẩn ở khung thu nhỏ bên trái > chọn Hide Slide (hoặc vào Slide Show > Hide Slide).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Right-click the target slide in the thumbnail pane and select Hide Slide (or go to Slide Show > Hide Slide).",
+              "text": "Hide the specified slide during Slide Show.",
+              "hints": [
+                "Right-click the slide thumbnail > Hide Slide."
+              ]
+            }
+          }
         },
         {
           "id": "p7t4",
@@ -861,14 +1803,43 @@
               "type": "pptTransition",
               "target": "2",
               "expected": "fade",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng chuyển cảnh 'fade'",
+              "labelEn": "Apply slide transition 'fade'"
             },
             {
               "type": "pptAnimation",
               "target": "2",
-              "points": 1
+              "points": 1,
+              "labelVi": "Áp dụng hiệu ứng hoạt ảnh cho đối tượng trên slide",
+              "labelEn": "Apply animation to object on slide"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.",
+              "Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear)."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, mở tab Transitions (Chuyển tiếp) > chọn hiệu ứng Fade.\n2. Chọn đối tượng (hình khối/khung chữ) trên slide, mở tab Animations (Hoạt ảnh) > chọn một hiệu ứng Entrance (ví dụ Fade / Appear).",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, go to Transitions, and choose Fade.",
+                  "Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear)."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, go to Transitions, and choose Fade.\n2. Select the shape or text box on the slide, go to Animations, and apply an Entrance animation (e.g. Fade / Appear).",
+              "text": "Apply the 'Fade' transition effect to the slide. Apply an entrance animation effect to an object on the slide.",
+              "hints": [
+                "Transitions > Fade.",
+                "Select the object > Animations > choose an Entrance effect."
+              ]
+            }
+          }
         },
         {
           "id": "p7t5",
@@ -888,11 +1859,47 @@
               "type": "pptNotesContains",
               "target": "1",
               "expected": "Chào mừng",
-              "points": 1
+              "points": 1,
+              "labelVi": "Ghi chú thuyết trình (Notes) chứa 'Chào mừng'",
+              "labelEn": "Speaker notes contain 'Chào mừng'"
             }
-          ]
+          ],
+          "solutionDetail": {
+            "steps": [
+              "Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'."
+            ],
+            "verified": false
+          },
+          "solution": "1. Chọn slide yêu cầu, bấm nút Notes ở thanh trạng thái dưới cùng và nhập ghi chú 'Chào mừng'.",
+          "i18n": {
+            "en": {
+              "solutionDetail": {
+                "steps": [
+                  "Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'."
+                ],
+                "verified": false
+              },
+              "solution": "1. Select the slide, click Notes on the bottom status bar, and type 'Chào mừng'.",
+              "text": "Add speaker notes containing 'Chào mừng' to the slide.",
+              "hints": [
+                "Open Notes pane at the bottom and type 'Chào mừng'."
+              ]
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "title": "Project 7: Powerpoint Practical Tasks",
+          "overview": "Complete all tasks in Project 7 directly inside Microsoft Powerpoint. You can check each task immediately without pressing Ctrl+S."
+        }
+      }
     }
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "title": "MOS PowerPoint MO-310 Practice Exam — Sample 2",
+      "reviewStatus": "auto-draft-needs-human-review"
+    }
+  }
 }

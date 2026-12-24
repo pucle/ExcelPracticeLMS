@@ -412,13 +412,20 @@ def sync_session_result(attempt_id: str, body: SyncSessionResultBody, user: dict
     passed = 1 if body.score1000 >= pass_mark else 0
     app_norm = str(row["app"] or "excel")
 
+    try:
+        st_cur = json.loads(row["state_json"] or "{}")
+    except Exception:
+        st_cur = {}
+    st_cur["reportTasks"] = [t.model_dump() for t in body.tasks]
+    st_cur["lastSyncAt"] = now
+
     db.execute(
         """UPDATE attempts
            SET status = 'submitted', score_1000 = ?, passed = ?,
                earned_points = ?, max_points = ?, elapsed_seconds = ?,
-               updated_at = ?, submitted_at = ?
+               state_json = ?, updated_at = ?, submitted_at = ?
            WHERE id = ?""",
-        (body.score1000, passed, body.earnedPoints, max(1.0, body.maxPoints), max(0, body.elapsedSeconds), now, now, attempt_id),
+        (body.score1000, passed, body.earnedPoints, max(1.0, body.maxPoints), max(0, body.elapsedSeconds), json.dumps(st_cur, ensure_ascii=False), now, now, attempt_id),
     )
 
     for t in body.tasks:
@@ -466,21 +473,246 @@ def sync_session_result(attempt_id: str, body: SyncSessionResultBody, user: dict
     }
 
 
+@router.get("/api/sessions/{attempt_id}/report")
+def get_session_report(attempt_id: str, user: dict = Depends(require_user)):
+    """Unified GMetrix-style report payload for Web (/ket-qua/<attemptId>) and Desktop."""
+    db = _db()
+    uid = _uid(user)
+    row = db.fetchone("SELECT * FROM attempts WHERE id = ?", (attempt_id,))
+    if not row:
+        raise HTTPException(404, "Không tìm thấy báo cáo kết quả này.")
+    if str(row["user_id"]) != uid and user.get("role") not in ("admin", "teacher"):
+        raise HTTPException(403, "Không có quyền xem báo cáo này.")
+
+    app = str(row["app"] or "excel")
+    try:
+        state = json.loads(row["state_json"] or "{}")
+    except Exception:
+        state = {}
+
+    prev_rows = db.fetchall(
+        """SELECT id, score_1000 FROM attempts
+           WHERE user_id = ? AND app = ? AND exam_id = ? AND status = 'submitted' AND id != ?
+           ORDER BY submitted_at DESC LIMIT 5""",
+        (str(row["user_id"]), app, str(row["exam_id"]), attempt_id),
+    )
+    prev_score = int(prev_rows[0]["score_1000"]) if prev_rows else None
+    attempt_num = len(prev_rows) + 1
+
+    # Map official MOS objectives (VI + EN + Domain)
+    obj_meta = {
+        str(o["id"]).upper(): {
+            "domain": str(o["domain_title"] or o["domain_code"] or ""),
+            "nameVi": str(o["title_vi"] or o["id"]),
+            "nameEn": str(o["title_en"] or ""),
+        }
+        for o in db.fetchall("SELECT id, domain_code, domain_title, title_vi, title_en FROM mos_objectives WHERE app = ?", (app,))
+    }
+
+    raw_tasks = state.get("reportTasks") or []
+    if not raw_tasks:
+        # Fallback for legacy attempts that only saved task_results rows
+        tr_rows = db.fetchall("SELECT * FROM task_results WHERE attempt_id = ?", (attempt_id,))
+        raw_tasks = [
+            {
+                "taskId": r["task_id"],
+                "projectId": r["project_id"],
+                "objectiveId": r["objective_id"],
+                "earned": float(r["earned_points"] or 0),
+                "maxPoints": float(r["max_points"] or 1),
+                "passed": bool(r["passed"]),
+            }
+            for r in tr_rows
+        ]
+
+    obj_agg: dict[str, dict[str, Any]] = {}
+    tasks_out: list[dict[str, Any]] = []
+    correct = incorrect = skipped = flagged = 0
+    for idx, t in enumerate(raw_tasks, 1):
+        oid = str(t.get("objectiveId") or "").split("|")[0].strip().upper() or "KHAC"
+        meta = obj_meta.get(oid, {"domain": "Kỹ năng chung", "nameVi": oid, "nameEn": ""})
+        passed_t = bool(t.get("passed"))
+        skipped_t = bool(t.get("skipped"))
+        flagged_t = bool(t.get("flagged"))
+        if passed_t:
+            correct += 1
+        elif skipped_t:
+            skipped += 1
+        else:
+            incorrect += 1
+        if flagged_t:
+            flagged += 1
+
+        e_pts = float(t.get("earned") or 0)
+        m_pts = float(t.get("maxPoints") or t.get("max") or 1)
+        ag = obj_agg.setdefault(oid, {
+            "objectiveId": oid, "domain": meta["domain"], "nameVi": meta["nameVi"], "nameEn": meta["nameEn"],
+            "correctTasks": 0, "totalTasks": 0, "earned": 0.0, "max": 0.0,
+        })
+        ag["totalTasks"] += 1
+        if passed_t:
+            ag["correctTasks"] += 1
+        ag["earned"] += e_pts
+        ag["max"] += m_pts
+
+        tasks_out.append({
+            "globalIndex": idx,
+            "projectId": t.get("projectId") or "P1",
+            "projectTitle": t.get("projectTitle") or f"Project {t.get('projectId') or '1'}",
+            "taskId": t.get("taskId") or f"T{idx}",
+            "objectiveId": oid,
+            "prompt": t.get("prompt") or f"Câu {idx}",
+            "passed": passed_t,
+            "skipped": skipped_t,
+            "flagged": flagged_t,
+            "earned": e_pts,
+            "max": m_pts,
+            "timeSpentSeconds": int(t.get("timeSpentSeconds") or 0),
+            "criteria": t.get("criteria") or [],
+            "solution": t.get("solution") or {"steps": []},
+        })
+
+    objs_out = []
+    for ag in obj_agg.values():
+        pct = round(ag["earned"] / ag["max"] * 100) if ag["max"] > 0 else 0
+        ag["percent"] = pct
+        ag["statusLabel"] = "Vững" if pct >= 80 else "Cần ôn" if pct >= 60 else "Yếu"
+        objs_out.append(ag)
+    objs_out.sort(key=lambda x: (x["percent"], x["objectiveId"]))
+
+    return {
+        "attemptId": attempt_id,
+        "examId": str(row["exam_id"] or ""),
+        "examTitle": str(row["exam_title"] or "Bài luyện tập MOS"),
+        "app": app,
+        "examCode": _APP_EXAM_CODE.get(app, "MO-210"),
+        "mode": str(row["mode"] or "training"),
+        "submittedAt": str(row["submitted_at"] or row["updated_at"] or ""),
+        "attemptNumber": attempt_num,
+        "score1000": int(row["score_1000"] or 0),
+        "passingScore": int(row["pass_threshold"] or 700),
+        "passed": bool(row["passed"]),
+        "previousScore1000": prev_score,
+        "elapsedSeconds": int(row["elapsed_seconds"] or 0),
+        "durationMinutes": int(state.get("durationMinutes") or 50),
+        "correctCount": correct,
+        "incorrectCount": incorrect,
+        "skippedCount": skipped,
+        "flaggedCount": flagged,
+        "hintsUsed": int(state.get("hintsUsed") or 0),
+        "hideSolutions": bool(state.get("hideSolutions")),
+        "objectives": objs_out,
+        "tasks": tasks_out,
+        "nextObjectives": objs_out[:3],
+    }
+
+
+_APP_EXAM_CODE = {"excel": "MO-210", "word": "MO-110", "powerpoint": "MO-310"}
+
+
+def _group_key_for_dedupe(row: Any) -> str:
+    """Idempotency key: user + app + mode + objective (Quick Review shares one stable key)."""
+    exam_id = str(row["exam_id"] or "")
+    title = str(row["exam_title"] or "")
+    if exam_id.startswith("sg_") and title.startswith("Quick Review"):
+        exam_id = f"sg_{row['app']}_quick"
+    return f"{row['app']}|{row['mode']}|{exam_id}"
+
+
+def archive_duplicate_active_attempts(db: DbConn, uid: str) -> int:
+    """Archive (never delete) duplicate in-progress attempts that have NO progress.
+    Score history (status='submitted') is never touched. Keeps the newest / most-progressed one per key."""
+    rows = db.fetchall(
+        """SELECT id, app, exam_id, exam_title, mode, elapsed_seconds, updated_at
+           FROM attempts WHERE user_id = ? AND status IN ('in_progress', 'paused')
+           ORDER BY updated_at DESC""",
+        (uid,),
+    )
+    seen: set[str] = set()
+    archived = 0
+    for r in rows:
+        key = _group_key_for_dedupe(r)
+        if key not in seen:
+            seen.add(key)
+            continue
+        if int(r["elapsed_seconds"] or 0) == 0:
+            db.execute("UPDATE attempts SET status = 'archived' WHERE id = ? AND user_id = ?", (r["id"], uid))
+            archived += 1
+    if archived:
+        db.commit()
+    return archived
+
+
+def _objective_label(db: DbConn, app: str, objective_id: str) -> str:
+    if not objective_id:
+        return ""
+    row = db.fetchone("SELECT title_vi FROM mos_objectives WHERE id = ?", (objective_id,))
+    return str(row["title_vi"]) if row and row["title_vi"] else ""
+
+
+def _display_title(db: DbConn, r: Any, state: dict[str, Any]) -> str:
+    """Full readable name: 'Study Guide · MO310.2.1 Insert slides · Training'."""
+    mode_label = "Testing" if str(r["mode"]) == "testing" else "Training"
+    title = str(r["exam_title"] or "")
+    exam_id = str(r["exam_id"] or "")
+    if exam_id.startswith("sg_"):
+        objs = state.get("studyGuideObjectives") or []
+        if title.startswith("Quick Review"):
+            return f"Quick Review · {str(r['app']).upper()} · {mode_label}"
+        if objs:
+            oid = str(objs[0])
+            name = _objective_label(db, str(r["app"]), oid)
+            code = oid.replace("-", "").upper() if not oid.upper().startswith("MO") else oid.upper()
+            return f"Study Guide · {code}{(' ' + name) if name else ''} · {mode_label}"
+    return title or "Bài luyện tập MOS"
+
+
+def _attempt_item(db: DbConn, r: Any, state_raw: str) -> dict[str, Any]:
+    try:
+        state = json.loads(state_raw or "{}")
+    except Exception:
+        state = {}
+    d = dict(r)
+    d.pop("state_json", None)
+    app = str(d.get("app") or "excel")
+    done = state.get("doneTasks") or state.get("completedTasks") or []
+    d.update({
+        "examKey": d.get("exam_id", ""),
+        "displayTitle": _display_title(db, r, state),
+        "examCode": _APP_EXAM_CODE.get(app, "MO-210"),
+        "elapsedSeconds": int(d.get("elapsed_seconds") or 0),
+        "questionCount": int(state.get("questionCount") or 0),
+        "objectiveIds": [str(x) for x in (state.get("studyGuideObjectives") or [])],
+        "doneCount": len(done) if isinstance(done, list) else 0,
+        "createdAt": d.get("started_at") or d.get("updated_at") or "",
+        "updatedAt": d.get("updated_at") or d.get("submitted_at") or "",
+        "status": "completed" if d.get("status") == "submitted" else "in_progress",
+        "packageUrl": f"/api/sessions/{d['id']}/package.mospractice",
+    })
+    return d
+
+
+@router.post("/api/desktop/my-items/cleanup")
+def desktop_my_items_cleanup(user: dict = Depends(require_user)):
+    return {"archived": archive_duplicate_active_attempts(_db(), _uid(user))}
+
+
 @router.get("/api/desktop/my-items")
 def desktop_my_items(user: dict = Depends(require_user)):
     """Unified 'Bài của tôi' feed for MosPractice.Desktop & Add-in after login."""
     db = _db()
     uid = _uid(user)
+    archive_duplicate_active_attempts(db, uid)
     saved = db.fetchall(
-        """SELECT id, app, exam_id, exam_title, mode, status, elapsed_seconds, updated_at
+        """SELECT id, app, exam_id, exam_title, mode, status, elapsed_seconds, started_at, updated_at, state_json
            FROM attempts WHERE user_id = ? AND status IN ('in_progress', 'paused')
-           ORDER BY updated_at DESC LIMIT 20""",
+           ORDER BY updated_at DESC LIMIT 50""",
         (uid,),
     )
     completed = db.fetchall(
-        """SELECT id, app, exam_id, exam_title, mode, score_1000, passed, elapsed_seconds, submitted_at
+        """SELECT id, app, exam_id, exam_title, mode, status, score_1000, passed, elapsed_seconds, started_at, submitted_at, state_json
            FROM attempts WHERE user_id = ? AND status = 'submitted'
-           ORDER BY submitted_at DESC LIMIT 20""",
+           ORDER BY submitted_at DESC LIMIT 50""",
         (uid,),
     )
     personal = db.fetchall(
@@ -511,8 +743,8 @@ def desktop_my_items(user: dict = Depends(require_user)):
             "role": user.get("role", "student"),
             "studentCode": user.get("studentCode") or user.get("student_code") or "",
         },
-        "savedTests": [dict(r) for r in saved],
-        "completedTests": [dict(r) for r in completed],
+        "savedTests": [_attempt_item(db, r, r["state_json"]) for r in saved],
+        "completedTests": [_attempt_item(db, r, r["state_json"]) for r in completed],
         "personalSets": [
             {
                 "id": r["id"],

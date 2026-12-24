@@ -403,7 +403,7 @@ public sealed class BottomExamBarForm : Form
             Dock = DockStyle.Right, AutoSize = true, WrapContents = false,
             BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
         };
-        _btnMyItems = MakeHeaderBtn("Bài tôi", S(54), (_, _) => OpenLoginOrMyItems());
+        _btnMyItems = MakeHeaderBtn("Bài của tôi", S(80), (_, _) => OpenLoginOrMyItems());
         _tip.SetToolTip(_btnMyItems, "Mở danh sách Study Guide, Saved Tests, Bài tập lớp");
         _btnChangeExam = MakeHeaderBtn("Đổi đề", S(50), (_, _) => PromptOpenExam());
         _tip.SetToolTip(_btnChangeExam, "Mở tệp đề thi khác (.mospractice / .json / .expractice)");
@@ -1310,8 +1310,15 @@ public sealed class BottomExamBarForm : Form
 
         if (_activeTab == 0)
         {
-            _lblObjective.Text = $"Tổng quan · {proj.Tasks.Count} câu";
-            _lblBodyText.Text = $"{proj.Title}\n{(string.IsNullOrWhiteSpace(proj.Overview) ? "Hoàn thành các yêu cầu trong từng câu của dự án này." : proj.Overview)}";
+            var projTitle = proj.Title;
+            var projOverview = proj.Overview;
+            if (DesktopStrings.IsEnglish && proj.I18n != null && proj.I18n.TryGetValue("en", out var pEn))
+            {
+                if (!string.IsNullOrWhiteSpace(pEn.Title)) projTitle = pEn.Title!;
+                if (!string.IsNullOrWhiteSpace(pEn.Overview)) projOverview = pEn.Overview!;
+            }
+            _lblObjective.Text = DesktopStrings.IsEnglish ? $"Overview · {proj.Tasks.Count} tasks" : $"Tổng quan · {proj.Tasks.Count} câu";
+            _lblBodyText.Text = $"{projTitle}\n{(string.IsNullOrWhiteSpace(projOverview) ? DesktopStrings.T("Hoàn thành các yêu cầu trong từng câu của dự án này.", "Complete all tasks in this project.") : projOverview)}";
             _btnOpenProjectFolderInline.Visible = true;
             _hintPanel.Visible = false;
             _btnFlag.Enabled = false;
@@ -1324,18 +1331,31 @@ public sealed class BottomExamBarForm : Form
             int idx = Math.Clamp(_activeTab - 1, 0, proj.Tasks.Count - 1);
             var task = proj.Tasks[idx];
             var key = $"{proj.Id}:{task.Id}";
+            var taskPrompt = task.Text;
+            var taskHints = task.Hints;
+            bool missingEn = false;
+            if (DesktopStrings.IsEnglish)
+            {
+                if (task.I18n != null && task.I18n.TryGetValue("en", out var tEn) && !string.IsNullOrWhiteSpace(tEn.Text))
+                {
+                    taskPrompt = tEn.Text!;
+                    if (tEn.Hints is { Count: > 0 }) taskHints = tEn.Hints;
+                }
+                else missingEn = true;
+            }
             _lblObjective.Text = string.IsNullOrWhiteSpace(task.Objective) ? "" : task.Objective;
-            _lblBodyText.Text = $"Câu {idx + 1}: {task.Text}";
+            var prefix = DesktopStrings.IsEnglish ? $"Task {idx + 1}: " : $"Câu {idx + 1}: ";
+            _lblBodyText.Text = prefix + taskPrompt + (missingEn ? " [VI fallback]" : "");
 
             _btnFlag.Enabled = true;
             _btnDone.Enabled = true;
             _btnCheck.Enabled = _mode == "training";
-            _btnFlag.Text = _flaggedTasks.Contains(key) ? "⚑ Bỏ đánh dấu" : "⚑ Đánh dấu xem lại";
-            _btnDone.Text = _doneTasks.Contains(key) ? "✓ Bỏ hoàn thành" : "✓ Đánh dấu hoàn thành";
+            _btnFlag.Text = _flaggedTasks.Contains(key) ? DesktopStrings.T("⚑ Bỏ đánh dấu", "⚑ Unflag") : DesktopStrings.T("⚑ Đánh dấu xem lại", "⚑ Flag for review");
+            _btnDone.Text = _doneTasks.Contains(key) ? DesktopStrings.T("✓ Bỏ hoàn thành", "✓ Unmark done") : DesktopStrings.T("✓ Đánh dấu hoàn thành", "✓ Mark complete");
 
             if (_mode == "training" && _hintOpen)
             {
-                _lblHintText.Text = task.Hints is { Count: > 0 } ? "Gợi ý: " + string.Join(" · ", task.Hints) : "Câu này chưa có gợi ý.";
+                _lblHintText.Text = taskHints is { Count: > 0 } ? DesktopStrings.T("Gợi ý: ", "Hint: ") + string.Join(" · ", taskHints) : DesktopStrings.T("Câu này chưa có gợi ý.", "No hint available for this task.");
                 _hintPanel.Visible = true;
             }
             else
@@ -1471,9 +1491,10 @@ public sealed class BottomExamBarForm : Form
     {
         if (_exam == null) return;
         double earned = 0, max = 0;
-        var missed = new List<string>();
-        var objStats = new Dictionary<string, (double e, double m)>();
+        var objStats = new Dictionary<string, ObjectiveReportItem>(StringComparer.OrdinalIgnoreCase);
         var taskPayload = new List<object>();
+        var taskReports = new List<TaskReportItem>();
+        int globalIdx = 0, correctCnt = 0, wrongCnt = 0, skippedCnt = 0, flaggedCnt = 0;
 
         foreach (var proj in _exam.Projects)
         {
@@ -1481,30 +1502,81 @@ public sealed class BottomExamBarForm : Form
                 ? s : (_projectWorkFiles.TryGetValue(proj.Id, out var w) ? w : "");
             foreach (var task in proj.Tasks)
             {
+                globalIdx++;
                 TaskResult tr;
                 if (!string.IsNullOrEmpty(file) && File.Exists(file))
                 {
                     try { tr = Grader.GradeTaskAuto(_appKind, file, task); }
                     catch { tr = new TaskResult { Task = task }; }
                 }
-                else
-                {
-                    tr = new TaskResult { Task = task };
-                }
+                else tr = new TaskResult { Task = task };
+
                 earned += tr.Earned;
                 max += tr.Max;
-                var obj = string.IsNullOrWhiteSpace(task.Objective) ? "Khác" : task.Objective;
-                var cur = objStats.TryGetValue(obj, out var v) ? v : (0.0, 0.0);
-                objStats[obj] = (cur.Item1 + tr.Earned, cur.Item2 + tr.Max);
-                if (!tr.FullyCorrect) missed.Add($"• [{proj.Id}] {task.Id}: {task.Text}");
+                var key = $"{proj.Id}:{task.Id}";
+                bool isFlagged = _flaggedTasks.Contains(key);
+                bool isDone = _doneTasks.Contains(key);
+                bool isSkipped = !tr.FullyCorrect && !isDone && tr.Earned == 0;
+                if (tr.FullyCorrect) correctCnt++;
+                else if (isSkipped) skippedCnt++;
+                else wrongCnt++;
+                if (isFlagged) flaggedCnt++;
+
+                var rawObj = string.IsNullOrWhiteSpace(task.Objective) ? "Khác" : task.Objective!;
+                var objParts = rawObj.Split('|', 2);
+                var objId = objParts[0].Trim();
+                var objName = objParts.Length > 1 ? objParts[1].Trim() : objId;
+                if (!objStats.TryGetValue(objId, out var oItem))
+                {
+                    oItem = new ObjectiveReportItem { ObjectiveId = objId, NameVi = objName, Domain = SubjectTheme.GetSubject(_appKind).ExamCode };
+                    objStats[objId] = oItem;
+                }
+                oItem.TotalTasks++;
+                if (tr.FullyCorrect) oItem.CorrectTasks++;
+                oItem.Earned += tr.Earned;
+                oItem.Max += tr.Max;
+
+                var criteria = tr.Checks.Select(c => new CriterionReportItem
+                {
+                    Label = ReportHumanizer.FriendlyCriterionLabel(c.Def),
+                    Passed = c.Passed,
+                    Detail = ReportHumanizer.FriendlyDetail(c),
+                    Earned = c.Score,
+                    Max = c.Def.MaxPoints
+                }).ToList();
+                var sol = task.GetStructuredSolution();
+
+                taskReports.Add(new TaskReportItem
+                {
+                    GlobalIndex = globalIdx,
+                    ProjectId = proj.Id,
+                    ProjectTitle = string.IsNullOrWhiteSpace(proj.Title) ? proj.Id : proj.Title,
+                    TaskId = task.Id,
+                    ObjectiveId = objId,
+                    Prompt = task.Text,
+                    Passed = tr.FullyCorrect,
+                    Skipped = isSkipped,
+                    Flagged = isFlagged,
+                    Earned = tr.Earned,
+                    Max = tr.Max,
+                    Criteria = criteria,
+                    Solution = sol
+                });
+
                 taskPayload.Add(new
                 {
                     taskId = task.Id,
                     projectId = proj.Id,
-                    objectiveId = task.Objective ?? "",
+                    projectTitle = proj.Title,
+                    objectiveId = objId,
+                    prompt = task.Text,
                     earned = tr.Earned,
                     maxPoints = tr.Max,
-                    passed = tr.FullyCorrect
+                    passed = tr.FullyCorrect,
+                    skipped = isSkipped,
+                    flagged = isFlagged,
+                    criteria = criteria.Select(c => new { label = c.Label, passed = c.Passed, detail = c.Detail, earned = c.Earned, max = c.Max }),
+                    solution = new { steps = sol.Steps, notes = sol.Notes, commonMistakes = sol.CommonMistakes, shortcuts = sol.Shortcuts, verified = sol.Verified }
                 });
             }
         }
@@ -1514,6 +1586,7 @@ public sealed class BottomExamBarForm : Form
         bool passed = score1000 >= passMark;
 
         string syncNote = "";
+        string webReportUrl = "";
         if (!string.IsNullOrWhiteSpace(_activeAttemptId) && _auth.IsSignedIn)
         {
             try
@@ -1526,34 +1599,13 @@ public sealed class BottomExamBarForm : Form
                     elapsedSeconds = _elapsedSec,
                     tasks = taskPayload
                 });
-                syncNote = ok
-                    ? "\n✓ Đã đồng bộ kết quả về tài khoản Web (Completed Tests, Radar & Streak)."
-                    : "\n⚠ Chưa đồng bộ được kết quả về Web (mất kết nối hoặc phiên hết hạn).";
+                if (ok)
+                {
+                    syncNote = "Đã đồng bộ kết quả về tài khoản Web.";
+                    webReportUrl = $"https://mospractice.vercel.app/ket-qua/{Uri.EscapeDataString(_activeAttemptId)}";
+                }
             }
-            catch
-            {
-                syncNote = "\n⚠ Chưa đồng bộ được kết quả về Web (lỗi kết nối).";
-            }
-        }
-
-        var report = new System.Text.StringBuilder();
-        report.AppendLine($"KẾT QUẢ BÀI THI: {_exam.Title}");
-        report.AppendLine($"Điểm thang 1000: {score1000} / 1000  (Mức đạt: {passMark})  =>  {(passed ? "ĐẠT" : "CHƯA ĐẠT")}");
-        report.AppendLine($"Thời gian làm bài: {_elapsedSec / 60:00}:{_elapsedSec % 60:00}");
-        if (!string.IsNullOrEmpty(syncNote)) report.AppendLine(syncNote);
-        report.AppendLine();
-        report.AppendLine("Theo mục tiêu MOS:");
-        foreach (var kv in objStats.Take(10))
-        {
-            int pct = kv.Value.m > 0 ? (int)Math.Round(kv.Value.e / kv.Value.m * 100) : 0;
-            report.AppendLine($"  • {kv.Key}: {pct}% ({kv.Value.e:0.##}/{kv.Value.m:0.##})");
-        }
-        if (missed.Count > 0)
-        {
-            report.AppendLine();
-            report.AppendLine($"Câu cần ôn lại ({missed.Count}):");
-            foreach (var m in missed.Take(8)) report.AppendLine(m);
-            if (missed.Count > 8) report.AppendLine($"  ... và {missed.Count - 8} câu khác.");
+            catch { }
         }
 
         // Persist local history.jsonl for DesktopHomeForm
@@ -1593,12 +1645,41 @@ public sealed class BottomExamBarForm : Form
                         if (File.Exists(kv.Value)) zip.CreateEntryFromFile(kv.Value, Path.GetFileName(kv.Value));
                     }
                 }
-                syncNote += $"\n📦 Đã xuất gói bài nộp Assignment (.zip): {zipPath}";
             }
             catch { }
         }
 
-        MessageBox.Show(this, report.ToString(), "Báo cáo kết quả MosPractice", MessageBoxButtons.OK, passed ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        var objsSorted = objStats.Values.OrderBy(o => o.Percent).ThenBy(o => o.ObjectiveId).ToList();
+        var reportData = new AttemptReportData
+        {
+            AttemptId = _activeAttemptId,
+            ExamId = _exam.Id,
+            ExamTitle = _exam.Title,
+            App = _appKind,
+            ExamCode = SubjectTheme.GetSubject(_appKind).ExamCode,
+            Mode = _mode,
+            SubmittedAt = DateTime.Now,
+            Score1000 = score1000,
+            PassingScore = passMark,
+            ElapsedSeconds = _elapsedSec,
+            DurationMinutes = _exam.DurationMinutes,
+            CorrectCount = correctCnt,
+            IncorrectCount = wrongCnt,
+            SkippedCount = skippedCnt,
+            FlaggedCount = flaggedCnt,
+            SyncNote = syncNote,
+            WebReportUrl = webReportUrl,
+            Objectives = objsSorted,
+            Tasks = taskReports,
+            NextObjectives = objsSorted.Take(3).ToList()
+        };
+
+        using var dlg = new AttemptReportForm(reportData, _isDark);
+        if (dlg.ShowDialog(this) == DialogResult.OK && dlg.RequestedAction == "retry-all")
+        {
+            if (!string.IsNullOrWhiteSpace(_currentExamPath) && File.Exists(_currentExamPath))
+                LoadExam(_currentExamPath);
+        }
     }
 
     private void GradeCurrentTask()

@@ -27,6 +27,7 @@ const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ 
 const AuthoringStudioPage = lazy(() => import('./pages/AuthoringStudioPage').then((m) => ({ default: m.AuthoringStudioPage })));
 const OfficeAddinPane = lazy(() => import('./pages/OfficeAddinPane').then((m) => ({ default: m.OfficeAddinPane })));
 const AppLoginPage = lazy(() => import('./pages/AppLoginPage').then((m) => ({ default: m.AppLoginPage })));
+const AttemptReportPage = lazy(() => import('./pages/AttemptReportPage').then((m) => ({ default: m.AttemptReportPage })));
 
 function PageLoader() {
   return (
@@ -43,7 +44,7 @@ function PageLoader() {
 export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
   | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring' | 'addin-pane'
-  | 'app-login' | 'device';
+  | 'app-login' | 'device' | 'attempt-report';
 
 const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   home: '/tong-quan',
@@ -65,6 +66,7 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   'addin-pane': '/addin-pane',
   'app-login': '/app-login',
   device: '/thiet-bi',
+  'attempt-report': '/ket-qua',
 };
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -88,6 +90,7 @@ const TAB_TITLE: Record<Tab, string> = {
   'addin-pane': 'MosPractice Add-in Task Pane',
   'app-login': 'Kết nối ứng dụng MosPractice — MosPractice',
   device: 'Xác nhận thiết bị — MosPractice',
+  'attempt-report': 'Báo cáo kết quả bài thi — MosPractice',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -103,6 +106,7 @@ function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab 
   if (p === '/design' || (typeof window !== 'undefined' && window.location.hash === '#/design')) return 'design';
   if (new URLSearchParams(search).get('pin')) return 'live-play';
   if (p === '/excel' || p === '/word' || p === '/powerpoint') return 'landing';
+  if (p.startsWith('/ket-qua')) return 'attempt-report';
   const slugMap: Record<string, Tab> = {
     '/tong-quan': 'home', '/home': 'home',
     '/lop-hoc': 'classes', '/classes': 'classes',
@@ -688,6 +692,14 @@ export default function App() {
                 mode={tab === 'device' ? 'device' : 'app-login'}
                 onGoLogin={() => go('login')}
                 onGoAddin={() => go('addin')}
+              />
+            </div>
+          )}
+          {tab === 'attempt-report' && (
+            <div className="container">
+              <AttemptReportPage
+                attemptId={typeof window !== 'undefined' ? window.location.pathname.replace(/^\/ket-qua\/?/, '').split('/')[0] : ''}
+                onBack={() => go(user?.role === 'student' ? 'student' : 'reports')}
               />
             </div>
           )}
