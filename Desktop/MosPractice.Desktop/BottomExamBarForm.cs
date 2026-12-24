@@ -513,7 +513,7 @@ public sealed class BottomExamBarForm : Form
         };
         _lblBodyText = new RichTextBox
         {
-            Dock = DockStyle.Top, Height = S(72), ReadOnly = true, BorderStyle = BorderStyle.None,
+            Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None,
             ScrollBars = RichTextBoxScrollBars.Vertical, WordWrap = true, DetectUrls = true,
             Font = new Font("Segoe UI", _contentFontPt), Text = "Chưa mở đề thi. Bấm nút Đổi đề để bắt đầu..."
         };
@@ -537,9 +537,9 @@ public sealed class BottomExamBarForm : Form
         _btnOpenProjectFolderInline.FlatAppearance.BorderColor = Color.FromArgb(0x0F, 0x6C, 0xBD);
         _btnOpenProjectFolderInline.Click += (_, _) => OpenProjectFolder();
 
+        _contentPanel.Controls.Add(_lblBodyText);
         _contentPanel.Controls.Add(_btnOpenProjectFolderInline);
         _contentPanel.Controls.Add(_hintPanel);
-        _contentPanel.Controls.Add(_lblBodyText);
         _contentPanel.Controls.Add(_lblObjective);
 
         Controls.Add(_contentPanel);
@@ -1441,12 +1441,33 @@ public sealed class BottomExamBarForm : Form
         var dest = Path.Combine(_workRoot, $"{proj.Id}{ext}");
         if (resetStarter || !File.Exists(dest))
         {
-            if (proj.Workbook != null && _appKind == "excel") WorkbookBuilder.Build(proj.Workbook, dest, proj.Files);
-            else if (!string.IsNullOrWhiteSpace(proj.Template))
+            try
             {
-                // Byte-copy strips NTFS Mark-of-the-Web (MOTW) so Office never opens in Protected View
-                File.WriteAllBytes(dest, File.ReadAllBytes(Path.Combine(_examBaseDir, proj.Template)));
+                if (proj.Workbook != null && _appKind == "excel") WorkbookBuilder.Build(proj.Workbook, dest, proj.Files);
+                else if (!string.IsNullOrWhiteSpace(proj.Template))
+                {
+                    var srcTpl = Path.Combine(_examBaseDir, proj.Template);
+                    if (File.Exists(srcTpl))
+                        File.WriteAllBytes(dest, File.ReadAllBytes(srcTpl));
+                }
             }
+            catch (IOException)
+            {
+                // File is currently locked by Word/Excel/PowerPoint: write to a fresh unique copy instead of crashing!
+                dest = Path.Combine(_workRoot, $"{proj.Id}_{DateTime.UtcNow.Ticks % 100000}{ext}");
+                try
+                {
+                    if (proj.Workbook != null && _appKind == "excel") WorkbookBuilder.Build(proj.Workbook, dest, proj.Files);
+                    else if (!string.IsNullOrWhiteSpace(proj.Template))
+                    {
+                        var srcTpl = Path.Combine(_examBaseDir, proj.Template);
+                        if (File.Exists(srcTpl))
+                            File.WriteAllBytes(dest, File.ReadAllBytes(srcTpl));
+                    }
+                }
+                catch { }
+            }
+            catch { }
         }
         _hashCache.Clear();
         _projectWorkFiles[proj.Id] = dest;

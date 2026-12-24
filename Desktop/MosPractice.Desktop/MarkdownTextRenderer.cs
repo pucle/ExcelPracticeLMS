@@ -16,47 +16,51 @@ public static class MarkdownTextRenderer
 
     public static void ApplyToRichTextBox(RichTextBox rtb, string raw, float basePt, Color fg, Color bg, Color codeBg, Color codeFg)
     {
-        rtb.SuspendLayout();
-        rtb.Clear();
-        rtb.BackColor = bg;
-        rtb.ForeColor = fg;
-
-        var baseFont = new Font("Segoe UI", basePt, FontStyle.Regular);
-        var boldFont = new Font("Segoe UI", basePt, FontStyle.Bold);
-        var italicFont = new Font("Segoe UI", basePt, FontStyle.Italic);
-        var codeFont = new Font("Consolas", Math.Max(8.5f, basePt - 0.5f), FontStyle.Regular);
-
+        if (rtb.IsDisposed) return;
         var text = (raw ?? "").Replace("\r\n", "\n");
-        int pos = 0;
-        foreach (Match m in TokenRx.Matches(text))
+        try
         {
-            if (m.Index > pos)
-                AppendSpan(rtb, text[pos..m.Index], baseFont, fg, bg);
+            rtb.BackColor = bg;
+            rtb.ForeColor = fg;
+            rtb.Clear();
 
-            var tok = m.Value;
-            if (tok.StartsWith("**") && tok.EndsWith("**") && tok.Length > 4)
+            using var baseFont = new Font("Segoe UI", basePt, FontStyle.Regular);
+            using var boldFont = new Font("Segoe UI", basePt, FontStyle.Bold);
+            using var italicFont = new Font("Segoe UI", basePt, FontStyle.Italic);
+            using var codeFont = new Font("Consolas", Math.Max(8.5f, basePt - 0.5f), FontStyle.Regular);
+
+            int pos = 0;
+            foreach (Match m in TokenRx.Matches(text))
             {
-                AppendSpan(rtb, tok[2..^2], boldFont, fg, bg);
+                if (m.Index > pos)
+                    AppendSpan(rtb, text[pos..m.Index], baseFont, fg, bg);
+
+                var tok = m.Value;
+                if (tok.StartsWith("**") && tok.EndsWith("**") && tok.Length > 4)
+                    AppendSpan(rtb, tok[2..^2], boldFont, fg, bg);
+                else if (tok.StartsWith('`') && tok.EndsWith('`') && tok.Length > 2)
+                    AppendSpan(rtb, tok[1..^1], codeFont, codeFg, codeBg);
+                else if (tok.StartsWith('*') && tok.EndsWith('*') && tok.Length > 2)
+                    AppendSpan(rtb, tok[1..^1], italicFont, fg, bg);
+                else
+                    AppendSpan(rtb, tok, baseFont, fg, bg);
+                pos = m.Index + m.Length;
             }
-            else if (tok.StartsWith('`') && tok.EndsWith('`') && tok.Length > 2)
-            {
-                AppendSpan(rtb, tok[1..^1], codeFont, codeFg, codeBg);
-            }
-            else if (tok.StartsWith('*') && tok.EndsWith('*') && tok.Length > 2)
-            {
-                AppendSpan(rtb, tok[1..^1], italicFont, fg, bg);
-            }
-            else
-            {
-                AppendSpan(rtb, tok, baseFont, fg, bg);
-            }
-            pos = m.Index + m.Length;
+            if (pos < text.Length)
+                AppendSpan(rtb, text[pos..], baseFont, fg, bg);
+
+            rtb.SelectionStart = 0;
+            rtb.SelectionLength = 0;
+            rtb.Invalidate();
+            rtb.Update();
         }
-        if (pos < text.Length)
-            AppendSpan(rtb, text[pos..], baseFont, fg, bg);
-
-        rtb.Select(0, 0);
-        rtb.ResumeLayout();
+        catch
+        {
+            // Bulletproof fallback: never leave question pane blank even if RichEdit fails formatting
+            rtb.Text = text.Replace("**", "").Replace("`", "");
+            rtb.ForeColor = fg;
+            rtb.Invalidate();
+        }
     }
 
     private static void AppendSpan(RichTextBox rtb, string segment, Font font, Color fg, Color bg)

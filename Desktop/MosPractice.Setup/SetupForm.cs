@@ -646,21 +646,34 @@ public sealed class SetupForm : Form
 
             if (_pendingExcelRestart && !_quiet && _updateParentPid == 0 && string.IsNullOrWhiteSpace(_expectedUpdateVersion))
             {
-                var ask = MessageBox.Show(
-                    this,
-                    _en
-                        ? "Microsoft Excel is currently open, so the Excel ribbon add-in (.xll) is waiting to update.\n\n• Click Yes: Close Excel gracefully (Excel will prompt to save any unsaved work).\n• Click No: Continue now (Word & PowerPoint are ready immediately; Excel add-in applies after you restart Excel)."
-                        : "Microsoft Excel đang mở nên phần mở rộng Excel (.xll) cần đóng Excel để cập nhật ngay.\n(Word và PowerPoint đã sẵn sàng, không bị ảnh hưởng.)\n\n• Chọn Yes — Đóng giúp tôi (Excel sẽ hỏi lưu các tệp chưa lưu).\n• Chọn No — Tiếp tục ngay (phần mở rộng Excel sẽ áp dụng sau khi bạn mở lại Excel).",
-                    _en ? "Microsoft Excel is open" : "Microsoft Excel đang mở",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Information);
-                if (ask == DialogResult.Yes)
+                // Clean up orphaned headless background EXCEL.EXE (MainWindowHandle == 0) silently; only prompt if a visible Excel window is open
+                var visibleExcel = Process.GetProcessesByName("EXCEL").Where(p => p.MainWindowHandle != IntPtr.Zero).ToList();
+                if (visibleExcel.Count == 0)
                 {
-                    foreach (var p in Process.GetProcessesByName("EXCEL"))
+                    foreach (var z in Process.GetProcessesByName("EXCEL"))
                     {
-                        try { p.CloseMainWindow(); p.WaitForExit(5000); } catch { } finally { p.Dispose(); }
+                        try { if (z.MainWindowHandle == IntPtr.Zero) z.Kill(); } catch { } finally { z.Dispose(); }
                     }
                     try { CopyPayloadFiles(); _pendingExcelRestart = false; } catch { }
+                }
+                else
+                {
+                    var ask = MessageBox.Show(
+                        this,
+                        _en
+                            ? "Microsoft Excel is currently open, so the Excel ribbon add-in (.xll) is waiting to update.\n\n• Click Yes: Close Excel gracefully (Excel will prompt to save any unsaved work).\n• Click No: Continue now (Word & PowerPoint are ready immediately; Excel add-in applies after you restart Excel)."
+                            : "Microsoft Excel đang mở nên phần mở rộng Excel (.xll) cần đóng Excel để cập nhật ngay.\n(Word và PowerPoint đã sẵn sàng, không bị ảnh hưởng.)\n\n• Chọn Yes — Đóng giúp tôi (Excel sẽ hỏi lưu các tệp chưa lưu).\n• Chọn No — Tiếp tục ngay (phần mở rộng Excel sẽ áp dụng sau khi bạn mở lại Excel).",
+                        _en ? "Microsoft Excel is open" : "Microsoft Excel đang mở",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information);
+                    if (ask == DialogResult.Yes)
+                    {
+                        foreach (var p in visibleExcel)
+                        {
+                            try { p.CloseMainWindow(); p.WaitForExit(5000); } catch { } finally { p.Dispose(); }
+                        }
+                        try { CopyPayloadFiles(); _pendingExcelRestart = false; } catch { }
+                    }
                 }
             }
 
