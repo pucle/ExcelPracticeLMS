@@ -365,7 +365,7 @@ public sealed class SetupForm : Form
             var chk = new CheckBox
             {
                 Text = a.IsInstalled ? "Chọn mở ngay" : "Chưa cài Office",
-                Checked = a.IsInstalled && a.AppKey == "excel",
+                Checked = false,
                 Enabled = a.IsInstalled,
                 Location = new Point(14, 106),
                 AutoSize = true,
@@ -475,7 +475,7 @@ public sealed class SetupForm : Form
 
         _btnOpenDesktop = new Button
         {
-            Text = "Chỉ mở MosPractice, chọn sau",
+            Text = "Mở Trang chủ MosPractice",
             Location = new Point(188, 442),
             Size = new Size(256, 36),
             FlatStyle = FlatStyle.Flat,
@@ -519,7 +519,7 @@ public sealed class SetupForm : Form
             : "Chọn một hoặc nhiều ứng dụng Office bên dưới để xem hướng dẫn nhanh và mở luyện tập ngay.";
         _btnFullGuide.Text = _en ? "Detailed 3-App Guide ↗" : "Hướng dẫn chi tiết ↗";
         _btnOpenSelected.Text = _en ? "Open & Start" : "Mở và bắt đầu";
-        _btnOpenDesktop.Text = _en ? "Open MosPractice only" : "Chỉ mở MosPractice, chọn sau";
+        _btnOpenDesktop.Text = _en ? "Open MosPractice Home" : "Mở Trang chủ MosPractice";
         _btnClose.Text = _en ? "Close" : "Đóng";
         foreach (var (app, st, cb, btn) in _appCardControls)
         {
@@ -690,7 +690,7 @@ public sealed class SetupForm : Form
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                 }
-                TryStartDesktop($"--post-update-verify {verifyVer}");
+                TryStartDesktop($"--home --post-update-verify {verifyVer}");
                 ExitCode = 0;
                 Close();
                 return;

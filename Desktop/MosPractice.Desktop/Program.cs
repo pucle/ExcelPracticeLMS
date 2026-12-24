@@ -186,15 +186,11 @@ internal static class Program
                 return;
             }
 
-            bool standaloneNoArgs = openHomeOnStart || (string.IsNullOrWhiteSpace(examPath) && string.IsNullOrWhiteSpace(launchUri) && string.IsNullOrWhiteSpace(lockedHost) && !simViewport.HasValue && !pickOffice && string.IsNullOrWhiteSpace(postUpdateVerifyVersion));
+            bool standaloneNoArgs = openHomeOnStart || (string.IsNullOrWhiteSpace(examPath) && string.IsNullOrWhiteSpace(launchUri) && string.IsNullOrWhiteSpace(lockedHost) && !simViewport.HasValue && !pickOffice);
             if (standaloneNoArgs && FirstRunWizardDialog.ShouldShow())
             {
                 using var wiz = new FirstRunWizardDialog(SecureAuthStore.ResolveDefaultServerUrl());
-                if (wiz.ShowDialog() == DialogResult.OK && wiz.StartFirstSampleImmediately)
-                {
-                    lockedHost = wiz.SelectedApp;
-                    standaloneNoArgs = false;
-                }
+                wiz.ShowDialog();
             }
 
             if (layout != "bottom")

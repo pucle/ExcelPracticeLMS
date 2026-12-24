@@ -61,6 +61,7 @@ public sealed class DesktopHomeForm : Form
     private Button _btnLang = null!;
     private Button _btnTheme = null!;
     private Button _btnAccount = null!;
+    private Button _btnSubAll = null!;
     private Button _btnSubExcel = null!;
     private Button _btnSubWord = null!;
     private Button _btnSubPpt = null!;
@@ -90,7 +91,7 @@ public sealed class DesktopHomeForm : Form
     {
         _serverUrl = SecureAuthStore.ResolveDefaultServerUrl();
         _auth = SecureAuthStore.Load();
-        _selectedApp = string.IsNullOrWhiteSpace(initialApp) ? FirstRunWizardDialog.LoadPreferredApp() : SubjectTheme.NormalizeApp(initialApp);
+        _selectedApp = string.IsNullOrWhiteSpace(initialApp) ? "all" : SubjectTheme.NormalizeApp(initialApp);
         _isDark = isDark;
         _selectedNav = initialNav;
         _examLangEn = DesktopStrings.IsEnglish;
@@ -169,14 +170,15 @@ public sealed class DesktopHomeForm : Form
         var subjFlow = new FlowLayoutPanel
         {
             Location = new Point(196, 11),
-            Size = new Size(370, 34),
+            Size = new Size(490, 34),
             WrapContents = false,
             BackColor = Color.Transparent
         };
+        _btnSubAll = MakeSubjectTab(En ? "⊞  All (3)" : "⊞  3 môn", "all", Color.FromArgb(0x0F, 0x6C, 0xBD));
         _btnSubExcel = MakeSubjectTab("X  Excel", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
         _btnSubWord = MakeSubjectTab("W  Word", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
         _btnSubPpt = MakeSubjectTab("P  PowerPoint", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
-        subjFlow.Controls.AddRange(new Control[] { _btnSubExcel, _btnSubWord, _btnSubPpt });
+        subjFlow.Controls.AddRange(new Control[] { _btnSubAll, _btnSubExcel, _btnSubWord, _btnSubPpt });
 
         var rightBar = new FlowLayoutPanel
         {
@@ -372,8 +374,24 @@ public sealed class DesktopHomeForm : Form
 
     private void RefreshShellTheme()
     {
-        _t = SubjectTheme.GetTokens(_selectedApp, _isDark);
-        _subj = SubjectTheme.GetSubject(_selectedApp);
+        if (_selectedApp == "all")
+        {
+            var baseT = SubjectTheme.GetTokens("word", _isDark);
+            var brandBlue = Color.FromArgb(0x0F, 0x6C, 0xBD);
+            _t = baseT with { HeaderBg = brandBlue, Accent = brandBlue };
+            _subj = new SubjectPalette(
+                "all",
+                En ? "All 3 MOS subjects" : "Tất cả 3 môn MOS",
+                "MO-210 / MO-110 / MO-310",
+                brandBlue,
+                Color.FromArgb(0x3B, 0x82, 0xF6),
+                En ? "Choose Excel, Word, or PowerPoint exam to start." : "Chọn đề Excel, Word hoặc PowerPoint để bắt đầu.");
+        }
+        else
+        {
+            _t = SubjectTheme.GetTokens(_selectedApp, _isDark);
+            _subj = SubjectTheme.GetSubject(_selectedApp);
+        }
         _topBar.BackColor = _t.HeaderBg;
         _sidebar.BackColor = _t.Surface;
         _contentHost.BackColor = _t.Bg;
@@ -381,8 +399,9 @@ public sealed class DesktopHomeForm : Form
         ForeColor = _t.Text;
         _lblStatus.ForeColor = _t.Muted;
         _btnAccount.Text = AccountText();
+        _btnSubAll.Text = En ? "⊞  All (3)" : "⊞  3 môn";
 
-        foreach (var b in new[] { _btnSubExcel, _btnSubWord, _btnSubPpt })
+        foreach (var b in new[] { _btnSubAll, _btnSubExcel, _btnSubWord, _btnSubPpt })
         {
             var (key, _) = ((string, Color))b.Tag!;
             bool active = key == _selectedApp;
@@ -499,6 +518,9 @@ public sealed class DesktopHomeForm : Form
         });
         var recs = _selectedApp switch
         {
+            "all" => En
+                ? new[] { ("MO-210", "Excel · Formulas, Tables & Charts"), ("MO-110", "Word · Styles, Tables & TOC"), ("MO-310", "PowerPoint · Slide Master, Transitions & Animations") }
+                : new[] { ("MO-210", "Excel · Công thức, Table & Biểu đồ"), ("MO-110", "Word · Styles, Bảng biểu & Mục lục (TOC)"), ("MO-310", "PowerPoint · Slide Master, Chuyển cảnh & Hoạt ảnh") },
             "word" => En
                 ? new[] { ("MO110.2.2", "Apply Styles & format paragraphs"), ("MO110.3.1", "Create & format Word tables"), ("MO110.4.2", "Insert & update Table of Contents") }
                 : new[] { ("MO110.2.2", "Áp dụng Styles & định dạng đoạn văn"), ("MO110.3.1", "Tạo & định dạng bảng biểu Word"), ("MO110.4.2", "Chèn và cập nhật mục lục tự động (TOC)") },
@@ -956,7 +978,7 @@ public sealed class DesktopHomeForm : Form
     private void ApplyFilter()
     {
         _filteredExams = _allExams
-            .Where(e => e.App == _selectedApp)
+            .Where(e => _selectedApp == "all" || e.App == _selectedApp)
             .Where(e => string.IsNullOrEmpty(_searchQuery) ||
                         e.Title.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
                         e.TitleEn.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) ||
