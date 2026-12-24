@@ -149,6 +149,9 @@ if (-not $Base) {
 # Ghi phien ban vao CA thu muc cai dat va thu muc app (de add-in doc duoc phien ban hien tai khi kiem tra cap nhat)
 Set-Content -Path (Join-Path $stu "version.txt") -Value $ver -Encoding ASCII
 Set-Content -Path (Join-Path $app "version.txt") -Value $ver -Encoding ASCII
+if ($env:GITHUB_REPOSITORY) {
+    Set-Content -Path (Join-Path $app "github-repo.txt") -Value $env:GITHUB_REPOSITORY.Trim() -Encoding ASCII
+}
 
 Write-Host "6/6 Nén..."
 $zipName = if ($Base) { "MosPractice-Student-base.zip" } else { "MosPractice-Student.zip" }

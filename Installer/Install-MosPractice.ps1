@@ -195,27 +195,38 @@ if (-not (Test-Net8DesktopRuntime $excelBits)) {
     }
 }
 
-# --- Tai & cai MosPractice.Desktop.exe (3 mon Word/Excel/PowerPoint) vao %LOCALAPPDATA%\MosPractice\App ---
+# --- Tai & cai / cap nhat MosPractice.Desktop.exe (3 mon Word/Excel/PowerPoint) vao %LOCALAPPDATA%\MosPractice\App ---
 $desktopExe = Join-Path $dest "MosPractice.Desktop.exe"
-if (-not (Test-Path $desktopExe)) {
+$needDownloadDesktop = -not (Test-Path (Join-Path $src "MosPractice.Desktop.exe"))
+if ($needDownloadDesktop) {
     try {
-        $earlyUrl = ""
-        foreach ($sf in @((Join-Path $PSScriptRoot "lms-server.txt"), (Join-Path $dest "lms-server.txt"))) {
-            if ((Test-Path $sf) -and -not $earlyUrl) { $earlyUrl = (Get-Content $sf -Raw).Trim().TrimEnd('/') }
-        }
-        if (-not $earlyUrl) { $earlyUrl = "https://excelpractice.onrender.com" }
         $ghRepo = ""
-        try {
-            $info = Invoke-RestMethod -Uri "$earlyUrl/api/addin/info" -TimeoutSec 15
-            if ($info -and $info.githubRepo) { $ghRepo = "$($info.githubRepo)".Trim() }
-        } catch { }
+        $repoFile = Join-Path $dest "github-repo.txt"
+        if (Test-Path $repoFile) { $ghRepo = (Get-Content $repoFile -Raw).Trim() }
+        if (-not $ghRepo) {
+            $earlyUrl = ""
+            foreach ($sf in @((Join-Path $PSScriptRoot "lms-server.txt"), (Join-Path $dest "lms-server.txt"))) {
+                if ((Test-Path $sf) -and -not $earlyUrl) { $earlyUrl = (Get-Content $sf -Raw).Trim().TrimEnd('/') }
+            }
+            if (-not $earlyUrl) { $earlyUrl = "https://excelpractice.onrender.com" }
+            try {
+                $info = Invoke-RestMethod -Uri "$earlyUrl/api/addin/info" -TimeoutSec 20
+                if ($info -and $info.githubRepo) { $ghRepo = "$($info.githubRepo)".Trim() }
+            } catch { }
+        }
         if ($ghRepo) {
             $deskZipUrl = "https://github.com/$ghRepo/releases/download/addin-latest/MosPractice-Desktop-win-x64.zip"
             $tmpDeskZip = Join-Path $env:TEMP "MosPractice-Desktop-win-x64.zip"
-            Write-Host "Dang tai ung dung MosPractice 3 mon (Word/Excel/PowerPoint) tu GitHub..." -ForegroundColor Cyan
+            Write-Host "Dang tai ung dung MosPractice 3 mon (Word / Excel / PowerPoint) tu GitHub ($ghRepo)..." -ForegroundColor Cyan
             Invoke-WebRequest -Uri $deskZipUrl -OutFile $tmpDeskZip -UseBasicParsing -TimeoutSec 240
+            # Dong ban MosPractice.Desktop cu neu dang chay de cap nhat sach
+            Get-Process -Name "MosPractice.Desktop" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 300
             Expand-Archive -Path $tmpDeskZip -DestinationPath $dest -Force
             Remove-Item $tmpDeskZip -Force -ErrorAction SilentlyContinue
+            Write-Host "Da cai dat xong MosPractice Desktop cho ca 3 mon Word / Excel / PowerPoint!" -ForegroundColor Green
+        } else {
+            Write-Host "Khong xac dinh duoc kho GitHub (thieu github-repo.txt). Chi cai Excel Add-in." -ForegroundColor Yellow
         }
     } catch {
         Write-Host "Khong tai duoc MosPractice.Desktop.exe luc nay ($($_.Exception.Message)). Van tiep tuc cai Excel Add-in." -ForegroundColor Yellow

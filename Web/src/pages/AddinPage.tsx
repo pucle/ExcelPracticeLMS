@@ -127,35 +127,6 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         </div>
       )}
 
-      {osTab === 'windows' && manifest && (
-        <section className="card" style={{ marginBottom: 16, borderLeft: '4px solid var(--primary)', display: 'grid', gap: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <span className="pill ok" style={{ marginRight: 8 }}>Phiên bản mới nhất: v{manifest.latestVersion}</span>
-              <span className="muted small">Windows 10/11 (64-bit) · Office 2016 / 2019 / 2021 / Microsoft 365</span>
-              <h2 style={{ margin: '6px 0 4px', fontSize: 19 }}>Gói cài đặt chuẩn cho Windows (Giải nén & bấm đúp Install.cmd)</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
-                Cài đặt <b>1 lần duy nhất</b> vào máy (<code>%LOCALAPPDATA%\MosPractice\App</code>), tự tạo <b>shortcut MosPractice trên Desktop & Start Menu</b> cho cả <b>Word / Excel / PowerPoint</b>, đăng ký tab <b>Practice</b> trong Excel và nút <b>MosPractice</b> trong Word/PowerPoint. Lần sau chỉ cần bấm đúp shortcut ngoài Desktop để mở ngay, không cần cài lại.
-              </p>
-            </div>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <a className="btn" href={href} download="MosPractice-Student.zip">
-                <Icon name="download" size={16} /> Tải gói cài đặt (.zip · Khuyên dùng)
-              </a>
-              {manifest.setupExeUrl && (
-                <a className="btn ghost sm" href={manifest.setupExeUrl} download="MosPractice-Setup.exe">
-                  Tải bản .exe (tùy chọn)
-                </a>
-              )}
-            </div>
-          </div>
-          {Array.isArray(manifest.releaseNotes) && manifest.releaseNotes.length > 0 && (
-            <ul className="plain-list" style={{ margin: 0, fontSize: 13 }}>
-              {manifest.releaseNotes.map((n: string, i: number) => <li key={i}>{n}</li>)}
-            </ul>
-          )}
-        </section>
-      )}
       {err && <div className="alert err" role="alert">{err}</div>}
 
       <div className="row" style={{ gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
@@ -216,18 +187,20 @@ export function AddinPage({ user, onGoLive }: { user: UserInfo | null; onGoLive:
         ) : info && info.available ? (
           <>
             <div className="dl-main">
-              <a className="btn lg dl-btn" href={href} rel="noopener">
-                <Icon name="download" size={20} /> Tải add-in cho Excel (Windows)
-              </a>
+              <div className="row" style={{ gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <a className="btn lg dl-btn" href={href} rel="noopener">
+                  <Icon name="download" size={20} /> Tải MosPractice cho Windows (Word · Excel · PowerPoint)
+                </a>
+              </div>
               <div className="muted small" style={{ marginTop: 8 }}>
-                Phiên bản {info.version} · {mb(info.size)} · cập nhật {info.updatedAt ? new Date(info.updatedAt).toLocaleDateString('vi-VN') : ''}
+                Phiên bản {info.version} · {mb(info.size)} · Windows 10/11 · Office 2016 / 2019 / 2021 / Microsoft 365 · cập nhật {info.updatedAt ? new Date(info.updatedAt).toLocaleDateString('vi-VN') : ''}
               </div>
             </div>
             <ol className="dl-steps">
               <li><b>Tải về</b> file <span className="code">MosPractice-Student.zip</span> (nút bên trên).</li>
               <li><b>Giải nén</b>: chuột phải vào file zip, chọn <i>Extract All</i> (Giải nén tất cả).</li>
-              <li><b>Bấm đúp</b> <span className="code">Install.cmd</span>. Không cần gõ lệnh, không cần quyền quản trị.</li>
-              <li>Mở <b>Excel</b>, thấy thẻ <b>Practice</b>. Vào phòng bằng mã PIN giáo viên đưa.</li>
+              <li><b>Bấm đúp</b> <span className="code">Install.cmd</span> (chỉ cần chạy 1 lần duy nhất, không cần quyền quản trị). Trình cài sẽ tự tải ứng dụng 3 môn vào máy, tạo <b>shortcut MosPractice ngoài Desktop &amp; Start Menu</b> cho <b>Word / Excel / PowerPoint</b> và gắn tab <b>Practice</b> cho Excel.</li>
+              <li>Từ lần sau chỉ cần bấm đúp shortcut <b>MosPractice</b> trên Desktop (hoặc bấm <b>Mở ngay trong MosPractice</b> trên Web) để luyện thi cả 3 môn ngay lập tức.</li>
             </ol>
             <div className="dl-note">
               Gói cài đặt đã được cấu hình sẵn kết nối tới hệ thống lớp học, bạn không cần nhập thêm thông tin máy chủ.
