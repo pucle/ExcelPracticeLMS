@@ -187,11 +187,7 @@ internal static class Program
             }
 
             bool standaloneNoArgs = openHomeOnStart || (string.IsNullOrWhiteSpace(examPath) && string.IsNullOrWhiteSpace(launchUri) && string.IsNullOrWhiteSpace(lockedHost) && !simViewport.HasValue && !pickOffice);
-            if (standaloneNoArgs && FirstRunWizardDialog.ShouldShow())
-            {
-                using var wiz = new FirstRunWizardDialog(SecureAuthStore.ResolveDefaultServerUrl());
-                wiz.ShowDialog();
-            }
+            // Mở app luôn vào thẳng Trang chủ 3 môn (không bắt chọn môn / chạy wizard trước)
 
             if (layout != "bottom")
             {

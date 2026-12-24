@@ -248,14 +248,14 @@ if (Test-Path $desktopExe) {
         # 1. Shortcut chinh tren Desktop -> mo ngay bang chon 3 mon Word / Excel / PowerPoint
         $lnk = $ws.CreateShortcut((Join-Path $desktopDir "MosPractice.lnk"))
         $lnk.TargetPath = $desktopExe
-        $lnk.Arguments = "--pick-office"
+        $lnk.Arguments = "--home"
         $lnk.WorkingDirectory = $dest
         $lnk.Description = "MosPractice — Luyen thi MOS Word, Excel, PowerPoint"
         $lnk.Save()
 
         # 2. Cac shortcut nhanh trong Start Menu cho tung mon & khoi phuc man hinh
         $shortcuts = @(
-            @{ name = "MosPractice.lnk"; args = "--pick-office"; desc = "MosPractice — Chon mon Word / Excel / PowerPoint" },
+            @{ name = "MosPractice.lnk"; args = "--home"; desc = "MosPractice — Trang chu luyen thi MOS Word, Excel, PowerPoint" },
             @{ name = "MosPractice - Word (MO-110).lnk"; args = "--host word"; desc = "Mo nhanh luyen thi MOS Word" },
             @{ name = "MosPractice - Excel (MO-210).lnk"; args = "--host excel"; desc = "Mo nhanh luyen thi MOS Excel" },
             @{ name = "MosPractice - PowerPoint (MO-310).lnk"; args = "--host powerpoint"; desc = "Mo nhanh luyen thi MOS PowerPoint" },

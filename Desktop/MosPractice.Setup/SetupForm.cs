@@ -991,9 +991,9 @@ public sealed class SetupForm : Form
             var lnkPath = Path.Combine(desktop, "MosPractice.lnk");
             dynamic sc = shell.CreateShortcut(lnkPath);
             sc.TargetPath = _desktopExePath;
-            sc.Arguments = "--pick-office";
+            sc.Arguments = "--home";
             sc.WorkingDirectory = _appDir;
-            sc.Description = "MosPractice — Luyện thi MOS Word, Excel, PowerPoint";
+            sc.Description = "MosPractice — Trang chủ luyện thi MOS Word, Excel, PowerPoint";
             sc.Save();
 
             var startPrograms = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "MosPractice");
