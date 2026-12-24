@@ -325,7 +325,7 @@ public sealed class ExamRunnerForm : Form
             var file = PrepareProjectWorkingFile(proj, resetStarter);
             if (OfficeComHost.IsOfficeInstalled(_appKind))
             {
-                _office.OpenDocument(_appKind, file, PaneWidth);
+                _office.OpenDocumentBottomDocked(_appKind, file, null, 0, null);
                 _rtbFeedback.Text = $"Đã mở {Path.GetFileName(file)} trong {SubjectLabel()}.";
             }
             else

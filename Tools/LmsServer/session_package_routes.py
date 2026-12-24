@@ -35,6 +35,12 @@ _LAUNCH_LOCK = threading.Lock()
 _LAUNCH_TTL_SEC = 300
 _MAX_LAUNCH_CODES = 500
 
+# PKCE Desktop Auth Codes (2-min TTL, single-use, S256 code_challenge bound) & 8-char Device Codes & Active Devices
+_PKCE_CODES: dict[str, dict[str, Any]] = {}
+_DEVICE_CODES: dict[str, dict[str, Any]] = {}
+_USER_DEVICES: dict[str, list[dict[str, Any]]] = {}
+_AUTH_LOCK = threading.Lock()
+
 
 def _db() -> DbConn:
     return get_db(Path(os.environ.get("LMS_DATA", "data")))
@@ -519,3 +525,195 @@ def desktop_my_items(user: dict = Depends(require_user)):
         ],
         "sampleExams": samples,
     }
+
+
+# ---------------------------------------------------------------------------
+# Vấn đề 3: PKCE Desktop Google Login + Loopback + 8-char Device Code + Active Devices
+# ---------------------------------------------------------------------------
+def _base64url_sha256(verifier: str) -> str:
+    import base64
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+
+class AppCodeBody(BaseModel):
+    codeChallenge: str
+    state: str = ""
+    loopbackPort: int = 0
+
+
+@router.post("/api/auth/app-code")
+def create_app_pkce_code(body: AppCodeBody, user: dict = Depends(require_user)):
+    """Web calls this after Google/LMS sign-in on /app-login to mint a 2-min single-use PKCE auth code."""
+    if not body.codeChallenge or len(body.codeChallenge) < 20:
+        raise HTTPException(400, "Thiếu code_challenge PKCE hợp lệ.")
+    code = secrets.token_urlsafe(24)
+    uid = _uid(user)
+    with _AUTH_LOCK:
+        now = time.time()
+        for k in [k for k, v in _PKCE_CODES.items() if v["exp"] <= now]:
+            _PKCE_CODES.pop(k, None)
+        _PKCE_CODES[code] = {
+            "userId": uid,
+            "username": user.get("username", ""),
+            "displayName": user.get("displayName") or user.get("display_name") or user.get("username", ""),
+            "role": user.get("role", "student"),
+            "studentCode": user.get("studentCode") or user.get("student_code") or "",
+            "codeChallenge": body.codeChallenge.strip(),
+            "state": body.state.strip(),
+            "exp": now + 120,
+        }
+    q = f"code={code}&state={body.state}"
+    loopback_url = f"http://127.0.0.1:{body.loopbackPort}/callback/?{q}" if 1024 <= body.loopbackPort <= 65535 else ""
+    return {
+        "code": code,
+        "expiresInSeconds": 120,
+        "deepLink": f"mospractice://auth?{q}",
+        "loopbackUrl": loopback_url,
+    }
+
+
+class AppExchangeBody(BaseModel):
+    code: str
+    codeVerifier: str
+    deviceName: str = "Windows PC"
+
+
+@router.post("/api/auth/app-exchange")
+def exchange_app_pkce_code(body: AppExchangeBody):
+    """Desktop exchanges single-use PKCE auth code + code_verifier for a session token."""
+    with _AUTH_LOCK:
+        entry = _PKCE_CODES.pop(body.code.strip(), None)
+    if not entry or entry["exp"] <= time.time():
+        raise HTTPException(401, "Mã xác thực đã hết hạn hoặc đã được sử dụng.")
+    if _base64url_sha256(body.codeVerifier.strip()) != entry["codeChallenge"]:
+        raise HTTPException(401, "Xác thực PKCE không hợp lệ.")
+
+    dev_id = "dev_" + uuid.uuid4().hex[:10]
+    with _AUTH_LOCK:
+        devs = _USER_DEVICES.setdefault(entry["userId"], [])
+        devs.append({
+            "id": dev_id,
+            "deviceName": (body.deviceName or "Windows PC")[:60],
+            "connectedAt": _now_iso(),
+            "method": "google_pkce",
+        })
+        if len(devs) > 20:
+            del devs[:-20]
+
+    token = issue_token({
+        "sub": entry["userId"],
+        "id": entry["userId"],
+        "username": entry["username"],
+        "display_name": entry["displayName"],
+        "role": entry["role"],
+        "student_code": entry["studentCode"],
+        "deviceId": dev_id,
+    })
+    return {
+        "token": token,
+        "deviceId": dev_id,
+        "user": {
+            "id": entry["userId"],
+            "username": entry["username"],
+            "displayName": entry["displayName"],
+            "role": entry["role"],
+            "studentCode": entry["studentCode"],
+        },
+    }
+
+
+class DeviceStartBody(BaseModel):
+    deviceName: str = "Windows PC"
+
+
+@router.post("/api/auth/device/start")
+def device_auth_start(body: DeviceStartBody):
+    """Fallback #2: Mint an 8-character human-readable device code (e.g. MOS-4829) for /thiet-bi."""
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    raw8 = "".join(secrets.choice(alphabet) for _ in range(8))
+    user_code = f"{raw8[:4]}-{raw8[4:]}"
+    device_code = secrets.token_urlsafe(24)
+    with _AUTH_LOCK:
+        now = time.time()
+        for k in [k for k, v in _DEVICE_CODES.items() if v["exp"] <= now]:
+            _DEVICE_CODES.pop(k, None)
+        _DEVICE_CODES[device_code] = {
+            "userCode": user_code,
+            "deviceName": (body.deviceName or "Windows PC")[:60],
+            "status": "pending",
+            "user": None,
+            "token": "",
+            "exp": now + 300,
+        }
+    return {"userCode": user_code, "deviceCode": device_code, "expiresInSeconds": 300, "verifyPath": "/thiet-bi"}
+
+
+class DeviceApproveBody(BaseModel):
+    userCode: str
+
+
+@router.post("/api/auth/device/approve")
+def device_auth_approve(body: DeviceApproveBody, user: dict = Depends(require_user)):
+    norm = body.userCode.strip().upper().replace(" ", "")
+    if len(norm) == 8 and "-" not in norm:
+        norm = f"{norm[:4]}-{norm[4:]}"
+    uid = _uid(user)
+    with _AUTH_LOCK:
+        target = next((v for v in _DEVICE_CODES.values() if v["userCode"] == norm and v["exp"] > time.time()), None)
+        if not target:
+            raise HTTPException(404, "Mã thiết bị không đúng hoặc đã hết hạn.")
+        dev_id = "dev_" + uuid.uuid4().hex[:10]
+        u_obj = {
+            "id": uid,
+            "username": user.get("username", ""),
+            "displayName": user.get("displayName") or user.get("display_name") or user.get("username", ""),
+            "role": user.get("role", "student"),
+            "studentCode": user.get("studentCode") or user.get("student_code") or "",
+        }
+        target["status"] = "approved"
+        target["user"] = u_obj
+        target["token"] = issue_token({
+            "sub": uid,
+            "id": uid,
+            "username": u_obj["username"],
+            "display_name": u_obj["displayName"],
+            "role": u_obj["role"],
+            "student_code": u_obj["studentCode"],
+            "deviceId": dev_id,
+        })
+        _USER_DEVICES.setdefault(uid, []).append({
+            "id": dev_id,
+            "deviceName": target["deviceName"],
+            "connectedAt": _now_iso(),
+            "method": "device_code",
+        })
+    return {"ok": True, "deviceName": target["deviceName"]}
+
+
+@router.get("/api/auth/device/poll")
+def device_auth_poll(deviceCode: str = Query(...)):
+    with _AUTH_LOCK:
+        entry = _DEVICE_CODES.get(deviceCode.strip())
+        if not entry or entry["exp"] <= time.time():
+            raise HTTPException(404, "Mã thiết bị đã hết hạn.")
+        if entry["status"] != "approved":
+            return {"status": "pending"}
+        _DEVICE_CODES.pop(deviceCode.strip(), None)
+        return {"status": "approved", "token": entry["token"], "user": entry["user"]}
+
+
+@router.get("/api/auth/devices")
+def list_connected_devices(user: dict = Depends(require_user)):
+    uid = _uid(user)
+    with _AUTH_LOCK:
+        return {"devices": list(_USER_DEVICES.get(uid, []))}
+
+
+@router.delete("/api/auth/devices/{device_id}")
+def revoke_connected_device(device_id: str, user: dict = Depends(require_user)):
+    uid = _uid(user)
+    with _AUTH_LOCK:
+        devs = _USER_DEVICES.get(uid, [])
+        _USER_DEVICES[uid] = [d for d in devs if d["id"] != device_id]
+    return {"ok": True}

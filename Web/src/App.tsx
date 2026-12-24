@@ -26,6 +26,7 @@ const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => (
 const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
 const AuthoringStudioPage = lazy(() => import('./pages/AuthoringStudioPage').then((m) => ({ default: m.AuthoringStudioPage })));
 const OfficeAddinPane = lazy(() => import('./pages/OfficeAddinPane').then((m) => ({ default: m.OfficeAddinPane })));
+const AppLoginPage = lazy(() => import('./pages/AppLoginPage').then((m) => ({ default: m.AppLoginPage })));
 
 function PageLoader() {
   return (
@@ -41,7 +42,8 @@ function PageLoader() {
 
 export type Tab =
   | 'landing' | 'home' | 'live-play' | 'live-host' | 'design' | 'classes' | 'questions'
-  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring' | 'addin-pane';
+  | 'exams' | 'reports' | 'student' | 'self-study' | 'onboarding' | 'profile' | 'login' | 'addin' | 'community' | 'authoring' | 'addin-pane'
+  | 'app-login' | 'device';
 
 const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   home: '/tong-quan',
@@ -61,6 +63,8 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
   community: '/cong-dong',
   authoring: '/soan-de',
   'addin-pane': '/addin-pane',
+  'app-login': '/app-login',
+  device: '/thiet-bi',
 };
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -82,6 +86,8 @@ const TAB_TITLE: Record<Tab, string> = {
   community: 'Cộng đồng MOS — MosPractice',
   authoring: 'Authoring Studio — MosPractice',
   'addin-pane': 'MosPractice Add-in Task Pane',
+  'app-login': 'Kết nối ứng dụng MosPractice — MosPractice',
+  device: 'Xác nhận thiết bị — MosPractice',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -114,10 +120,12 @@ function tabFromPath(pathname: string, search: string, u: UserInfo | null): Tab 
     '/cong-dong': 'community', '/community': 'community',
     '/soan-de': 'authoring', '/authoring': 'authoring',
     '/addin-pane': 'addin-pane',
+    '/app-login': 'app-login',
+    '/thiet-bi': 'device', '/device': 'device',
   };
   const matched = slugMap[p];
   if (matched) {
-    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design', 'community', 'addin-pane'];
+    const publicTabs: Tab[] = ['landing', 'live-play', 'addin', 'login', 'design', 'community', 'addin-pane', 'app-login', 'device'];
     if (!u && !publicTabs.includes(matched)) return 'login';
     if (u && matched === 'login') return u.role === 'student' ? 'student' : 'home';
     return matched;
@@ -422,9 +430,18 @@ export default function App() {
               <HelpTip topic="overview" label="Mở hướng dẫn sử dụng MosPractice" />
 
               {user && (
-                <button className={`btn live sm hide-md ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
-                  <Icon name="bolt" size={15} /> <span>{lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}</span>
-                </button>
+                <>
+                  <button
+                    className={`btn ghost sm hide-md ${tab === 'app-login' ? 'is-on' : ''}`}
+                    onClick={() => go('app-login')}
+                    title="Mở ứng dụng MosPractice Desktop và tự động đồng bộ đăng nhập"
+                  >
+                    <Icon name="download" size={14} /> <span>{lang === 'vi' ? 'Mở ứng dụng' : 'Open App'}</span>
+                  </button>
+                  <button className={`btn live sm hide-md ${tab === 'live-host' ? 'is-on' : ''}`} onClick={() => go('live-host')}>
+                    <Icon name="bolt" size={15} /> <span>{lang === 'vi' ? 'Tổ chức thi đấu' : 'Host Live'}</span>
+                  </button>
+                </>
               )}
 
               {user ? (
@@ -663,6 +680,16 @@ export default function App() {
           )}
           {tab === 'addin' && (
             <div className="container"><AddinPage user={user} onGoLive={() => go('live-play')} /></div>
+          )}
+          {(tab === 'app-login' || tab === 'device') && (
+            <div className="container">
+              <AppLoginPage
+                user={user}
+                mode={tab === 'device' ? 'device' : 'app-login'}
+                onGoLogin={() => go('login')}
+                onGoAddin={() => go('addin')}
+              />
+            </div>
           )}
           {user && tab === 'profile' && (
             <div className="container"><ProfilePage user={user} onUserUpdated={setUser} /></div>

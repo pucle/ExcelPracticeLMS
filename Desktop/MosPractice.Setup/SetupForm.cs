@@ -16,10 +16,15 @@ namespace MosPractice.Setup;
 public sealed class SetupForm : Form
 {
     private readonly bool _demoComplete;
+    private readonly bool _quiet;
     private readonly string? _payloadOverride;
+    private readonly int _updateParentPid;
+    private readonly string? _expectedUpdateVersion;
     private readonly string _installRoot;
     private readonly string _appDir;
     private readonly string _desktopExePath;
+    private bool _pendingExcelRestart;
+    private readonly Dictionary<string, CheckBox> _appChecks = new(StringComparer.OrdinalIgnoreCase);
 
     private Panel _stageInstall = null!;
     private ProgressBar _progress = null!;
@@ -37,15 +42,27 @@ public sealed class SetupForm : Form
     {
         get
         {
-            var v = Assembly.GetExecutingAssembly().GetName().Version;
-            return v != null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "2.0.0";
+            var asm = Assembly.GetExecutingAssembly();
+            var infoAttr = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (!string.IsNullOrWhiteSpace(infoAttr))
+            {
+                var clean = infoAttr.Split('+')[0].Trim().TrimStart('v', 'V');
+                if (clean.Length > 0) return clean.EndsWith(".0") && clean.Split('.').Length == 4 ? clean[..^2] : clean;
+            }
+            var v = asm.GetName().Version;
+            if (v != null)
+                return v.Revision > 0 ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}.{v.Revision}" : $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
+            return "2.0.0";
         }
     }
 
-    public SetupForm(bool demoComplete = false, string? payloadOverride = null)
+    public SetupForm(bool demoComplete = false, string? payloadOverride = null, int updateParentPid = 0, string? expectedUpdateVersion = null, bool quiet = false)
     {
         _demoComplete = demoComplete;
+        _quiet = quiet;
         _payloadOverride = payloadOverride;
+        _updateParentPid = updateParentPid;
+        _expectedUpdateVersion = expectedUpdateVersion;
         _installRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice");
         _appDir = Path.Combine(_installRoot, "App");
         _desktopExePath = Path.Combine(_appDir, "MosPractice.Desktop.exe");
@@ -55,9 +72,15 @@ public sealed class SetupForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(700, 420);
+        ClientSize = new Size(700, 440);
         BackColor = Color.FromArgb(0xF5, 0xF7, 0xFA);
         Font = new Font("Segoe UI", 9.5f);
+        if (_quiet)
+        {
+            Opacity = 0;
+            ShowInTaskbar = false;
+            WindowState = FormWindowState.Minimized;
+        }
 
         BuildHeader();
         BuildInstallStage();
@@ -196,29 +219,75 @@ public sealed class SetupForm : Form
                 Location = new Point(16, 92),
                 AutoSize = true
             };
+            var chk = new CheckBox
+            {
+                Text = a.IsInstalled ? "Chọn mở ngay" : "Chưa cài Office",
+                Checked = a.IsInstalled && a.AppKey == "excel",
+                Enabled = a.IsInstalled,
+                Location = new Point(16, 114),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.5f)
+            };
+            _appChecks[a.AppKey] = chk;
             var btn = new Button
             {
                 Text = a.IsInstalled ? $"Mở {a.DisplayName.Replace("Microsoft ", "")}" : "Chưa có Office",
-                Location = new Point(16, 132),
-                Size = new Size(168, 32),
+                Location = new Point(16, 140),
+                Size = new Size(168, 30),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = a.IsInstalled ? a.BrandColor : Color.FromArgb(0xE5, 0xE7, 0xEB),
                 ForeColor = a.IsInstalled ? Color.White : Color.FromArgb(0x6B, 0x72, 0x80),
-                Font = new Font("Segoe UI Semibold", 9.2f)
+                Font = new Font("Segoe UI Semibold", 9f)
             };
             btn.FlatAppearance.BorderSize = 0;
-            btn.Click += (_, _) => LaunchOfficeAndMosPractice(a);
+            btn.Click += (_, _) =>
+            {
+                SavePreferredApp(a.AppKey);
+                LaunchOfficeAndMosPractice(a);
+            };
 
-            card.Controls.AddRange(new Control[] { topBar, badge, name, status, btn });
+            card.Controls.AddRange(new Control[] { topBar, badge, name, status, chk, btn });
             _stageComplete.Controls.Add(card);
             x += 214;
         }
 
+        var btnOpenSelected = new Button
+        {
+            Text = "Mở và bắt đầu",
+            Location = new Point(22, 286),
+            Size = new Size(146, 36),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(0x10, 0x7C, 0x41),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI Semibold", 9.2f)
+        };
+        btnOpenSelected.FlatAppearance.BorderSize = 0;
+        btnOpenSelected.Click += (_, _) =>
+        {
+            var chosen = apps.Where(a => a.IsInstalled && _appChecks.TryGetValue(a.AppKey, out var cb) && cb.Checked).ToList();
+            if (chosen.Count == 0)
+            {
+                TryStartDesktop("--home");
+                Close();
+                return;
+            }
+            SavePreferredApp(chosen[0].AppKey);
+            foreach (var c in chosen)
+            {
+                if (!string.IsNullOrWhiteSpace(c.ExePath) && File.Exists(c.ExePath))
+                {
+                    try { Process.Start(new ProcessStartInfo(c.ExePath) { UseShellExecute = true }); } catch { }
+                }
+            }
+            TryStartDesktop($"--host {chosen[0].AppKey}");
+            Close();
+        };
+
         var btnOpenDesktop = new Button
         {
-            Text = "Mở MosPractice",
-            Location = new Point(416, 282),
-            Size = new Size(142, 34),
+            Text = "Chỉ mở MosPractice, chọn sau",
+            Location = new Point(178, 286),
+            Size = new Size(216, 36),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD),
             ForeColor = Color.White,
@@ -227,22 +296,32 @@ public sealed class SetupForm : Form
         btnOpenDesktop.FlatAppearance.BorderSize = 0;
         btnOpenDesktop.Click += (_, _) =>
         {
-            TryStartDesktop("");
+            TryStartDesktop("--home");
             Close();
         };
 
         var btnLater = new Button
         {
-            Text = "Để sau",
-            Location = new Point(568, 282),
-            Size = new Size(88, 34),
+            Text = "Đóng",
+            Location = new Point(572, 286),
+            Size = new Size(84, 36),
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.White
         };
         btnLater.Click += (_, _) => Close();
 
-        _stageComplete.Controls.AddRange(new Control[] { btnOpenDesktop, btnLater });
+        _stageComplete.Controls.AddRange(new Control[] { btnOpenSelected, btnOpenDesktop, btnLater });
         Controls.Add(_stageComplete);
+    }
+
+    private void SavePreferredApp(string appKey)
+    {
+        try
+        {
+            Directory.CreateDirectory(_installRoot);
+            File.WriteAllText(Path.Combine(_installRoot, "preferred-app.txt"), appKey);
+        }
+        catch { }
     }
 
     private void Log(string msg, int pct)
@@ -263,12 +342,13 @@ public sealed class SetupForm : Form
         {
             await Task.Run(() =>
             {
-                Log("1/5 Kiểm tra bản cũ & di chuyển dữ liệu người dùng...", 15);
+                Log("1/5 Kiểm tra bản cũ & đóng tiến trình MosPractice cũ nếu đang mở...", 15);
                 Directory.CreateDirectory(_installRoot);
                 Directory.CreateDirectory(_appDir);
-                MigrateLegacyExcelPracticeData();
+                CloseRunningMosPracticeDesktopIfUpdating();
+                MigrateAndCleanLegacyExcelPracticeData();
 
-                Log("2/5 Sao chép ứng dụng MosPractice vào %LOCALAPPDATA%\\MosPractice\\App...", 40);
+                Log("2/5 Sao chép nguyên tử ứng dụng MosPractice v" + AppVersion + " (có sao lưu rollback)...", 40);
                 CopyPayloadFiles();
 
                 Log("3/5 Đăng ký giao thức mospractice:// & định dạng .mospractice...", 68);
@@ -277,7 +357,7 @@ public sealed class SetupForm : Form
                 Log("4/5 Đăng ký Excel-DNA Add-in & Trusted Location (không đóng ép Office)...", 85);
                 RegisterExcelAddInIfPresent();
 
-                Log("5/5 Tạo lối tắt Desktop & hoàn tất phiên bản v" + AppVersion + "...", 100);
+                Log("5/5 Tạo lối tắt Desktop/Start Menu & hoàn tất phiên bản v" + AppVersion + "...", 100);
                 CreateDesktopShortcut();
                 File.WriteAllText(Path.Combine(_appDir, "version.txt"), AppVersion);
                 var srvFile = Path.Combine(_appDir, "lms-server.txt");
@@ -285,7 +365,28 @@ public sealed class SetupForm : Form
                     File.WriteAllText(srvFile, "https://excelpractice.onrender.com");
             });
 
-            await Task.Delay(350);
+            await Task.Delay(300);
+            if (_updateParentPid > 0 || !string.IsNullOrWhiteSpace(_expectedUpdateVersion))
+            {
+                var verifyVer = string.IsNullOrWhiteSpace(_expectedUpdateVersion) ? AppVersion : _expectedUpdateVersion;
+                if (_pendingExcelRestart)
+                {
+                    MessageBox.Show(
+                        this,
+                        $"Đã cập nhật MosPractice Desktop lên v{verifyVer}!\n\nLưu ý: Microsoft Excel đang mở nên Add-in Excel (.xll) sẽ áp dụng sau khi bạn lưu bài và khởi động lại Excel.",
+                        "Cập nhật hoàn tất — Chờ khởi động lại Excel",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                TryStartDesktop($"--post-update-verify {verifyVer}");
+                Close();
+                return;
+            }
+            if (_quiet)
+            {
+                Close();
+                return;
+            }
             ShowCompleteStage();
         }
         catch (Exception ex)
@@ -302,11 +403,38 @@ public sealed class SetupForm : Form
         _stageComplete.BringToFront();
     }
 
-    private void MigrateLegacyExcelPracticeData()
+    private void CloseRunningMosPracticeDesktopIfUpdating()
+    {
+        try
+        {
+            var procs = Process.GetProcessesByName("MosPractice.Desktop");
+            foreach (var p in procs)
+            {
+                try
+                {
+                    if (_updateParentPid > 0 || p.Id == _updateParentPid)
+                    {
+                        p.CloseMainWindow();
+                        if (!p.WaitForExit(3000)) p.Kill();
+                    }
+                    else
+                    {
+                        p.CloseMainWindow();
+                        p.WaitForExit(2000);
+                    }
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+        }
+        catch { }
+    }
+
+    private void MigrateAndCleanLegacyExcelPracticeData()
     {
         var legacyDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ExcelPractice");
         if (!Directory.Exists(legacyDir)) return;
-        foreach (var file in new[] { "lms-server.txt", "desktop-prefs.json", "saved-session.json" })
+        foreach (var file in new[] { "lms-server.txt", "desktop-prefs.json", "saved-session.json", "settings.json", "history.json" })
         {
             var src = Path.Combine(legacyDir, file);
             var dst = Path.Combine(_installRoot, file);
@@ -314,6 +442,12 @@ public sealed class SetupForm : Form
             {
                 try { File.Copy(src, dst, false); } catch { }
             }
+        }
+        // Clean legacy ExcelPractice\App binaries so shortcuts / handlers can never launch old copies
+        var legacyApp = Path.Combine(legacyDir, "App");
+        if (Directory.Exists(legacyApp))
+        {
+            try { Directory.Delete(legacyApp, recursive: true); } catch { }
         }
     }
 
@@ -361,7 +495,7 @@ public sealed class SetupForm : Form
         }
     }
 
-    private static void CopyDirectorySafe(string srcDir, string dstDir)
+    private void CopyDirectorySafe(string srcDir, string dstDir)
     {
         Directory.CreateDirectory(dstDir);
         foreach (var file in Directory.GetFiles(srcDir))
@@ -369,21 +503,38 @@ public sealed class SetupForm : Form
             var name = Path.GetFileName(file);
             if (name.Equals("MosPractice-Setup.exe", StringComparison.OrdinalIgnoreCase)) continue;
             var dst = Path.Combine(dstDir, name);
+            var bak = dst + ".bak";
+            bool isCriticalDesktop = name.Equals("MosPractice.Desktop.exe", StringComparison.OrdinalIgnoreCase);
+            bool isXll = name.EndsWith(".xll", StringComparison.OrdinalIgnoreCase);
+
             try
             {
-                File.Copy(file, dst, overwrite: true);
-            }
-            catch (IOException)
-            {
-                // File may be locked by a running Office/Desktop instance: rename old safely without force-killing Office
-                try
+                if (File.Exists(dst))
                 {
-                    var old = dst + ".old";
-                    if (File.Exists(old)) File.Delete(old);
-                    File.Move(dst, old);
-                    File.Copy(file, dst, overwrite: true);
+                    if (File.Exists(bak)) File.Delete(bak);
+                    File.Copy(dst, bak, overwrite: true);
                 }
-                catch { }
+                File.Copy(file, dst, overwrite: true);
+                if (File.Exists(bak)) { try { File.Delete(bak); } catch { } }
+            }
+            catch (IOException ex)
+            {
+                if (isXll)
+                {
+                    // Excel is holding .xll open: do NOT force-close Excel, flag pending restart
+                    _pendingExcelRestart = true;
+                    try { File.WriteAllText(Path.Combine(_installRoot, "pending-excel-restart.flag"), DateTime.UtcNow.ToString("O")); } catch { }
+                    continue;
+                }
+                if (isCriticalDesktop)
+                {
+                    // Atomic rollback if MosPractice.Desktop.exe could not be replaced — NEVER report fake success!
+                    if (File.Exists(bak) && !File.Exists(dst))
+                    {
+                        try { File.Move(bak, dst); } catch { }
+                    }
+                    throw new IOException($"Tệp MosPractice.Desktop.exe đang bị khóa và không thể cập nhật ({ex.Message}). Đã giữ nguyên phiên bản cũ (rollback). Vui lòng đóng MosPractice rồi thử lại.", ex);
+                }
             }
         }
         foreach (var dir in Directory.GetDirectories(srcDir))

@@ -7,11 +7,18 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MosPractice.Desktop</AssemblyName>
     <RootNamespace>MosPractice.Desktop</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.0.0.0</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="GitCommit" Value="$(GitCommit)" Condition="'$(GitCommit)' != ''" />
+    <AssemblyMetadata Include="BuildTimeUtc" Value="$(BuildTimeUtc)" Condition="'$(BuildTimeUtc)' != ''" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Core\ExamEngine.Core.csproj" />
   </ItemGroup>

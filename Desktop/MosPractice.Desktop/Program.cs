@@ -25,6 +25,15 @@ internal static class Program
             return;
         }
 
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--verify-proof", StringComparison.OrdinalIgnoreCase))
+            {
+                Environment.ExitCode = LiveProofRunner.Run(args[i + 1]);
+                return;
+            }
+        }
+
         bool diag = args.Any(a => a.Equals("--diag", StringComparison.OrdinalIgnoreCase) || a.Equals("--diag-log", StringComparison.OrdinalIgnoreCase));
         string? diagLog = null;
         for (int i = 0; i < args.Length - 1; i++)
@@ -60,6 +69,9 @@ internal static class Program
         int simDpi = 100;
         bool pickOffice = false;
         string? simulateUpdate = null;
+        string? postUpdateVerifyVersion = null;
+        bool showAboutOnStart = false;
+        bool openHomeOnStart = false;
         bool allowMultiInstanceForTest = false;
 
         for (int i = 0; i < args.Length; i++)
@@ -83,6 +95,9 @@ internal static class Program
             else if (a == "--emulate-shell-tray") AppBarHelper.EmulateShellTray = true;
             else if (a == "--allow-multi-test") allowMultiInstanceForTest = true;
             else if (a == "--simulate-update" && i + 1 < args.Length) simulateUpdate = args[++i];
+            else if (a == "--post-update-verify" && i + 1 < args.Length) postUpdateVerifyVersion = args[++i];
+            else if (a == "--show-about") showAboutOnStart = true;
+            else if (a == "--home") openHomeOnStart = true;
             else if (a == "--sim-dpi" && i + 1 < args.Length && int.TryParse(args[++i], out int dp)) simDpi = dp;
             else if (a == "--sim-size" && i + 1 < args.Length)
             {
@@ -133,15 +148,64 @@ internal static class Program
         SystemEvents.SessionEnding += (_, _) => EmergencyCleanup();
         try { Console.CancelKeyPress += (_, _) => EmergencyCleanup(); } catch { }
 
-        if (layout == "bottom")
+        using var oleFilter = OleMessageFilter.Register();
         {
-            mainBar = new BottomExamBarForm(examPath, mode, lockedHost, forceDark, dock, simViewport, simDpi, launchUri, simulateUpdate, forceAppBar);
-            coordinator.StartListening(forwarded => mainBar.ReceiveForwardedArgsFromPipe(forwarded));
-            Application.Run(mainBar);
-        }
-        else
-        {
-            Application.Run(new ExamRunnerForm(examPath, mode, lockedHost, forceDark));
+            if (showAboutOnStart)
+            {
+                using var about = new AboutDiagnosticsDialog(SecureAuthStore.ResolveDefaultServerUrl(), null, () => { });
+                about.ShowDialog();
+                return;
+            }
+
+            bool standaloneNoArgs = openHomeOnStart || (string.IsNullOrWhiteSpace(examPath) && string.IsNullOrWhiteSpace(launchUri) && string.IsNullOrWhiteSpace(lockedHost) && !simViewport.HasValue && !pickOffice && string.IsNullOrWhiteSpace(postUpdateVerifyVersion));
+            if (standaloneNoArgs && FirstRunWizardDialog.ShouldShow())
+            {
+                using var wiz = new FirstRunWizardDialog(SecureAuthStore.ResolveDefaultServerUrl());
+                if (wiz.ShowDialog() == DialogResult.OK && wiz.StartFirstSampleImmediately)
+                {
+                    lockedHost = wiz.SelectedApp;
+                    standaloneNoArgs = false;
+                }
+            }
+
+            if (layout != "bottom")
+            {
+                Application.Run(new ExamRunnerForm(examPath, mode, lockedHost, forceDark));
+                return;
+            }
+
+            LoadedExamPackage? launchPackage = null;
+            while (true)
+            {
+                if (standaloneNoArgs)
+                {
+                    using var home = new DesktopHomeForm(lockedHost, forceDark ?? false);
+                    if (home.ShowDialog() != DialogResult.OK)
+                        return;
+                    examPath = home.LaunchExamPath;
+                    lockedHost = home.LaunchApp;
+                    mode = home.LaunchMode;
+                    launchUri = home.LaunchUri;
+                    launchPackage = home.LaunchPackage;
+                    forceDark = home.LaunchDark;
+                    standaloneNoArgs = false;
+                }
+
+                mainBar = new BottomExamBarForm(examPath, mode, lockedHost, forceDark, dock, simViewport, simDpi, launchUri, simulateUpdate, forceAppBar, postUpdateVerifyVersion);
+                if (launchPackage != null)
+                {
+                    var pkgToLoad = launchPackage;
+                    mainBar.Shown += (_, _) => mainBar.BeginInvoke(() => mainBar.LoadExamPackage(pkgToLoad));
+                    launchPackage = null;
+                }
+                coordinator.StartListening(forwarded => mainBar.ReceiveForwardedArgsFromPipe(forwarded));
+                Application.Run(mainBar);
+                if (!mainBar.ReturnToHomeRequested)
+                    break;
+                examPath = null;
+                launchUri = null;
+                standaloneNoArgs = true;
+            }
         }
     }
 }

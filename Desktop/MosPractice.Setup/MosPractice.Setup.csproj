@@ -7,10 +7,17 @@
     <Nullable>enable</Nullable>
     <AssemblyName>MosPractice-Setup</AssemblyName>
     <RootNamespace>MosPractice.Setup</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.0.0.0</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <Product>MosPractice Installer</Product>
     <Description>1-Click Windows Installer for MosPractice (Word, Excel, PowerPoint)</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="GitCommit" Value="$(GitCommit)" Condition="'$(GitCommit)' != ''" />
+    <AssemblyMetadata Include="BuildTimeUtc" Value="$(BuildTimeUtc)" Condition="'$(BuildTimeUtc)' != ''" />
+  </ItemGroup>
   <ItemGroup Condition="Exists('MosPracticePayload.zip')">
     <EmbeddedResource Include="MosPracticePayload.zip" LogicalName="MosPracticePayload.zip" />
   </ItemGroup>

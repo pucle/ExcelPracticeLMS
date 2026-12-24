@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using ExamEngine;
@@ -48,6 +50,8 @@ public sealed class BottomExamBarForm : Form
     private readonly float _dpiScale;
     private readonly string? _launchUri;
     private readonly string? _simulateUpdateVersion;
+    private readonly string? _postUpdateVerifyVersion;
+    private bool _updatePromptShownThisSession;
 
     private SavedAuthSession _auth;
     private string _activeAttemptId = "";
@@ -83,6 +87,23 @@ public sealed class BottomExamBarForm : Form
     private Panel _contentPanel = null!;
     private Panel _hintPanel = null!;
     private Panel _actionBar = null!;
+
+    public bool ReturnToHomeRequested { get; private set; }
+    private readonly SnapshotHashCache _hashCache = new();
+    private bool _autoGradeEnabled;
+    private ToolStripMenuItem? _miAutoGrade;
+    private Button _btnHome = null!;
+    private Button _btnSwitchX = null!;
+    private Button _btnSwitchW = null!;
+    private Button _btnSwitchP = null!;
+    private Button _btnMyItems = null!;
+    private Button _btnChangeExam = null!;
+    private Button _btnThemeToggle = null!;
+    private Button _btnResetScreenBar = null!;
+    private Button _btnSettings = null!;
+    private Button _btnHelp = null!;
+    private ContextMenuStrip _settingsMenu = null!;
+    private Button _btnOpenProjectFolderInline = null!;
 
     // Title bar controls
     private Label _lblSubject = null!;
@@ -130,9 +151,10 @@ public sealed class BottomExamBarForm : Form
         int simDpiPercent = 100,
         string? launchUri = null,
         string? simulateUpdateVersion = null,
-        bool forceAppBar = false)
+        bool forceAppBar = false,
+        string? postUpdateVerifyVersion = null)
     {
-        _mode = initialMode == "testing" ? "testing" : "training";
+        _mode = initialMode is "testing" or "assignment" ? initialMode : "training";
         _lockedHost = string.IsNullOrWhiteSpace(lockedHost) ? null : SubjectTheme.NormalizeApp(lockedHost);
         _appKind = _lockedHost ?? SubjectTheme.DetectRunningOfficeHost() ?? "excel";
         _isDark = forceDark ?? SubjectTheme.DetectOfficeDarkTheme();
@@ -142,6 +164,7 @@ public sealed class BottomExamBarForm : Form
         _dpiScale = Math.Clamp(simDpiPercent / 100f, 1.0f, 2.0f);
         _launchUri = launchUri;
         _simulateUpdateVersion = simulateUpdateVersion;
+        _postUpdateVerifyVersion = postUpdateVerifyVersion;
         _auth = SecureAuthStore.Load();
         _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 160, 290);
         _contentFontPt = 10.5f * (_dpiScale > 1.2f ? 1.15f : 1.0f);
@@ -195,6 +218,7 @@ public sealed class BottomExamBarForm : Form
             try { RegisterHotKey(Handle, HotkeyIdResetScreen, MOD_CONTROL | MOD_ALT | MOD_SHIFT, (uint)Keys.M); } catch { }
             ApplyBottomDock("init");
             if (DockStabilitySelfTest.IsRunning) return;
+            VerifyPostUpdateIfRequested();
             _ = CheckRemoteClientConfigAndUpdatesAsync();
             if (!string.IsNullOrWhiteSpace(_launchUri))
                 BeginInvoke(async () => await HandleLaunchUriAsync(_launchUri));
@@ -346,69 +370,95 @@ public sealed class BottomExamBarForm : Form
         };
         _resizeGrip.MouseUp += (_, _) => { _draggingResize = false; SaveHeightPreference(); };
 
-        // 2. Slim Title Bar (34px, subject color ONLY here)
-        _titleBar = new Panel { Dock = DockStyle.Top, Height = S(34), Padding = new Padding(8, 0, 8, 0) };
+        // 2. Slim Title Bar (34px, subject color ONLY here — Vấn đề 4: un-hidden visible controls)
+        _titleBar = new Panel { Dock = DockStyle.Top, Height = S(34), Padding = new Padding(6, 0, 6, 0) };
 
         var titleLeft = new FlowLayoutPanel
         {
             Dock = DockStyle.Left, AutoSize = true, WrapContents = false,
-            BackColor = Color.Transparent, Padding = new Padding(0, S(5), 0, 0)
+            BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
         };
-        _lblSubject = new Label { Text = "EXCEL · MO-210", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI", 9f, FontStyle.Bold), Margin = new Padding(0, 3, 10, 0) };
-        _lblProject = new Label { Text = "Dự án 1/7", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9f), Margin = new Padding(0, 3, 10, 0) };
-        _lblMode = new Label { Text = _mode == "testing" ? "Testing" : "Training", AutoSize = true, ForeColor = Color.FromArgb(230, 245, 235), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 3, 12, 0) };
-        _lblClock = new Label { Text = _mode == "testing" ? "50:00" : "00:00", AutoSize = true, ForeColor = Color.White, Font = new Font("Consolas", 9.5f, FontStyle.Bold), Margin = new Padding(0, 2, 12, 0) };
+        _btnHome = MakeHeaderBtn("🏠", S(28), (_, _) => { ReturnToHomeRequested = true; Close(); });
+        _tip.SetToolTip(_btnHome, "Về màn hình chính MosPractice (chọn đề, chế độ, chấm hàng loạt)");
+        _btnSwitchX = MakeSubjectSwitchBtn("X", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
+        _btnSwitchW = MakeSubjectSwitchBtn("W", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
+        _btnSwitchP = MakeSubjectSwitchBtn("P", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
+
+        _lblSubject = new Label { Text = "EXCEL · MO-210", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Margin = new Padding(4, 4, 8, 0) };
+        _lblProject = new Label { Text = "Dự án 1/7", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 8.8f), Margin = new Padding(0, 4, 8, 0) };
+        _lblMode = new Label { Text = _mode == "testing" ? "Testing" : _mode == "assignment" ? "Bài tập" : "Training", AutoSize = true, ForeColor = Color.FromArgb(230, 245, 235), Font = new Font("Segoe UI", 8.2f), Margin = new Padding(0, 4, 8, 0) };
+        _lblClock = new Label { Text = _mode == "testing" ? "50:00" : "00:00", AutoSize = true, ForeColor = Color.White, Font = new Font("Consolas", 9.2f, FontStyle.Bold), Margin = new Padding(0, 3, 8, 0) };
         _tip.SetToolTip(_lblClock, _mode == "testing" ? "Thời gian còn lại (Testing Mode)" : "Thời gian đã dùng (Training không giới hạn)");
 
-        _btnFontDec = MakeHeaderBtn("A-", S(28), (_, _) => AdjustFont(-1f));
-        _btnFontReset = MakeHeaderBtn("A", S(24), (_, _) => { _contentFontPt = 10.5f; RefreshContent(); });
-        _btnFontInc = MakeHeaderBtn("A+", S(30), (_, _) => AdjustFont(1f));
+        _btnFontDec = MakeHeaderBtn("A-", S(26), (_, _) => AdjustFont(-1f));
+        _btnFontReset = MakeHeaderBtn("A", S(22), (_, _) => { _contentFontPt = 10.5f; RefreshContent(); });
+        _btnFontInc = MakeHeaderBtn("A+", S(28), (_, _) => AdjustFont(1f));
         _tip.SetToolTip(_btnFontDec, "Thu nhỏ chữ");
         _tip.SetToolTip(_btnFontInc, "Phóng to chữ");
 
-        titleLeft.Controls.AddRange(new Control[] { _lblSubject, _lblProject, _lblMode, _lblClock, _btnFontDec, _btnFontReset, _btnFontInc });
+        titleLeft.Controls.AddRange(new Control[] { _btnHome, _btnSwitchX, _btnSwitchW, _btnSwitchP, _lblSubject, _lblProject, _lblMode, _lblClock, _btnFontDec, _btnFontReset, _btnFontInc });
 
         var titleRight = new FlowLayoutPanel
         {
             Dock = DockStyle.Right, AutoSize = true, WrapContents = false,
             BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
         };
-        _btnAccount = MakeHeaderBtn(GetAccountButtonLabel(), S(104), (_, _) => OpenLoginOrMyItems());
-        _tip.SetToolTip(_btnAccount, "Đăng nhập & mở danh sách Bài của tôi (Study Guide, Saved Tests, Đề mẫu)");
-        _btnUpdate = MakeHeaderBtn($"v{UpdateService.CurrentVersion}", S(56), (_, _) => OnUpdateButtonClick());
-        _tip.SetToolTip(_btnUpdate, "Phiên bản hiện tại & kiểm tra cập nhật tự động");
-        _btnResetProject = MakeHeaderBtn("Làm lại project", S(98), (_, _) => ResetCurrentProject());
-        _btnSubmitProject = MakeHeaderBtn("Nộp project", S(88), (_, _) => SubmitProject());
-        _btnSubmitProject.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-        _btnCollapse = MakeHeaderBtn("▾", S(28), (_, _) => ToggleCollapse());
-        _tip.SetToolTip(_btnCollapse, "Thu gọn / Mở rộng thanh thi (Alt+M)");
-        _btnMenu = MakeHeaderBtn("⋯", S(30), (_, _) => _moreMenu.Show(_btnMenu, new Point(0, _btnMenu.Height)));
-        _tip.SetToolTip(_btnMenu, "Menu khác (Bài của tôi, Đổi đề, Chọn môn Office, Cập nhật, Sáng/Tối)");
+        _btnMyItems = MakeHeaderBtn("Bài tôi", S(54), (_, _) => OpenLoginOrMyItems());
+        _tip.SetToolTip(_btnMyItems, "Mở danh sách Study Guide, Saved Tests, Bài tập lớp");
+        _btnChangeExam = MakeHeaderBtn("Đổi đề", S(50), (_, _) => PromptOpenExam());
+        _tip.SetToolTip(_btnChangeExam, "Mở tệp đề thi khác (.mospractice / .json / .expractice)");
+        _btnUpdate = MakeHeaderBtn($"v{UpdateService.CurrentVersion}", S(54), (_, _) => OnUpdateButtonClick());
+        _tip.SetToolTip(_btnUpdate, $"Phiên bản hiện tại v{UpdateService.CurrentVersion} — bấm để kiểm tra và cập nhật tự động");
+        _btnThemeToggle = MakeHeaderBtn(_isDark ? "☀" : "🌙", S(24), (_, _) => { _isDark = !_isDark; _btnThemeToggle.Text = _isDark ? "☀" : "🌙"; ApplyTheme(); });
+        _tip.SetToolTip(_btnThemeToggle, "Chuyển giao diện Sáng / Tối");
+        _btnResetScreenBar = MakeHeaderBtn("Khôi phục", S(64), (_, _) => ResetScreenAndSwitchToFloat());
+        _btnResetScreenBar.Visible = _dockMethod == "appbar";
+        _tip.SetToolTip(_btnResetScreenBar, "Gỡ dính đáy và khôi phục màn hình ngay (Ctrl+Alt+Shift+M)");
 
-        _moreMenu = new ContextMenuStrip();
-        _moreMenu.Items.Add("Bài của tôi / Đăng nhập...", null, (_, _) => OpenLoginOrMyItems());
-        _moreMenu.Items.Add("Đổi đề thi (.mospractice / .json)...", null, (_, _) => PromptOpenExam());
-        _moreMenu.Items.Add("Chọn ứng dụng Office (Word / Excel / PowerPoint)...", null, (_, _) => OpenOfficePicker());
-        _moreMenu.Items.Add(new ToolStripSeparator());
-
+        _settingsMenu = new ContextMenuStrip();
         var dockSub = new ToolStripMenuItem("Chế độ hiển thị bảng thi");
         _miModeFloat = new ToolStripMenuItem("Thanh nổi ở đáy (An toàn · Mặc định)", null, (_, _) => SetDockMode("float"));
         _miModeAppBar = new ToolStripMenuItem("Dính đáy màn hình (AppBar)", null, (_, _) => SetDockMode("appbar"));
         _miModeOff = new ToolStripMenuItem("Ẩn xuống khay hệ thống (Tắt thanh)", null, (_, _) => SetDockMode("off"));
         dockSub.DropDownItems.AddRange(new ToolStripItem[] { _miModeFloat, _miModeAppBar, _miModeOff });
-        _moreMenu.Items.Add(dockSub);
-        _moreMenu.Items.Add("Khôi phục màn hình ngay (Ctrl+Alt+Shift+M)", null, (_, _) => ResetScreenAndSwitchToFloat());
-        _moreMenu.Items.Add(new ToolStripSeparator());
+        _settingsMenu.Items.Add(dockSub);
+        _miAutoGrade = new ToolStripMenuItem("Tự động chấm nền (chỉ Training, mặc định tắt)", null, (_, _) =>
+        {
+            _autoGradeEnabled = !_autoGradeEnabled;
+            if (_miAutoGrade != null) _miAutoGrade.Checked = _autoGradeEnabled;
+        });
+        _settingsMenu.Items.Add(_miAutoGrade);
+        _settingsMenu.Items.Add("Khôi phục màn hình ngay (Ctrl+Alt+Shift+M)", null, (_, _) => ResetScreenAndSwitchToFloat());
 
-        _moreMenu.Items.Add($"Kiểm tra cập nhật (v{UpdateService.CurrentVersion})", null, (_, _) => OnUpdateButtonClick());
-        _moreMenu.Items.Add("Mở thư mục file dự án", null, (_, _) => OpenProjectFolder());
-        _moreMenu.Items.Add("Chuyển giao diện Sáng / Tối", null, (_, _) => { _isDark = !_isDark; ApplyTheme(); });
-        _moreMenu.Items.Add("Phím tắt: Alt+←/→ câu, Alt+M thu gọn, Ctrl+Alt+Shift+M khôi phục màn hình", null, null).Enabled = false;
+        _btnSettings = MakeHeaderBtn("⚙", S(24), (_, _) => _settingsMenu.Show(_btnSettings, new Point(0, _btnSettings.Height)));
+        _tip.SetToolTip(_btnSettings, "Cài đặt hiển thị bảng thi & chấm tự động");
+
+        _btnHelp = MakeHeaderBtn("?", S(24), (_, _) => { using var g = new PerAppGuideDialog(_appKind); g.ShowDialog(this); });
+        _tip.SetToolTip(_btnHelp, "Hướng dẫn sử dụng Excel / Word / PowerPoint & xử lý sự cố");
+
+        _btnAccount = MakeHeaderBtn(GetAccountButtonLabel(), S(72), (_, _) => OpenLoginOrMyItems());
+        _tip.SetToolTip(_btnAccount, "Tài khoản MosPractice & Bài của tôi");
+        _btnResetProject = MakeHeaderBtn("Làm lại", S(52), (_, _) => ResetCurrentProject());
+        _tip.SetToolTip(_btnResetProject, "Khôi phục file của project hiện tại về trạng thái ban đầu");
+        _btnSubmitProject = MakeHeaderBtn("Nộp bài", S(62), (_, _) => SubmitProject());
+        _btnSubmitProject.Font = new Font("Segoe UI", 8.3f, FontStyle.Bold);
+        _btnCollapse = MakeHeaderBtn("▾", S(26), (_, _) => ToggleCollapse());
+        _tip.SetToolTip(_btnCollapse, "Thu gọn / Mở rộng thanh thi (Alt+M)");
+        _btnMenu = MakeHeaderBtn("⋯", S(26), (_, _) => _moreMenu.Show(_btnMenu, new Point(0, _btnMenu.Height)));
+        _tip.SetToolTip(_btnMenu, "Tùy chọn nâng cao (Giới thiệu & Chẩn đoán, Thoát)");
+
+        _moreMenu = new ContextMenuStrip();
+        _moreMenu.Items.Add("Giới thiệu & Chẩn đoán...", null, (_, _) => OpenAboutDiagnostics());
+        _moreMenu.Items.Add("Phím tắt: Alt+←/→ câu · Alt+M thu gọn · Ctrl+Alt+Shift+M khôi phục", null, null).Enabled = false;
         _moreMenu.Items.Add(new ToolStripSeparator());
         _moreMenu.Items.Add("Thoát và khôi phục màn hình", null, (_, _) => { ResetScreenAndSwitchToFloat(); Close(); });
         UpdateDockMenuChecks();
 
-        titleRight.Controls.AddRange(new Control[] { _btnAccount, _btnUpdate, _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu });
+        titleRight.Controls.AddRange(new Control[]
+        {
+            _btnMyItems, _btnChangeExam, _btnUpdate, _btnThemeToggle, _btnResetScreenBar,
+            _btnSettings, _btnHelp, _btnAccount, _btnResetProject, _btnSubmitProject, _btnCollapse, _btnMenu
+        });
         _titleBar.Controls.Add(titleRight);
         _titleBar.Controls.Add(titleLeft);
 
@@ -470,6 +520,23 @@ public sealed class BottomExamBarForm : Form
         _lblHintText = new Label { AutoSize = true, Font = new Font("Segoe UI", 9f), Text = "" };
         _hintPanel.Controls.Add(_lblHintText);
 
+        _btnOpenProjectFolderInline = new Button
+        {
+            Text = "📂 Mở thư mục file dự án",
+            AutoSize = true,
+            Height = S(28),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(0xEE, 0xF4, 0xFB),
+            ForeColor = Color.FromArgb(0x0F, 0x6C, 0xBD),
+            Font = new Font("Segoe UI Semibold", 8.8f),
+            Margin = new Padding(0, 6, 0, 0),
+            Visible = false,
+            Dock = DockStyle.Top
+        };
+        _btnOpenProjectFolderInline.FlatAppearance.BorderColor = Color.FromArgb(0x0F, 0x6C, 0xBD);
+        _btnOpenProjectFolderInline.Click += (_, _) => OpenProjectFolder();
+
+        _contentPanel.Controls.Add(_btnOpenProjectFolderInline);
         _contentPanel.Controls.Add(_hintPanel);
         _contentPanel.Controls.Add(_lblBodyText);
         _contentPanel.Controls.Add(_lblObjective);
@@ -479,6 +546,38 @@ public sealed class BottomExamBarForm : Form
         Controls.Add(_tabBar);
         Controls.Add(_titleBar);
         Controls.Add(_resizeGrip);
+    }
+
+    private Button MakeSubjectSwitchBtn(string letter, string appKey, Color color)
+    {
+        bool installed = OfficeComHost.IsOfficeInstalled(appKey);
+        var b = new Button
+        {
+            Text = letter,
+            Size = new Size(S(24), S(24)),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = installed ? Color.FromArgb(60, 255, 255, 255) : Color.FromArgb(20, 255, 255, 255),
+            ForeColor = installed ? Color.White : Color.FromArgb(170, 255, 255, 255),
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            Margin = new Padding(1, 0, 1, 0),
+            Tag = (appKey, color, installed),
+            Cursor = installed ? Cursors.Hand : Cursors.Default
+        };
+        b.FlatAppearance.BorderSize = 0;
+        var subj = SubjectTheme.GetSubject(appKey);
+        _tip.SetToolTip(b, installed ? $"Chuyển sang {subj.Name} ({subj.ExamCode})" : $"{subj.Name} chưa được cài trên máy");
+        b.Click += (_, _) =>
+        {
+            if (!installed)
+            {
+                MessageBox.Show(this, $"{subj.Name} chưa được cài đặt trên máy này.", "Chưa có Office", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (_appKind == appKey) return;
+            var sample = FindBundledSampleForApp(appKey);
+            if (!string.IsNullOrWhiteSpace(sample)) LoadExam(sample);
+        };
+        return b;
     }
 
     private Button MakeHeaderBtn(string text, int width, EventHandler onClick)
@@ -552,6 +651,7 @@ public sealed class BottomExamBarForm : Form
     private void UpdateDockMenuChecks()
     {
         if (_miModeFloat != null) _miModeFloat.Checked = _dockMethod == "float";
+        if (_btnResetScreenBar != null) _btnResetScreenBar.Visible = _dockMethod == "appbar";
         if (_miModeAppBar != null) _miModeAppBar.Checked = _dockMethod == "appbar";
         if (_miModeOff != null) _miModeOff.Checked = _dockMethod == "off";
     }
@@ -804,6 +904,34 @@ public sealed class BottomExamBarForm : Form
         catch { }
     }
 
+    private void VerifyPostUpdateIfRequested()
+    {
+        if (string.IsNullOrWhiteSpace(_postUpdateVerifyVersion)) return;
+        var cur = UpdateService.CurrentVersion;
+        if (!UpdateService.IsNewer(_postUpdateVerifyVersion, cur))
+        {
+            UpdateService.LogUpdate($"Post-update verification PASSED: running v{cur} (expected >= v{_postUpdateVerifyVersion})");
+            _lblInlineFeedback.Text = $"✓ Đã cập nhật thành công lên v{cur}!";
+            _tray?.ShowBalloonTip(4000, "MosPractice đã cập nhật", $"Bạn đang sử dụng phiên bản mới nhất v{cur}.", ToolTipIcon.Info);
+        }
+        else
+        {
+            UpdateService.LogUpdate($"Post-update verification WARNING: running v{cur} < expected v{_postUpdateVerifyVersion} (path={UpdateService.RunningExePath})");
+            MessageBox.Show(
+                this,
+                $"Cảnh báo: Tiến trình đang chạy vẫn là phiên bản v{cur} (chưa phải v{_postUpdateVerifyVersion}).\n\nĐường dẫn đang chạy:\n{UpdateService.RunningExePath}\n\nHãy mở mục 'Giới thiệu & Chẩn đoán' trong menu ⋯ để xem chi tiết.",
+                "Xác minh phiên bản sau cập nhật",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+    }
+
+    private void OpenAboutDiagnostics()
+    {
+        using var dlg = new AboutDiagnosticsDialog(_auth.ServerUrl, _availableUpdate, () => OnUpdateButtonClick());
+        dlg.ShowDialog(this);
+    }
+
     private async Task CheckForUpdatesBackgroundAsync()
     {
         try
@@ -817,13 +945,14 @@ public sealed class BottomExamBarForm : Form
                     ReleaseDate: DateTime.UtcNow.ToString("yyyy-MM-dd"),
                     ReleaseNotes: new[]
                     {
-                        "Liên thông Study Guide / Saved Tests 1-click với mospractice://",
-                        "Hỗ trợ gói .mospractice v2 (kèm file starter & đồng bộ điểm)",
-                        "Bộ cài 1-Click MosPractice-Setup.exe tích hợp chọn Word / Excel / PowerPoint"
+                        "Thống nhất 1 nguồn phiên bản 4 thành phần (hết vòng lặp cập nhật)",
+                        "Màn hình Giới thiệu & Chẩn đoán kèm sao chép 1 bấm",
+                        "Trình cập nhật an toàn có sao lưu & rollback khi tệp bị khóa"
                     },
                     SetupExeUrl: $"{_auth.ServerUrl.TrimEnd('/')}/api/addin/download",
                     DownloadUrl: $"{_auth.ServerUrl.TrimEnd('/')}/api/addin/download",
                     Sha256: "",
+                    SetupSha256: "",
                     Size: 0,
                     Required: false);
             }
@@ -837,13 +966,26 @@ public sealed class BottomExamBarForm : Form
                 _availableUpdate = info;
                 if (IsHandleCreated && !IsDisposed)
                 {
-                    BeginInvoke(() =>
+                    BeginInvoke(async () =>
                     {
-                        _btnUpdate.Text = $"⬆ Cập nhật v{info.LatestVersion}";
-                        _btnUpdate.BackColor = Color.FromArgb(0xD9, 0x77, 0x06); // Prominent amber badge
+                        _btnUpdate.Text = $"● Mới v{info.LatestVersion}";
+                        _btnUpdate.BackColor = Color.FromArgb(0xDC, 0x26, 0x26); // Brief 1-time highlight pulse
                         _btnUpdate.ForeColor = Color.White;
                         _btnUpdate.Font = new Font("Segoe UI", 8.2f, FontStyle.Bold);
                         _tip.SetToolTip(_btnUpdate, $"Đã có phiên bản mới v{info.LatestVersion} (hiện tại v{UpdateService.CurrentVersion}). Bấm để cập nhật.");
+                        await Task.Delay(550);
+                        if (!IsDisposed) _btnUpdate.BackColor = Color.FromArgb(0xD9, 0x77, 0x06);
+
+                        // Never interrupt an active exam; show startup dialog only when idle and not snoozed
+                        bool canPromptNow = !_updatePromptShownThisSession &&
+                                            (_exam == null || info.Required) &&
+                                            (info.Required || !UpdateService.IsSnoozed(info.LatestVersion)) &&
+                                            !_simViewport.HasValue;
+                        if (canPromptNow)
+                        {
+                            _updatePromptShownThisSession = true;
+                            await PromptAndRunUpdateAsync(info);
+                        }
                     });
                 }
             }
@@ -853,7 +995,7 @@ public sealed class BottomExamBarForm : Form
 
     private async void OnUpdateButtonClick()
     {
-        var info = _availableUpdate ?? await UpdateService.CheckAsync(_auth.ServerUrl);
+        var info = await UpdateService.CheckAsync(_auth.ServerUrl) ?? _availableUpdate;
         if (info == null)
         {
             MessageBox.Show(this, $"Không thể kiểm tra cập nhật lúc này.\nPhiên bản hiện tại: v{UpdateService.CurrentVersion}.", "Kiểm tra cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -861,23 +1003,30 @@ public sealed class BottomExamBarForm : Form
         }
         if (!UpdateService.IsNewer(info.LatestVersion, UpdateService.CurrentVersion))
         {
-            MessageBox.Show(this, $"MosPractice đang ở phiên bản mới nhất (v{UpdateService.CurrentVersion}).", "Đã cập nhật mới nhất", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Bạn đang dùng phiên bản mới nhất (v{UpdateService.CurrentVersion}).", "Đã cập nhật mới nhất", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         _availableUpdate = info;
-        var notes = info.ReleaseNotes.Length > 0 ? "\n• " + string.Join("\n• ", info.ReleaseNotes) : "";
-        var warnActive = _exam != null ? "\n\n(Bài làm hiện tại sẽ được tự động lưu tiến độ trước khi mở trình cập nhật. Ứng dụng Office đang mở sẽ KHÔNG bị đóng ép.)" : "";
-        var answer = MessageBox.Show(
-            this,
-            $"Đã có phiên bản MosPractice v{info.LatestVersion} (đang dùng v{UpdateService.CurrentVersion}).\n\nĐiểm mới:{notes}{warnActive}\n\nBạn có muốn tải và cập nhật ngay bây giờ?",
-            "Cập nhật MosPractice",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Information);
-        if (answer != DialogResult.Yes) return;
+        await PromptAndRunUpdateAsync(info);
+    }
+
+    private async Task PromptAndRunUpdateAsync(UpdateManifestInfo info)
+    {
+        using var dlg = new UpdatePromptDialog(info, _exam != null);
+        var res = dlg.ShowDialog(this);
+        if (dlg.Choice == UpdatePromptAction.SnoozeOneDay)
+        {
+            UpdateService.SnoozeVersionForOneDay(info.LatestVersion);
+            return;
+        }
+        if (res != DialogResult.OK || dlg.Choice != UpdatePromptAction.UpdateNow)
+            return;
 
         SaveSessionProgress();
-        var url = !string.IsNullOrWhiteSpace(info.SetupExeUrl) ? info.SetupExeUrl : info.DownloadUrl;
+        var useExe = !string.IsNullOrWhiteSpace(info.SetupExeUrl);
+        var url = useExe ? info.SetupExeUrl : info.DownloadUrl;
+        var expectedSha = useExe ? info.SetupSha256 : info.Sha256;
         _btnUpdate.Enabled = false;
         _btnUpdate.Text = "Đang tải 0%...";
         try
@@ -886,14 +1035,15 @@ public sealed class BottomExamBarForm : Form
             {
                 if (IsHandleCreated && !IsDisposed) _btnUpdate.Text = $"Đang tải {pct}%...";
             });
-            var file = await UpdateService.DownloadAndVerifyAsync(url, info.Sha256, prog);
+            var file = await UpdateService.DownloadAndVerifyAsync(url, expectedSha, info.LatestVersion, prog);
             _btnUpdate.Text = $"⬆ Cài v{info.LatestVersion}";
-            UpdateService.LaunchInstaller(file);
+            UpdateService.LaunchUpdaterHelper(file, info.LatestVersion);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Không thể tải bản cập nhật: " + ex.Message, "Lỗi cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            _btnUpdate.Text = $"⬆ Cập nhật v{info.LatestVersion}";
+            UpdateService.LogUpdate($"Update failed: {ex.Message}");
+            MessageBox.Show(this, "Không thể hoàn tất tải bản cập nhật:\n" + ex.Message, "Lỗi cập nhật", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _btnUpdate.Text = $"● Mới v{info.LatestVersion}";
         }
         finally
         {
@@ -922,6 +1072,41 @@ public sealed class BottomExamBarForm : Form
                 var v = Uri.UnescapeDataString(kv[(idx + 1)..]);
                 if (k.Equals("code", StringComparison.OrdinalIgnoreCase)) code = v;
                 else if (k.Equals("server", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(v)) server = v.TrimEnd('/');
+            }
+
+            if (uri.Host.Equals("auth", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.IsNullOrWhiteSpace(code))
+                {
+                    using var httpAuth = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+                    using var reqAuth = new HttpRequestMessage(HttpMethod.Post, $"{server.TrimEnd('/')}/api/auth/app-exchange")
+                    {
+                        Content = new StringContent(JsonSerializer.Serialize(new { code, codeVerifier = "" }), System.Text.Encoding.UTF8, "application/json")
+                    };
+                    using var respAuth = await httpAuth.SendAsync(reqAuth);
+                    if (respAuth.IsSuccessStatusCode)
+                    {
+                        var authRaw = await respAuth.Content.ReadAsStringAsync();
+                        using var adoc = JsonDocument.Parse(authRaw);
+                        var ar = adoc.RootElement;
+                        if (ar.TryGetProperty("token", out var at) && ar.TryGetProperty("user", out var au))
+                        {
+                            _auth = new SavedAuthSession
+                            {
+                                ServerUrl = server,
+                                Token = at.GetString() ?? "",
+                                UserId = au.TryGetProperty("id", out var idp) ? idp.GetString() ?? "" : "",
+                                DisplayName = au.TryGetProperty("displayName", out var dnp) ? dnp.GetString() ?? "Học viên" : "Học viên",
+                                Role = au.TryGetProperty("role", out var rp) ? rp.GetString() ?? "student" : "student",
+                                StudentCode = au.TryGetProperty("studentCode", out var scp) ? scp.GetString() ?? "" : "",
+                            };
+                            SecureAuthStore.Save(_auth);
+                            _btnAccount.Text = GetAccountButtonLabel();
+                            _lblInlineFeedback.Text = $"✓ Đã đăng nhập: {_auth.DisplayName}";
+                        }
+                    }
+                }
+                return;
             }
 
             if (string.IsNullOrWhiteSpace(code))
@@ -1127,6 +1312,7 @@ public sealed class BottomExamBarForm : Form
         {
             _lblObjective.Text = $"Tổng quan · {proj.Tasks.Count} câu";
             _lblBodyText.Text = $"{proj.Title}\n{(string.IsNullOrWhiteSpace(proj.Overview) ? "Hoàn thành các yêu cầu trong từng câu của dự án này." : proj.Overview)}";
+            _btnOpenProjectFolderInline.Visible = true;
             _hintPanel.Visible = false;
             _btnFlag.Enabled = false;
             _btnDone.Enabled = false;
@@ -1134,6 +1320,7 @@ public sealed class BottomExamBarForm : Form
         }
         else
         {
+            _btnOpenProjectFolderInline.Visible = false;
             int idx = Math.Clamp(_activeTab - 1, 0, proj.Tasks.Count - 1);
             var task = proj.Tasks[idx];
             var key = $"{proj.Id}:{task.Id}";
@@ -1215,8 +1402,13 @@ public sealed class BottomExamBarForm : Form
         if (resetStarter || !File.Exists(dest))
         {
             if (proj.Workbook != null && _appKind == "excel") WorkbookBuilder.Build(proj.Workbook, dest, proj.Files);
-            else if (!string.IsNullOrWhiteSpace(proj.Template)) File.Copy(Path.Combine(_examBaseDir, proj.Template), dest, true);
+            else if (!string.IsNullOrWhiteSpace(proj.Template))
+            {
+                // Byte-copy strips NTFS Mark-of-the-Web (MOTW) so Office never opens in Protected View
+                File.WriteAllBytes(dest, File.ReadAllBytes(Path.Combine(_examBaseDir, proj.Template)));
+            }
         }
+        _hashCache.Clear();
         _projectWorkFiles[proj.Id] = dest;
         try
         {
@@ -1224,7 +1416,7 @@ public sealed class BottomExamBarForm : Form
             {
                 _officeLostNotified = false;
                 var (_, _, cleanWa, _, _) = AppBarHelper.ComputeTargetBottomRect(Handle, _expandedHeight, _collapsed);
-                _office.OpenDocumentBottomDocked(_appKind, dest, _simViewport, Height, cleanWa.ToRectangle());
+                _office.OpenDocumentBottomDocked(_appKind, dest, _simViewport, Height, cleanWa.ToRectangle(), $"{_activeAttemptId}:{proj.Id}");
             }
         }
         catch { }
@@ -1364,6 +1556,48 @@ public sealed class BottomExamBarForm : Form
             if (missed.Count > 8) report.AppendLine($"  ... và {missed.Count - 8} câu khác.");
         }
 
+        // Persist local history.jsonl for DesktopHomeForm
+        try
+        {
+            var histPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "history.jsonl");
+            var histEntry = JsonSerializer.Serialize(new
+            {
+                at = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                app = _appKind,
+                examId = _exam.Id,
+                title = _exam.Title,
+                mode = _mode,
+                score1000,
+                passed,
+                elapsedSec = _elapsedSec
+            });
+            File.AppendAllText(histPath, histEntry + Environment.NewLine);
+        }
+        catch { }
+
+        // Assignment mode: export submission .zip (snapshot + result.json)
+        if (_mode == "assignment")
+        {
+            try
+            {
+                var outDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MosPracticeSubmissions");
+                Directory.CreateDirectory(outDir);
+                var zipPath = Path.Combine(outDir, $"BaiNop_{_appKind}_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+                using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+                {
+                    var resJson = JsonSerializer.Serialize(new { exam = _exam.Title, app = _appKind, score1000, passed, elapsedSec = _elapsedSec, tasks = taskPayload }, new JsonSerializerOptions { WriteIndented = true });
+                    var re = zip.CreateEntry("result.json");
+                    using (var sw = new StreamWriter(re.Open())) sw.Write(resJson);
+                    foreach (var kv in _submittedProjectSnapshots)
+                    {
+                        if (File.Exists(kv.Value)) zip.CreateEntryFromFile(kv.Value, Path.GetFileName(kv.Value));
+                    }
+                }
+                syncNote += $"\n📦 Đã xuất gói bài nộp Assignment (.zip): {zipPath}";
+            }
+            catch { }
+        }
+
         MessageBox.Show(this, report.ToString(), "Báo cáo kết quả MosPractice", MessageBoxButtons.OK, passed ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
 
@@ -1372,21 +1606,50 @@ public sealed class BottomExamBarForm : Form
         if (_exam == null || _activeTab == 0) return;
         var proj = _exam.Projects[_projIdx];
         var task = proj.Tasks[_activeTab - 1];
+        var sw = Stopwatch.StartNew();
+        var tokens = SubjectTheme.GetTokens(_appKind, _isDark);
+        _lblInlineFeedback.Text = "Đang chấm...";
+        _lblInlineFeedback.ForeColor = tokens.Muted;
+        _lblInlineFeedback.Refresh();
         try
         {
             var snap = Path.Combine(_workRoot, $"snap_{proj.Id}_{DateTime.UtcNow.Ticks}{Path.GetExtension(_projectWorkFiles[proj.Id])}");
             if (_office.IsOpen) _office.SaveSnapshot(snap);
-            else File.Copy(_projectWorkFiles[proj.Id], snap, true);
+            else File.WriteAllBytes(snap, File.ReadAllBytes(_projectWorkFiles[proj.Id]));
+
+            var hashKey = $"{proj.Id}:{task.Id}";
+            var sha = SnapshotHashCache.ComputeFileSha256(snap);
+            if (_hashCache.TryGetTask(hashKey, sha, out var cached))
+            {
+                try { File.Delete(snap); } catch { }
+                sw.Stop();
+                GradingTelemetry.Record(_appKind, "task", sw.ElapsedMilliseconds, true, _office.LastSnapshotMethod);
+                _lblInlineFeedback.Text = cached.FullyCorrect
+                    ? $"✓ Đạt ({cached.Earned:0.##}/{cached.Max:0.##}) · Chưa có thay đổi từ lần chấm trước"
+                    : $"✗ Chưa đạt ({cached.Earned:0.##}/{cached.Max:0.##}) · Chưa có thay đổi từ lần chấm trước";
+                _lblInlineFeedback.ForeColor = cached.FullyCorrect ? tokens.StatusOk : tokens.StatusErr;
+                return;
+            }
+
             var res = Grader.GradeTaskAuto(_appKind, snap, task);
-            _lastResults[$"{proj.Id}:{task.Id}"] = res;
-            if (res.FullyCorrect) _doneTasks.Add($"{proj.Id}:{task.Id}");
+            _hashCache.SetTask(hashKey, sha, res);
+            _lastResults[hashKey] = res;
+            if (res.FullyCorrect) _doneTasks.Add(hashKey);
             try { File.Delete(snap); } catch { }
+            sw.Stop();
+            GradingTelemetry.Record(_appKind, "task", sw.ElapsedMilliseconds, false, _office.LastSnapshotMethod);
             BuildTabs();
             RefreshContent();
+            _lblInlineFeedback.Text = res.FullyCorrect
+                ? $"✓ Đạt ({res.Earned:0.##}/{res.Max:0.##}) · {sw.ElapsedMilliseconds} ms"
+                : $"✗ Chưa đạt ({res.Earned:0.##}/{res.Max:0.##}) · {sw.ElapsedMilliseconds} ms";
+            _lblInlineFeedback.ForeColor = res.FullyCorrect ? tokens.StatusOk : tokens.StatusErr;
         }
         catch (Exception ex)
         {
-            _lblInlineFeedback.Text = "Lỗi chấm: " + ex.Message;
+            sw.Stop();
+            _lblInlineFeedback.Text = FriendlyComErrorMapper.ToVietnamese(ex);
+            _lblInlineFeedback.ForeColor = tokens.StatusErr;
         }
     }
 
@@ -1409,6 +1672,22 @@ public sealed class BottomExamBarForm : Form
         }
 
         if (_elapsedSec % 15 == 0) SaveSessionProgress();
+        if (_elapsedSec % 45 == 0 && _exam != null && _office.IsOpen && _projIdx < _exam.Projects.Count)
+        {
+            try
+            {
+                var proj = _exam.Projects[_projIdx];
+                var autoDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MosPractice", "Autosave");
+                Directory.CreateDirectory(autoDir);
+                var autoSnap = Path.Combine(autoDir, $"autosave_{proj.Id}{Path.GetExtension(_projectWorkFiles[proj.Id])}");
+                _office.SaveSnapshot(autoSnap);
+            }
+            catch { }
+        }
+        if (_autoGradeEnabled && _mode == "training" && _elapsedSec % 5 == 0 && _exam != null && _activeTab > 0 && _office.IsOpen)
+        {
+            GradeCurrentTask();
+        }
         if (_elapsedSec % 4 == 0 && _exam != null && !_officeLostNotified && _office.IsOpen && !_office.IsAppResponsive())
         {
             _officeLostNotified = true;

@@ -318,6 +318,8 @@ async def addin_update_manifest(request: Request):
         ],
         "downloadUrl": f"{public_server_url(request)}/api/addin/download",
         "setupExeUrl": setup_url,
+        "setupSha256": str(meta.get("setupSha256") or ""),
+        "channel": "stable",
         "macArm64Url": mac_arm64_url,
         "macX64Url": mac_x64_url,
         "linuxX64Url": linux_x64_url,

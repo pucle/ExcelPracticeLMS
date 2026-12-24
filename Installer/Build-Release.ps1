@@ -66,12 +66,17 @@ if (Test-Path $verFile) {
 }
 $buildNum = if ($env:GITHUB_RUN_NUMBER -and $env:GITHUB_RUN_NUMBER -match '^\d+$') { $env:GITHUB_RUN_NUMBER } else { "0" }
 $ver = "$baseVer.$buildNum"
-Write-Host "Phien ban build: v$ver" -ForegroundColor Cyan
+$gitCommit = if ($env:GITHUB_SHA) { $env:GITHUB_SHA.Substring(0, [Math]::Min(10, $env:GITHUB_SHA.Length)) } else {
+    try { (& git rev-parse --short HEAD 2>$null | Select-Object -First 1).Trim() } catch { "local" }
+}
+$buildUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+Write-Host "Phien ban build (nguon su that duy nhat): v$ver (commit=$gitCommit, utc=$buildUtc)" -ForegroundColor Cyan
 
+$verProps = @("-p:Version=$ver", "-p:AssemblyVersion=$ver", "-p:FileVersion=$ver", "-p:InformationalVersion=$ver", "-p:GitCommit=$gitCommit", "-p:BuildTimeUtc=$buildUtc", "-p:EnableSourceControlManagerQueries=false")
 $buildStarted = (Get-Date).AddSeconds(-5)
-Invoke-DotnetLogged "1/5 Build add-in (Release)..." @("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_publish") (Join-Path $logDir "addin.log")
-Invoke-DotnetLogged "2/5 Build cong cu dong lenh..." @("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\GradeCli") (Join-Path $logDir "gradecli.log")
-Invoke-DotnetLogged "3/6 Build MosPractice Desktop self-contained (khong can cai .NET)..." @("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_desktop") (Join-Path $logDir "desktop.log")
+Invoke-DotnetLogged "1/6 Build add-in (Release)..." (@("publish", "$root\AddIn\MosPractice.AddIn.csproj", "-c", "Release", "-o", "$out\_publish") + $verProps) (Join-Path $logDir "addin.log")
+Invoke-DotnetLogged "2/6 Build cong cu dong lenh..." (@("publish", "$root\Tools\GradeCli\MosPractice.Cli.csproj", "-c", "Release", "-o", "$out\GradeCli") + $verProps) (Join-Path $logDir "gradecli.log")
+Invoke-DotnetLogged "3/6 Build MosPractice Desktop self-contained (khong can cai .NET)..." (@("publish", "$root\Desktop\MosPractice.Desktop\MosPractice.Desktop.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-o", "$out\_desktop") + $verProps) (Join-Path $logDir "desktop.log")
 
 # Dong goi Payload (Desktop.exe + Samples + version) nhung thang vao MosPractice-Setup.exe (1 file duy nhat!)
 $payloadStage = Join-Path $out "_payload_stage"
@@ -88,13 +93,25 @@ $embeddedZip = "$root\Desktop\MosPractice.Setup\MosPracticePayload.zip"
 if (Test-Path $embeddedZip) { Remove-Item $embeddedZip -Force }
 Compress-Archive -Path "$payloadStage\*" -DestinationPath $embeddedZip -Force
 
-Invoke-DotnetLogged "4/6 Build trinh cai dat 1-Click MosPractice-Setup.exe..." @("publish", "$root\Desktop\MosPractice.Setup\MosPractice.Setup.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:Version=$ver", "-p:EnableSourceControlManagerQueries=false", "-o", "$out\_setup") (Join-Path $logDir "setup.log")
+Invoke-DotnetLogged "4/6 Build trinh cai dat 1-Click MosPractice-Setup.exe..." (@("publish", "$root\Desktop\MosPractice.Setup\MosPractice.Setup.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-o", "$out\_setup") + $verProps) (Join-Path $logDir "setup.log")
 if (Test-Path $embeddedZip) { Remove-Item $embeddedZip -Force }
 Remove-Item $payloadStage -Recurse -Force -ErrorAction SilentlyContinue
 if (Test-Path "$out\_setup\MosPractice-Setup.exe") {
     Copy-Item "$out\_setup\MosPractice-Setup.exe" "$out\MosPractice-Setup.exe" -Force
     $setupSha = (Get-FileHash "$out\MosPractice-Setup.exe" -Algorithm SHA256).Hash.ToLower()
     Set-Content -Path "$out\MosPractice-Setup.exe.sha256" -Value "$setupSha  MosPractice-Setup.exe" -Encoding ASCII
+}
+
+# --- CI Version Parity Check: bao loi ngay neu bat ky tep thuc thi nao lech phien ban ---
+foreach ($binCheck in @("$out\_desktop\MosPractice.Desktop.exe", "$out\MosPractice-Setup.exe")) {
+    if (Test-Path $binCheck) {
+        $fvi = [Diagnostics.FileVersionInfo]::GetVersionInfo($binCheck)
+        $actualVer = $fvi.FileVersion
+        if ($actualVer -ne $ver) {
+            throw "VERSION PARITY CHECK FAILED: $(Split-Path -Leaf $binCheck) co FileVersion='$actualVer', khac voi nguon su that '$ver'!"
+        }
+        Write-Host "[OK] Version parity verified: $(Split-Path -Leaf $binCheck) == v$actualVer" -ForegroundColor Green
+    }
 }
 
 Write-Host "5/6 Gom gói học viên..."
