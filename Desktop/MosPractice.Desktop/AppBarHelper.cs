@@ -239,7 +239,8 @@ public sealed class AppBarHelper : IDisposable
                 }
                 IsRegistered = true;
                 ScreenRecovery.WriteActiveMarker(_hwnd, rcMon, cleanWa);
-                _watchdogProc = ScreenRecovery.SpawnWatchdog(_hwnd, cleanWa);
+                if (!DockStabilitySelfTest.IsRunning)
+                    _watchdogProc = ScreenRecovery.SpawnWatchdog(_hwnd, cleanWa);
                 DockDiagLogger.Log("ABM_NEW_OK", $"monitor={rcMon} cleanWa={cleanWa}", _hwnd, triggerSource);
             }
 
@@ -414,6 +415,12 @@ public sealed class AppBarHelper : IDisposable
                 ScreenRecovery.RestoreAllMonitorsWorkArea(preWa, IntPtr.Zero);
         }
         ScreenRecovery.ClearActiveMarker();
+        if (_watchdogProc != null)
+        {
+            try { if (!_watchdogProc.HasExited) _watchdogProc.Kill(); } catch { }
+            try { _watchdogProc.Dispose(); } catch { }
+            _watchdogProc = null;
+        }
     }
 
     public void Dispose() => Unregister();

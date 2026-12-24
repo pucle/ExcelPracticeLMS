@@ -194,6 +194,7 @@ public sealed class BottomExamBarForm : Form
         {
             try { RegisterHotKey(Handle, HotkeyIdResetScreen, MOD_CONTROL | MOD_ALT | MOD_SHIFT, (uint)Keys.M); } catch { }
             ApplyBottomDock("init");
+            if (DockStabilitySelfTest.IsRunning) return;
             _ = CheckRemoteClientConfigAndUpdatesAsync();
             if (!string.IsNullOrWhiteSpace(_launchUri))
                 BeginInvoke(async () => await HandleLaunchUriAsync(_launchUri));
@@ -206,17 +207,19 @@ public sealed class BottomExamBarForm : Form
                     BeginInvoke(() => LoadExam(bundled));
             }
         };
+        EventHandler onProcessExit = (_, _) => EmergencyReleaseDock();
         FormClosing += (_, _) =>
         {
             _clock.Stop();
             _dockDebounce.Stop();
             SaveSessionProgress();
             SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+            AppDomain.CurrentDomain.ProcessExit -= onProcessExit;
             EmergencyReleaseDock();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); _tray = null; }
             _office.Dispose();
         };
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => EmergencyReleaseDock();
+        AppDomain.CurrentDomain.ProcessExit += onProcessExit;
     }
 
     private static string NormalizeDockMode(string? mode) => (mode ?? "").Trim().ToLowerInvariant() switch
@@ -228,7 +231,7 @@ public sealed class BottomExamBarForm : Form
 
     public void EmergencyReleaseDock()
     {
-        try { if (IsHandleCreated) UnregisterHotKey(Handle, HotkeyIdResetScreen); } catch { }
+        try { if (!IsDisposed && IsHandleCreated) UnregisterHotKey(Handle, HotkeyIdResetScreen); } catch { }
         try { _appBar.Unregister(); } catch { }
     }
 
@@ -509,6 +512,7 @@ public sealed class BottomExamBarForm : Form
 
     private void InitTrayAndEmergencyControls()
     {
+        if (DockStabilitySelfTest.IsRunning) return;
         try
         {
             var trayMenu = new ContextMenuStrip();

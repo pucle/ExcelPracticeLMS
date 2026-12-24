@@ -338,7 +338,7 @@ public static class ScreenRecovery
                 FileName = exe,
                 Arguments = args,
                 CreateNoWindow = true,
-                UseShellExecute = false,
+                UseShellExecute = true,
                 WindowStyle = ProcessWindowStyle.Hidden
             });
         }

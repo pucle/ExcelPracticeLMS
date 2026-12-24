@@ -9,11 +9,19 @@ namespace MosPractice.Desktop;
 /// </summary>
 public static class DockStabilitySelfTest
 {
+    public static bool IsRunning { get; private set; }
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref ScreenRecovery.RECT pvParam, uint fWinIni);
 
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateProcess(IntPtr hProcess, uint uExitCode);
 
     private const uint SPI_SETWORKAREA = 0x002F;
     private const uint SPI_GETWORKAREA = 0x0030;
@@ -32,6 +40,7 @@ public static class DockStabilitySelfTest
 
     public static int RunAll()
     {
+        IsRunning = true;
         var origWa = GetWa();
         Console.WriteLine($"[SELF-TEST] Baseline WorkArea = {origWa}");
         try
@@ -121,6 +130,10 @@ public static class DockStabilitySelfTest
             Console.WriteLine($"[PASS] 4. Crash self-heal recovered crushed 28px WorkArea back to {healedWa} (0px error)");
 
             Console.WriteLine("ALL DOCK STABILITY SELF-TESTS PASSED (0px DRIFT)!");
+            Console.Out.Flush();
+            var restoreOk = origWa;
+            SystemParametersInfo(SPI_SETWORKAREA, 0, ref restoreOk, 0);
+            TerminateProcess(GetCurrentProcess(), 0);
             return 0;
         }
         catch (Exception ex)
