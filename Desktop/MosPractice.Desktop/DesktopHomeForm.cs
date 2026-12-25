@@ -169,8 +169,8 @@ public sealed class DesktopHomeForm : Form
 
         var subjFlow = new FlowLayoutPanel
         {
-            Location = new Point(196, 11),
-            Size = new Size(490, 34),
+            Location = new Point(152, 11),
+            Size = new Size(412, 34),
             WrapContents = false,
             BackColor = Color.Transparent
         };
@@ -190,10 +190,10 @@ public sealed class DesktopHomeForm : Form
         };
         _txtGlobalSearch = new TextBox
         {
-            Width = 190,
+            Width = 152,
             PlaceholderText = En ? "Search exams..." : "Tìm đề, mục tiêu...",
-            Font = new Font("Segoe UI", 9.2f),
-            Margin = new Padding(0, 3, 10, 0)
+            Font = CertiLabTheme.MakeFont(9f),
+            Margin = new Padding(0, 3, 8, 0)
         };
         _txtGlobalSearch.TextChanged += (_, _) =>
         {
@@ -332,9 +332,9 @@ public sealed class DesktopHomeForm : Form
         {
             Text = text,
             AutoSize = false,
-            Size = new Size(116, 30),
+            Size = new Size(96, 30),
             FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI Semibold", 9f),
+            Font = CertiLabTheme.MakeFont(8.9f, FontStyle.Bold),
             Margin = new Padding(0, 0, 6, 0),
             Tag = (appKey, color),
             Cursor = Cursors.Hand,
@@ -523,33 +523,61 @@ public sealed class DesktopHomeForm : Form
         var objCard = new Panel { Dock = DockStyle.Fill, BackColor = _t.Surface, Padding = new Padding(16), Margin = new Padding(0, 0, 8, 0) };
         objCard.Controls.Add(new Label
         {
-            Text = En ? $"Focus objectives — {_subj.ExamCode}" : $"Mục tiêu nên ôn — {_subj.ExamCode}",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = _t.Text,
-            Location = new Point(16, 14), AutoSize = true
+            Text = En ? $"MOS Objective Map — {_subj.ExamCode}" : $"Bản đồ mục tiêu MOS — {_subj.ExamCode}",
+            Font = CertiLabTheme.MakeFont(10.5f, FontStyle.Bold), ForeColor = _t.Text,
+            Location = new Point(16, 14), AutoSize = true, UseMnemonic = false
         });
+        var histAll = LoadRecentHistory();
         var recs = _selectedApp switch
         {
             "all" => En
-                ? new[] { ("MO-210", "Excel · Formulas, Tables & Charts"), ("MO-110", "Word · Styles, Tables & TOC"), ("MO-310", "PowerPoint · Slide Master, Transitions & Animations") }
-                : new[] { ("MO-210", "Excel · Công thức, Table & Biểu đồ"), ("MO-110", "Word · Styles, Bảng biểu & Mục lục (TOC)"), ("MO-310", "PowerPoint · Slide Master, Chuyển cảnh & Hoạt ảnh") },
+                ? new[] { ("MO-210", "excel", "Excel · Formulas, Tables & Charts"), ("MO-110", "word", "Word · Styles, Tables & TOC"), ("MO-310", "powerpoint", "PowerPoint · Slide Master, Transitions & Animations") }
+                : new[] { ("MO-210", "excel", "Excel · Công thức, Table & Biểu đồ"), ("MO-110", "word", "Word · Styles, Bảng biểu & Mục lục (TOC)"), ("MO-310", "powerpoint", "PowerPoint · Slide Master, Chuyển cảnh & Hoạt ảnh") },
             "word" => En
-                ? new[] { ("MO110.2.2", "Apply Styles & format paragraphs"), ("MO110.3.1", "Create & format Word tables"), ("MO110.4.2", "Insert & update Table of Contents") }
-                : new[] { ("MO110.2.2", "Áp dụng Styles & định dạng đoạn văn"), ("MO110.3.1", "Tạo & định dạng bảng biểu Word"), ("MO110.4.2", "Chèn và cập nhật mục lục tự động (TOC)") },
+                ? new[] { ("MO110.2.2", "word", "Apply Styles & format paragraphs"), ("MO110.3.1", "word", "Create & format Word tables"), ("MO110.4.2", "word", "Insert & update Table of Contents") }
+                : new[] { ("MO110.2.2", "word", "Áp dụng Styles & định dạng đoạn văn"), ("MO110.3.1", "word", "Tạo & định dạng bảng biểu Word"), ("MO110.4.2", "word", "Chèn và cập nhật mục lục tự động (TOC)") },
             "powerpoint" => En
-                ? new[] { ("MO310.1.3", "Configure Slide Size & Slide Master"), ("MO310.4.1", "Apply slide transitions"), ("MO310.4.2", "Apply object animations") }
-                : new[] { ("MO310.1.3", "Thiết lập Slide Size & Slide Master"), ("MO310.4.1", "Hiệu ứng chuyển cảnh (Transitions)"), ("MO310.4.2", "Hoạt ảnh đối tượng (Animations)") },
+                ? new[] { ("MO310.1.3", "powerpoint", "Configure Slide Size & Slide Master"), ("MO310.4.1", "powerpoint", "Apply slide transitions"), ("MO310.4.2", "powerpoint", "Apply object animations") }
+                : new[] { ("MO310.1.3", "powerpoint", "Thiết lập Slide Size & Slide Master"), ("MO310.4.1", "powerpoint", "Hiệu ứng chuyển cảnh (Transitions)"), ("MO310.4.2", "powerpoint", "Hoạt ảnh đối tượng (Animations)") },
             _ => En
-                ? new[] { ("MO210.3.1", "Create & manage Excel Tables"), ("MO210.4.2", "Formulas: SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "Merge cells, Freeze Panes & page setup") }
-                : new[] { ("MO210.3.1", "Tạo và quản lý Excel Table"), ("MO210.4.2", "Công thức SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "Gộp ô, Freeze Panes & thiết lập trang in") }
+                ? new[] { ("MO210.3.1", "excel", "Create & manage Excel Tables"), ("MO210.4.2", "excel", "Formulas: SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "excel", "Merge cells, Freeze Panes & page setup") }
+                : new[] { ("MO210.3.1", "excel", "Tạo và quản lý Excel Table"), ("MO210.4.2", "excel", "Công thức SUM / AVERAGE / COUNT / IF"), ("MO210.1.3", "excel", "Gộp ô, Freeze Panes & thiết lập trang in") }
         };
-        int ry = 48;
-        foreach (var (oid, name) in recs)
+        int ry = 46;
+        int rowW = Math.Max(220, W / 2 - 48);
+        foreach (var (oid, objApp, name) in recs)
         {
-            var rPanel = new Panel { Location = new Point(16, ry), Size = new Size(W / 2 - 48, 40), BackColor = _t.SurfaceAlt };
-            rPanel.Controls.Add(new Label { Text = oid, Font = new Font("Consolas", 8.8f, FontStyle.Bold), ForeColor = _t.Accent, Location = new Point(10, 11), AutoSize = true });
-            rPanel.Controls.Add(new Label { Text = name, Font = new Font("Segoe UI", 9f), ForeColor = _t.Text, Location = new Point(96, 11), Size = new Size(Math.Max(140, W / 2 - 156), 20), UseMnemonic = false, AutoEllipsis = true });
+            var accent = CertiLabTheme.SubjectAccent(objApp);
+            var appScores = histAll.Where(h => string.Equals(h.App, objApp, StringComparison.OrdinalIgnoreCase)).Select(h => h.Score1000).ToList();
+            int pct = appScores.Count > 0 ? Math.Clamp((int)Math.Round(appScores.Average() / 10.0), 0, 100) : 0;
+
+            var rPanel = new Panel { Location = new Point(16, ry), Size = new Size(rowW, 46), BackColor = _t.SurfaceAlt, Cursor = Cursors.Hand };
+            var barLeft = new Panel { Dock = DockStyle.Left, Width = 4, BackColor = accent };
+            var lblId = new Label { Text = oid, Font = new Font("Consolas", 8.6f, FontStyle.Bold), ForeColor = accent, Location = new Point(12, 8), AutoSize = true, UseMnemonic = false };
+            var lblName = new Label { Text = name, Font = CertiLabTheme.MakeFont(9f), ForeColor = _t.Text, Location = new Point(98, 7), Size = new Size(Math.Max(110, rowW - 150), 19), UseMnemonic = false, AutoEllipsis = true };
+            var lblPct = new Label { Text = appScores.Count > 0 ? $"{pct}%" : "—", Font = CertiLabTheme.MakeFont(8.4f, FontStyle.Bold), ForeColor = appScores.Count > 0 ? (pct >= 70 ? CertiLabTheme.Pass : CertiLabTheme.Warn) : _t.Muted, Location = new Point(rowW - 48, 8), Size = new Size(40, 18), TextAlign = ContentAlignment.MiddleRight };
+
+            var track = new Panel { Location = new Point(12, 33), Size = new Size(rowW - 24, 5), BackColor = _t.Border };
+            if (pct > 0)
+                track.Controls.Add(new Panel { Dock = DockStyle.Left, Width = Math.Max(4, (track.Width * pct) / 100), BackColor = pct >= 70 ? CertiLabTheme.Pass : accent });
+
+            void JumpToObjective()
+            {
+                _selectedApp = objApp;
+                _searchQuery = "";
+                _selectedNav = "exams";
+                ApplyFilter();
+                RefreshShellTheme();
+                RenderNavContent();
+            }
+            rPanel.Click += (_, _) => JumpToObjective();
+            lblId.Click += (_, _) => JumpToObjective();
+            lblName.Click += (_, _) => JumpToObjective();
+            lblPct.Click += (_, _) => JumpToObjective();
+
+            rPanel.Controls.AddRange(new Control[] { barLeft, lblId, lblName, lblPct, track });
             objCard.Controls.Add(rPanel);
-            ry += 48;
+            ry += 52;
         }
         twoCol.Controls.Add(objCard, 0, 0);
 

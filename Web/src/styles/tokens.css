@@ -66,19 +66,19 @@
   --ads-font-display: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
   --ads-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand & Surfaces (Light) */
-  --ads-bg: #f3f6fc;
+  /* Brand & Surfaces (Light — CertiLab Lab Palette) */
+  --ads-bg: #f5f7fa;
   --ads-surface: #ffffff;
-  --ads-surface-2: #eef2ff;
-  --ads-ink: #0f172a;
-  --ads-muted: #475569;
-  --ads-border: #cbd5e1;
+  --ads-surface-2: #eef2f6;
+  --ads-ink: #1b1f27;
+  --ads-muted: #526071;
+  --ads-border: #d8dfe8;
 
-  /* Vibrant Game Palette (WCAG AA compliant with #ffffff text) */
-  --ads-brand: #4338ca;
-  --ads-brand-shade: #312e81;
-  --ads-accent: #0f766e;
-  --ads-accent-shade: #115e59;
+  /* Brand Ink Palette (WCAG AA compliant with #ffffff text) */
+  --ads-brand: #14213d;
+  --ads-brand-shade: #0e182e;
+  --ads-accent: #107c41;
+  --ads-accent-shade: #0c5f32;
 
   --ads-ans-0: #d92b4b;
   --ads-ans-0-shade: #9e1932;
@@ -109,14 +109,14 @@
 }
 
 [data-theme='dark'] {
-  --ads-bg: #0b1120;
-  --ads-surface: #131c31;
-  --ads-surface-2: #1e293b;
-  --ads-ink: #f8fafc;
+  --ads-bg: #0f1624;
+  --ads-surface: #172033;
+  --ads-surface-2: #1f2a40;
+  --ads-ink: #f1f5f9;
   --ads-muted: #94a3b8;
-  --ads-border: #26334d;
-  --ads-brand: #6366f1;
-  --ads-brand-shade: #4338ca;
+  --ads-border: #2e3b54;
+  --ads-brand: #2563eb;
+  --ads-brand-shade: #1d4ed8;
   --ads-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.38);
   --ads-shadow-float: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
