@@ -70,62 +70,52 @@ public sealed class ScoreGaugeControl : Control
         var muted = _isDark ? Color.FromArgb(0xA7, 0xB1, 0xC2) : Color.FromArgb(0x6B, 0x72, 0x80);
         g.Clear(bg);
 
-        int cx = Width / 2;
-        int cy = 136;
-        int r = 104;
-        var rect = new Rectangle(cx - r, cy - r, r * 2, r * 2);
+        // Horizontal score bar (replaces needle gauge so score number can NEVER overlap)
+        bool passed = _targetScore >= _passMark;
+        var scoreColor = passed ? CertiLabTheme.Pass : CertiLabTheme.Fail;
+        var passBadge = passed ? "✓ ĐẠT CHUẨN MOS" : "✗ CHƯA ĐẠT";
 
-        float passSweep = (_passMark - 500) / 1000f * 180f;
-        float okSweep = (1000 - _passMark) / 1000f * 180f;
-        using (var pRed = new Pen(Color.FromArgb(0xDC, 0x26, 0x26), 18)) g.DrawArc(pRed, rect, 180f, 90f);
-        using (var pAmb = new Pen(Color.FromArgb(0xD9, 0x77, 0x06), 18)) g.DrawArc(pAmb, rect, 270f, passSweep);
-        using (var pGrn = new Pen(Color.FromArgb(0x10, 0x7C, 0x41), 18)) g.DrawArc(pGrn, rect, 270f + passSweep, okSweep);
+        using (var fBig = CertiLabTheme.MakeFont(28f, FontStyle.Bold))
+            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(0, 14, Width, 42), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        using (var fSub = CertiLabTheme.MakeFont(10f, FontStyle.Regular))
+            TextRenderer.DrawText(g, "/ 1000 điểm", fSub, new Rectangle(0, 56, Width, 20), muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
-        // 700 Pass tick mark
-        double passAng = Math.PI * (1.0 - _passMark / 1000.0);
-        float px1 = cx + (float)((r - 14) * Math.Cos(passAng));
-        float py1 = cy - (float)((r - 14) * Math.Sin(passAng));
-        float px2 = cx + (float)((r + 13) * Math.Cos(passAng));
-        float py2 = cy - (float)((r + 13) * Math.Sin(passAng));
-        using (var pTick = new Pen(fg, 3f)) g.DrawLine(pTick, px1, py1, px2, py2);
-        using (var fTick = new Font("Segoe UI", 8.2f, FontStyle.Bold))
-            TextRenderer.DrawText(g, $"{_passMark} Đạt", fTick, new Point((int)px2 + 2, (int)py2 - 12), fg);
+        var badgeRect = new Rectangle(Width / 2 - 88, 82, 176, 26);
+        using (var bBg = new SolidBrush(Color.FromArgb(24, scoreColor))) g.FillRectangle(bBg, badgeRect);
+        using (var fBadge = CertiLabTheme.MakeFont(9f, FontStyle.Bold))
+            TextRenderer.DrawText(g, passBadge, fBadge, badgeRect, scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
-        // 0 and 1000 labels
-        using (var fScale = new Font("Segoe UI", 8.2f))
+        // Linear progress bar with 700 pass mark
+        int barX = 24, barW = Math.Max(120, Width - 48), barY = 132, barH = 14;
+        var trackRect = new Rectangle(barX, barY, barW, barH);
+        using (var bTrack = new SolidBrush(_isDark ? Color.FromArgb(0x28, 0x32, 0x46) : Color.FromArgb(0xE8, 0xED, 0xF3)))
+            g.FillRectangle(bTrack, trackRect);
+        int fillW = (int)Math.Round(barW * (_displayScore / 1000.0));
+        if (fillW > 0)
         {
-            TextRenderer.DrawText(g, "0", fScale, new Point(cx - r - 8, cy + 4), muted);
-            TextRenderer.DrawText(g, "1000", fScale, new Point(cx + r - 18, cy + 4), muted);
+            using var bFill = new SolidBrush(scoreColor);
+            g.FillRectangle(bFill, new Rectangle(barX, barY, Math.Min(barW, fillW), barH));
         }
 
-        // Animated needle
-        double ang = Math.PI * (1.0 - _displayScore / 1000.0);
-        float nx = cx + (float)((r - 22) * Math.Cos(ang));
-        float ny = cy - (float)((r - 22) * Math.Sin(ang));
-        using (var pNeedle = new Pen(fg, 3.8f) { EndCap = LineCap.Round }) g.DrawLine(pNeedle, cx, cy, nx, ny);
-        using (var bHub = new SolidBrush(fg)) g.FillEllipse(bHub, cx - 7, cy - 7, 14, 14);
+        // 700 pass mark vertical line + label
+        int markX = barX + (int)Math.Round(barW * (_passMark / 1000.0));
+        using (var pMark = new Pen(fg, 2.5f)) g.DrawLine(pMark, markX, barY - 5, markX, barY + barH + 5);
+        using (var fMark = CertiLabTheme.MakeFont(8.2f, FontStyle.Bold))
+            TextRenderer.DrawText(g, $"Mốc {_passMark}", fMark, new Point(markX - 24, barY - 21), fg);
 
-        // Big score number in center
-        bool passed = _targetScore >= _passMark;
-        var scoreColor = passed ? Color.FromArgb(0x10, 0x7C, 0x41) : Color.FromArgb(0xC5, 0x0F, 0x1F);
-        using (var fBig = new Font("Segoe UI", 24f, FontStyle.Bold))
-            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(cx - 72, cy - 70, 144, 40), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        using (var fSub = new Font("Segoe UI", 8.5f))
-            TextRenderer.DrawText(g, "/ 1000 điểm", fSub, new Rectangle(cx - 72, cy - 22, 144, 18), muted, TextFormatFlags.HorizontalCenter);
-
-        // Pass/Fail badge (text + icon, never color-only) + delta
-        var badgeText = passed ? "✓ ĐẠT CHUẨN MOS" : "✗ CHƯA ĐẠT";
-        var badgeRect = new Rectangle(cx - 88, cy + 16, 176, 26);
-        using (var bBg = new SolidBrush(Color.FromArgb(28, scoreColor))) g.FillRectangle(bBg, badgeRect);
-        using (var fBadge = new Font("Segoe UI", 9f, FontStyle.Bold))
-            TextRenderer.DrawText(g, badgeText, fBadge, badgeRect, scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        using (var fScale = CertiLabTheme.MakeFont(8f, FontStyle.Regular))
+        {
+            TextRenderer.DrawText(g, "0", fScale, new Point(barX, barY + barH + 4), muted);
+            TextRenderer.DrawText(g, "500", fScale, new Point(barX + barW / 2 - 12, barY + barH + 4), muted);
+            TextRenderer.DrawText(g, "1000", fScale, new Point(barX + barW - 28, barY + barH + 4), muted);
+        }
 
         if (_delta.HasValue)
         {
-            var dCol = _delta.Value >= 0 ? Color.FromArgb(0x10, 0x7C, 0x41) : Color.FromArgb(0xC5, 0x0F, 0x1F);
+            var dCol = _delta.Value >= 0 ? CertiLabTheme.Pass : CertiLabTheme.Fail;
             var dTxt = _delta.Value >= 0 ? $"▲ +{_delta.Value} điểm so với lần trước" : $"▼ {_delta.Value} điểm so với lần trước";
-            using var fD = new Font("Segoe UI Semibold", 8.3f);
-            TextRenderer.DrawText(g, dTxt, fD, new Rectangle(0, cy + 44, Width, 18), dCol, TextFormatFlags.HorizontalCenter);
+            using var fD = CertiLabTheme.MakeFont(8.4f, FontStyle.Bold);
+            TextRenderer.DrawText(g, dTxt, fD, new Rectangle(0, 166, Width, 18), dCol, TextFormatFlags.HorizontalCenter);
         }
     }
 }

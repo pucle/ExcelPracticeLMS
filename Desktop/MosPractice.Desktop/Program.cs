@@ -208,21 +208,45 @@ internal static class Program
                 return;
             }
 
+            bool useLegacyUi = args.Any(a => a.Equals("--legacy-ui", StringComparison.OrdinalIgnoreCase));
             LoadedExamPackage? launchPackage = null;
             while (true)
             {
                 if (standaloneNoArgs)
                 {
-                    using var home = new DesktopHomeForm(lockedHost, forceDark ?? false);
-                    if (home.ShowDialog() != DialogResult.OK)
-                        return;
-                    examPath = home.LaunchExamPath;
-                    lockedHost = home.LaunchApp;
-                    mode = home.LaunchMode;
-                    launchUri = home.LaunchUri;
-                    launchPackage = home.LaunchPackage;
-                    forceDark = home.LaunchDark;
-                    standaloneNoArgs = false;
+                    if (!useLegacyUi)
+                    {
+                        try
+                        {
+                            using var webHome = new CertiLabWebHomeForm(forceDark ?? false);
+                            if (webHome.ShowDialog() != DialogResult.OK)
+                                return;
+                            examPath = webHome.LaunchExamPath;
+                            lockedHost = webHome.LaunchApp;
+                            mode = webHome.LaunchMode;
+                            launchUri = webHome.LaunchUri;
+                            launchPackage = webHome.LaunchPackage;
+                            forceDark = webHome.LaunchDark;
+                            standaloneNoArgs = false;
+                        }
+                        catch
+                        {
+                            useLegacyUi = true;
+                        }
+                    }
+                    if (standaloneNoArgs && useLegacyUi)
+                    {
+                        using var home = new DesktopHomeForm(lockedHost, forceDark ?? false);
+                        if (home.ShowDialog() != DialogResult.OK)
+                            return;
+                        examPath = home.LaunchExamPath;
+                        lockedHost = home.LaunchApp;
+                        mode = home.LaunchMode;
+                        launchUri = home.LaunchUri;
+                        launchPackage = home.LaunchPackage;
+                        forceDark = home.LaunchDark;
+                        standaloneNoArgs = false;
+                    }
                 }
 
                 mainBar = new BottomExamBarForm(examPath, mode, lockedHost, forceDark, dock, simViewport, simDpi, launchUri, simulateUpdate, forceAppBar, postUpdateVerifyVersion);
