@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CertiLab — Khung làm bài</title>
+  <style>
+    :root {
+      --bg: #ffffff; --surface-subtle: #f1f4f8; --ink: #1b1f27; --muted: #5c6675;
+      --border: #dfe4ec; --header: #14213d; --accent: #1d63d8; --accent-hover: #1752b5;
+      --ok: #107c41; --warn: #b45309;
+      --radius: 6px;
+      --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 13.5px; overflow: hidden; }
+    .bar { display: flex; flex-direction: column; height: 100vh; }
+    .top { height: 38px; background: var(--header); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px; flex-shrink: 0; }
+    .top .proj { font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .top .clock { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; letter-spacing: 0.04em; }
+    .tabs { display: flex; align-items: center; gap: 6px; padding: 6px 16px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0; }
+    .tab { height: 28px; padding: 0 12px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .body { flex: 1; padding: 10px 16px; overflow-y: auto; line-height: 1.5; font-size: 14px; }
+    .hint { margin-top: 8px; padding: 8px 12px; background: #eef4ff; border-radius: 5px; font-size: 13px; display: none; }
+    .hint.show { display: block; }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--border); background: #fff; flex-shrink: 0; }
+    .grp { display: flex; align-items: center; gap: 6px; }
+    .btn { height: 30px; padding: 0 12px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="top">
+      <div class="proj" id="projLbl">Dự án 1/7</div>
+      <div class="clock" id="clockLbl">00:00:00</div>
+      <div class="grp">
+        <button class="btn" style="height:26px;font-size:12px" onclick="send('reset')">Làm lại</button>
+        <button class="btn primary" style="height:26px;font-size:12px" onclick="send('submit')">Nộp bài</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="body">
+      <div id="qText">Đang nạp đề bài...</div>
+      <div class="hint" id="hintBox"></div>
+    </div>
+    <div class="actions">
+      <div class="grp">
+        <button class="btn" id="btnCheck" onclick="send('check')">Kiểm tra</button>
+        <button class="btn" id="btnHint" onclick="toggleHint()">Gợi ý</button>
+        <button class="btn" onclick="send('flag')">Đánh dấu</button>
+        <button class="btn" onclick="send('skip')">Bỏ qua</button>
+        <span id="feedback" style="font-size:12.5px;margin-left:6px;color:var(--muted)"></span>
+      </div>
+      <div class="grp">
+        <button class="btn" onclick="send('prev')">&lt; Trước</button>
+        <button class="btn primary" onclick="send('next')">Sau &gt;</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function send(action, extra = {}) {
+      if (window.chrome && window.chrome.webview)
+        window.chrome.webview.postMessage(JSON.stringify({ action, ...extra }));
+    }
+    function toggleHint() {
+      document.getElementById('hintBox').classList.toggle('show');
+    }
+    window.certilabExamBar = function(s) {
+      document.getElementById('projLbl').textContent = s.projectLabel || '';
+      document.getElementById('clockLbl').textContent = s.clockText || '';
+      document.getElementById('qText').innerHTML = s.questionHtml || '';
+      document.getElementById('hintBox').textContent = s.hintText || '';
+      document.getElementById('feedback').textContent = s.feedbackText || '';
+      const isTraining = s.mode === 'training';
+      document.getElementById('btnCheck').style.display = isTraining ? 'inline-flex' : 'none';
+      document.getElementById('btnHint').style.display = isTraining ? 'inline-flex' : 'none';
+      document.getElementById('tabs').innerHTML = (s.tabs || []).map((t, i) =>
+        `<button class="tab ${t.active ? 'active' : ''}" onclick="send('pickTab',{index:${i}})">${t.label}</button>`
+      ).join('');
+    };
+    window.addEventListener('DOMContentLoaded', () => send('ready'));
+  </script>
+</body>
+</html>
