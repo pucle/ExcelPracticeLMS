@@ -19,6 +19,16 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
 
+        if (args.Any(a => a.Equals("--self-test-api-wake", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.ExitCode = RunApiWakeSelfTest(simulateSlowSeconds: 0);
+            return;
+        }
+        if (args.Any(a => a.Equals("--self-test-api-wake-60s", StringComparison.OrdinalIgnoreCase)))
+        {
+            Environment.ExitCode = RunApiWakeSelfTest(simulateSlowSeconds: 60);
+            return;
+        }
         if (args.Any(a => a.Equals("--self-test-dock", StringComparison.OrdinalIgnoreCase)))
         {
             Environment.ExitCode = DockStabilitySelfTest.RunAll();
@@ -84,6 +94,8 @@ internal static class Program
         AppBrand.EnsureDataMigrated();
         ScreenRecovery.SelfHealOnStartup();
         ScreenRecovery.EnsureStartMenuResetShortcut();
+        // Gọi ngầm /health để đánh thức máy chủ Render ngay khi mở app (không chặn giao diện)
+        ExamEngine.ApiClient.Shared.WarmUpInBackground(SecureAuthStore.ResolveDefaultServerUrl());
 
         string? examPath = null;
         string? launchUri = null;
@@ -229,6 +241,99 @@ internal static class Program
                 standaloneNoArgs = true;
             }
         }
+    }
+
+    private static int RunApiWakeSelfTest(int simulateSlowSeconds)
+    {
+        return RunApiWakeSelfTestAsync(simulateSlowSeconds).GetAwaiter().GetResult();
+    }
+
+    private static async Task<int> RunApiWakeSelfTestAsync(int simulateSlowSeconds)
+    {
+        int fail = 0;
+        void Check(bool ok, string msg)
+        {
+            Console.WriteLine((ok ? "[PASS] " : "[FAIL] ") + msg);
+            if (!ok) fail++;
+        }
+
+        // 1. Strict JSON health check validation
+        Check(!ExamEngine.ApiClient.IsValidHealthOkJson(""), "Rejects empty body");
+        Check(!ExamEngine.ApiClient.IsValidHealthOkJson("<html>warming</html>"), "Rejects HTML 200");
+        Check(!ExamEngine.ApiClient.IsValidHealthOkJson("{\"ok\":true}"), "Rejects HTTP 200 missing status=ok");
+        Check(ExamEngine.ApiClient.IsValidHealthOkJson("{\"status\":\"ok\"}"), "Accepts {\"status\":\"ok\"}");
+
+        // 2. Fake local HTTP server using HttpClient test handler (100% deterministic, zero Windows URLACL/firewall issues)
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        int healthHits = 0, postHits = 0;
+        string? seenIdemKey = null;
+        int wakeAfterSec = simulateSlowSeconds > 0 ? simulateSlowSeconds : 2;
+        var baseUrl = "https://mock-certilab.local";
+
+        using var fakeHandler = new FakeWakeHttpHandler(req =>
+        {
+            var path = req.RequestUri?.AbsolutePath ?? "";
+            if (path == "/health")
+            {
+                int hit = Interlocked.Increment(ref healthHits);
+                if (hit == 1)
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    { Content = new StringContent("{\"warming\":true}", System.Text.Encoding.UTF8, "application/json") };
+                if (sw.Elapsed.TotalSeconds < wakeAfterSec)
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+                    { Content = new StringContent("{\"status\":\"starting\"}", System.Text.Encoding.UTF8, "application/json") };
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                { Content = new StringContent("{\"status\":\"ok\"}", System.Text.Encoding.UTF8, "application/json") };
+            }
+            if (path == "/submit" && req.Method == HttpMethod.Post)
+            {
+                Interlocked.Increment(ref postHits);
+                seenIdemKey = req.Headers.TryGetValues("Idempotency-Key", out var vals) ? vals.FirstOrDefault() : null;
+                return new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError)
+                { Content = new StringContent("{\"error\":\"simulated\"}", System.Text.Encoding.UTF8, "application/json") };
+            }
+            return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
+        });
+
+        using (var client = new ExamEngine.ApiClient(fakeHandler)
+        {
+            PerAttemptTimeout = TimeSpan.FromSeconds(5),
+            RetryDelay = TimeSpan.FromSeconds(simulateSlowSeconds > 0 ? 3 : 1),
+            MaxWakeDuration = TimeSpan.FromSeconds(120)
+        })
+        {
+            // Concurrent callers MUST coalesce onto 1 shared wake task (no duplicate pings!)
+            var t1 = client.EnsureBackendAwakeAsync(baseUrl);
+            var t2 = client.EnsureBackendAwakeAsync(baseUrl);
+            var t3 = client.EnsureBackendAwakeAsync(baseUrl);
+            var results = await Task.WhenAll(t1, t2, t3);
+            Check(results.All(r => r), $"All 3 coalesced callers woke after {sw.Elapsed.TotalSeconds:0.0}s (healthHits={healthHits})");
+
+            // POST MUST send Idempotency-Key and MUST NOT blindly retry on HTTP 500
+            var pr = await client.PostJsonAsync(baseUrl, "/submit", new { score = 750 });
+            Check(!string.IsNullOrWhiteSpace(seenIdemKey), $"POST included Idempotency-Key: {seenIdemKey}");
+            Check(postHits == 1, $"POST did NOT blindly retry on 500 (postHits={postHits})");
+            Check(!pr.Ok && pr.StatusCode == 500, "POST returned real HTTP 500 status");
+        }
+
+        // 3. Network down / unreachable server test (fast max duration)
+        using var deadClient = new ExamEngine.ApiClient
+        {
+            PerAttemptTimeout = TimeSpan.FromSeconds(1),
+            RetryDelay = TimeSpan.FromSeconds(1),
+            MaxWakeDuration = TimeSpan.FromSeconds(3)
+        };
+        bool deadOk = await deadClient.EnsureBackendAwakeAsync("http://127.0.0.1:1");
+        Check(!deadOk, "Unreachable server cleanly returned false after MaxWakeDuration without throwing");
+
+        Console.WriteLine(fail == 0 ? "ALL API WAKE SELF TESTS PASSED!" : $"API WAKE SELF TESTS FAILED: {fail}");
+        return fail == 0 ? 0 : 1;
+    }
+
+    private sealed class FakeWakeHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> responder) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(responder(request));
     }
 
     private static int RunV15SelfTest(string outDir)

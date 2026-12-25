@@ -187,7 +187,7 @@ def root_probe():
 @app.api_route("/health", methods=["GET", "HEAD"])
 @app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz():
-    return {"ok": True, "serverNow": datetime.now(timezone.utc).isoformat()}
+    return {"status": "ok", "ok": True, "serverNow": datetime.now(timezone.utc).isoformat()}
 
 
 @app.get("/readyz")

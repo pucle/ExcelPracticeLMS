@@ -112,7 +112,43 @@ public sealed class DesktopHomeForm : Form
         RenderNavContent();
 
         FormClosing += (_, _) => SaveWindowBounds();
-        Shown += async (_, _) => await CheckUpdateBadgeAsync();
+        Shown += async (_, _) =>
+        {
+            ExamEngine.ApiClient.Shared.WakeStatusChanged += OnWakeStatusChanged;
+            await CheckUpdateBadgeAsync();
+            if (ExamEngine.ApiClient.Shared.IsLikelyAwake(_serverUrl))
+                _ = ExamEngine.ApiClient.Shared.FlushPendingPostsAsync(_auth.Token);
+        };
+        FormClosed += (_, _) => ExamEngine.ApiClient.Shared.WakeStatusChanged -= OnWakeStatusChanged;
+    }
+
+    private void OnWakeStatusChanged(ExamEngine.BackendWakeStatus st)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        BeginInvoke(() =>
+        {
+            if (st.IsAwake)
+            {
+                _lblStatus.Text = En ? "Ready. Server connected." : "Sẵn sàng. Đã kết nối máy chủ.";
+                _lblStatus.ForeColor = _t.StatusOk;
+                _ = ExamEngine.ApiClient.Shared.FlushPendingPostsAsync(_auth.Token);
+            }
+            else if (st.IsOffline)
+            {
+                _lblStatus.Text = En ? "Offline mode — practice and grading work locally." : "Chế độ offline — làm bài và chấm điểm không cần máy chủ.";
+                _lblStatus.ForeColor = _t.Muted;
+            }
+            else if (st.Failed)
+            {
+                _lblStatus.Text = st.Message;
+                _lblStatus.ForeColor = _t.StatusWarn;
+            }
+            else
+            {
+                _lblStatus.Text = st.Message;
+                _lblStatus.ForeColor = _t.Accent;
+            }
+        });
     }
 
     private void LoadWindowBounds()
