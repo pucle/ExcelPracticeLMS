@@ -177,7 +177,7 @@ public sealed class BottomExamBarForm : Form
         _sessionPath = Path.Combine(appDataDir, "saved-session.json");
         LoadSavedHeightPreference();
 
-        Text = $"MosPractice v{UpdateService.CurrentVersion} — Bảng thi MOS";
+        Text = $"{AppBrand.Name} v{UpdateService.CurrentVersion} — Bảng thi MOS";
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = true;
         TopMost = true;
@@ -270,7 +270,7 @@ public sealed class BottomExamBarForm : Form
             for (int i = 0; i < args.Length; i++)
             {
                 var a = args[i];
-                if (a.StartsWith("mospractice://", StringComparison.OrdinalIgnoreCase))
+                if (AppBrand.IsDeepLink(a))
                 {
                     await HandleLaunchUriAsync(a);
                     return;
@@ -379,7 +379,7 @@ public sealed class BottomExamBarForm : Form
             BackColor = Color.Transparent, Padding = new Padding(0, S(4), 0, 0)
         };
         _btnHome = MakeHeaderBtn("🏠", S(28), (_, _) => { ReturnToHomeRequested = true; Close(); });
-        _tip.SetToolTip(_btnHome, "Về màn hình chính MosPractice (chọn đề, chế độ, chấm hàng loạt)");
+        _tip.SetToolTip(_btnHome, "Về màn hình chính CertiLab (chọn đề, chế độ, chấm hàng loạt)");
         _btnSwitchX = MakeSubjectSwitchBtn("X", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
         _btnSwitchW = MakeSubjectSwitchBtn("W", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
         _btnSwitchP = MakeSubjectSwitchBtn("P", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
@@ -437,7 +437,7 @@ public sealed class BottomExamBarForm : Form
         _tip.SetToolTip(_btnHelp, "Hướng dẫn sử dụng Excel / Word / PowerPoint & xử lý sự cố");
 
         _btnAccount = MakeHeaderBtn(GetAccountButtonLabel(), S(72), (_, _) => OpenLoginOrMyItems());
-        _tip.SetToolTip(_btnAccount, "Tài khoản MosPractice & Bài của tôi");
+        _tip.SetToolTip(_btnAccount, "Tài khoản CertiLab & Bài của tôi");
         _btnResetProject = MakeHeaderBtn("Làm lại", S(52), (_, _) => ResetCurrentProject());
         _tip.SetToolTip(_btnResetProject, "Khôi phục file của project hiện tại về trạng thái ban đầu");
         _btnSubmitProject = MakeHeaderBtn("Nộp bài", S(62), (_, _) => SubmitProject());
@@ -616,7 +616,7 @@ public sealed class BottomExamBarForm : Form
         try
         {
             var trayMenu = new ContextMenuStrip();
-            trayMenu.Items.Add("Hiện bảng thi MosPractice", null, (_, _) =>
+            trayMenu.Items.Add("Hiện bảng thi CertiLab", null, (_, _) =>
             {
                 if (_dockMethod == "off") SetDockMode("float");
                 Visible = true;
@@ -635,7 +635,7 @@ public sealed class BottomExamBarForm : Form
             _tray = new NotifyIcon
             {
                 Icon = SystemIcons.Application,
-                Text = "MosPractice — Luyện thi MOS (Chuột phải để khôi phục màn hình)",
+                Text = "CertiLab — Nền tảng luyện thi và mô phỏng chứng chỉ MOS",
                 ContextMenuStrip = trayMenu,
                 Visible = !_simViewport.HasValue
             };

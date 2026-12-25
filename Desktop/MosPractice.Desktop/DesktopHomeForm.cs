@@ -97,8 +97,8 @@ public sealed class DesktopHomeForm : Form
         _examLangEn = DesktopStrings.IsEnglish;
 
         Text = En
-            ? $"MosPractice v{UpdateService.CurrentVersion} — MOS 3-Subject Practice Platform"
-            : $"MosPractice v{UpdateService.CurrentVersion} — Nền tảng luyện thi MOS 3 môn";
+            ? $"{AppBrand.Name} v{UpdateService.CurrentVersion} — {AppBrand.TaglineEn}"
+            : $"{AppBrand.Name} v{UpdateService.CurrentVersion} — {AppBrand.TaglineVi}";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1100, 700);
         Size = new Size(1240, 760);
@@ -160,7 +160,7 @@ public sealed class DesktopHomeForm : Form
         _topBar = new Panel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(16, 10, 16, 10) };
         var lblBrand = new Label
         {
-            Text = "⊞ MosPractice",
+            Text = AppBrand.Name,
             Font = new Font("Segoe UI", 13f, FontStyle.Bold),
             ForeColor = Color.White,
             AutoSize = true,
@@ -214,8 +214,8 @@ public sealed class DesktopHomeForm : Form
             _examLangEn = DesktopStrings.IsEnglish;
             _btnLang.Text = En ? "EN" : "VI";
             Text = En
-                ? $"MosPractice v{UpdateService.CurrentVersion} — MOS 3-Subject Practice Platform"
-                : $"MosPractice v{UpdateService.CurrentVersion} — Nền tảng luyện thi MOS 3 môn";
+                ? $"{AppBrand.Name} v{UpdateService.CurrentVersion} — {AppBrand.TaglineEn}"
+                : $"{AppBrand.Name} v{UpdateService.CurrentVersion} — {AppBrand.TaglineVi}";
             _lblStatus.Text = En
                 ? "Ready. Live grading works directly in Excel, Word, and PowerPoint without Ctrl+S."
                 : "Sẵn sàng. Chấm trực tiếp trong Excel, Word, PowerPoint không cần nhấn Ctrl+S.";

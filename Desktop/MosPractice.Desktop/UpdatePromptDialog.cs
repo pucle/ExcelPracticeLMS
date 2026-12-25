@@ -13,7 +13,7 @@ public sealed class UpdatePromptDialog : Form
 
     public UpdatePromptDialog(UpdateManifestInfo info, bool examInProgress)
     {
-        Text = $"Có phiên bản mới — MosPractice v{info.LatestVersion}";
+        Text = $"Có phiên bản mới — CertiLab v{info.LatestVersion}";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -25,7 +25,7 @@ public sealed class UpdatePromptDialog : Form
         var header = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Color.FromArgb(0xD9, 0x77, 0x06) };
         var lblTitle = new Label
         {
-            Text = $"⬆ Có phiên bản mới: MosPractice v{info.LatestVersion}",
+            Text = $"⬆ Có phiên bản mới: CertiLab v{info.LatestVersion}",
             ForeColor = Color.White,
             Font = new Font("Segoe UI", 12f, FontStyle.Bold),
             Location = new Point(16, 10),

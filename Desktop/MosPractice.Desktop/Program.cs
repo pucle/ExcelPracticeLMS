@@ -81,6 +81,7 @@ internal static class Program
         }
 
         // 4. Startup self-healing (if previous session crashed / was End-Tasked) & Start Menu recovery shortcut
+        AppBrand.EnsureDataMigrated();
         ScreenRecovery.SelfHealOnStartup();
         ScreenRecovery.EnsureStartMenuResetShortcut();
 
@@ -106,7 +107,7 @@ internal static class Program
         for (int i = 0; i < args.Length; i++)
         {
             var a = args[i];
-            if (a.StartsWith("mospractice://", StringComparison.OrdinalIgnoreCase)) launchUri = a;
+            if (AppBrand.IsDeepLink(a)) launchUri = a;
             else if (a == "--uri" && i + 1 < args.Length) launchUri = args[++i];
             else if (a == "--exam" && i + 1 < args.Length) examPath = args[++i];
             else if (a == "--mode" && i + 1 < args.Length) mode = args[++i].ToLowerInvariant();

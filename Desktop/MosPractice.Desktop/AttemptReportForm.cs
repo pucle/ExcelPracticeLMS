@@ -484,9 +484,9 @@ public sealed class AttemptReportForm : Form
     {
         try
         {
-            var path = Path.Combine(Path.GetTempPath(), $"MosPractice-Report-{_data.App}-{DateTime.Now:yyyyMMdd-HHmmss}.html");
+            var path = Path.Combine(Path.GetTempPath(), $"CertiLab-Report-{_data.App}-{DateTime.Now:yyyyMMdd-HHmmss}.html");
             var sb = new StringBuilder();
-            sb.AppendLine("<!doctype html><html lang='vi'><head><meta charset='utf-8'><title>Báo cáo MosPractice</title>");
+            sb.AppendLine("<!doctype html><html lang='vi'><head><meta charset='utf-8'><title>Báo cáo CertiLab</title>");
             sb.AppendLine("<style>body{font-family:Segoe UI,sans-serif;max-width:900px;margin:24px auto;color:#111}h1,h2{margin:8px 0}.box{border:1px solid #999;padding:12px;margin:10px 0;border-radius:6px}.ok{font-weight:700}.bad{font-weight:700}@media print{.noprint{display:none}}</style></head><body>");
             sb.AppendLine($"<button class='noprint' onclick='window.print()'>In / Lưu PDF</button>");
             sb.AppendLine($"<h1>{_data.ExamTitle}</h1><p>Môn: {_subj.Name} ({_data.ExamCode}) · Điểm: <b>{_data.Score1000}/1000</b> ({(_data.Passed ? "ĐẠT" : "CHƯA ĐẠT")}) · Thời gian: {FmtTime(_data.ElapsedSeconds)}</p>");

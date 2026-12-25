@@ -76,7 +76,7 @@ public sealed class FirstRunWizardDialog : Form
         _serverUrl = serverUrl;
         SelectedApp = LoadPreferredApp();
 
-        Text = "Chào mừng đến với MosPractice";
+        Text = "Chào mừng đến với CertiLab";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;

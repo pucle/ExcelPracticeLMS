@@ -507,9 +507,9 @@ public sealed class SetupForm : Form
 
     private void ApplyLanguage()
     {
-        Text = _en ? $"MosPractice v{AppVersion} Setup" : $"Cài đặt MosPractice v{AppVersion}";
-        _lblHeaderTitle.Text = _en ? $"MosPractice v{AppVersion} — 1-Click Installer" : $"MosPractice v{AppVersion} — Trình cài đặt 1-Click";
-        _lblHeaderSub.Text = _en ? "MOS practice platform for Microsoft Word · Excel · PowerPoint" : "Nền tảng luyện thi MOS cho Microsoft Word · Excel · PowerPoint";
+        Text = _en ? $"CertiLab v{AppVersion} Setup" : $"Cài đặt CertiLab v{AppVersion}";
+        _lblHeaderTitle.Text = _en ? $"CertiLab v{AppVersion} — 1-Click Installer" : $"CertiLab v{AppVersion} — Trình cài đặt 1-Click";
+        _lblHeaderSub.Text = _en ? "MOS Practice & Exam Simulation Platform" : "Nền tảng luyện thi và mô phỏng chứng chỉ MOS";
         _btnLangToggle.Text = _en ? "Tiếng Việt" : "English";
         _lblCompleteOk.Text = _en
             ? "✓ Installation complete. Which app would you like to start with?"
@@ -519,7 +519,7 @@ public sealed class SetupForm : Form
             : "Chọn một hoặc nhiều ứng dụng Office bên dưới để xem hướng dẫn nhanh và mở luyện tập ngay.";
         _btnFullGuide.Text = _en ? "Detailed 3-App Guide ↗" : "Hướng dẫn chi tiết ↗";
         _btnOpenSelected.Text = _en ? "Open & Start" : "Mở và bắt đầu";
-        _btnOpenDesktop.Text = _en ? "Open MosPractice Home" : "Mở Trang chủ MosPractice";
+        _btnOpenDesktop.Text = _en ? "Open CertiLab Home" : "Mở Trang chủ CertiLab";
         _btnClose.Text = _en ? "Close" : "Đóng";
         foreach (var (app, st, cb, btn) in _appCardControls)
         {
@@ -731,9 +731,9 @@ public sealed class SetupForm : Form
                 try { File.Copy(selfExe, uninstExe, overwrite: true); } catch { }
             }
             using var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MosPractice");
-            k.SetValue("DisplayName", "MosPractice (Word · Excel · PowerPoint)");
+            k.SetValue("DisplayName", "CertiLab — Nền tảng luyện thi và mô phỏng chứng chỉ MOS");
             k.SetValue("DisplayVersion", AppVersion);
-            k.SetValue("Publisher", "MosPractice");
+            k.SetValue("Publisher", "CertiLab");
             k.SetValue("InstallLocation", _appDir);
             k.SetValue("DisplayIcon", _desktopExePath);
             k.SetValue("UninstallString", $"\"{uninstExe}\" --uninstall");
@@ -898,23 +898,30 @@ public sealed class SetupForm : Form
             ? _desktopExePath
             : Path.Combine(AppContext.BaseDirectory, "MosPractice.Desktop.exe");
 
-        using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\mospractice"))
+        foreach (var proto in new[] { "certilab", "mospractice" })
         {
-            k.SetValue("", "URL:MosPractice Protocol");
+            using var k = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{proto}");
+            k.SetValue("", $"URL:{(proto == "certilab" ? "CertiLab" : "MosPractice (legacy)")} Protocol");
             k.SetValue("URL Protocol", "");
             using var cmd = k.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{targetExe}\" \"%1\"");
         }
 
-        foreach (var ext in new[] { ".mospractice", ".expractice" })
+        foreach (var ext in new[] { ".certilab", ".mospractice", ".expractice" })
         {
             using var ek = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{ext}");
-            ek.SetValue("", "MosPractice.ExamPackage");
+            ek.SetValue("", "CertiLab.ExamPackage");
         }
-        using (var pk = Registry.CurrentUser.CreateSubKey(@"Software\Classes\MosPractice.ExamPackage"))
+        using (var pk = Registry.CurrentUser.CreateSubKey(@"Software\Classes\CertiLab.ExamPackage"))
         {
-            pk.SetValue("", "MosPractice Exam Package");
+            pk.SetValue("", "CertiLab Exam Package");
             using var cmd = pk.CreateSubKey(@"shell\open\command");
+            cmd.SetValue("", $"\"{targetExe}\" \"%1\"");
+        }
+        using (var pkLegacy = Registry.CurrentUser.CreateSubKey(@"Software\Classes\MosPractice.ExamPackage"))
+        {
+            pkLegacy.SetValue("", "CertiLab Exam Package (legacy)");
+            using var cmd = pkLegacy.CreateSubKey(@"shell\open\command");
             cmd.SetValue("", $"\"{targetExe}\" \"%1\"");
         }
     }
@@ -988,17 +995,20 @@ public sealed class SetupForm : Form
             dynamic? shell = Activator.CreateInstance(t);
             if (shell == null) return;
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            var lnkPath = Path.Combine(desktop, "MosPractice.lnk");
+            // Upgrade-in-place: gỡ shortcut cũ MosPractice.lnk để không bị trùng 2 biểu tượng trên Desktop
+            var legacyLnk = Path.Combine(desktop, "MosPractice.lnk");
+            if (File.Exists(legacyLnk)) { try { File.Delete(legacyLnk); } catch { } }
+            var lnkPath = Path.Combine(desktop, "CertiLab.lnk");
             dynamic sc = shell.CreateShortcut(lnkPath);
             sc.TargetPath = _desktopExePath;
             sc.Arguments = "--home";
             sc.WorkingDirectory = _appDir;
-            sc.Description = "MosPractice — Trang chủ luyện thi MOS Word, Excel, PowerPoint";
+            sc.Description = "CertiLab — Nền tảng luyện thi và mô phỏng chứng chỉ MOS";
             sc.Save();
 
-            var startPrograms = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "MosPractice");
+            var startPrograms = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "CertiLab");
             Directory.CreateDirectory(startPrograms);
-            dynamic resetSc = shell.CreateShortcut(Path.Combine(startPrograms, "MosPractice - Khôi phục màn hình.lnk"));
+            dynamic resetSc = shell.CreateShortcut(Path.Combine(startPrograms, "CertiLab - Khôi phục màn hình.lnk"));
             resetSc.TargetPath = _desktopExePath;
             resetSc.Arguments = "--reset-screen";
             resetSc.WorkingDirectory = _appDir;

@@ -20,7 +20,7 @@ public sealed class AboutDiagnosticsDialog : Form
         _latestManifest = latestManifest;
         _onCheckUpdateNow = onCheckUpdateNow;
 
-        Text = "MosPractice — Giới thiệu & Chẩn đoán";
+        Text = "CertiLab — Giới thiệu & Chẩn đoán";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -55,7 +55,7 @@ public sealed class AboutDiagnosticsDialog : Form
             status += " · Add-in Excel đang chờ khởi động lại Excel";
 
         var sb = new StringBuilder();
-        sb.AppendLine($"Sản phẩm            : MosPractice Desktop (Excel · Word · PowerPoint)");
+        sb.AppendLine($"Sản phẩm            : CertiLab — Nền tảng luyện thi và mô phỏng chứng chỉ MOS");
         sb.AppendLine($"Phiên bản đang chạy : v{cur}");
         sb.AppendLine($"Giờ build (UTC)     : {UpdateService.BuildTimeUtc}");
         sb.AppendLine($"Commit Git          : {UpdateService.BuildCommit}");
@@ -80,7 +80,7 @@ public sealed class AboutDiagnosticsDialog : Form
         var header = new Panel { Dock = DockStyle.Top, Height = 54, BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD), Padding = new Padding(16, 10, 16, 10) };
         var lblTitle = new Label
         {
-            Text = $"MosPractice v{UpdateService.CurrentVersion} — Giới thiệu && Chẩn đoán",
+            Text = $"CertiLab v{UpdateService.CurrentVersion} — Giới thiệu && Chẩn đoán",
             ForeColor = Color.White,
             Font = new Font("Segoe UI", 12f, FontStyle.Bold),
             Location = new Point(16, 14),

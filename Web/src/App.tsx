@@ -70,27 +70,27 @@ const TAB_SLUG: Record<Exclude<Tab, 'landing'>, string> = {
 };
 
 const TAB_TITLE: Record<Tab, string> = {
-  landing: 'MosPractice — Nền tảng luyện thi MOS',
-  home: 'Tổng quan — MosPractice',
-  classes: 'Lớp học — MosPractice',
-  questions: 'Ngân hàng câu hỏi — MosPractice',
-  exams: 'Bộ đề — MosPractice',
-  reports: 'Báo cáo — MosPractice',
-  student: 'Bài của tôi — MosPractice',
-  'self-study': 'Tự ra đề & Luyện tập — MosPractice',
-  'live-play': 'Thi đấu Live — MosPractice',
-  'live-host': 'Tổ chức thi đấu — MosPractice',
-  addin: 'Tải add-in — MosPractice',
-  profile: 'Hồ sơ cá nhân — MosPractice',
-  login: 'Đăng nhập — MosPractice',
-  onboarding: 'Thiết lập tài khoản — MosPractice',
-  design: 'Design System — MosPractice',
-  community: 'Cộng đồng MOS — MosPractice',
-  authoring: 'Authoring Studio — MosPractice',
-  'addin-pane': 'MosPractice Add-in Task Pane',
-  'app-login': 'Kết nối ứng dụng MosPractice — MosPractice',
-  device: 'Xác nhận thiết bị — MosPractice',
-  'attempt-report': 'Báo cáo kết quả bài thi — MosPractice',
+  landing: 'CertiLab — Nền tảng luyện thi và mô phỏng chứng chỉ MOS',
+  home: 'Tổng quan — CertiLab',
+  classes: 'Lớp học — CertiLab',
+  questions: 'Ngân hàng câu hỏi — CertiLab',
+  exams: 'Bộ đề — CertiLab',
+  reports: 'Báo cáo — CertiLab',
+  student: 'Bài của tôi — CertiLab',
+  'self-study': 'Tự ra đề & Luyện tập — CertiLab',
+  'live-play': 'Thi đấu Live — CertiLab',
+  'live-host': 'Tổ chức thi đấu — CertiLab',
+  addin: 'Tải ứng dụng — CertiLab',
+  profile: 'Hồ sơ cá nhân — CertiLab',
+  login: 'Đăng nhập — CertiLab',
+  onboarding: 'Thiết lập tài khoản — CertiLab',
+  design: 'Design System — CertiLab',
+  community: 'Cộng đồng MOS — CertiLab',
+  authoring: 'Authoring Studio — CertiLab',
+  'addin-pane': 'CertiLab Add-in Task Pane',
+  'app-login': 'Kết nối ứng dụng CertiLab — CertiLab',
+  device: 'Xác nhận thiết bị — CertiLab',
+  'attempt-report': 'Báo cáo kết quả bài thi — CertiLab',
 };
 
 function subjectFromPath(pathname: string): SubjectId {
@@ -238,7 +238,7 @@ export default function App() {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.title = tab === 'landing' && subject !== 'neutral'
-        ? `${SUBJECT_META[subject].nameVi} (${SUBJECT_META[subject].code}) — MosPractice`
+        ? `${SUBJECT_META[subject].nameVi} (${SUBJECT_META[subject].code}) — CertiLab`
         : TAB_TITLE[tab];
     }
   }, [tab, subject]);
@@ -378,12 +378,12 @@ export default function App() {
                     go('landing');
                   }
                 }}
-                aria-label="Trang chủ MosPractice"
+                aria-label="Trang chủ CertiLab"
               >
                 <BrandMark />
                 <span className="brand-text">
-                  <b>MosPractice</b>
-                  <small>{lang === 'vi' ? 'Nền tảng luyện thi MOS' : 'MOS Practice Platform'}</small>
+                  <b>CertiLab</b>
+                  <small>{lang === 'vi' ? 'Nền tảng luyện thi và mô phỏng chứng chỉ MOS' : 'MOS Practice & Exam Simulation'}</small>
                 </span>
               </button>
               <SubjectSwitcher subject={subject} lang={lang} onSelect={selectSubject} />
@@ -711,7 +711,7 @@ export default function App() {
 
         {!isArena && tab !== 'landing' && (
           <footer className="appfoot">
-            <span>MosPractice · <button className="link" onClick={() => go('addin')}>Tải add-in</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
+            <span>CertiLab · <button className="link" onClick={() => go('addin')}>Tải ứng dụng</button>{user?.role === 'admin' && <> · <button className="link" onClick={() => setDiagOpen(true)}>Chẩn đoán kết nối</button></>}</span>
             <span>Dữ liệu thi và điểm được chấm &amp; lưu trên máy chủ.</span>
           </footer>
         )}

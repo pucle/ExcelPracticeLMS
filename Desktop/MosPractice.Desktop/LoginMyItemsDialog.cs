@@ -48,7 +48,7 @@ public sealed class LoginMyItemsDialog : Form
         _workTempDir = Path.Combine(Path.GetTempPath(), "MosPracticeDownloads");
         Directory.CreateDirectory(_workTempDir);
 
-        Text = "MosPractice — Tài khoản & Bài của tôi";
+        Text = "CertiLab — Tài khoản & Bài của tôi";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
