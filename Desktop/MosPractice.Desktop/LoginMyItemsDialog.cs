@@ -265,15 +265,19 @@ public sealed class LoginMyItemsDialog : Form
         try
         {
             var srv = _txtServer.Text.Trim().TrimEnd('/');
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            using var startResp = await http.PostAsync(
-                $"{srv}/api/auth/device/start",
-                new StringContent(JsonSerializer.Serialize(new { deviceName = Environment.MachineName }), Encoding.UTF8, "application/json"),
-                _googleCts.Token);
-            if (!startResp.IsSuccessStatusCode)
-                throw new InvalidOperationException("Không kết nối được máy chủ để tạo mã thiết bị.");
+            var wakeProgress = new Progress<ExamEngine.BackendWakeStatus>(st =>
+            {
+                if (!IsDisposed && IsHandleCreated)
+                    _lblLoginStatus.Text = st.Message;
+            });
+            var startResp = await ExamEngine.ApiClient.Shared.PostJsonAsync(
+                srv, "/api/auth/device/start",
+                new { deviceName = Environment.MachineName },
+                progress: wakeProgress, ct: _googleCts.Token);
+            if (!startResp.Ok)
+                throw new InvalidOperationException(startResp.Error ?? "Không kết nối được máy chủ để tạo mã thiết bị.");
 
-            using var startDoc = JsonDocument.Parse(await startResp.Content.ReadAsStringAsync());
+            using var startDoc = JsonDocument.Parse(startResp.Body);
             var userCode = startDoc.RootElement.GetProperty("userCode").GetString() ?? "";
             var deviceCode = startDoc.RootElement.GetProperty("deviceCode").GetString() ?? "";
 
@@ -285,9 +289,10 @@ public sealed class LoginMyItemsDialog : Form
             while (!_googleCts.Token.IsCancellationRequested)
             {
                 await Task.Delay(2500, _googleCts.Token);
-                using var pollResp = await http.GetAsync($"{srv}/api/auth/device/poll?deviceCode={Uri.EscapeDataString(deviceCode)}", _googleCts.Token);
-                if (!pollResp.IsSuccessStatusCode) continue;
-                using var pDoc = JsonDocument.Parse(await pollResp.Content.ReadAsStringAsync());
+                var pollResp = await ExamEngine.ApiClient.Shared.GetAsync(
+                    srv, $"/api/auth/device/poll?deviceCode={Uri.EscapeDataString(deviceCode)}", ct: _googleCts.Token);
+                if (!pollResp.Ok) continue;
+                using var pDoc = JsonDocument.Parse(pollResp.Body);
                 var st = pDoc.RootElement.TryGetProperty("status", out var sp) ? sp.GetString() : "";
                 if (st == "approved")
                 {

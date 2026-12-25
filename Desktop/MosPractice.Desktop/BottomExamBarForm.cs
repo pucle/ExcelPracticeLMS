@@ -877,11 +877,10 @@ public sealed class BottomExamBarForm : Form
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-                using var resp = await http.GetAsync($"{_auth.ServerUrl.TrimEnd('/')}/api/addin/client-config");
-                if (resp.IsSuccessStatusCode)
+                var resp = await ExamEngine.ApiClient.Shared.GetAsync(_auth.ServerUrl, "/api/addin/client-config");
+                if (resp.Ok)
                 {
-                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                    using var doc = JsonDocument.Parse(resp.Body);
                     var r = doc.RootElement;
                     bool killAppBar = r.TryGetProperty("killAppBar", out var kp) && kp.ValueKind == JsonValueKind.True;
                     string remoteDock = r.TryGetProperty("dockMode", out var dp) ? (dp.GetString() ?? "float") : "float";
@@ -908,12 +907,10 @@ public sealed class BottomExamBarForm : Form
         if (string.IsNullOrWhiteSpace(_auth.ServerUrl)) return;
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
-            using var content = new StringContent(
-                JsonSerializer.Serialize(new { @event = evt, version = UpdateService.CurrentVersion }),
-                System.Text.Encoding.UTF8,
-                "application/json");
-            await http.PostAsync($"{_auth.ServerUrl.TrimEnd('/')}/api/addin/dock-telemetry", content);
+            await ExamEngine.ApiClient.Shared.PostJsonAsync(
+                _auth.ServerUrl,
+                "/api/addin/dock-telemetry",
+                new { @event = evt, version = UpdateService.CurrentVersion });
         }
         catch { }
     }
