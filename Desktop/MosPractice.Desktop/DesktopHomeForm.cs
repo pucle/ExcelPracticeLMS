@@ -174,10 +174,10 @@ public sealed class DesktopHomeForm : Form
             WrapContents = false,
             BackColor = Color.Transparent
         };
-        _btnSubAll = MakeSubjectTab(En ? "⊞  All (3)" : "⊞  3 môn", "all", Color.FromArgb(0x0F, 0x6C, 0xBD));
-        _btnSubExcel = MakeSubjectTab("X  Excel", "excel", Color.FromArgb(0x10, 0x7C, 0x41));
-        _btnSubWord = MakeSubjectTab("W  Word", "word", Color.FromArgb(0x18, 0x5A, 0xBD));
-        _btnSubPpt = MakeSubjectTab("P  PowerPoint", "powerpoint", Color.FromArgb(0xC4, 0x3E, 0x1C));
+        _btnSubAll = MakeSubjectTab(En ? "All (3)" : "3 môn", "all", CertiLabTheme.BrandInk);
+        _btnSubExcel = MakeSubjectTab("Excel", "excel", CertiLabTheme.Excel);
+        _btnSubWord = MakeSubjectTab("Word", "word", CertiLabTheme.Word);
+        _btnSubPpt = MakeSubjectTab("PowerPoint", "powerpoint", CertiLabTheme.PowerPoint);
         subjFlow.Controls.AddRange(new Control[] { _btnSubAll, _btnSubExcel, _btnSubWord, _btnSubPpt });
 
         var rightBar = new FlowLayoutPanel
@@ -224,10 +224,10 @@ public sealed class DesktopHomeForm : Form
             RefreshShellTheme();
             RenderNavContent();
         });
-        _btnTheme = MakeTopBtn(_isDark ? "☀" : "🌙", () =>
+        _btnTheme = MakeTopBtn(_isDark ? "Light" : "Dark", () =>
         {
             _isDark = !_isDark;
-            _btnTheme.Text = _isDark ? "☀" : "🌙";
+            _btnTheme.Text = _isDark ? "Light" : "Dark";
             RefreshShellTheme();
             RenderNavContent();
         });
@@ -278,30 +278,33 @@ public sealed class DesktopHomeForm : Form
 
         var items = new List<(string Key, string Label, Action? Direct)>
         {
-            ("home", En ? "🏠  Home" : "🏠  Trang chủ", null),
-            ("exams", En ? "📚  Exams" : "📚  Chọn đề", null),
-            ("myitems", En ? "📂  My Items" : "📂  Bài của tôi", null),
-            ("studyguide", En ? "🎯  Study Guide" : "🎯  Study Guide", () => OpenWebPath("/bai-cua-toi")),
-            ("progress", En ? "📈  Progress" : "📈  Tiến bộ", () => OpenWebPath("/ho-so")),
-            ("live", En ? "⚡  Live Quiz (PIN)" : "⚡  Thi đấu (PIN)", () => OpenWebPath("/thi-dau")),
-            ("library", En ? "🗂  Exam Library" : "🗂  Thư viện đề", null),
+            ("home", En ? "Home" : "Trang chủ", null),
+            ("exams", En ? "Exams" : "Chọn đề", null),
+            ("myitems", En ? "My Items" : "Bài của tôi", null),
+            ("studyguide", En ? "Study Guide" : "Bản đồ mục tiêu", () => OpenWebPath("/bai-cua-toi")),
+            ("progress", En ? "Progress" : "Tiến bộ", () => OpenWebPath("/ho-so")),
+            ("live", En ? "Live Quiz (PIN)" : "Thi đấu (PIN)", () => OpenWebPath("/thi-dau")),
+            ("library", En ? "Exam Library" : "Thư viện đề", null),
         };
         if (isTeacher)
-            items.Add(("teacher", En ? "🎓  Teacher Tools" : "🎓  Giáo viên", null));
-        items.Add(("settings", En ? "⚙  Settings" : "⚙  Cài đặt", null));
-        items.Add(("help", En ? "?  Help & Guides" : "?  Trợ giúp", () => { using var g = new PerAppGuideDialog(_selectedApp); g.ShowDialog(this); }));
+            items.Add(("teacher", En ? "Teacher Tools" : "Giáo viên", null));
+        items.Add(("settings", En ? "Settings" : "Cài đặt", null));
+        items.Add(("help", En ? "Help & Guides" : "Trợ giúp", () => { using var g = new PerAppGuideDialog(_selectedApp); g.ShowDialog(this); }));
 
         foreach (var (key, label, direct) in items)
         {
             var b = new Button
             {
-                Text = label,
+                Text = "  " + label,
+                Image = CertiLabTheme.CreateVectorIcon(key, CertiLabTheme.BrandInk, 16),
+                ImageAlign = ContentAlignment.MiddleLeft,
+                TextImageRelation = TextImageRelation.ImageBeforeText,
                 Width = 192,
                 Height = 38,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(10, 0, 8, 0),
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI Semibold", 9.4f),
+                Font = CertiLabTheme.MakeFont(9.4f, FontStyle.Regular),
                 Margin = new Padding(0, 0, 0, 4),
                 Cursor = Cursors.Hand,
                 UseMnemonic = false
@@ -370,43 +373,41 @@ public sealed class DesktopHomeForm : Form
         return b;
     }
 
-    private string AccountText() => _auth.IsSignedIn ? $"👤 {_auth.DisplayName}" : (En ? "👤 Sign in" : "👤 Đăng nhập");
+    private string AccountText() => _auth.IsSignedIn ? _auth.DisplayName : (En ? "Sign in" : "Đăng nhập");
 
     private void RefreshShellTheme()
     {
+        // Header luôn cố định màu xanh mực thương hiệu CertiLab (#14213D), màu môn chỉ làm điểm nhấn
+        _t = CertiLabTheme.GetSurfaceTokens(_selectedApp, _isDark);
         if (_selectedApp == "all")
         {
-            var baseT = SubjectTheme.GetTokens("word", _isDark);
-            var brandBlue = Color.FromArgb(0x0F, 0x6C, 0xBD);
-            _t = baseT with { HeaderBg = brandBlue, Accent = brandBlue };
             _subj = new SubjectPalette(
                 "all",
                 En ? "All 3 MOS subjects" : "Tất cả 3 môn MOS",
                 "MO-210 / MO-110 / MO-310",
-                brandBlue,
-                Color.FromArgb(0x3B, 0x82, 0xF6),
+                CertiLabTheme.BrandInk,
+                CertiLabTheme.BrandAccent,
                 En ? "Choose Excel, Word, or PowerPoint exam to start." : "Chọn đề Excel, Word hoặc PowerPoint để bắt đầu.");
         }
         else
         {
-            _t = SubjectTheme.GetTokens(_selectedApp, _isDark);
             _subj = SubjectTheme.GetSubject(_selectedApp);
         }
-        _topBar.BackColor = _t.HeaderBg;
+        _topBar.BackColor = CertiLabTheme.BrandInk;
         _sidebar.BackColor = _t.Surface;
         _contentHost.BackColor = _t.Bg;
         BackColor = _t.Bg;
         ForeColor = _t.Text;
         _lblStatus.ForeColor = _t.Muted;
         _btnAccount.Text = AccountText();
-        _btnSubAll.Text = En ? "⊞  All (3)" : "⊞  3 môn";
+        _btnSubAll.Text = En ? "All (3)" : "3 môn";
 
         foreach (var b in new[] { _btnSubAll, _btnSubExcel, _btnSubWord, _btnSubPpt })
         {
-            var (key, _) = ((string, Color))b.Tag!;
+            var (key, dotColor) = ((string, Color))b.Tag!;
             bool active = key == _selectedApp;
-            b.BackColor = active ? Color.White : Color.FromArgb(42, 255, 255, 255);
-            b.ForeColor = active ? _t.Accent : Color.White;
+            b.BackColor = active ? Color.White : Color.FromArgb(34, 255, 255, 255);
+            b.ForeColor = active ? (key == "all" ? CertiLabTheme.BrandInk : dotColor) : Color.White;
         }
         RefreshNavActive();
     }
@@ -417,8 +418,11 @@ public sealed class DesktopHomeForm : Form
         foreach (var kv in _navBtns)
         {
             bool active = kv.Key == _selectedNav;
-            kv.Value.BackColor = active ? Color.FromArgb(26, _t.Accent) : Color.Transparent;
-            kv.Value.ForeColor = active ? _t.Accent : _t.Text;
+            var fg = active ? _t.Accent : _t.Text;
+            kv.Value.BackColor = active ? Color.FromArgb(20, _t.Accent) : Color.Transparent;
+            kv.Value.ForeColor = fg;
+            kv.Value.Image?.Dispose();
+            kv.Value.Image = CertiLabTheme.CreateVectorIcon(kv.Key, fg, 16);
         }
     }
 

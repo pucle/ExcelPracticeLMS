@@ -65,7 +65,7 @@ public sealed class LoginMyItemsDialog : Form
 
     private void BuildUi()
     {
-        _headerPanel = new Panel { Dock = DockStyle.Top, Height = 50, BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD), Padding = new Padding(16, 10, 16, 10) };
+        _headerPanel = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = CertiLabTheme.BrandInk, Padding = new Padding(16, 10, 16, 10) };
         _lblUser = new Label { AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11f), Location = new Point(16, 14) };
         _btnLogout = new Button
         {
@@ -96,7 +96,7 @@ public sealed class LoginMyItemsDialog : Form
         {
             Text = "  " + DesktopStrings.SignInWithGoogle,
             Location = new Point(28, 52), Size = new Size(340, 40),
-            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0x0F, 0x6C, 0xBD), ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat, BackColor = CertiLabTheme.BrandInk, ForeColor = Color.White,
             Font = new Font("Segoe UI Semibold", 10.5f)
         };
         _btnGoogle.FlatAppearance.BorderSize = 0;

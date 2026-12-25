@@ -56,39 +56,7 @@ public static class SubjectTheme
         => Subjects[NormalizeApp(appKind)];
 
     public static SurfaceTokens GetTokens(string? appKind, bool isDark)
-    {
-        var subj = GetSubject(appKind);
-        if (isDark)
-        {
-            return new SurfaceTokens(
-                IsDark: true,
-                Bg: Color.FromArgb(0x14, 0x17, 0x1C),
-                Surface: Color.FromArgb(0x1E, 0x23, 0x2B),
-                SurfaceAlt: Color.FromArgb(0x26, 0x2C, 0x36),
-                Text: Color.FromArgb(0xF3, 0xF5, 0xF8),
-                Muted: Color.FromArgb(0xA7, 0xB1, 0xC2),
-                Border: Color.FromArgb(0x34, 0x3C, 0x49),
-                HeaderBg: subj.AccentLight, // deep saturated brand bar with crisp white text (WCAG AA)
-                Accent: subj.AccentDark,
-                StatusOk: Color.FromArgb(0x4C, 0xC3, 0x8A),
-                StatusWarn: Color.FromArgb(0xF5, 0xB8, 0x4C),
-                StatusErr: Color.FromArgb(0xF2, 0x74, 0x74));
-        }
-
-        return new SurfaceTokens(
-            IsDark: false,
-            Bg: Color.FromArgb(0xF5, 0xF7, 0xFA),
-            Surface: Color.White,
-            SurfaceAlt: Color.FromArgb(0xFA, 0xFB, 0xFD),
-            Text: Color.FromArgb(0x1B, 0x1F, 0x24),
-            Muted: Color.FromArgb(0x57, 0x60, 0x6A),
-            Border: Color.FromArgb(0xD8, 0xDE, 0xE4),
-            HeaderBg: subj.AccentLight,
-            Accent: subj.AccentLight,
-            StatusOk: Color.FromArgb(0x10, 0x7C, 0x41),
-            StatusWarn: Color.FromArgb(0x9A, 0x5B, 0x00),
-            StatusErr: Color.FromArgb(0xC5, 0x0F, 0x1F));
-    }
+        => CertiLabTheme.GetSurfaceTokens(appKind, isDark);
 
     /// <summary>
     /// Detects whether the user's Office or Windows theme is currently Dark.
