@@ -17,7 +17,7 @@ public sealed class LoginMyItemsDialog : Form
     public SavedAuthSession Session { get; private set; }
     public LoadedExamPackage? SelectedPackage { get; private set; }
 
-    private const string DefaultWebOrigin = "https://excel-practice-lms.vercel.app";
+    private static readonly string DefaultWebOrigin = AppBrand.ResolveWebBaseUrl();
     private readonly string _workTempDir;
     private CancellationTokenSource? _googleCts;
 
@@ -104,10 +104,11 @@ public sealed class LoginMyItemsDialog : Form
 
         _btnDeviceCode = new Button
         {
-            Text = DesktopStrings.UseDeviceCode,
-            Location = new Point(380, 52), Size = new Size(256, 40),
+            Text = "Đăng nhập bằng mã thiết bị",
+            Location = new Point(372, 52), Size = new Size(268, 40),
             FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Color.FromArgb(0x1F, 0x29, 0x37),
-            Font = new Font("Segoe UI", 9f)
+            Font = new Font("Segoe UI", 9f),
+            UseMnemonic = false
         };
         _btnDeviceCode.Click += async (_, _) => await DoDeviceCodeLoginAsync();
 

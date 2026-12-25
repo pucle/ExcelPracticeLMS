@@ -471,35 +471,48 @@ public sealed class BottomExamBarForm : Form
         };
         _tabBar.Controls.Add(_tabFlow);
 
-        // 4. Bottom Action Bar (34px, desktop-sized controls)
-        _actionBar = new Panel { Dock = DockStyle.Bottom, Height = S(34), Padding = new Padding(8, S(3), 8, S(3)) };
+        // 4. Bottom Action Bar (38px, compact & zero clipping even at 1366x768 @ 150% DPI)
+        _actionBar = new Panel { Dock = DockStyle.Bottom, Height = S(38), Padding = new Padding(8, S(4), 8, S(4)) };
 
         var actLeft = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
-        _btnPrev = MakeActionBtn("← Câu trước", S(94), (_, _) => MoveTask(-1));
+        _btnPrev = MakeActionBtn("← Trước", S(76), (_, _) => MoveTask(-1));
         _tip.SetToolTip(_btnPrev, "Câu trước (Alt+Left)");
         actLeft.Controls.Add(_btnPrev);
 
         var actRight = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
-        _btnNext = MakeActionBtn("Câu sau →", S(90), (_, _) => MoveTask(1));
+        _btnNext = MakeActionBtn("Sau →", S(76), (_, _) => MoveTask(1));
         _tip.SetToolTip(_btnNext, "Câu sau (Alt+Right)");
         actRight.Controls.Add(_btnNext);
 
         var actCenter = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Color.Transparent, Padding = new Padding(8, 0, 8, 0) };
-        _btnFlag = MakeActionBtn("⚑ Đánh dấu xem lại", S(136), (_, _) => ToggleFlag());
+        _btnFlag = MakeActionBtn("⚑ Xem lại", S(84), (_, _) => ToggleFlag());
         _tip.SetToolTip(_btnFlag, "Đánh dấu xem lại (Alt+F)");
-        _btnDone = MakeActionBtn("✓ Đánh dấu hoàn thành", S(152), (_, _) => ToggleDone());
+        _btnDone = MakeActionBtn("✓ Xong", S(74), (_, _) => ToggleDone());
         _tip.SetToolTip(_btnDone, "Đánh dấu hoàn thành (Alt+D)");
-        _btnCheck = MakeActionBtn("Kiểm tra câu này", S(116), (_, _) => GradeCurrentTask());
-        _btnHint = MakeActionBtn("Gợi ý", S(58), (_, _) => { _hintOpen = !_hintOpen; RefreshContent(); });
-        _btnSolution = MakeActionBtn("Xem cách làm", S(96), (_, _) => ShowSolutionDialog());
-        _lblInlineFeedback = new Label { AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(8, 6, 0, 0), Text = "" };
+        _btnCheck = MakeActionBtn("Kiểm tra", S(86), (_, _) => GradeCurrentTask());
+        _btnHint = MakeActionBtn("Gợi ý", S(62), (_, _) => { _hintOpen = !_hintOpen; RefreshContent(); });
+        _btnSolution = MakeActionBtn("Cách làm", S(76), (_, _) => ShowSolutionDialog());
+        _lblInlineFeedback = new Label { AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(8, 7, 0, 0), Text = "", UseMnemonic = false };
 
         bool isTraining = _mode == "training";
         _btnCheck.Visible = isTraining;
         _btnHint.Visible = isTraining;
         _btnSolution.Visible = isTraining;
 
-        actCenter.Controls.AddRange(new Control[] { _btnFlag, _btnDone, _btnCheck, _btnHint, _btnSolution, _lblInlineFeedback });
+        // Gom các nút phụ vào menu "Khác" để không bao giờ bị cắt nút ở màn 1366x768 / DPI 150%
+        var actMoreMenu = new ContextMenuStrip();
+        actMoreMenu.Items.Add("⚑ Đánh dấu xem lại (Alt+F)", null, (_, _) => ToggleFlag());
+        actMoreMenu.Items.Add("✓ Đánh dấu hoàn thành (Alt+D)", null, (_, _) => ToggleDone());
+        if (isTraining)
+            actMoreMenu.Items.Add("Xem cách làm chi tiết", null, (_, _) => ShowSolutionDialog());
+        var btnActMore = MakeActionBtn("⋯", S(34), (_, _) => { });
+        btnActMore.Click += (_, _) => actMoreMenu.Show(btnActMore, new Point(0, -actMoreMenu.PreferredSize.Height));
+        _tip.SetToolTip(btnActMore, "Thao tác khác: Đánh dấu xem lại, Đánh dấu hoàn thành, Xem cách làm");
+        _btnFlag.Visible = false;
+        _btnDone.Visible = false;
+        _btnSolution.Visible = false;
+
+        actCenter.Controls.AddRange(new Control[] { _btnCheck, _btnHint, btnActMore, _lblInlineFeedback });
         _actionBar.Controls.Add(actCenter);
         _actionBar.Controls.Add(actRight);
         _actionBar.Controls.Add(actLeft);
@@ -1643,7 +1656,7 @@ public sealed class BottomExamBarForm : Form
                 if (ok)
                 {
                     syncNote = "Đã đồng bộ kết quả về tài khoản Web.";
-                    webReportUrl = $"https://mospractice.vercel.app/ket-qua/{Uri.EscapeDataString(_activeAttemptId)}";
+                    webReportUrl = $"{AppBrand.ResolveWebBaseUrl()}/ket-qua/{Uri.EscapeDataString(_activeAttemptId)}";
                 }
             }
             catch { }

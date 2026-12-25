@@ -328,14 +328,14 @@ public sealed class DesktopHomeForm : Form
         var b = new Button
         {
             Text = text,
-            AutoSize = true,
-            MinimumSize = new Size(106, 30),
-            Height = 30,
+            AutoSize = false,
+            Size = new Size(116, 30),
             FlatStyle = FlatStyle.Flat,
             Font = new Font("Segoe UI Semibold", 9f),
             Margin = new Padding(0, 0, 6, 0),
             Tag = (appKey, color),
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            UseMnemonic = false
         };
         b.FlatAppearance.BorderSize = 0;
         b.Click += (_, _) =>
@@ -460,10 +460,12 @@ public sealed class DesktopHomeForm : Form
             Text = hasSaved
                 ? (En ? "Continue your last practice session" : "Tiếp tục bài đang làm gần nhất")
                 : (En ? $"Ready for {_subj.Name} ({_subj.ExamCode})?" : $"Sẵn sàng luyện thi {_subj.Name} ({_subj.ExamCode})?"),
-            Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
             ForeColor = _t.Text,
-            Location = new Point(22, 18),
-            Size = new Size(W - 260, 30)
+            Location = new Point(22, 16),
+            Size = new Size(W - 266, 34),
+            AutoEllipsis = true,
+            UseMnemonic = false
         };
         var heroSub = new Label
         {
@@ -499,8 +501,13 @@ public sealed class DesktopHomeForm : Form
         // 2. Three Quick Mode Cards
         var modeRow = new TableLayoutPanel { Width = W, Height = 128, ColumnCount = 3, RowCount = 1, Margin = new Padding(0, 0, 0, 16) };
         for (int i = 0; i < 3; i++) modeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        int defaultDur = _filteredExams.Count > 0 ? _filteredExams[0].DurationMin : 50;
+        string testTitle = En ? $"Test ({defaultDur} min)" : $"Test ({defaultDur} phút)";
+        string testDesc = En
+            ? "Real MOS exam simulation · no hints · 700 pass mark"
+            : $"Mô phỏng thi thật {defaultDur} phút (theo đề) · không gợi ý · mốc đạt 700";
         modeRow.Controls.Add(MakeModeCard("Practice (Training)", En ? "No timer · step-by-step hints & detailed solutions" : "Không giới hạn thời gian · có gợi ý & lời giải từng bước", "training", Color.FromArgb(0x10, 0x7C, 0x41)), 0, 0);
-        modeRow.Controls.Add(MakeModeCard("Test (50 min)", En ? "Real MOS exam simulation · no hints · 700 pass mark" : "Mô phỏng thi thật 50 phút · không gợi ý · mốc đạt 700", "testing", Color.FromArgb(0x18, 0x5A, 0xBD)), 1, 0);
+        modeRow.Controls.Add(MakeModeCard(testTitle, testDesc, "testing", Color.FromArgb(0x18, 0x5A, 0xBD)), 1, 0);
         modeRow.Controls.Add(MakeModeCard(En ? "Assignment (.zip)" : "Bài tập (Xuất .zip)", En ? "Practice & export .zip output + score report for teachers" : "Luyện không giới hạn · xuất gói .zip bài làm nộp giáo viên", "assignment", Color.FromArgb(0xC4, 0x3E, 0x1C)), 2, 0);
         stack.Controls.Add(modeRow);
 
@@ -885,6 +892,12 @@ public sealed class DesktopHomeForm : Form
         Directory.CreateDirectory(UserExamsDir);
 
         var searchDirs = new List<(string Dir, bool BuiltIn)> { (UserExamsDir, false) };
+        // Installed package locations (Build-Release.ps1 copies Samples directly into AppDir\Exams\Samples or AppDir\Samples)
+        foreach (var rel in new[] { Path.Combine("Exams", "Samples"), "Samples", "Exams" })
+        {
+            var d = Path.Combine(AppContext.BaseDirectory, rel);
+            if (Directory.Exists(d)) searchDirs.Add((d, true));
+        }
         var probe = AppContext.BaseDirectory;
         for (int i = 0; i < 6; i++)
         {
@@ -950,7 +963,9 @@ public sealed class DesktopHomeForm : Form
                     titleEn = te.GetString()!;
             }
             string examCode = SubjectTheme.GetSubject(app).ExamCode;
-            int dur = root.TryGetProperty("durationMinutes", out var dm) && dm.ValueKind == JsonValueKind.Number ? dm.GetInt32() : 50;
+            int dur = root.TryGetProperty("durationMinutes", out var dm) && dm.ValueKind == JsonValueKind.Number
+                ? dm.GetInt32()
+                : (root.TryGetProperty("timeLimitMinutes", out var tl) && tl.ValueKind == JsonValueKind.Number ? tl.GetInt32() : 50);
             int pCount = projects.GetArrayLength();
             int tCount = 0;
             var objs = new HashSet<string>();
@@ -1003,7 +1018,7 @@ public sealed class DesktopHomeForm : Form
                 var r = d.RootElement;
                 list.Add(new HistoryEntry(
                     r.TryGetProperty("at", out var a) ? (a.GetString() ?? "") : "",
-                    r.TryGetProperty("app", out var ap) ? (ap.GetString() ?? "excel") : "excel",
+                    r.TryGetProperty("app", out var ap) ? SubjectTheme.NormalizeApp(ap.GetString()) : "excel",
                     r.TryGetProperty("title", out var t) ? (t.GetString() ?? "") : "",
                     r.TryGetProperty("mode", out var m) ? (m.GetString() ?? "training") : "training",
                     r.TryGetProperty("score1000", out var sc) ? sc.GetInt32() : 0,
@@ -1011,7 +1026,9 @@ public sealed class DesktopHomeForm : Form
             }
         }
         catch { }
-        return list;
+        return _selectedApp == "all"
+            ? list
+            : list.Where(h => string.Equals(h.App, _selectedApp, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private void StartExamItem(ExamCatalogItem item)
@@ -1079,7 +1096,19 @@ public sealed class DesktopHomeForm : Form
 
     private static void OpenWebPath(string path)
     {
-        try { Process.Start(new ProcessStartInfo("https://excel-practice-lms.vercel.app" + path) { UseShellExecute = true }); } catch { }
+        var url = AppBrand.ResolveWebBaseUrl() + (path.StartsWith("/") ? path : "/" + path);
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Không mở được trang Web:\n{url}\n\nChi tiết: {ex.Message}",
+                $"{AppBrand.Name} — Lỗi mở Web",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
     }
 
     private void GradeSubmissionZip()

@@ -109,9 +109,9 @@ public sealed class ScoreGaugeControl : Control
         bool passed = _targetScore >= _passMark;
         var scoreColor = passed ? Color.FromArgb(0x10, 0x7C, 0x41) : Color.FromArgb(0xC5, 0x0F, 0x1F);
         using (var fBig = new Font("Segoe UI", 24f, FontStyle.Bold))
-            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(cx - 70, cy - 64, 140, 42), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(cx - 72, cy - 70, 144, 40), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         using (var fSub = new Font("Segoe UI", 8.5f))
-            TextRenderer.DrawText(g, "/ 1000 điểm", fSub, new Rectangle(cx - 70, cy - 26, 140, 18), muted, TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g, "/ 1000 điểm", fSub, new Rectangle(cx - 72, cy - 22, 144, 18), muted, TextFormatFlags.HorizontalCenter);
 
         // Pass/Fail badge (text + icon, never color-only) + delta
         var badgeText = passed ? "✓ ĐẠT CHUẨN MOS" : "✗ CHƯA ĐẠT";
@@ -398,12 +398,12 @@ public sealed class AttemptReportForm : Form
             var inner = new FlowLayoutPanel { Location = new Point(12, 8), Width = 976, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
 
             var statusCol = t.Passed ? _t.StatusOk : t.Skipped ? _t.Muted : _t.StatusErr;
-            var statusTxt = t.Passed ? "✓ Đạt" : t.Skipped ? "○ Bỏ trống" : "✗ Chưa đạt";
+            var statusTxt = t.Passed ? "✓ Đạt" : t.Skipped ? "○ Bỏ trống" : "✗ Sai";
             var head = new Label
             {
                 Text = $"{statusTxt}   Câu {t.GlobalIndex}  [{t.ProjectTitle} · {t.ObjectiveId}]   ({t.Earned:0.##}/{t.Max:0.##} đ)   {(isOpen ? "▲ Thu gọn" : "▼ Xem tiêu chí & lời giải")}",
                 Font = new Font("Segoe UI Semibold", 9.3f), ForeColor = statusCol,
-                AutoSize = true, MaximumSize = new Size(960, 0), Cursor = Cursors.Hand
+                AutoSize = true, MaximumSize = new Size(960, 0), Cursor = Cursors.Hand, UseMnemonic = false
             };
             head.Click += (_, _) => { if (!_expandedKeys.Add(key)) _expandedKeys.Remove(key); RenderTasks(); };
 

@@ -352,10 +352,18 @@ def build_ppt_exam(idx: int) -> dict:
                 {
                     "id": f"p{p_i}t3",
                     "objective": {"app": "powerpoint", "examCode": "MO-310", "domain": "2. Manage Slides", "objectiveId": "MO310.2.2", "name": "Modify slides"},
-                    "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
-                    "hints": ["Chuột phải vào slide 3 > Hide Slide."],
+                    "text": [
+                        "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+                        "Ẩn slide số 2 (Hide Slide) để rút gọn phần tổng quan khi báo cáo nhanh.",
+                        "Ẩn slide số 3 (Hide Slide) chứa bảng số liệu dự phòng.",
+                        "Ẩn slide số 2 (Hide Slide) chứa nội dung tham khảo nội bộ.",
+                        "Ẩn slide số 3 (Hide Slide) phần ghi chú kỹ thuật chi tiết.",
+                        "Ẩn slide số 2 (Hide Slide) phần biểu đồ chi tiết theo quý.",
+                        "Ẩn slide số 3 (Hide Slide) phần câu hỏi thường gặp (FAQ).",
+                    ][(p_i - 1) % 7],
+                    "hints": [f"Chọn slide {'3' if (p_i - 1) % 2 == 0 else '2'} > Slide Show > Hide Slide."],
                     "checks": [
-                        {"type": "pptSlideHidden", "target": "3", "value": "true", "points": 1},
+                        {"type": "pptSlideHidden", "target": "3" if (p_i - 1) % 2 == 0 else "2", "value": "true", "points": 1},
                     ],
                 },
                 {

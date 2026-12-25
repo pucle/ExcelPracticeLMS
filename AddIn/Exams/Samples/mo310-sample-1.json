@@ -398,14 +398,14 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 2 (Hide Slide) để rút gọn phần tổng quan khi báo cáo nhanh.",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chuột phải vào slide 2 > Hide Slide."
           ],
           "checks": [
             {
               "type": "pptSlideHidden",
-              "target": "3",
+              "target": "2",
               "value": "true",
               "points": 1,
               "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
@@ -668,9 +668,9 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 3 (Hide Slide) chứa bảng số liệu dự phòng.",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chọn slide 3 > Slide Show > Hide Slide."
           ],
           "checks": [
             {
@@ -938,14 +938,14 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 2 (Hide Slide) chứa nội dung tham khảo nội bộ.",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chọn slide 2 > chuột phải > Hide Slide."
           ],
           "checks": [
             {
               "type": "pptSlideHidden",
-              "target": "3",
+              "target": "2",
               "value": "true",
               "points": 1,
               "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
@@ -1208,9 +1208,9 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 3 (Hide Slide) phần ghi chú kỹ thuật chi tiết.",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chọn slide 3 > nhấn biểu tượng Hide Slide trên tab Slide Show."
           ],
           "checks": [
             {
@@ -1478,14 +1478,14 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 2 (Hide Slide) phần biểu đồ chi tiết theo quý.",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chuột phải vào slide 2 > Hide Slide."
           ],
           "checks": [
             {
               "type": "pptSlideHidden",
-              "target": "3",
+              "target": "2",
               "value": "true",
               "points": 1,
               "labelVi": "Ẩn trang chiếu theo yêu cầu (Hide Slide)",
@@ -1748,9 +1748,9 @@
             "objectiveId": "MO310.2.2",
             "name": "Modify slides"
           },
-          "text": "Ẩn slide số 3 (Hide Slide) để không trình chiếu phần phụ lục.",
+          "text": "Ẩn slide số 3 (Hide Slide) phần câu hỏi thường gặp (FAQ).",
           "hints": [
-            "Chuột phải vào slide 3 > Hide Slide."
+            "Chọn slide 3 > Slide Show > Hide Slide."
           ],
           "checks": [
             {

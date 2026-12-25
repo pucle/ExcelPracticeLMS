@@ -287,7 +287,7 @@ export function AttemptReportPage({
                   >
                     <div>
                       <strong style={{ color: t.passed ? '#107C41' : '#C50F1F', marginRight: 8 }}>
-                        {t.passed ? '✓ Đạt' : t.skipped ? '○ Bỏ trống' : '✗ Chưa đạt'}
+                        {t.passed ? '✓ Đạt' : t.skipped ? '○ Bỏ trống' : '✗ Sai'}
                       </strong>
                       <strong>Câu {t.globalIndex}</strong>
                       <span className="muted" style={{ marginLeft: 8, fontSize: '0.84rem' }}>{t.projectTitle} · {t.objectiveId}</span>
