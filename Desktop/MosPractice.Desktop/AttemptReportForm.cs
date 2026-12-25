@@ -75,9 +75,9 @@ public sealed class ScoreGaugeControl : Control
         var scoreColor = passed ? CertiLabTheme.Pass : CertiLabTheme.Fail;
         var passBadge = passed ? "✓ ĐẠT CHUẨN MOS" : "✗ CHƯA ĐẠT";
 
-        using (var fBig = CertiLabTheme.MakeFont(28f, FontStyle.Bold))
-            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(0, 14, Width, 42), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        using (var fSub = CertiLabTheme.MakeFont(10f, FontStyle.Regular))
+        using (var fBig = CertiLabTheme.MakeFont(26f, FontStyle.Bold))
+            TextRenderer.DrawText(g, _displayScore.ToString(), fBig, new Rectangle(0, 4, Width, 52), scoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        using (var fSub = CertiLabTheme.MakeFont(9.5f, FontStyle.Regular))
             TextRenderer.DrawText(g, "/ 1000 điểm", fSub, new Rectangle(0, 56, Width, 20), muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
         var badgeRect = new Rectangle(Width / 2 - 88, 82, 176, 26);
