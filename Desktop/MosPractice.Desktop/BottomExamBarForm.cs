@@ -3,6 +3,8 @@ using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using ExamEngine;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
@@ -34,6 +36,10 @@ public sealed class BottomExamBarForm : Form
     private readonly OfficeComHost _office = new();
     private readonly AppBarHelper _appBar = new();
     private readonly Timer _clock = new() { Interval = 1000 };
+    private readonly Timer _webSyncTimer = new() { Interval = 350 };
+    private readonly HashSet<string> _skippedTasks = new();
+    private WebView2? _dockWeb;
+    private bool _dockWebReady;
     private readonly Timer _dockDebounce = new() { Interval = 200 };
     private readonly ToolTip _tip = new();
     private NotifyIcon? _tray;
@@ -166,7 +172,7 @@ public sealed class BottomExamBarForm : Form
         _simulateUpdateVersion = simulateUpdateVersion;
         _postUpdateVerifyVersion = postUpdateVerifyVersion;
         _auth = SecureAuthStore.Load();
-        _expandedHeight = Math.Clamp((int)Math.Round(198 * _dpiScale), 160, 290);
+        _expandedHeight = Math.Clamp((int)Math.Round(190 * _dpiScale), 170, 290);
         _contentFontPt = 10.5f * (_dpiScale > 1.2f ? 1.15f : 1.0f);
 
         _workRoot = Path.Combine(Path.GetTempPath(), "MosPracticeDesktop", Guid.NewGuid().ToString("N")[..8]);
@@ -188,6 +194,7 @@ public sealed class BottomExamBarForm : Form
         BuildLayout();
         InitTrayAndEmergencyControls();
         ApplyTheme();
+        _webSyncTimer.Tick += (_, _) => PushDockStateToWebView();
 
         _dockDebounce.Tick += (_, _) =>
         {
@@ -218,6 +225,7 @@ public sealed class BottomExamBarForm : Form
             try { RegisterHotKey(Handle, HotkeyIdResetScreen, MOD_CONTROL | MOD_ALT | MOD_SHIFT, (uint)Keys.M); } catch { }
             ApplyBottomDock("init");
             if (DockStabilitySelfTest.IsRunning) return;
+            _ = InitDockWebViewAsync();
             VerifyPostUpdateIfRequested();
             _ = CheckRemoteClientConfigAndUpdatesAsync();
             if (!string.IsNullOrWhiteSpace(_launchUri))
@@ -235,6 +243,7 @@ public sealed class BottomExamBarForm : Form
         FormClosing += (_, _) =>
         {
             _clock.Stop();
+            _webSyncTimer.Stop();
             _dockDebounce.Stop();
             SaveSessionProgress();
             SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
@@ -244,6 +253,215 @@ public sealed class BottomExamBarForm : Form
             _office.Dispose();
         };
         AppDomain.CurrentDomain.ProcessExit += onProcessExit;
+    }
+
+    private async Task InitDockWebViewAsync()
+    {
+        try
+        {
+            var htmlPath = Path.Combine(AppContext.BaseDirectory, "ui", "exam-bar.html");
+            if (!File.Exists(htmlPath))
+            {
+                var probe = AppContext.BaseDirectory;
+                for (int i = 0; i < 6; i++)
+                {
+                    var p = Directory.GetParent(probe);
+                    if (p == null) break;
+                    probe = p.FullName;
+                    var cand = Path.Combine(probe, "Desktop", "MosPractice.Desktop", "ui", "exam-bar.html");
+                    if (File.Exists(cand)) { htmlPath = cand; break; }
+                }
+            }
+            if (!File.Exists(htmlPath)) return;
+
+            var web = new WebView2 { Dock = DockStyle.Fill };
+            Controls.Add(web);
+            web.BringToFront();
+            _dockWeb = web;
+
+            var userDataDir = Path.Combine(AppBrand.DataDir, "WebView2CacheDock");
+            Directory.CreateDirectory(userDataDir);
+            var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+            await web.EnsureCoreWebView2Async(env);
+            web.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            web.CoreWebView2.WebMessageReceived += OnDockWebMessage;
+            web.CoreWebView2.Navigate(new Uri(htmlPath).AbsoluteUri);
+        }
+        catch
+        {
+            try { if (_dockWeb != null) { Controls.Remove(_dockWeb); _dockWeb.Dispose(); _dockWeb = null; } } catch { }
+        }
+    }
+
+    private void OnDockWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(e.TryGetWebMessageAsString());
+            var r = doc.RootElement;
+            var act = r.TryGetProperty("action", out var a) ? (a.GetString() ?? "") : "";
+            switch (act)
+            {
+                case "ready":
+                    _dockWebReady = true;
+                    _webSyncTimer.Start();
+                    PushDockStateToWebView();
+                    break;
+                case "home":
+                    ReturnToHomeRequested = true;
+                    Close();
+                    break;
+                case "reset":
+                    ResetCurrentProject();
+                    PushDockStateToWebView();
+                    break;
+                case "submit":
+                    SubmitProject();
+                    PushDockStateToWebView();
+                    break;
+                case "pickTab":
+                    if (r.TryGetProperty("index", out var idxEl))
+                    {
+                        _activeTab = idxEl.GetInt32();
+                        _hintOpen = false;
+                        BuildTabs();
+                        RefreshContent();
+                        PushDockStateToWebView();
+                    }
+                    break;
+                case "prev":
+                    MoveTask(-1);
+                    PushDockStateToWebView();
+                    break;
+                case "next":
+                    MoveTask(1);
+                    PushDockStateToWebView();
+                    break;
+                case "flag":
+                    ToggleFlag();
+                    PushDockStateToWebView();
+                    break;
+                case "done":
+                    ToggleDone();
+                    PushDockStateToWebView();
+                    break;
+                case "skip":
+                    if (_exam != null && _activeTab > 0)
+                    {
+                        var proj = _exam.Projects[_projIdx];
+                        var key = $"{proj.Id}:{proj.Tasks[_activeTab - 1].Id}";
+                        if (!_skippedTasks.Add(key)) _skippedTasks.Remove(key);
+                        MoveTask(1);
+                        PushDockStateToWebView();
+                    }
+                    break;
+                case "check":
+                    GradeCurrentTask();
+                    PushDockStateToWebView();
+                    break;
+                case "solution":
+                    ShowSolutionDialog();
+                    break;
+                case "changeExam":
+                    PromptOpenExam();
+                    PushDockStateToWebView();
+                    break;
+                case "myItems":
+                    OpenLoginOrMyItems();
+                    PushDockStateToWebView();
+                    break;
+                case "toggleTheme":
+                    _isDark = !_isDark;
+                    ApplyTheme();
+                    PushDockStateToWebView();
+                    break;
+                case "settings":
+                    OpenAboutDiagnostics();
+                    break;
+                case "help":
+                    using (var g = new PerAppGuideDialog(_appKind)) g.ShowDialog(this);
+                    break;
+            }
+        }
+        catch { }
+    }
+
+    private void PushDockStateToWebView()
+    {
+        if (!_dockWebReady || _dockWeb?.CoreWebView2 == null || IsDisposed) return;
+        try
+        {
+            var subj = SubjectTheme.GetSubject(_appKind);
+            int projCount = _exam?.Projects.Count ?? 0;
+            var projLabel = _exam != null
+                ? $"{subj.Name.Replace("Microsoft ", "")} {subj.ExamCode} · Dự án {_projIdx + 1}/{projCount}"
+                : $"{subj.Name.Replace("Microsoft ", "")} {subj.ExamCode}";
+
+            var tabs = new List<object>
+            {
+                new { index = 0, label = "Tổng quan", active = _activeTab == 0 }
+            };
+            bool isFlagged = false, isDone = false, isSkipped = false;
+            string qText = "Chưa mở đề thi. Bấm menu '⋯' -> 'Đổi đề...' để bắt đầu.";
+            string objText = "";
+            string hintText = "";
+            string overviewHtml = "";
+
+            if (_exam != null && _projIdx >= 0 && _projIdx < _exam.Projects.Count)
+            {
+                var proj = _exam.Projects[_projIdx];
+                for (int i = 0; i < proj.Tasks.Count; i++)
+                {
+                    var key = $"{proj.Id}:{proj.Tasks[i].Id}";
+                    var mark = _doneTasks.Contains(key) ? " ✓" : _flaggedTasks.Contains(key) ? " ⚑" : _skippedTasks.Contains(key) ? " ○" : "";
+                    tabs.Add(new { index = i + 1, label = $"Câu {i + 1}{mark}", active = _activeTab == i + 1 });
+                }
+
+                if (_activeTab == 0)
+                {
+                    overviewHtml = $"<strong>{System.Net.WebUtility.HtmlEncode(_exam.Title)}</strong><br/>"
+                        + $"Dự án hiện tại: <strong>{System.Net.WebUtility.HtmlEncode(proj.Title)}</strong> ({proj.Tasks.Count} câu). "
+                        + "Chọn tab <strong>Câu 1..N</strong> để xem yêu cầu.";
+                }
+                else if (_activeTab - 1 < proj.Tasks.Count)
+                {
+                    var task = proj.Tasks[_activeTab - 1];
+                    var key = $"{proj.Id}:{task.Id}";
+                    isFlagged = _flaggedTasks.Contains(key);
+                    isDone = _doneTasks.Contains(key);
+                    isSkipped = _skippedTasks.Contains(key);
+                    qText = task.Text;
+                    objText = task.Objective ?? "";
+                    hintText = task.Hints?.Count > 0 ? string.Join(" ", task.Hints) : (task.Solution ?? "");
+                }
+            }
+
+            var modeLabel = _mode == "testing" ? "Testing" : _mode == "assignment" ? "Bài tập" : "Training";
+            var payload = new
+            {
+                app = _appKind,
+                dark = _isDark,
+                projectLabel = projLabel,
+                mode = _mode,
+                modeLabel,
+                clockText = _lblClock.Text,
+                objective = objText,
+                feedbackText = _lblInlineFeedback.Text,
+                isOverview = _activeTab == 0,
+                overviewHtml,
+                questionText = qText,
+                hintText,
+                hintOpen = _hintOpen,
+                isFlagged,
+                isDone,
+                isSkipped,
+                tabs
+            };
+            var json = JsonSerializer.Serialize(payload);
+            _dockWeb.CoreWebView2.ExecuteScriptAsync($"window.certilabExamBar && window.certilabExamBar({json});");
+        }
+        catch { }
     }
 
     private static string NormalizeDockMode(string? mode) => (mode ?? "").Trim().ToLowerInvariant() switch

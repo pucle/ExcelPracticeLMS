@@ -1,86 +1,293 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-doc="excel">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CertiLab — Khung làm bài</title>
+  <title>CertiLab Dock</title>
   <style>
     :root {
-      --bg: #ffffff; --surface-subtle: #f1f4f8; --ink: #1b1f27; --muted: #5c6675;
-      --border: #dfe4ec; --header: #14213d; --accent: #1d63d8; --accent-hover: #1752b5;
-      --ok: #107c41; --warn: #b45309;
-      --radius: 6px;
+      --bg: #ffffff;
+      --surface-subtle: #f1f4f8;
+      --ink: #1b1f27;
+      --muted: #5c6675;
+      --border: #dfe4ec;
+      --excel: #107c41; --excel-soft: #e8f5ee;
+      --word: #185abd;  --word-soft: #e8f0fb;
+      --ppt: #c43e1c;   --ppt-soft: #fcede8;
+      --doc-accent: var(--excel);
+      --doc-soft: var(--excel-soft);
       --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      --qsize: 13.5px;
     }
+    [data-doc="excel"]      { --doc-accent: var(--excel); --doc-soft: var(--excel-soft); }
+    [data-doc="word"]       { --doc-accent: var(--word);  --doc-soft: var(--word-soft); }
+    [data-doc="powerpoint"] { --doc-accent: var(--ppt);   --doc-soft: var(--ppt-soft); }
+    [data-theme="dark"] {
+      --bg: #172033;
+      --surface-subtle: #1e2940;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2e3b54;
+    }
+    [data-theme="dark"][data-doc="excel"]      { --doc-soft: rgba(16,124,65,0.22); }
+    [data-theme="dark"][data-doc="word"]       { --doc-soft: rgba(24,90,189,0.24); }
+    [data-theme="dark"][data-doc="powerpoint"] { --doc-soft: rgba(196,62,28,0.24); }
+
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 13.5px; overflow: hidden; }
-    .bar { display: flex; flex-direction: column; height: 100vh; }
-    .top { height: 38px; background: var(--header); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px; flex-shrink: 0; }
-    .top .proj { font-weight: 600; font-size: 13px; white-space: nowrap; }
-    .top .clock { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; letter-spacing: 0.04em; }
-    .tabs { display: flex; align-items: center; gap: 6px; padding: 6px 16px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0; }
-    .tab { height: 28px; padding: 0 12px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .body { flex: 1; padding: 10px 16px; overflow-y: auto; line-height: 1.5; font-size: 14px; }
-    .hint { margin-top: 8px; padding: 8px 12px; background: #eef4ff; border-radius: 5px; font-size: 13px; display: none; }
-    .hint.show { display: block; }
-    .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--border); background: #fff; flex-shrink: 0; }
-    .grp { display: flex; align-items: center; gap: 6px; }
-    .btn { height: 30px; padding: 0 12px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: var(--font); background: var(--bg); color: var(--ink);
+      font-size: 13px; user-select: none;
+    }
+    .dock { display: flex; flex-direction: column; height: 100vh; width: 100%; border-top: 1px solid var(--border); }
+
+    /* Hàng trên cùng: nền màu môn, chữ trắng */
+    .top {
+      height: 36px; flex-shrink: 0;
+      background: var(--doc-accent); color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 10px;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 26px; min-width: 26px; padding: 0 6px;
+      border-radius: 4px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12); color: #fff;
+      font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; line-height: 1;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.24); }
+    .subj-letter {
+      width: 22px; height: 22px; border-radius: 4px;
+      background: rgba(255,255,255,0.22); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; flex-shrink: 0;
+    }
+    .proj-title { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mode-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+      border-radius: 4px; background: rgba(255,255,255,0.18);
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .clock {
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px;
+      letter-spacing: 0.04em; white-space: nowrap;
+    }
+    .btn-submit {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 26px; padding: 0 12px; border-radius: 4px; border: 0;
+      background: #fff; color: var(--doc-accent);
+      font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; line-height: 1;
+    }
+    .btn-submit:hover { filter: brightness(0.95); }
+
+    /* Menu "..." */
+    .menu-wrap { position: relative; }
+    .more-menu {
+      position: fixed; right: 12px; bottom: 152px; width: 210px;
+      background: var(--bg); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      padding: 5px; display: none; z-index: 100;
+    }
+    .more-menu.open { display: block; }
+    .more-menu button {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      height: 30px; padding: 0 10px; border: 0; background: transparent;
+      color: var(--ink); font: inherit; font-size: 12.5px; border-radius: 4px;
+      text-align: left; cursor: pointer;
+    }
+    .more-menu button:hover { background: var(--surface-subtle); }
+    .more-menu .sep { height: 1px; background: var(--border); margin: 4px 6px; }
+    .font-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; gap: 4px; }
+    .font-row button { justify-content: center; width: 42px; height: 26px; border: 1px solid var(--border); background: var(--surface-subtle); }
+
+    /* Hàng tab câu: nền nhạt theo môn, cuộn ngang khi nhiều câu */
+    .tabs {
+      height: 32px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px; padding: 0 12px;
+      background: var(--doc-soft); border-bottom: 1px solid var(--border);
+      overflow-x: auto; overflow-y: hidden;
+    }
+    .tabs::-webkit-scrollbar { height: 4px; }
+    .tabs::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 2px; }
+    .qtab {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 24px; padding: 0 10px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      font: inherit; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; line-height: 1;
+    }
+    .qtab.active {
+      background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; font-weight: 600;
+    }
+
+    /* Vùng đề bài: cuộn riêng trong vùng này, hàng nút dưới luôn thấy đủ */
+    .body {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      padding: 8px 14px; background: var(--bg);
+      font-size: var(--qsize); line-height: 1.48; user-select: text;
+    }
+    .body-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 3px; font-size: 11.5px; color: var(--muted);
+    }
+    .qtext code {
+      font-family: ui-monospace, Consolas, monospace;
+      background: var(--surface-subtle); padding: 1px 5px; border-radius: 4px; font-size: 0.92em;
+    }
+    .hint-box {
+      margin-top: 6px; padding: 6px 10px; border-radius: 4px;
+      background: var(--doc-soft); color: var(--ink); font-size: 12.5px; display: none;
+    }
+    .hint-box.show { display: block; }
+    .feedback { font-size: 12px; font-weight: 600; }
+
+    /* Hàng nút dưới: luôn thấy đủ, căn giữa dọc tuyệt đối */
+    .actions {
+      height: 38px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 0 12px;
+      background: var(--bg); border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .act-grp { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .abtn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 28px; padding: 0 10px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; line-height: 1;
+    }
+    .abtn:hover { background: var(--surface-subtle); }
+    .abtn.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+    .abtn.primary:hover { filter: brightness(0.92); }
+    .abtn.toggled { background: var(--doc-soft); border-color: var(--doc-accent); color: var(--doc-accent); }
+    .ico { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <div class="top">
-      <div class="proj" id="projLbl">Dự án 1/7</div>
+  <div class="dock">
+    <header class="top">
+      <div class="top-left">
+        <button class="icon-btn" title="Về trang chủ" onclick="send('home')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        </button>
+        <span class="subj-letter" id="subjLetter">X</span>
+        <span class="proj-title" id="projLbl">Excel MO-210 · Dự án 1/7</span>
+        <span class="mode-pill" id="modeLbl">Training</span>
+      </div>
       <div class="clock" id="clockLbl">00:00:00</div>
-      <div class="grp">
-        <button class="btn" style="height:26px;font-size:12px" onclick="send('reset')">Làm lại</button>
-        <button class="btn primary" style="height:26px;font-size:12px" onclick="send('submit')">Nộp bài</button>
+      <div class="top-right">
+        <button class="icon-btn" onclick="send('reset')">Làm lại</button>
+        <button class="btn-submit" onclick="send('submit')">Nộp bài</button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="btnMore" title="Tùy chọn khác" onclick="toggleMore(event)">⋯</button>
+        </div>
       </div>
-    </div>
+    </header>
+
     <div class="tabs" id="tabs"></div>
+
     <div class="body">
-      <div id="qText">Đang nạp đề bài...</div>
-      <div class="hint" id="hintBox"></div>
-    </div>
-    <div class="actions">
-      <div class="grp">
-        <button class="btn" id="btnCheck" onclick="send('check')">Kiểm tra</button>
-        <button class="btn" id="btnHint" onclick="toggleHint()">Gợi ý</button>
-        <button class="btn" onclick="send('flag')">Đánh dấu</button>
-        <button class="btn" onclick="send('skip')">Bỏ qua</button>
-        <span id="feedback" style="font-size:12.5px;margin-left:6px;color:var(--muted)"></span>
+      <div class="body-meta">
+        <span id="objLbl"></span>
+        <span class="feedback" id="feedbackLbl"></span>
       </div>
-      <div class="grp">
-        <button class="btn" onclick="send('prev')">&lt; Trước</button>
-        <button class="btn primary" onclick="send('next')">Sau &gt;</button>
-      </div>
+      <div class="qtext" id="qText">Đang nạp đề bài...</div>
+      <div class="hint-box" id="hintBox"></div>
     </div>
+
+    <footer class="actions">
+      <div class="act-grp">
+        <button class="abtn" onclick="send('prev')">&lt; Trước</button>
+        <button class="abtn" id="btnFlag" onclick="send('flag')">⚑ Xem lại</button>
+        <button class="abtn" id="btnDone" onclick="send('done')">✓ Hoàn thành</button>
+        <button class="abtn" id="btnSkip" onclick="send('skip')">Bỏ qua</button>
+        <button class="abtn primary" id="btnCheck" onclick="send('check')">Kiểm tra</button>
+        <button class="abtn" id="btnHint" onclick="toggleHint()">Gợi ý</button>
+        <button class="abtn" id="btnSolution" onclick="send('solution')">Xem cách làm</button>
+      </div>
+      <div class="act-grp">
+        <button class="abtn primary" onclick="send('next')">Sau &gt;</button>
+      </div>
+    </footer>
   </div>
+
+  <!-- Menu "..." -->
+  <div class="more-menu" id="moreMenu">
+    <div class="font-row">
+      <span style="font-size:12px;color:var(--muted)">Cỡ chữ</span>
+      <div style="display:flex;gap:4px">
+        <button onclick="chgFont(-1)">A-</button>
+        <button onclick="chgFont(0)">A</button>
+        <button onclick="chgFont(1)">A+</button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <button onclick="act('changeExam')">Đổi đề...</button>
+    <button onclick="act('myItems')">Bài của tôi</button>
+    <button onclick="act('toggleTheme')">Chuyển sáng / tối</button>
+    <button onclick="act('settings')">Cài đặt &amp; Chẩn đoán</button>
+    <button onclick="act('help')">Trợ giúp &amp; Hướng dẫn</button>
+  </div>
+
   <script>
+    let curSize = 13.5;
     function send(action, extra = {}) {
       if (window.chrome && window.chrome.webview)
         window.chrome.webview.postMessage(JSON.stringify({ action, ...extra }));
     }
+    function act(name) { document.getElementById('moreMenu').classList.remove('open'); send(name); }
+    function toggleMore(e) {
+      e.stopPropagation();
+      document.getElementById('moreMenu').classList.toggle('open');
+    }
+    document.addEventListener('click', () => document.getElementById('moreMenu').classList.remove('open'));
     function toggleHint() {
       document.getElementById('hintBox').classList.toggle('show');
     }
+    function chgFont(delta) {
+      curSize = delta === 0 ? 13.5 : Math.max(11, Math.min(18, curSize + delta));
+      document.documentElement.style.setProperty('--qsize', curSize + 'px');
+    }
+    function formatInline(raw) {
+      const esc = String(raw || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      return esc
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br/>');
+    }
+
     window.certilabExamBar = function(s) {
+      const app = (s.app || 'excel').toLowerCase();
+      document.documentElement.setAttribute('data-doc', app);
+      document.documentElement.setAttribute('data-theme', s.dark ? 'dark' : '');
+      document.getElementById('subjLetter').textContent = app === 'word' ? 'W' : app === 'powerpoint' ? 'P' : 'X';
       document.getElementById('projLbl').textContent = s.projectLabel || '';
-      document.getElementById('clockLbl').textContent = s.clockText || '';
-      document.getElementById('qText').innerHTML = s.questionHtml || '';
-      document.getElementById('hintBox').textContent = s.hintText || '';
-      document.getElementById('feedback').textContent = s.feedbackText || '';
-      const isTraining = s.mode === 'training';
-      document.getElementById('btnCheck').style.display = isTraining ? 'inline-flex' : 'none';
-      document.getElementById('btnHint').style.display = isTraining ? 'inline-flex' : 'none';
-      document.getElementById('tabs').innerHTML = (s.tabs || []).map((t, i) =>
-        `<button class="tab ${t.active ? 'active' : ''}" onclick="send('pickTab',{index:${i}})">${t.label}</button>`
+      document.getElementById('modeLbl').textContent = s.modeLabel || s.mode || '';
+      document.getElementById('clockLbl').textContent = s.clockText || '00:00:00';
+      document.getElementById('objLbl').textContent = s.objective || '';
+      document.getElementById('feedbackLbl').textContent = s.feedbackText || '';
+      document.getElementById('qText').innerHTML = s.isOverview ? (s.overviewHtml || '') : formatInline(s.questionText || '');
+      document.getElementById('hintBox').textContent = s.hintText || 'Chưa có gợi ý cho câu này.';
+      if (!s.hintOpen) document.getElementById('hintBox').classList.remove('show');
+
+      const isTesting = String(s.mode || '').toLowerCase() === 'testing';
+      document.getElementById('btnCheck').style.display = isTesting ? 'none' : 'inline-flex';
+      document.getElementById('btnHint').style.display = isTesting ? 'none' : 'inline-flex';
+      document.getElementById('btnSolution').style.display = isTesting ? 'none' : 'inline-flex';
+
+      document.getElementById('btnFlag').classList.toggle('toggled', !!s.isFlagged);
+      document.getElementById('btnDone').classList.toggle('toggled', !!s.isDone);
+      document.getElementById('btnSkip').classList.toggle('toggled', !!s.isSkipped);
+
+      document.getElementById('tabs').innerHTML = (s.tabs || []).map(t =>
+        `<button class="qtab ${t.active ? 'active' : ''}" onclick="send('pickTab',{index:${t.index}})">${t.label}</button>`
       ).join('');
     };
+
     window.addEventListener('DOMContentLoaded', () => send('ready'));
   </script>
 </body>
