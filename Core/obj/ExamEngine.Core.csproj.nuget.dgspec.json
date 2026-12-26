@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj": {}
+    "d:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj": {}
   },
   "projects": {
-    "D:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj": {
+    "d:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj",
+        "projectUniqueName": "d:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj",
         "projectName": "ExamEngine.Core",
-        "projectPath": "D:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj",
+        "projectPath": "d:\\Downloads\\ExcelPractice\\Core\\ExamEngine.Core.csproj",
         "packagesPath": "C:\\Users\\Dell\\.nuget\\packages\\",
-        "outputPath": "D:\\Downloads\\ExcelPractice\\Core\\obj\\",
+        "outputPath": "d:\\Downloads\\ExcelPractice\\Core\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Dell\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -20,7 +20,7 @@
           "net8.0"
         ],
         "sources": {
-          "https://api.nuget.org/v3/index.json": {}
+          "C:\\Users\\Dell\\.nuget\\local-feed": {}
         },
         "frameworks": {
           "net8.0": {
