@@ -1929,8 +1929,20 @@ public sealed class BottomExamBarForm : Form
             NextObjectives = objsSorted.Take(3).ToList()
         };
 
-        using var dlg = new AttemptReportForm(reportData, _isDark);
-        if (dlg.ShowDialog(this) == DialogResult.OK && dlg.RequestedAction == "retry-all")
+        string? reportAction = null;
+        try
+        {
+            using var webDlg = new CertiLabWebReportForm(reportData, _isDark);
+            if (webDlg.ShowDialog(this) == DialogResult.OK)
+                reportAction = webDlg.RequestedAction;
+        }
+        catch
+        {
+            using var dlg = new AttemptReportForm(reportData, _isDark);
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+                reportAction = dlg.RequestedAction;
+        }
+        if (reportAction == "retry-all")
         {
             if (!string.IsNullOrWhiteSpace(_currentExamPath) && File.Exists(_currentExamPath))
                 LoadExam(_currentExamPath);
