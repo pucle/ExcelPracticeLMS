@@ -44,6 +44,51 @@ public static class AppBrand
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "ExcelPractice");
 
+    /// <summary>
+    /// Đọc HTML giao diện WebView2 từ ổ đĩa (nếu có) hoặc từ EmbeddedResource nhúng thẳng trong file .exe.
+    /// Đảm bảo bản cài single-file KHÔNG BAO GIỜ bị ERR_FILE_NOT_FOUND.
+    /// </summary>
+    public static string LoadUiHtml(string fileName)
+    {
+        var candidates = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "ui", fileName),
+        };
+        foreach (var p in candidates)
+        {
+            if (File.Exists(p))
+            {
+                try { return File.ReadAllText(p); } catch { }
+            }
+        }
+        var probe = AppContext.BaseDirectory;
+        for (int i = 0; i < 6; i++)
+        {
+            var parent = Directory.GetParent(probe);
+            if (parent == null) break;
+            probe = parent.FullName;
+            var dev = Path.Combine(probe, "Desktop", "MosPractice.Desktop", "ui", fileName);
+            if (File.Exists(dev))
+            {
+                try { return File.ReadAllText(dev); } catch { }
+            }
+        }
+        var asm = typeof(AppBrand).Assembly;
+        var resName = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith($".ui.{fileName}", StringComparison.OrdinalIgnoreCase)
+                              || n.EndsWith($".{fileName}", StringComparison.OrdinalIgnoreCase));
+        if (resName != null)
+        {
+            using var s = asm.GetManifestResourceStream(resName);
+            if (s != null)
+            {
+                using var sr = new StreamReader(s);
+                return sr.ReadToEnd();
+            }
+        }
+        return $"<!doctype html><meta charset='utf-8'><body style='font-family:Segoe UI,sans-serif;padding:32px'><h2>CertiLab</h2><p>Không tìm thấy tài nguyên giao diện: {System.Net.WebUtility.HtmlEncode(fileName)}</p></body>";
+    }
+
     public static bool IsDeepLink(string? arg)
     {
         if (string.IsNullOrWhiteSpace(arg)) return false;

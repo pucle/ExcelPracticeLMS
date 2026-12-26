@@ -84,6 +84,9 @@ New-Item -ItemType Directory -Force "$payloadStage\Exams" | Out-Null
 if (Test-Path "$out\_desktop\MosPractice.Desktop.exe") {
     Copy-Item "$out\_desktop\MosPractice.Desktop.exe" $payloadStage -Force
 }
+if (Test-Path "$root\Desktop\MosPractice.Desktop\ui") {
+    Copy-Item "$root\Desktop\MosPractice.Desktop\ui" "$payloadStage\ui" -Recurse -Force
+}
 Copy-Item "$root\AddIn\Exams\Samples" "$payloadStage\Exams\Samples" -Recurse -Force
 Set-Content -Path "$payloadStage\version.txt" -Value $ver -Encoding ASCII
 if (-not $Base -and $ServerUrl) {

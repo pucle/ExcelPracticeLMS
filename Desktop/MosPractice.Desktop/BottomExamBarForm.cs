@@ -259,21 +259,7 @@ public sealed class BottomExamBarForm : Form
     {
         try
         {
-            var htmlPath = Path.Combine(AppContext.BaseDirectory, "ui", "exam-bar.html");
-            if (!File.Exists(htmlPath))
-            {
-                var probe = AppContext.BaseDirectory;
-                for (int i = 0; i < 6; i++)
-                {
-                    var p = Directory.GetParent(probe);
-                    if (p == null) break;
-                    probe = p.FullName;
-                    var cand = Path.Combine(probe, "Desktop", "MosPractice.Desktop", "ui", "exam-bar.html");
-                    if (File.Exists(cand)) { htmlPath = cand; break; }
-                }
-            }
-            if (!File.Exists(htmlPath)) return;
-
+            var html = AppBrand.LoadUiHtml("exam-bar.html");
             var web = new WebView2 { Dock = DockStyle.Fill };
             Controls.Add(web);
             web.BringToFront();
@@ -286,7 +272,7 @@ public sealed class BottomExamBarForm : Form
             web.CoreWebView2.Settings.AreDevToolsEnabled = false;
             web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             web.CoreWebView2.WebMessageReceived += OnDockWebMessage;
-            web.CoreWebView2.Navigate(new Uri(htmlPath).AbsoluteUri);
+            web.CoreWebView2.NavigateToString(html);
         }
         catch
         {

@@ -69,8 +69,7 @@ public sealed class CertiLabWebReportForm : Form
             catch { }
         };
 
-        var htmlPath = Path.Combine(AppContext.BaseDirectory, "ui", "report.html");
-        _web.CoreWebView2.Navigate(new Uri(htmlPath).AbsoluteUri);
+        _web.CoreWebView2.NavigateToString(AppBrand.LoadUiHtml("report.html"));
     }
 
     private void PushData()

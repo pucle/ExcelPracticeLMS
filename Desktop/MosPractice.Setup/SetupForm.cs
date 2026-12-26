@@ -701,6 +701,7 @@ public sealed class SetupForm : Form
                 Close();
                 return;
             }
+            TryStartDesktop("--home");
             ShowCompleteStage();
         }
         catch (IOException ex)

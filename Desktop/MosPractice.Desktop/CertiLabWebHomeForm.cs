@@ -64,20 +64,8 @@ public sealed class CertiLabWebHomeForm : Form
         _web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
         _web.CoreWebView2.WebMessageReceived += OnWebMessage;
 
-        var htmlPath = Path.Combine(AppContext.BaseDirectory, "ui", "index.html");
-        if (!File.Exists(htmlPath))
-        {
-            var probe = AppContext.BaseDirectory;
-            for (int i = 0; i < 6; i++)
-            {
-                var p = Directory.GetParent(probe);
-                if (p == null) break;
-                probe = p.FullName;
-                var cand = Path.Combine(probe, "Desktop", "MosPractice.Desktop", "ui", "index.html");
-                if (File.Exists(cand)) { htmlPath = cand; break; }
-            }
-        }
-        _web.CoreWebView2.Navigate(new Uri(htmlPath).AbsoluteUri);
+        var html = AppBrand.LoadUiHtml("index.html");
+        _web.CoreWebView2.NavigateToString(html);
     }
 
     private void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
